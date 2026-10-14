@@ -9,6 +9,9 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
 if(ANDROID)
     find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
 endif()
+if(NOT ANDROID)
+    find_package(Qt6 QUIET COMPONENTS Multimedia)
+endif()
 
 qt_standard_project_setup()
 

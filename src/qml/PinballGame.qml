@@ -64,6 +64,7 @@ Rectangle {
         reachedSection = viewSection
         addPoints(2500 * viewSection, Qt.vector2d(0, ball.position.y))
         GameHaptics.levelUp()
+        GameSound.levelUp()
         showMessage("LEVEL " + (viewSection + 1))
     }
 
@@ -93,15 +94,28 @@ Rectangle {
 
     function sectionScored(points, worldPos) {
         GameHaptics.scored(points)
+        GameSound.scored(points)
         addPoints(points, worldPos)
     }
 
-    onLeftActiveChanged: if (leftActive) GameHaptics.flipper()
-    onRightActiveChanged: if (rightActive) GameHaptics.flipper()
+    function flipperMoved(active) {
+        if (active) {
+            GameHaptics.flipper()
+            GameSound.flipperUp()
+        } else {
+            GameSound.flipperDown()
+        }
+    }
+
+    onLeftActiveChanged: flipperMoved(leftActive)
+    onRightActiveChanged: flipperMoved(rightActive)
 
     Connections {
         target: root.plunger
-        function onLaunched() { GameHaptics.launched() }
+        function onLaunched() {
+            GameHaptics.launched()
+            GameSound.launched()
+        }
     }
 
     function showMessage(text) {
@@ -138,6 +152,7 @@ Rectangle {
             multiplier = 1
             placeBall()
             GameHaptics.ballLost()
+            GameSound.ballLost()
             showMessage("BALL " + ballNumber)
             return
         }
@@ -149,6 +164,7 @@ Rectangle {
             newRecord = false
         }
         GameHaptics.gameOver(newRecord)
+        GameSound.gameOver(newRecord)
         placeBall()
     }
 
@@ -158,6 +174,7 @@ Rectangle {
         if (multiplier < maxMultiplier) {
             multiplier++
             GameHaptics.multiplierRaised()
+            GameSound.multiplierRaised()
             showMessage("MULTIPLIER x" + multiplier)
         } else {
             showMessage("MAX MULTIPLIER")

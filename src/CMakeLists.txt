@@ -4,6 +4,24 @@ qt_add_executable(box2d_app
     src/gamesettings.cpp
     src/gamehaptics.h
     src/gamehaptics.cpp
+    src/gamesound.h
+    src/gamesound.cpp
+)
+
+qt_add_resources(box2d_app sounds
+    PREFIX /
+    FILES
+        sounds/flipper_up.wav
+        sounds/flipper_down.wav
+        sounds/ding.wav
+        sounds/bump.wav
+        sounds/thud.wav
+        sounds/reward.wav
+        sounds/launch.wav
+        sounds/level_up.wav
+        sounds/ball_lost.wav
+        sounds/game_over.wav
+        sounds/new_record.wav
 )
 
 qt_add_qml_module(box2d_app
@@ -41,6 +59,13 @@ target_link_libraries(box2d_app PRIVATE
     box2d_qml_lib
     app_platform
 )
+
+if(TARGET Qt6::Multimedia)
+    target_link_libraries(box2d_app PRIVATE Qt6::Multimedia)
+    target_compile_definitions(box2d_app PRIVATE HAVE_QT_MULTIMEDIA)
+elseif(NOT ANDROID)
+    message(WARNING "Qt6 Multimedia not found: the game will be silent")
+endif()
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT ANDROID)
     target_compile_definitions(box2d_app PRIVATE

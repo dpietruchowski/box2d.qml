@@ -9,6 +9,7 @@
 #include <QtQml/qqml.h>
 #include "gamesettings.h"
 #include "gamehaptics.h"
+#include "gamesound.h"
 
 #ifdef QML_LIVE_ENABLED
 #include <filewatcher.h>
@@ -86,6 +87,9 @@ int main(int argc, char *argv[])
 
     GameHaptics gameHaptics;
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameHaptics", &gameHaptics);
+
+    GameSound gameSound;
+    qmlRegisterSingletonInstance("Pinball", 1, 0, "GameSound", &gameSound);
 
     QQmlApplicationEngine engine;
 
