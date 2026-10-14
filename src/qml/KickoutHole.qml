@@ -13,6 +13,7 @@ Body {
     property int holdMs: 900
     property vector2d ejectVelocity: Qt.vector2d(0, 800)
     property int score: 500
+    property string label: ""        // drawn next to the hole, e.g. to mark where it sends the ball
     readonly property bool holding: _captured !== null
 
     property Body _captured: null
@@ -33,6 +34,17 @@ Body {
             }
         }
     ]
+
+    Text {
+        visible: hole.label !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: hole.radius + 4
+        text: hole.label
+        color: hole.holding ? "#FFEE58" : "#FFD54F"
+        font.pixelSize: 13
+        font.bold: true
+        transform: Scale { yScale: -1; origin.y: 8 }   // undo the world's flip
+    }
 
     onBeginContact: (own, other) => {
         if (hole._captured || rearm.running || other.body.type !== Body.Dynamic)

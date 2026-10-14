@@ -5,6 +5,8 @@
     android:versionCode="-- %%INSERT_VERSION_CODE%% --"
     android:versionName="-- %%INSERT_VERSION_NAME%% --">
 
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <supports-screens
         android:anyDensity="true"
         android:largeScreens="true"

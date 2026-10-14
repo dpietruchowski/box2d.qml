@@ -5,7 +5,10 @@ project(box2d_qml VERSION 0.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Quick)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
+if(ANDROID)
+    find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
+endif()
 
 qt_standard_project_setup()
 
@@ -18,6 +21,7 @@ endif()
 
 add_subdirectory(third_party/box2d)
 
+add_subdirectory(libs/cpp/platform)
 add_subdirectory(lib)
 add_subdirectory(src)
 

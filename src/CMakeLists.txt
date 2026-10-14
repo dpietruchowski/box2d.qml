@@ -2,6 +2,8 @@ qt_add_executable(box2d_app
     src/main.cpp
     src/gamesettings.h
     src/gamesettings.cpp
+    src/gamehaptics.h
+    src/gamehaptics.cpp
 )
 
 qt_add_qml_module(box2d_app
@@ -27,12 +29,17 @@ qt_add_qml_module(box2d_app
         qml/Magnet.qml
         qml/Rollover.qml
         qml/CurvedRamp.qml
+        qml/TableFrame.qml
+        qml/SectionClassic.qml
+        qml/SectionIce.qml
+        qml/SectionFire.qml
 )
 
 target_link_libraries(box2d_app PRIVATE
     Qt6::Core
     Qt6::Quick
     box2d_qml_lib
+    app_platform
 )
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT ANDROID)

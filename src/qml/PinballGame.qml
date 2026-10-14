@@ -9,9 +9,16 @@ import Pinball 1.0
 // release to launch; the longer the hold, the stronger the shot.
 // Keys: A/Left, D/Right flippers, Space plunger.
 //
+// The table is one tall board of three sections stacked on top of each
+// other. A shot up the open top corner of a section carries the ball into
+// the section above; a ball lost between the flippers of an upper section
+// just falls into the section below. Only a drain in the bottom section
+// costs a ball. The view jumps to whichever section the ball is in.
+//
 // Scoring: every hit is multiplied by the current multiplier (x1..x5).
-// Light all three top rollovers to raise the multiplier; knock down the
-// whole drop target bank for a bonus. Three balls per game.
+// Light all three top rollovers of the bottom section to raise the
+// multiplier; reaching a higher section pays a bonus once per ball.
+// Three balls per game.
 Rectangle {
     id: root
     color: "#07070F"
@@ -20,6 +27,45 @@ Rectangle {
     readonly property real tableWidth: 440
     readonly property real tableHeight: 880
     readonly property real hudHeight: 64
+    readonly property int sectionCount: 3
+
+    readonly property var plunger: bottomSection.plunger
+
+    // Section the ball is in (0 = bottom) and the highest one this ball reached.
+    readonly property int ballSection: Math.max(0, Math.min(sectionCount - 1,
+        Math.floor((ball.position.y + tableHeight / 2) / tableHeight)))
+    property int reachedSection: 0
+    // Ball height within its own section, same range as a single table.
+    readonly property real ballLocalY: ball.position.y - ballSection * tableHeight
+
+    // Section on screen. It moves up only once the ball is out of the entry
+    // lane of the section above (a weak shot falls straight back), and
+    // down as soon as the ball drops below the section.
+    property int viewSection: 0
+    readonly property real laneExitY: -110
+    property real cameraY: viewSection * tableHeight
+    Behavior on cameraY { NumberAnimation { duration: 350; easing.type: Easing.InOutQuad } }
+
+    function updateView() {
+        if (ballSection < viewSection)
+            viewSection = ballSection
+        else if (ballSection > viewSection && ballLocalY > laneExitY)
+            viewSection = ballSection
+    }
+
+    Connections {
+        target: ball
+        function onPositionChanged() { root.updateView() }
+    }
+
+    onViewSectionChanged: {
+        if (phase !== "playing" || viewSection <= reachedSection)
+            return
+        reachedSection = viewSection
+        addPoints(2500 * viewSection, Qt.vector2d(0, ball.position.y))
+        GameHaptics.levelUp()
+        showMessage("LEVEL " + (viewSection + 1))
+    }
 
     property string phase: "ready"      // ready | playing | over
     property int score: 0
@@ -41,8 +87,21 @@ Rectangle {
         popupComponent.createObject(popupLayer, {
             text: "+" + gained,
             x: worldPos.x + tableWidth / 2 - 16,
-            y: tableHeight / 2 - worldPos.y - 20
+            y: tableHeight / 2 - (worldPos.y - cameraY) - 20
         })
+    }
+
+    function sectionScored(points, worldPos) {
+        GameHaptics.scored(points)
+        addPoints(points, worldPos)
+    }
+
+    onLeftActiveChanged: if (leftActive) GameHaptics.flipper()
+    onRightActiveChanged: if (rightActive) GameHaptics.flipper()
+
+    Connections {
+        target: root.plunger
+        function onLaunched() { GameHaptics.launched() }
     }
 
     function showMessage(text) {
@@ -54,11 +113,13 @@ Rectangle {
         ball.position = Qt.vector2d(200, -358)
         ball.velocity = Qt.vector2d(0, 0)
         ball.angularVelocity = 0
+        reachedSection = 0
     }
 
     function resetTable() {
-        target1.reset(); target2.reset(); target3.reset()
-        roll1.reset(); roll2.reset(); roll3.reset()
+        bottomSection.reset()
+        middleSection.reset()
+        topSection.reset()
     }
 
     function startGame() {
@@ -76,6 +137,7 @@ Rectangle {
             ballNumber++
             multiplier = 1
             placeBall()
+            GameHaptics.ballLost()
             showMessage("BALL " + ballNumber)
             return
         }
@@ -86,29 +148,19 @@ Rectangle {
         } else {
             newRecord = false
         }
+        GameHaptics.gameOver(newRecord)
         placeBall()
     }
 
     property bool newRecord: false
 
-    function checkRollovers() {
-        if (!(roll1.lit && roll2.lit && roll3.lit))
-            return
-        addPoints(1000, Qt.vector2d(0, 395))
+    function raiseMultiplier() {
         if (multiplier < maxMultiplier) {
             multiplier++
+            GameHaptics.multiplierRaised()
             showMessage("MULTIPLIER x" + multiplier)
         } else {
             showMessage("MAX MULTIPLIER")
-        }
-        rolloverReset.restart()
-    }
-
-    function checkBank() {
-        if (target1.down && target2.down && target3.down) {
-            addPoints(2000, Qt.vector2d(0, 40))
-            showMessage("BANK BONUS")
-            bankReset.restart()
         }
     }
 
@@ -159,11 +211,19 @@ Rectangle {
                 text: root.score.toLocaleString(Qt.locale("en_US"), "f", 0)
                 color: "#FFE082"; font.pixelSize: 30; font.bold: true
             }
-            Text {
+            Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "x" + root.multiplier
-                color: root.multiplier > 1 ? "#FF7043" : "#666688"
-                font.pixelSize: 13; font.bold: true
+                spacing: 10
+                Text {
+                    text: "LEVEL " + (root.viewSection + 1) + "/" + root.sectionCount
+                    color: "#80DEEA"
+                    font.pixelSize: 13; font.bold: true
+                }
+                Text {
+                    text: "x" + root.multiplier
+                    color: root.multiplier > 1 ? "#FF7043" : "#666688"
+                    font.pixelSize: 13; font.bold: true
+                }
             }
         }
 
@@ -192,18 +252,12 @@ Rectangle {
         scale: Math.min(root.width / root.tableWidth,
                         (root.height - hud.height) / root.tableHeight)
 
-        Rectangle {
-            anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#1A1033" }
-                GradientStop { position: 1.0; color: "#0D0D1A" }
-            }
-        }
+        clip: true
 
         World {
             id: physics
             x: root.tableWidth / 2
-            y: root.tableHeight / 2
+            y: root.tableHeight / 2 + root.cameraY
             pixelsPerMeter: 100
             stepsPerTick: 4     // fast flippers would tunnel through the ball at 60 Hz
             gravity: Qt.vector2d(0, -12)
@@ -211,105 +265,30 @@ Rectangle {
                      && Qt.application.state !== Qt.ApplicationHidden
             transform: Scale { yScale: -1 }
 
-            // Outer frame
-            Wall { positionA: Qt.vector2d(-220, -440); positionB: Qt.vector2d(-220, 440) }
-            Wall { positionA: Qt.vector2d( 220, -440); positionB: Qt.vector2d( 220, 440) }
-            Wall { positionA: Qt.vector2d(-220,  440); positionB: Qt.vector2d( 220, 440) }
-            Wall { positionA: Qt.vector2d(-220, -440); positionB: Qt.vector2d( 220, -440) }
-
-            // Plunger lane with a one-way gate at the top
-            // The closed flap slopes down toward the playfield, so a weak shot
-            // that stops on top of it rolls off instead of getting stuck.
-            Wall { positionA: Qt.vector2d(180, -440); positionB: Qt.vector2d(180, 280) }
-            Gate {
-                hingePosition: Qt.vector2d(220, 305)
-                side: -1
-                length: 40
-                restAngle: 0.45
+            SectionClassic {
+                id: bottomSection
+                oy: 0
+                leftActive: root.leftActive
+                rightActive: root.rightActive
+                onPoints: (s, pos) => root.sectionScored(s, pos)
+                onMessage: (text) => root.showMessage(text)
+                onRolloversLit: root.raiseMultiplier()
             }
-
-            Plunger {
-                id: plunger
-                objectName: "plunger"
-                restPosition: Qt.vector2d(200, -380)
-                travel: 40
-                launchSpeed: 18
-                minLaunchSpeed: 9
-                pixelsPerMeter: physics.pixelsPerMeter
+            SectionIce {
+                id: middleSection
+                oy: root.tableHeight
+                leftActive: root.leftActive
+                rightActive: root.rightActive
+                onPoints: (s, pos) => root.sectionScored(s, pos)
+                onMessage: (text) => root.showMessage(text)
             }
-
-            // Curved top corners
-            CurvedRamp {
-                center: Qt.vector2d(120, 340); radius: 100
-                startAngle: 0; endAngle: Math.PI / 2; segments: 8
-            }
-            CurvedRamp {
-                center: Qt.vector2d(-120, 340); radius: 100
-                startAngle: Math.PI / 2; endAngle: Math.PI; segments: 8
-            }
-
-            // Top rollovers: light all three to raise the multiplier
-            Rollover { id: roll1; position: Qt.vector2d(-60, 395); score: 50
-                       onRolled: (s) => { root.addPoints(s, position); root.checkRollovers() } }
-            Rollover { id: roll2; position: Qt.vector2d(  0, 395); score: 50
-                       onRolled: (s) => { root.addPoints(s, position); root.checkRollovers() } }
-            Rollover { id: roll3; position: Qt.vector2d( 60, 395); score: 50
-                       onRolled: (s) => { root.addPoints(s, position); root.checkRollovers() } }
-
-            // Pop bumpers
-            Bumper { position: Qt.vector2d(-70, 250); radius: 26
-                     onHit: (s) => root.addPoints(s, position) }
-            Bumper { position: Qt.vector2d( 70, 250); radius: 26; color: "#F4511E"
-                     onHit: (s) => root.addPoints(s, position) }
-            Bumper { position: Qt.vector2d(  0, 165); radius: 26; color: "#D84315"
-                     onHit: (s) => root.addPoints(s, position) }
-
-            Spinner {
-                id: spinner
-                pivotPosition: Qt.vector2d(-165, 120)
-                onSpun: root.addPoints(20, pivotPosition)
-            }
-
-            KickoutHole {
-                position: Qt.vector2d(140, 110)
-                ejectVelocity: Qt.vector2d(-300, 600)
-                score: 750
-                onCaptured: (s) => root.addPoints(s, position)
-            }
-
-            // Drop target bank
-            DropTarget { id: target1; position: Qt.vector2d(-40, 40); score: 250
-                         onKnockedDown: (s) => { root.addPoints(s, position); root.checkBank() } }
-            DropTarget { id: target2; position: Qt.vector2d(  0, 40); score: 250
-                         onKnockedDown: (s) => { root.addPoints(s, position); root.checkBank() } }
-            DropTarget { id: target3; position: Qt.vector2d( 40, 40); score: 250
-                         onKnockedDown: (s) => { root.addPoints(s, position); root.checkBank() } }
-
-            // Slingshots above the flippers
-            Slingshot { side: 1;  position: Qt.vector2d(-150, -200); legHeight: 80
-                        onFired: (s) => root.addPoints(s, position) }
-            Slingshot { side: -1; position: Qt.vector2d( 150, -200); legHeight: 80
-                        onFired: (s) => root.addPoints(s, position) }
-
-            // Inlane guides toward the flippers
-            Wall { positionA: Qt.vector2d(-220, -240); positionB: Qt.vector2d(-103, -330) }
-            Wall { positionA: Qt.vector2d( 180, -240); positionB: Qt.vector2d( 103, -330) }
-
-            Flipper {
-                side: 1
-                pivotPosition: Qt.vector2d(-95, -335)
-                flipperLength: 78
-                lowerAngle: -0.5
-                upperAngle: 0.5
-                motorSpeed: root.leftActive ? 30 : -15
-            }
-            Flipper {
-                side: -1
-                pivotPosition: Qt.vector2d(95, -335)
-                flipperLength: 78
-                lowerAngle: -0.5
-                upperAngle: 0.5
-                motorSpeed: root.rightActive ? -30 : 15
+            SectionFire {
+                id: topSection
+                oy: 2 * root.tableHeight
+                leftActive: root.leftActive
+                rightActive: root.rightActive
+                onPoints: (s, pos) => root.sectionScored(s, pos)
+                onMessage: (text) => root.showMessage(text)
             }
 
             Ball {
@@ -359,26 +338,18 @@ Rectangle {
         ScorePopup {}
     }
 
-    Timer {
-        id: bankReset
-        interval: 1000
-        onTriggered: { target1.reset(); target2.reset(); target3.reset() }
-    }
-
-    Timer {
-        id: rolloverReset
-        interval: 500
-        onTriggered: { roll1.reset(); roll2.reset(); roll3.reset() }
-    }
-
-    // Drain watcher
+    // Drain watcher: only the bottom section can lose the ball; the upper
+    // ones drop it through their floor into the section below.
     Timer {
         interval: 50
         repeat: true
         running: root.phase === "playing"
         onTriggered: {
-            if (ball.position.y < -420 && ball.position.x < 175)
+            const p = ball.position
+            if (p.y < -420 && p.x < 175)
                 root.loseBall()
+            else if (Math.abs(p.x) > 240 || p.y > root.sectionCount * root.tableHeight)
+                root.loseBall()     // escaped the table through a wall
         }
     }
 
