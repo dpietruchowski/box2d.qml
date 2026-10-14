@@ -13,8 +13,10 @@ Body {
     property real length: 44
     property real maxOpenAngle: 1.6      // radians
     property real closeSpeed: 3          // rad/s of the return motor
+    property real closeTorque: 1.0       // N·m; lower it for a flap the ball's weight alone should open
     property real restAngle: 0           // closed-flap tilt (radians, CCW); tilt it so a ball resting on top rolls off
-    readonly property bool open: Math.abs(angle - restAngle) > 0.15
+    readonly property bool open: Math.abs(Math.atan2(Math.sin(angle - restAngle),
+                                                     Math.cos(angle - restAngle))) > 0.15
 
     type: Body.Dynamic
     angularDamping: 0.4
@@ -47,11 +49,15 @@ Body {
         bodyB: gate
         localAnchorA: Qt.point(0, 0)
         localAnchorB: Qt.point(-gate.side * gate.length / 2, 0)
+        // Limits are measured from the closed position, so any rest tilt
+        // (even a flap hanging the other way, restAngle = pi) stays inside
+        // the +-pi range Box2D accepts.
+        referenceAngle: gate.restAngle
         enableLimit: true
-        lowerAngle: gate.restAngle + (gate.side > 0 ? 0 : -gate.maxOpenAngle)
-        upperAngle: gate.restAngle + (gate.side > 0 ? gate.maxOpenAngle : 0)
+        lowerAngle: gate.side > 0 ? 0 : -gate.maxOpenAngle
+        upperAngle: gate.side > 0 ? gate.maxOpenAngle : 0
         enableMotor: true
         motorSpeed: -gate.side * gate.closeSpeed
-        maxMotorTorque: 1.0
+        maxMotorTorque: gate.closeTorque
     }
 }

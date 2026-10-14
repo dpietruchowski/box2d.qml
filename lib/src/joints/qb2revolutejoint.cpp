@@ -120,7 +120,9 @@ void QB2RevoluteJoint::createJoint()
     jointDef.base.bodyIdA = m_bodyA->bodyId();
     jointDef.base.bodyIdB = m_bodyB->bodyId();
     jointDef.base.localFrameA.p = localAnchorA;
-    jointDef.base.localFrameA.q = b2Rot_identity;
+    // Box2D 3.1+ has no referenceAngle; rotating frame A by it makes the
+    // joint angle zero when bodyB sits at referenceAngle relative to bodyA.
+    jointDef.base.localFrameA.q = b2MakeRot(static_cast<float>(m_referenceAngle));
     jointDef.base.localFrameB.p = localAnchorB;
     jointDef.base.localFrameB.q = b2Rot_identity;
     jointDef.base.collideConnected = m_collideConnected;

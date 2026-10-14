@@ -114,4 +114,6 @@ private:
     bool m_showBoundingBox = false;
     bool m_showShape = true;
     bool m_bullet = false;
+    qreal m_linearDamping = 0.0;
+    qreal m_angularDamping = 0.0;
 };

@@ -87,6 +87,8 @@ void QB2Body::createBody()
                         static_cast<float>(m_position.y() / ppm)};
     bodyDef.rotation = b2MakeRot(static_cast<float>(m_angle));
     bodyDef.isBullet = m_bullet;
+    bodyDef.linearDamping = static_cast<float>(m_linearDamping);
+    bodyDef.angularDamping = static_cast<float>(m_angularDamping);
     m_bodyId = b2CreateBody(m_world->worldId(), &bodyDef);
 
     connect(m_world, &QB2World::stepped, this, &QB2Body::updateTransform);
@@ -195,16 +197,23 @@ void QB2Body::setAngularVelocity(qreal omega)
 qreal QB2Body::linearDamping() const
 {
     if (!b2Body_IsValid(m_bodyId))
-        return 0.0;
+        return m_linearDamping;
     return b2Body_GetLinearDamping(m_bodyId);
 }
 
 void QB2Body::setLinearDamping(qreal damping)
 {
     if (!b2Body_IsValid(m_bodyId))
+    {
+        if (qFuzzyCompare(m_linearDamping, damping))
+            return;
+        m_linearDamping = damping;
+        emit linearDampingChanged();
         return;
+    }
     if (qFuzzyCompare(b2Body_GetLinearDamping(m_bodyId), static_cast<float>(damping)))
         return;
+    m_linearDamping = damping;
     b2Body_SetLinearDamping(m_bodyId, static_cast<float>(damping));
     emit linearDampingChanged();
 }
@@ -212,16 +221,23 @@ void QB2Body::setLinearDamping(qreal damping)
 qreal QB2Body::angularDamping() const
 {
     if (!b2Body_IsValid(m_bodyId))
-        return 0.0;
+        return m_angularDamping;
     return b2Body_GetAngularDamping(m_bodyId);
 }
 
 void QB2Body::setAngularDamping(qreal damping)
 {
     if (!b2Body_IsValid(m_bodyId))
+    {
+        if (qFuzzyCompare(m_angularDamping, damping))
+            return;
+        m_angularDamping = damping;
+        emit angularDampingChanged();
         return;
+    }
     if (qFuzzyCompare(b2Body_GetAngularDamping(m_bodyId), static_cast<float>(damping)))
         return;
+    m_angularDamping = damping;
     b2Body_SetAngularDamping(m_bodyId, static_cast<float>(damping));
     emit angularDampingChanged();
 }
