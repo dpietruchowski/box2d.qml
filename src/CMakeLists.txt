@@ -22,6 +22,38 @@ qt_add_resources(box2d_app sounds
         sounds/ball_lost.wav
         sounds/game_over.wav
         sounds/new_record.wav
+        sounds/wood_knock.wav
+        sounds/wood_creak.wav
+        sounds/bell_small.wav
+        sounds/bell_ding.wav
+        sounds/bong.wav
+        sounds/chime_up.wav
+        sounds/match_strike.wav
+        sounds/flame_whoosh.wav
+        sounds/kettle_whistle.wav
+        sounds/purr.wav
+        sounds/squeak.wav
+        sounds/metal_ding.wav
+        sounds/spark.wav
+        sounds/tick.wav
+        sounds/clock_ring.wav
+        sounds/radio_static.wav
+        sounds/radio_beep.wav
+        sounds/page_turn.wav
+        sounds/lock_rattle.wav
+        sounds/flour_puff.wav
+        sounds/rope_creak.wav
+        sounds/wind_gust.wav
+        sounds/thunder.wav
+        sounds/rain_iron.wav
+        sounds/ship_horn.wav
+        sounds/glass_wipe.wav
+        sounds/gear_clank.wav
+        sounds/splash.wav
+        sounds/item_get.wav
+        sounds/light_on.wav
+        sounds/stairs_open.wav
+        sounds/ball_save.wav
 )
 
 qt_add_resources(box2d_app dmd_scenes
