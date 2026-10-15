@@ -1,14 +1,11 @@
 import QtQuick
 import Box2D 1.0
 
-// Pop bumper: kicks the ball away on impact (restitution > 1 adds energy)
-// and emits hit() with a score. Detection uses Box2D contact events, so
-// it works with any number of balls. Pulses visually on every hit.
 Body {
     id: bumper
 
     property real radius: 24
-    property real kick: 1.3          // restitution; > 1 means the ball gains speed
+    property real kick: 1.3
     property int score: 100
     property color color: "#E64A19"
     property int cooldownMs: 150

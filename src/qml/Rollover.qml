@@ -1,10 +1,6 @@
 import QtQuick
 import Box2D 1.0
 
-// Rollover lane light: a sensor spot that lights up when a ball rolls
-// over it and emits rolled() once per pass (Box2D sensor events fire
-// once per entry). With latch: true the light stays on until reset();
-// otherwise it goes out after litMs.
 Body {
     id: rollover
 
@@ -32,7 +28,6 @@ Body {
         }
     ]
 
-    // The light itself; the shape above only draws the outline.
     Rectangle {
         anchors.centerIn: parent
         width: rollover.radius * 1.2

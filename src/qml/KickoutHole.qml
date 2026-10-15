@@ -1,11 +1,6 @@
 import QtQuick
 import Box2D 1.0
 
-// Kickout hole (saucer): a sensor pocket that captures a ball entering it,
-// holds it for holdMs, then kicks it out with ejectVelocity (px/s). Emits
-// captured() and ejected(). Re-arms after a short delay so the ball is
-// not swallowed again immediately. Works with any ball thanks to Box2D
-// sensor events; it captures whichever body fell in.
 Body {
     id: hole
 
@@ -13,7 +8,7 @@ Body {
     property int holdMs: 900
     property vector2d ejectVelocity: Qt.vector2d(0, 800)
     property int score: 500
-    property string label: ""        // drawn next to the hole, e.g. to mark where it sends the ball
+    property string label: ""
     readonly property bool holding: _captured !== null
 
     property Body _captured: null
@@ -43,7 +38,7 @@ Body {
         color: hole.holding ? "#FFEE58" : "#FFD54F"
         font.pixelSize: 13
         font.bold: true
-        transform: Scale { yScale: -1; origin.y: 8 }   // undo the world's flip
+        transform: Scale { yScale: -1; origin.y: 8 }
     }
 
     onBeginContact: (own, other) => {
@@ -54,7 +49,6 @@ Body {
         holdTimer.restart()
     }
 
-    // Pin the captured ball to the center of the hole.
     Timer {
         interval: 16
         repeat: true

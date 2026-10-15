@@ -1,9 +1,6 @@
 import QtQuick
 import Box2D 1.0
 
-// Spinner: thin plate rotating freely around its center. A passing ball
-// sets it spinning; every completed revolution increments rotations and
-// emits spun(). Angular damping slowly brings it to rest.
 Body {
     id: plate
 

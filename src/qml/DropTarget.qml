@@ -1,19 +1,14 @@
 import QtQuick
 import Box2D 1.0
+import "game"
 
-// Drop target: a small wall that drops when the ball hits it fast enough.
-// Uses Box2D hit events; approachSpeed is the real impact speed in px/s.
-// Note: World.hitEventThreshold gates which impacts generate events, so
-// keep minHitSpeed at or above it. Once down, the fixture turns into a
-// sensor so the ball passes through. Emits knockedDown(); call reset()
-// to raise the target again.
 Body {
     id: target
 
     property real targetWidth: 30
     property real targetHeight: 10
     property int score: 50
-    property real minHitSpeed: 100       // px/s required to knock the target down
+    property real minHitSpeed: 100
     property bool down: false
 
     signal knockedDown(int score)
@@ -32,8 +27,8 @@ Body {
             shape: BoxShape {
                 width: target.targetWidth
                 height: target.targetHeight
-                fillColor: "#FBC02D"
-                strokeColor: "#FFF9C4"
+                fillColor: Theme.brass
+                strokeColor: Theme.paint
                 strokeWidth: 2
             }
         }
