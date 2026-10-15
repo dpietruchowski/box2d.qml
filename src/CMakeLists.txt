@@ -121,6 +121,17 @@ qt_add_qml_module(box2d_app
         qml/kit/Decal.qml
         qml/kit/Insert.qml
         qml/kit/LightPool.qml
+        qml/kit/kit.js
+        qml/kit/StandupTarget.qml
+        qml/kit/TargetBank.qml
+        qml/kit/LoopLane.qml
+        qml/kit/ChaseLights.qml
+        qml/kit/Gear.qml
+        qml/kit/Mover.qml
+        qml/kit/WindGust.qml
+        qml/kit/LightningFlash.qml
+        qml/kit/Beam.qml
+        qml/kit/LightWave.qml
         qml/kit/CaptiveBall.qml
         qml/kit/Kickback.qml
         qml/main.qml
