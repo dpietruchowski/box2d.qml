@@ -43,6 +43,7 @@ private:
     };
 
     explicit DmdFont(const DmdDocument &doc);
+    uint glyphKey(uint code) const;
     const DmdGlyph *glyphFor(uint code) const;
     Metrics metricsFor(uint code) const;
 

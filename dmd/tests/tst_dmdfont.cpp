@@ -36,6 +36,7 @@ private slots:
     void fontFiles();
     void fontErrors();
     void textUsesFontValidation();
+    void polishLetters();
 };
 
 void TstDmdFont::builtInFonts_data()
@@ -188,6 +189,23 @@ void TstDmdFont::textUsesFontValidation()
     QCOMPARE(doc.messages().first().line, 2);
     QVERIFY(doc.messages().first().text.startsWith(QLatin1String("unknown font 'nope'")));
     QCOMPARE(doc.texts.size(), 1);
+}
+
+void TstDmdFont::polishLetters()
+{
+    const QString sample = QStringLiteral("Zażółć gęślą jaźń ŻÓŁW");
+    for (const QString &name : { QStringLiteral("3x5"), QStringLiteral("5x7"), QStringLiteral("8x8") }) {
+        const auto font = DmdFont::load(name, QString(), nullptr);
+        QVERIFY(font);
+        const QStringList unknown = rowsOf(font->render(QStringLiteral("?")));
+        for (const QChar c : sample) {
+            if (c.isSpace())
+                continue;
+            QCOMPARE(rowsOf(font->render(QString(c.toLower()))), rowsOf(font->render(QString(c.toUpper()))));
+            QVERIFY2(rowsOf(font->render(QString(c))) != unknown,
+                     qPrintable(QStringLiteral("%1: '%2' is drawn as '?'").arg(name, QString(c))));
+        }
+    }
 }
 
 QTEST_APPLESS_MAIN(TstDmdFont)

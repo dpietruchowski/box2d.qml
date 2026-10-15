@@ -103,9 +103,20 @@ std::shared_ptr<const DmdFont> DmdFont::load(const QString &name, const QString 
     return cache().insert(path, font).value();
 }
 
+uint DmdFont::glyphKey(uint code) const
+{
+    if (m_glyphs.contains(code))
+        return code;
+    const char32_t ucs4 = static_cast<char32_t>(code);
+    const auto upper = QString::fromUcs4(&ucs4, 1).toUpper().toUcs4();
+    if (upper.size() == 1 && m_glyphs.contains(upper.first()))
+        return upper.first();
+    return code;
+}
+
 const DmdGlyph *DmdFont::glyphFor(uint code) const
 {
-    auto it = m_glyphs.constFind(code);
+    auto it = m_glyphs.constFind(glyphKey(code));
     if (it == m_glyphs.constEnd())
         it = m_glyphs.constFind('?');
     return it == m_glyphs.constEnd() ? nullptr : &it.value();
@@ -113,7 +124,8 @@ const DmdGlyph *DmdFont::glyphFor(uint code) const
 
 DmdFont::Metrics DmdFont::metricsFor(uint code) const
 {
-    auto it = m_metrics.constFind(m_glyphs.contains(code) ? code : uint('?'));
+    const uint key = glyphKey(code);
+    auto it = m_metrics.constFind(m_glyphs.contains(key) ? key : uint('?'));
     return it == m_metrics.constEnd() ? Metrics{ 0, m_cell.width(), false } : it.value();
 }
 
