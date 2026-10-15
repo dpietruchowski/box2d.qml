@@ -9,6 +9,7 @@ namespace {
 constexpr std::int64_t MsNs = 1000000;
 constexpr std::int64_t StepNs = 5 * MsNs;
 constexpr double GravityMs2 = 9.81;
+constexpr double Pi = 3.14159265358979323846;
 
 }
 
@@ -21,6 +22,7 @@ private slots:
     void suppressSilences();
     void sensitivityChangesThreshold();
     void unavailableOnDesktop();
+    void shakeSilencesTaps();
 
 private:
     void feed(TapSensor &sensor, std::int64_t fromNs, std::int64_t toNs, std::int64_t pulseNs = -1,
@@ -83,6 +85,25 @@ void TstTapSensor::unavailableOnDesktop()
     TapSensor sensor;
     feed(sensor, 0, 3000 * MsNs);
     QVERIFY(!sensor.available());
+}
+
+void TstTapSensor::shakeSilencesTaps()
+{
+    TapSensor sensor;
+    QSignalSpy taps(&sensor, &TapSensor::tapped);
+    QSignalSpy shakes(&sensor, &TapSensor::shaken);
+    feed(sensor, 0, 1000 * MsNs);
+    for (std::int64_t t = 1000 * MsNs; t < 1200 * MsNs; t += StepNs) {
+        const double phase = Pi * double(t - 1000 * MsNs) / double(200 * MsNs);
+        sensor.pushSample(t, 30.0 * std::sin(phase), 0.0, GravityMs2);
+    }
+    feed(sensor, 1200 * MsNs, 1800 * MsNs);
+    QCOMPARE(shakes.count(), 1);
+    QVERIFY(shakes.first().at(0).toDouble() > 0.9);
+    QCOMPARE(taps.count(), 0);
+
+    feed(sensor, 1800 * MsNs, 2500 * MsNs, 2000 * MsNs, 10.0);
+    QCOMPARE(taps.count(), 1);
 }
 
 QTEST_GUILESS_MAIN(TstTapSensor)

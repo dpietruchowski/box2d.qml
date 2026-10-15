@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 
+#include "shakedetector.h"
 #include "tapfilter.h"
 
 class TapSensor : public QObject
@@ -15,11 +16,14 @@ class TapSensor : public QObject
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(int sampleRate READ sampleRate NOTIFY sampleRateChanged)
     Q_PROPERTY(double sensitivity READ sensitivity WRITE setSensitivity NOTIFY sensitivityChanged)
+    Q_PROPERTY(double shakeThreshold READ shakeThreshold WRITE setShakeThreshold NOTIFY shakeThresholdChanged)
     Q_PROPERTY(bool recording READ recording WRITE setRecording NOTIFY recordingChanged)
 
 public:
     static constexpr double MinSensitivity = 1.5;
     static constexpr double MaxSensitivity = 6.0;
+    static constexpr double MinShakeThreshold = 6.0;
+    static constexpr double MaxShakeThreshold = 30.0;
     static constexpr int MinSampleRate = 100;
 
     explicit TapSensor(QObject *parent = nullptr);
@@ -31,6 +35,8 @@ public:
     int sampleRate() const;
     double sensitivity() const;
     void setSensitivity(double sensitivity);
+    double shakeThreshold() const;
+    void setShakeThreshold(double threshold);
     bool recording() const;
     void setRecording(bool recording);
 
@@ -43,11 +49,14 @@ signals:
     void enabledChanged();
     void sampleRateChanged();
     void sensitivityChanged();
+    void shakeThresholdChanged();
     void recordingChanged();
     void tapped(int side);
+    void shaken(double dx, double dy);
 
 private:
     void resetFilter();
+    void resetShake();
     void updateListening();
     void startListening();
     void stopListening();
@@ -62,11 +71,13 @@ private:
     bool m_listening = false;
     int m_sampleRate = 0;
     double m_sensitivity = 3.0;
+    double m_shakeThreshold = 12.0;
     bool m_recording = false;
     bool m_rateDone = false;
     int m_rateCount = 0;
     std::int64_t m_rateStartNs = 0;
     std::int64_t m_lastTimestampNs = 0;
     std::unique_ptr<TapFilter> m_filter;
+    std::unique_ptr<ShakeDetector> m_shake;
     QFile m_record;
 };

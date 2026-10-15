@@ -5,6 +5,7 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <optional>
 
 #ifdef Q_OS_ANDROID
 #include <QGuiApplication>
@@ -42,6 +43,7 @@ TapSensor::TapSensor(QObject *parent)
     : QObject(parent)
 {
     resetFilter();
+    resetShake();
 #ifdef Q_OS_ANDROID
     g_listener.store(this);
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &TapSensor::updateListening);
@@ -98,6 +100,21 @@ void TapSensor::setSensitivity(double sensitivity)
     emit sensitivityChanged();
 }
 
+double TapSensor::shakeThreshold() const
+{
+    return m_shakeThreshold;
+}
+
+void TapSensor::setShakeThreshold(double threshold)
+{
+    const double clamped = std::clamp(threshold, MinShakeThreshold, MaxShakeThreshold);
+    if (clamped == m_shakeThreshold)
+        return;
+    m_shakeThreshold = clamped;
+    resetShake();
+    emit shakeThresholdChanged();
+}
+
 bool TapSensor::recording() const
 {
     return m_recording;
@@ -124,6 +141,12 @@ void TapSensor::pushSample(std::int64_t timestampNs, double ax, double ay, doubl
     m_lastTimestampNs = timestampNs;
 
     const TapFilter::Event event = m_filter->feed(timestampNs, ax, ay, az);
+    const std::optional<ShakeEvent> shake = m_shake->feed(timestampNs, ax, ay, az);
+    if (shake) {
+        m_filter->suppress(timestampNs + std::int64_t(m_shake->config().refractoryMs) * NsPerMs);
+        emit shaken(shake->dx, shake->dy);
+        return;
+    }
     if (event == TapFilter::Event::Left)
         emit tapped(0);
     else if (event == TapFilter::Event::Right)
@@ -142,6 +165,13 @@ void TapSensor::resetFilter()
     TapFilterConfig config;
     config.threshold = m_sensitivity;
     m_filter = std::make_unique<TapFilter>(config);
+}
+
+void TapSensor::resetShake()
+{
+    ShakeDetectorConfig config;
+    config.threshold = m_shakeThreshold;
+    m_shake = std::make_unique<ShakeDetector>(config);
 }
 
 void TapSensor::updateListening()
