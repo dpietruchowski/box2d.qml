@@ -1,0 +1,4 @@
+dmd 1
+name logo
+text "PINBALL" font=8x8 color=#ff7043 x=center y=1
+text "PRESS SPACE OR TOUCH TO START" font=3x5 color=#80deea y=10 scroll=left speed=30 loop=0

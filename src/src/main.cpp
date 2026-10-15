@@ -7,6 +7,7 @@
 #include <QMutex>
 #include <qb2qmlmodule.h>
 #include <QtQml/qqml.h>
+#include <dmdqmlmodule.h>
 #include "gamesettings.h"
 #include "gamehaptics.h"
 #include "gamesound.h"
@@ -81,6 +82,7 @@ int main(int argc, char *argv[])
     app.setApplicationName(QStringLiteral("Pinball"));
 
     QB2QmlModule::registerTypes();
+    DmdQmlModule::registerTypes();
 
     GameSettings gameSettings;
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameSettings", &gameSettings);

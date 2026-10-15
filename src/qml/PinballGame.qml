@@ -1,6 +1,7 @@
 import QtQuick
 import Box2D 1.0
 import Pinball 1.0
+import Dmd 1.0
 
 // Playable portrait pinball for phones (and desktop).
 //
@@ -65,7 +66,7 @@ Rectangle {
         addPoints(2500 * viewSection, Qt.vector2d(0, ball.position.y))
         GameHaptics.levelUp()
         GameSound.levelUp()
-        showMessage("LEVEL " + (viewSection + 1))
+        panelMessage("LEVEL " + (viewSection + 1), "#80DEEA", 1500)
     }
 
     property string phase: "ready"      // ready | playing | over
@@ -118,9 +119,13 @@ Rectangle {
         }
     }
 
-    function showMessage(text) {
-        message.text = text
-        messageAnim.restart()
+    function formatNumber(value) {
+        return value.toLocaleString(Qt.locale("en_US"), "f", 0)
+    }
+
+    function panelMessage(text, color, duration, font) {
+        hud.showText(text, { font: font || "8x8", color: color, x: "center", y: "center",
+                             duration: duration, priority: 1 })
     }
 
     function placeBall() {
@@ -143,7 +148,8 @@ Rectangle {
         resetTable()
         placeBall()
         phase = "playing"
-        showMessage("BALL 1")
+        hud.clear()
+        panelMessage("BALL 1", "#80DEEA", 1200)
     }
 
     function loseBall() {
@@ -153,7 +159,8 @@ Rectangle {
             placeBall()
             GameHaptics.ballLost()
             GameSound.ballLost()
-            showMessage("BALL " + ballNumber)
+            hud.show("qrc:/dmd/ball_lost.dmd", { priority: 2 })
+            panelMessage("BALL " + ballNumber, "#80DEEA", 1200)
             return
         }
         phase = "over"
@@ -165,6 +172,13 @@ Rectangle {
         }
         GameHaptics.gameOver(newRecord)
         GameSound.gameOver(newRecord)
+        hud.show("qrc:/dmd/ball_lost.dmd", { priority: 2 })
+        hud.showText("GAME OVER", { font: "8x8", color: "#FF5252", x: "center", y: "center",
+                                    duration: 2000, priority: 2 })
+        if (newRecord) {
+            hud.showText("NEW RECORD", { font: "8x8", color: "#FFD740", x: "center", y: "center",
+                                         blink: 300, duration: 2500, priority: 2 })
+        }
         placeBall()
     }
 
@@ -175,9 +189,12 @@ Rectangle {
             multiplier++
             GameHaptics.multiplierRaised()
             GameSound.multiplierRaised()
-            showMessage("MULTIPLIER x" + multiplier)
+            if (multiplier === maxMultiplier)
+                hud.show("qrc:/dmd/jackpot.dmd", { priority: 2 })
+            else
+                panelMessage("x" + multiplier + " MULTIPLIER", "#FF7043", 1500, "5x7")
         } else {
-            showMessage("MAX MULTIPLIER")
+            panelMessage("MAX MULTIPLIER", "#FFD740", 1200, "5x7")
         }
     }
 
@@ -206,56 +223,23 @@ Rectangle {
             plunger.release()
     }
 
-    // ---- HUD ----
-    Item {
+    DotMatrixDisplay {
         id: hud
-        width: parent.width
+        z: 1
         height: root.hudHeight
-
-        Column {
-            anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-            Text { text: "BALL"; color: "#8888AA"; font.pixelSize: 11; font.bold: true }
-            Text {
-                text: root.ballNumber + "/" + root.ballsPerGame
-                color: "#FFFFFF"; font.pixelSize: 20; font.bold: true
-            }
-        }
-
-        Column {
-            anchors.centerIn: parent
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: root.score.toLocaleString(Qt.locale("en_US"), "f", 0)
-                color: "#FFE082"; font.pixelSize: 30; font.bold: true
-            }
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 10
-                Text {
-                    text: "LEVEL " + (root.viewSection + 1) + "/" + root.sectionCount
-                    color: "#80DEEA"
-                    font.pixelSize: 13; font.bold: true
-                }
-                Text {
-                    text: "x" + root.multiplier
-                    color: root.multiplier > 1 ? "#FF7043" : "#666688"
-                    font.pixelSize: 13; font.bold: true
-                }
-            }
-        }
-
-        Column {
-            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-            Text {
-                anchors.right: parent.right
-                text: "HIGH"; color: "#8888AA"; font.pixelSize: 11; font.bold: true
-            }
-            Text {
-                anchors.right: parent.right
-                text: GameSettings.highScore.toLocaleString(Qt.locale("en_US"), "f", 0)
-                color: "#FFFFFF"; font.pixelSize: 20; font.bold: true
-            }
-        }
+        width: Math.min(root.width, height * 6)
+        anchors.horizontalCenter: parent.horizontalCenter
+        columns: 96
+        rows: 16
+        background: root.phase === "playing" ? "qrc:/dmd/score.dmd" : "qrc:/dmd/logo.dmd"
+        variables: ({
+            ball: root.ballNumber,
+            balls: root.ballsPerGame,
+            level: root.viewSection + 1,
+            mult: root.multiplier,
+            score: root.formatNumber(root.score),
+            high: root.formatNumber(GameSettings.highScore)
+        })
     }
 
     // ---- Table, scaled to fit below the HUD ----
@@ -288,7 +272,7 @@ Rectangle {
                 leftActive: root.leftActive
                 rightActive: root.rightActive
                 onPoints: (s, pos) => root.sectionScored(s, pos)
-                onMessage: (text) => root.showMessage(text)
+                onMessage: (text) => root.panelMessage(text, "#FFD740", 1500)
                 onRolloversLit: root.raiseMultiplier()
             }
             SectionIce {
@@ -297,7 +281,7 @@ Rectangle {
                 leftActive: root.leftActive
                 rightActive: root.rightActive
                 onPoints: (s, pos) => root.sectionScored(s, pos)
-                onMessage: (text) => root.showMessage(text)
+                onMessage: (text) => root.panelMessage(text, "#80DEEA", 1500)
             }
             SectionFire {
                 id: topSection
@@ -305,7 +289,7 @@ Rectangle {
                 leftActive: root.leftActive
                 rightActive: root.rightActive
                 onPoints: (s, pos) => root.sectionScored(s, pos)
-                onMessage: (text) => root.showMessage(text)
+                onMessage: (text) => root.panelMessage(text, "#FF7043", 1500)
             }
 
             Ball {
@@ -318,25 +302,6 @@ Rectangle {
         Item {
             id: popupLayer
             anchors.fill: parent
-        }
-
-        Text {
-            id: message
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: -60
-            color: "#FFFFFF"
-            font.pixelSize: 34
-            font.bold: true
-            style: Text.Outline
-            styleColor: "#E64A19"
-            opacity: 0
-
-            SequentialAnimation {
-                id: messageAnim
-                NumberAnimation { target: message; property: "opacity"; to: 1; duration: 120 }
-                PauseAnimation { duration: 1100 }
-                NumberAnimation { target: message; property: "opacity"; to: 0; duration: 400 }
-            }
         }
 
         Text {

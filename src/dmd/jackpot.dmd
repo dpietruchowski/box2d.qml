@@ -1,0 +1,5 @@
+dmd 1
+name jackpot
+duration 2200
+text "JACKPOT" font=8x8 color=#ffd740 x=center y=1 blink=200
+text "MAX MULTIPLIER" font=3x5 color=#ffffff x=center y=10

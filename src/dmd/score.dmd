@@ -1,0 +1,6 @@
+dmd 1
+name score
+text "BALL {ball}/{balls}" font=3x5 color=#8888aa x=1 y=1
+text "HI {high}" font=3x5 color=#8888aa x=right y=1
+text "LV {level} x{mult}" font=3x5 color=#80deea x=1 y=9
+text "{score}" font=8x8 color=#ffe082 x=right y=7

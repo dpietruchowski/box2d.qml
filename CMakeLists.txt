@@ -11,6 +11,7 @@ if(ANDROID)
 endif()
 if(NOT ANDROID)
     find_package(Qt6 QUIET COMPONENTS Multimedia)
+    find_package(Qt6 QUIET COMPONENTS Test)
 endif()
 
 qt_standard_project_setup()
@@ -22,10 +23,13 @@ if(ANDROID AND NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
+enable_testing()
+
 add_subdirectory(third_party/box2d)
 
 add_subdirectory(libs/cpp/platform)
 add_subdirectory(lib)
+add_subdirectory(dmd)
 add_subdirectory(src)
 
 if(ANDROID)

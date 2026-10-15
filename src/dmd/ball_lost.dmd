@@ -1,0 +1,4 @@
+dmd 1
+name ball_lost
+duration 1800
+text "BALL LOST" font=8x8 color=#ff5252 x=center y=center blink=250

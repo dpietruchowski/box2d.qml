@@ -24,6 +24,16 @@ qt_add_resources(box2d_app sounds
         sounds/new_record.wav
 )
 
+qt_add_resources(box2d_app dmd_scenes
+    PREFIX /dmd
+    BASE dmd
+    FILES
+        dmd/logo.dmd
+        dmd/score.dmd
+        dmd/ball_lost.dmd
+        dmd/jackpot.dmd
+)
+
 qt_add_qml_module(box2d_app
     URI App
     VERSION 1.0
@@ -57,6 +67,7 @@ target_link_libraries(box2d_app PRIVATE
     Qt6::Core
     Qt6::Quick
     box2d_qml_lib
+    dmd_lib
     app_platform
 )
 

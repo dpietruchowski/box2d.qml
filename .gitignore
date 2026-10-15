@@ -68,5 +68,6 @@ Thumbs.db
 
 # Android signing and scratch
 android/*.keystore
+.android-debug/
 dist/
 tmp/
