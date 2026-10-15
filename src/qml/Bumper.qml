@@ -1,18 +1,48 @@
 import QtQuick
 import Box2D 1.0
+import Pinball 1.0
+import "game"
+import "kit"
+import "kit/kit.js" as Kit
 
 Body {
     id: bumper
 
     property real radius: 24
-    property real kick: 1.3
+    property bool soft: false
+    property real kick: soft ? 0.8 : 1.3
     property int score: 100
-    property color color: "#E64A19"
+    property color color: Theme.brass
     property int cooldownMs: 150
+    property string soundName: "bump"
+    property string questId
+    property string symbol
+    property string insertState: "off"
+    property real insertSize: radius * 1.3
+    property var floor: null
 
     signal hit(int score)
 
+    function strike() {
+        pulse.restart()
+        cooldown.restart()
+        GameSound.play(soundName)
+        GameHaptics.play("hit")
+        const f = Kit.floorOf(bumper)
+        if (f)
+            f.points(score, position)
+        Kit.report(bumper)
+        hit(score)
+    }
+
+    function simulateHit() {
+        cooldown.stop()
+        strike()
+    }
+
     type: Body.Static
+
+    Component.onCompleted: Kit.enroll(bumper)
 
     fixtures: [
         Fixture {
@@ -21,18 +51,25 @@ Body {
             shape: CircleShape {
                 radius: bumper.radius
                 fillColor: bumper.color
-                strokeColor: "#FFFFFF"
+                strokeColor: Theme.paint
                 strokeWidth: 3
             }
         }
     ]
 
-    onBeginContact: {
-        if (cooldown.running)
+    Insert {
+        visible: bumper.symbol !== ""
+        symbol: bumper.symbol
+        size: bumper.insertSize
+        cx: 0
+        cy: 0
+        insertState: bumper.insertState
+    }
+
+    onBeginContact: (own, other) => {
+        if (cooldown.running || !Kit.isBall(other.body))
             return
-        bumper.hit(bumper.score)
-        pulse.restart()
-        cooldown.restart()
+        bumper.strike()
     }
 
     Timer { id: cooldown; interval: bumper.cooldownMs }

@@ -1,5 +1,8 @@
 import QtQuick
 import Box2D 1.0
+import Pinball 1.0
+import "game"
+import "kit/kit.js" as Kit
 
 Body {
     id: rollover
@@ -9,20 +12,41 @@ Body {
     property int litMs: 700
     property int score: 25
     property bool lit: false
+    property string soundName: "tick"
+    property string questId
+    property var floor: null
 
     signal rolled(int score)
 
     function reset() { lit = false }
 
+    function roll() {
+        lit = true
+        GameSound.play(soundName)
+        const f = Kit.floorOf(rollover)
+        if (f)
+            f.points(score, position)
+        Kit.report(rollover)
+        rolled(score)
+        if (!latch)
+            unlitTimer.restart()
+    }
+
+    function simulateHit() {
+        roll()
+    }
+
     type: Body.Static
+
+    Component.onCompleted: Kit.enroll(rollover)
 
     fixtures: [
         Fixture {
             sensor: true
             shape: CircleShape {
                 radius: rollover.radius
-                fillColor: "transparent"
-                strokeColor: "#FFD54F"
+                fillColor: Theme.clear
+                strokeColor: Theme.amber
                 strokeWidth: 2
             }
         }
@@ -33,14 +57,12 @@ Body {
         width: rollover.radius * 1.2
         height: width
         radius: width / 2
-        color: rollover.lit ? "#FFD54F" : "#3A3A2A"
+        color: rollover.lit ? Theme.amber : Theme.iron
     }
 
-    onBeginContact: {
-        rollover.lit = true
-        rollover.rolled(rollover.score)
-        if (!rollover.latch)
-            unlitTimer.restart()
+    onBeginContact: (own, other) => {
+        if (Kit.isBall(other.body))
+            rollover.roll()
     }
 
     Timer {

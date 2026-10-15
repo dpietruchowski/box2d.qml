@@ -1,5 +1,8 @@
 import QtQuick
 import Box2D 1.0
+import Pinball 1.0
+import "game"
+import "kit/kit.js" as Kit
 
 Body {
     id: plate
@@ -8,15 +11,35 @@ Body {
     property real length: 44
     property real thickness: 5
     property int rotations: 0
+    property int score: 50
+    property string soundName: "tick"
+    property string questId
+    property var floor: null
 
     signal spun()
 
     property real _lastAngle: 0
     property real _accum: 0
 
+    function turn() {
+        rotations++
+        GameSound.play(soundName)
+        const f = Kit.floorOf(plate)
+        if (f)
+            f.points(score, position)
+        Kit.report(plate)
+        spun()
+    }
+
+    function simulateHit() {
+        turn()
+    }
+
     type: Body.Dynamic
     angularDamping: 1.2
     position: pivotPosition
+
+    Component.onCompleted: Kit.enroll(plate)
 
     fixtures: [
         Fixture {
@@ -26,8 +49,8 @@ Body {
             shape: BoxShape {
                 width: plate.length
                 height: plate.thickness
-                fillColor: "#00ACC1"
-                strokeColor: "#B2EBF2"
+                fillColor: Theme.sea
+                strokeColor: Theme.spark
                 strokeWidth: 1
             }
         }
@@ -55,8 +78,7 @@ Body {
         _lastAngle = angle
         if (Math.abs(_accum) >= 2 * Math.PI) {
             _accum -= Math.sign(_accum) * 2 * Math.PI
-            rotations++
-            spun()
+            turn()
         }
     }
 }
