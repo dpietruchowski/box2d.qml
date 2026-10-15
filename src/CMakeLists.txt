@@ -121,6 +121,8 @@ qt_add_qml_module(box2d_app
         qml/kit/Decal.qml
         qml/kit/Insert.qml
         qml/kit/LightPool.qml
+        qml/kit/CaptiveBall.qml
+        qml/kit/Kickback.qml
         qml/main.qml
         qml/PinballDemo.qml
         qml/PinballGame.qml

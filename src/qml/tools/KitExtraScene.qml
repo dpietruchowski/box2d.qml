@@ -1,0 +1,45 @@
+import QtQuick
+import QtQuick.Window
+import Box2D 1.0
+import ".."
+import "../kit"
+import "../game"
+
+Window {
+    width: 420
+    height: 840
+    visible: true
+    color: Theme.night
+    title: "Kit extra"
+
+    World {
+        x: 210
+        y: 700
+        pixelsPerMeter: 100
+        stepsPerTick: 4
+        gravity: Qt.vector2d(0, -12)
+        running: true
+        transform: Scale { yScale: -1 }
+
+        Wall { positionA: Qt.vector2d(-200, 0); positionB: Qt.vector2d(200, 0) }
+        Wall { positionA: Qt.vector2d(-200, 0); positionB: Qt.vector2d(-200, 600) }
+        Wall { positionA: Qt.vector2d(200, 0); positionB: Qt.vector2d(200, 600) }
+
+        CaptiveBall {
+            position: Qt.vector2d(-160, 300)
+            angle: -0.25
+            channelLength: 170
+            symbol: "bell"
+            insertState: "ready"
+        }
+
+        Kickback {
+            position: Qt.vector2d(60, 40)
+            symbol: "spark_cable"
+        }
+
+        Ball {
+            position: Qt.vector2d(60, 200)
+        }
+    }
+}
