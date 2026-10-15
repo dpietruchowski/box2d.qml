@@ -6,7 +6,7 @@ Window {
     height: 840
     visible: true
     color: "#07070F"
-    title: qsTr("Box2D QML - Pinball")
+    title: qsTr("Latarnik")
 
     Component.onCompleted: {
         if (Qt.platform.os === "android")

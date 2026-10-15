@@ -1,5 +1,7 @@
 # Game Design: Climbing Pinball with a Story
 
+This document is outdated and is replaced by `doc/latarnik/gra.md`.
+
 Status: idea, not implemented. This file records the direction so it is not lost.
 
 ## Core idea
