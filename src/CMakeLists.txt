@@ -8,6 +8,8 @@ qt_add_executable(box2d_app
     src/gamesound.cpp
     src/glowimageprovider.h
     src/glowimageprovider.cpp
+    src/queststate.h
+    src/queststate.cpp
     ${CMAKE_SOURCE_DIR}/libs/cpp/qmlutils/coloredsvgprovider.h
     ${CMAKE_SOURCE_DIR}/libs/cpp/qmlutils/coloredsvgprovider.cpp
 )
@@ -167,6 +169,29 @@ if(NOT ANDROID AND TARGET Qt6::Test)
     target_compile_definitions(tst_symbols PRIVATE SYMBOLS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/symbols")
     add_test(NAME tst_symbols COMMAND tst_symbols)
     set_tests_properties(tst_symbols PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    qt_add_executable(tst_queststate
+        tests/tst_queststate.cpp
+        src/queststate.h
+        src/queststate.cpp
+    )
+    target_include_directories(tst_queststate PRIVATE src)
+    target_link_libraries(tst_queststate PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    target_compile_definitions(tst_queststate PRIVATE STORY_DIR="${CMAKE_CURRENT_SOURCE_DIR}/story")
+    add_test(NAME tst_queststate COMMAND tst_queststate)
+
+    qt_add_executable(tst_storydata
+        tests/tst_storydata.cpp
+        src/queststate.h
+        src/queststate.cpp
+    )
+    target_include_directories(tst_storydata PRIVATE src)
+    target_link_libraries(tst_storydata PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    target_compile_definitions(tst_storydata PRIVATE
+        STORY_DIR="${CMAKE_CURRENT_SOURCE_DIR}/story"
+        SYMBOLS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/symbols"
+    )
+    add_test(NAME tst_storydata COMMAND tst_storydata)
 endif()
 
 install(TARGETS box2d_app

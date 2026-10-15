@@ -16,6 +16,7 @@
 #include "gamehaptics.h"
 #include "gamesound.h"
 #include "glowimageprovider.h"
+#include "queststate.h"
 #include "qmlutils/coloredsvgprovider.h"
 
 #ifdef QML_LIVE_ENABLED
@@ -97,6 +98,11 @@ int main(int argc, char *argv[])
 
     GameSound gameSound;
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameSound", &gameSound);
+
+    QuestState quest;
+    if (!quest.loadData(QStringLiteral(":/story/floors.json"), QStringLiteral(":/story/texts_pl.json")))
+        qCritical() << "story data failed to load";
+    qmlRegisterSingletonInstance("Pinball", 1, 0, "Quest", &quest);
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("glow"), new GlowImageProvider);
