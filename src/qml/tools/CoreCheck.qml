@@ -150,6 +150,20 @@ Window {
         { wait: 1100, run: function() {
             expect(flow.phase === "play", "tap launches the ball")
             expect(flow.mainBall.position.y > -300, "tap launch leaves the lane")
+            flow.ballSaveUntil = 0
+            const yarn = stage.balls.spawn(Qt.vector2d(0, 100), Qt.vector2d(0, 0), "yarn")
+            expect(stage.balls.count === 2 && stage.balls.regular.length === 1, "yarn ball is not a regular ball")
+            expect(flow.mainBall.kind === "main", "main ball is not the yarn")
+            flow.drain(yarn)
+            expect(stage.balls.count === 1 && flow.phase === "play", "yarn drain only removes the yarn")
+            flow.phase = "finale"
+            flow.drain(flow.mainBall)
+            expect(stage.balls.count === 1 && flow.mainBall.position.y < -400, "finale drain returns the ball")
+            flow.phase = "play"
+            stage.balls.place(flow.mainBall, Qt.vector2d(300, 0), Qt.vector2d(0, 0))
+        } },
+        { wait: 400, run: function() {
+            expect(flow.ballsLeft === 2 && flow.phase === "launch", "escape guard drained the stray ball")
         } }
     ]
 

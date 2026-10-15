@@ -23,7 +23,13 @@ Item {
     signal plungerPull()
     signal plungerRelease(real power)
 
+    function skipBeat() {
+        if (Narrator.blocking)
+            Narrator.skip()
+    }
+
     function tap(side) {
+        skipBeat()
         if (!playing)
             return
         if (ballInLane) {
@@ -43,8 +49,7 @@ Item {
     }
 
     function press() {
-        if (Narrator.blocking)
-            Narrator.skip()
+        skipBeat()
         pressed()
         if (playing && ballInLane)
             plungerPull()
@@ -79,14 +84,18 @@ Item {
     }
 
     Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_A || event.key === Qt.Key_Left)
+        const left = event.key === Qt.Key_A || event.key === Qt.Key_Left
+        const right = event.key === Qt.Key_D || event.key === Qt.Key_Right
+        if (left)
             keyLeft = true
-        if (event.key === Qt.Key_D || event.key === Qt.Key_Right)
+        if (right)
             keyRight = true
         if (event.isAutoRepeat)
             return
         if (event.key === Qt.Key_Space)
             press()
+        else if (left || right)
+            skipBeat()
     }
 
     Keys.onReleased: function(event) {

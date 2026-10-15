@@ -10,15 +10,18 @@ Item {
     property var plunger: null
     property var balls: []
     readonly property int count: balls.length
+    readonly property var regular: balls.filter(ball => ball.kind !== "yarn")
+    readonly property int yarnCount: balls.length - regular.length
     readonly property real stillSpeedSquared: 25
     readonly property int stillLimitMs: 2500
 
     signal escaped(var ball)
 
-    function spawn(pos, vel) {
+    function spawn(pos, vel, kind) {
         const ball = ballComponent.createObject(root, {
             "position": pos,
-            "velocity": vel === undefined ? Qt.vector2d(0, 0) : vel
+            "velocity": vel === undefined ? Qt.vector2d(0, 0) : vel,
+            "kind": kind === undefined ? "main" : kind
         })
         balls = balls.concat([ball])
         return ball

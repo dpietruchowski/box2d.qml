@@ -122,6 +122,7 @@ Item {
         BallManager {
             id: ballManager
             dark: !stage.lit
+            watching: physics.running
             plunger: stage.plunger
         }
     }

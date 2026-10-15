@@ -26,10 +26,10 @@ Item {
     readonly property int startGuardMs: 800
     readonly property int shiftEndTextMs: 3000
     readonly property var balls: stage ? stage.balls : null
-    readonly property var mainBall: balls && balls.count > 0 ? balls.balls[0] : null
+    readonly property var mainBall: balls && balls.regular.length > 0 ? balls.regular[0] : null
     readonly property bool ballInLane: floor === 1 && mainBall !== null
                                        && (phase === "play" || phase === "launch")
-                                       && mainBall.position.x > 182 && mainBall.position.y < 280
+                                       && balls.inLane(mainBall)
     readonly property bool flippersEnabled: phase === "play" || phase === "launch"
     readonly property bool startLocked: startGuard.running
     readonly property var epilogIds: ["epilog.1", "epilog.2", "epilog.telegraph", "epilog.photos", "epilog.credits"]
@@ -118,18 +118,38 @@ Item {
     }
 
     function saveBall(ball) {
-        balls.place(ball, Qt.vector2d((Math.random() - 0.5) * 40, -420),
-                    Qt.vector2d((Math.random() - 0.5) * 120, 1100))
+        returnBall(ball)
         Narrator.say("ball.save")
         GameSound.play("ball_save")
         GameHaptics.play("hit")
     }
 
+    function returnBall(ball) {
+        balls.place(ball, Qt.vector2d((Math.random() - 0.5) * 40, -420),
+                    Qt.vector2d((Math.random() - 0.5) * 120, 1100))
+    }
+
+    function dropYarn() {
+        Narrator.say("reward.yarn.gone")
+    }
+
     function drain(ball) {
         if (balls.balls.indexOf(ball) < 0)
             return
+        if (ball.kind === "yarn") {
+            balls.remove(ball)
+            dropYarn()
+            return
+        }
         if (phase === "launch") {
             balls.place(ball, stage.frame.launchPoint)
+            return
+        }
+        if (phase === "finale" || phase === "epilog") {
+            if (balls.regular.length > 1)
+                balls.remove(ball)
+            else
+                returnBall(ball)
             return
         }
         if (phase !== "play")
@@ -138,7 +158,7 @@ Item {
             saveBall(ball)
             return
         }
-        if (balls.count > 1) {
+        if (balls.regular.length > 1) {
             balls.remove(ball)
             return
         }
@@ -149,7 +169,7 @@ Item {
     }
 
     function climb(ball) {
-        if (phase !== "play" || balls.balls.indexOf(ball) < 0)
+        if (phase !== "play" || balls.balls.indexOf(ball) < 0 || ball.kind === "yarn")
             return
         const target = Quest.nextStopUp(floor)
         if (target <= floor)
@@ -166,6 +186,8 @@ Item {
     }
 
     function travel(target, direction, ball) {
+        if (balls.yarnCount > 0)
+            dropYarn()
         balls.removeAllExcept(ball)
         const stops = []
         for (let f = floor + direction; ; f += direction) {

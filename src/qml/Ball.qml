@@ -6,6 +6,7 @@ Body {
     id: ball
 
     property real radius: 12
+    property string kind: "main"
     readonly property bool isBall: true
 
     type: Body.Dynamic
