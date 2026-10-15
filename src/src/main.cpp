@@ -5,6 +5,9 @@
 #include <QTextStream>
 #include <QDateTime>
 #include <QMutex>
+#include <QQmlContext>
+#include <QQuickWindow>
+#include <QTimer>
 #include <qb2qmlmodule.h>
 #include <QtQml/qqml.h>
 #include <dmdqmlmodule.h>
@@ -100,10 +103,21 @@ int main(int argc, char *argv[])
 
 #ifdef QML_LIVE_ENABLED
     const QString qmlDir = QStringLiteral(QML_SOURCE_DIR);
-    // An optional .qml argument replaces main.qml (e.g. a scripted test harness).
-    const QStringList args = app.arguments();
-    const QString rootQml = args.size() > 1 ? args.at(1) : qmlDir + "/main.qml";
+    const QString rootQml = qEnvironmentVariable("LIGHTHOUSE_ROOT", qmlDir + "/main.qml");
+    engine.rootContext()->setContextProperty(QStringLiteral("harnessArgs"), qEnvironmentVariable("LIGHTHOUSE_ARGS"));
     engine.load(QUrl::fromLocalFile(QFileInfo(rootQml).absoluteFilePath()));
+
+    const QString grabPath = qEnvironmentVariable("LIGHTHOUSE_GRAB");
+    if (!grabPath.isEmpty()) {
+        bool hasDelay = false;
+        const qint64 parsedDelay = qEnvironmentVariableIntValue("LIGHTHOUSE_GRAB_MS", &hasDelay);
+        const int delayMs = hasDelay ? int(parsedDelay) : 1500;
+        QTimer::singleShot(delayMs, &app, [&engine, &app, grabPath]() {
+            auto *window = engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+            const bool saved = window && window->grabWindow().save(grabPath);
+            app.exit(saved ? 0 : 1);
+        });
+    }
 
     auto *watcher = new FileWatcher([&engine]()
     {
