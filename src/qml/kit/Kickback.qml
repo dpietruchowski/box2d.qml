@@ -10,7 +10,7 @@ Item {
     property real angle: 0
     property real power: 900
     property bool charged: true
-    property int rechargeMs: 4000
+    property int rechargeMs: 0
     property real sensorWidth: 26
     property real sensorHeight: 10
     property string questId
@@ -31,7 +31,8 @@ Item {
         if (!root.charged)
             return
         root.charged = false
-        rechargeTimer.restart()
+        if (root.rechargeMs > 0)
+            rechargeTimer.restart()
         if (ball)
             ball.velocity = Kit.rotate(0, root.power, root.angle)
         piston.restart()

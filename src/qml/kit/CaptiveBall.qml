@@ -40,9 +40,9 @@ Item {
         if (root._done)
             return
         root._done = true
-        GameSound.play("bong")
         Kit.report(root)
         root.rang()
+        GameSound.play("bong")
     }
 
     function simulateHit() {

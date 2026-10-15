@@ -26,16 +26,25 @@ Window {
         Wall { positionA: Qt.vector2d(200, 0); positionB: Qt.vector2d(200, 600) }
 
         CaptiveBall {
+            id: captive
             position: Qt.vector2d(-160, 300)
             angle: -0.25
             channelLength: 170
             symbol: "bell"
             insertState: "ready"
+            onRang: console.log("CaptiveBall rang")
+        }
+
+        Timer {
+            interval: 600
+            running: true
+            onTriggered: captive.release()
         }
 
         Kickback {
             position: Qt.vector2d(60, 40)
             symbol: "spark_cable"
+            rechargeMs: 4000
         }
 
         Ball {
