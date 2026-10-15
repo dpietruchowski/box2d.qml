@@ -6,10 +6,13 @@ import "../game"
 Window {
     id: root
 
-    readonly property int columns: 3
+    readonly property var options: String(harnessArgs).split(",")
+    readonly property int columns: parseInt(options[0]) || 3
+    readonly property int offset: parseInt(options[1]) || 0
+    readonly property int count: parseInt(options[2]) || symbolNames.length
     readonly property int cellWidth: 280
     readonly property int cellHeight: 100
-    readonly property var names: symbolNames
+    readonly property var names: symbolNames.slice(offset, offset + count)
 
     width: columns * cellWidth + 24
     height: Math.ceil(names.length / columns) * cellHeight + 24
