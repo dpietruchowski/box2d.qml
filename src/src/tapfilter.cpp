@@ -43,18 +43,34 @@ TapFilter::Event TapFilter::feed(std::int64_t timestampNs, double ax, double ay,
     const double strength = std::abs(lateral);
     const double otherStrength = std::max(std::abs(m_filtered[1]), std::abs(m_filtered[2]));
     const std::int64_t windowNs = std::int64_t(m_config.windowMs) * NsPerMs;
+    const std::int64_t holdOffNs = std::int64_t(m_config.holdOffMs) * NsPerMs;
+    const double release = m_config.threshold * m_config.releaseRatio;
 
     if (m_inStroke) {
-        const bool expired = timestampNs - m_strokeStartNs > windowNs;
-        if (expired || strength < m_config.threshold)
+        if (timestampNs - m_strokeStartNs > windowNs) {
+            m_inStroke = false;
+            m_armed = false;
+            m_holdOffUntilNs = timestampNs + holdOffNs;
+            return Event::None;
+        }
+        if (strength < release) {
+            m_inStroke = false;
+            m_holdOffUntilNs = timestampNs + holdOffNs;
             return classify();
+        }
         if (strength > std::abs(m_lateralPeak))
             m_lateralPeak = lateral;
         m_otherPeak = std::max(m_otherPeak, otherStrength);
         return Event::None;
     }
 
-    if (strength > m_config.threshold) {
+    if (!m_armed) {
+        if (strength < release)
+            m_armed = true;
+        return Event::None;
+    }
+
+    if (strength > m_config.threshold && timestampNs >= m_holdOffUntilNs) {
         m_inStroke = true;
         m_strokeStartNs = timestampNs;
         m_lateralPeak = lateral;
@@ -71,8 +87,6 @@ void TapFilter::suppress(std::int64_t untilNs)
 
 TapFilter::Event TapFilter::classify()
 {
-    m_inStroke = false;
-
     if (std::abs(m_lateralPeak) < m_config.dominance * m_otherPeak)
         return Event::None;
     if (m_strokeStartNs < m_refractoryUntilNs || m_strokeStartNs < m_suppressedUntilNs)
