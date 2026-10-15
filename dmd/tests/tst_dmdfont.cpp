@@ -37,6 +37,8 @@ private slots:
     void fontErrors();
     void textUsesFontValidation();
     void polishLetters();
+    void lowercaseNarratorFont();
+    void wrapAndPaginate();
 };
 
 void TstDmdFont::builtInFonts_data()
@@ -71,6 +73,8 @@ void TstDmdFont::builtInFonts()
             QVERIFY2(b.bits.contains('\1'), qPrintable(QStringLiteral("glyph %1 is blank").arg(code)));
         }
     }
+    if (name == QLatin1String("5x7"))
+        return;
     for (char c = 'a'; c <= 'z'; ++c) {
         const QString lower = QString(1, QLatin1Char(c));
         QCOMPARE(rowsOf(font->render(lower)), rowsOf(font->render(lower.toUpper())));
@@ -201,11 +205,62 @@ void TstDmdFont::polishLetters()
         for (const QChar c : sample) {
             if (c.isSpace())
                 continue;
-            QCOMPARE(rowsOf(font->render(QString(c.toLower()))), rowsOf(font->render(QString(c.toUpper()))));
+            if (name != QLatin1String("5x7"))
+                QCOMPARE(rowsOf(font->render(QString(c.toLower()))), rowsOf(font->render(QString(c.toUpper()))));
             QVERIFY2(rowsOf(font->render(QString(c))) != unknown,
                      qPrintable(QStringLiteral("%1: '%2' is drawn as '?'").arg(name, QString(c))));
         }
     }
+}
+
+void TstDmdFont::lowercaseNarratorFont()
+{
+    const auto font = DmdFont::load(QStringLiteral("5x7"), QString(), nullptr);
+    QVERIFY(font);
+    QHash<QString, QChar> seen;
+    const QString letters = QStringLiteral("abcdefghijklmnopqrstuvwxyząćęłńóśźż");
+    for (const QChar c : letters) {
+        QVERIFY2(font->hasGlyph(c.unicode()), qPrintable(QString(c)));
+        const QStringList rows = rowsOf(font->render(QString(c)));
+        QCOMPARE(rows.size(), 7);
+        QVERIFY2(rows.join(QString()).contains('#'), qPrintable(QString(c)));
+        QVERIFY2(rows != rowsOf(font->render(QString(c.toUpper()))), qPrintable(QStringLiteral("'%1' looks like its capital").arg(c)));
+        const QString key = rows.join('/');
+        QVERIFY2(!seen.contains(key), qPrintable(QStringLiteral("'%1' and '%2' look the same").arg(c, seen.value(key))));
+        seen.insert(key, c);
+    }
+}
+
+void TstDmdFont::wrapAndPaginate()
+{
+    const auto font = DmdFont::load(QStringLiteral("5x7"), QString(), nullptr);
+    QVERIFY(font);
+
+    QCOMPARE(font->wrap(QString(), 64), QStringList{ QString() });
+    QCOMPARE(font->wrap(QStringLiteral("Hej"), 64), QStringList{ QStringLiteral("Hej") });
+    QCOMPARE(font->wrap(QStringLiteral("a\nb"), 64), (QStringList{ QStringLiteral("a"), QStringLiteral("b") }));
+
+    const QString sentence = QStringLiteral("Sztormowa noc. Drzwi latarni ustępują z jękiem. W środku ciemno i zimno.");
+    const QStringList lines = font->wrap(sentence, 96);
+    QVERIFY(lines.size() >= 3);
+    for (const QString &line : lines) {
+        QVERIFY2(font->textWidth(line) <= 96, qPrintable(line));
+        QVERIFY2(!line.startsWith(QLatin1Char(' ')) && !line.endsWith(QLatin1Char(' ')), qPrintable(line));
+    }
+    QCOMPARE(lines.join(QLatin1Char(' ')), sentence);
+
+    const QStringList pages = font->paginate(sentence, 96, 2);
+    QCOMPARE(pages.size(), (lines.size() + 1) / 2);
+    QCOMPARE(pages.first(), lines.mid(0, 2).join(QLatin1Char('\n')));
+    QCOMPARE(font->paginate(QString(), 96, 2), QStringList{ QString() });
+
+    const QStringList longWord = font->wrap(QStringLiteral("abcdefghijklmnopqrstuvwxyz"), 40);
+    QVERIFY(longWord.size() > 1);
+    for (const QString &line : longWord)
+        QVERIFY2(font->textWidth(line) <= 40, qPrintable(line));
+    QCOMPARE(longWord.join(QString()), QStringLiteral("abcdefghijklmnopqrstuvwxyz"));
+
+    QCOMPARE(font->paginate(QStringLiteral("one two three four five six"), 40, 0).size(), font->wrap(QStringLiteral("one two three four five six"), 40).size());
 }
 
 QTEST_APPLESS_MAIN(TstDmdFont)

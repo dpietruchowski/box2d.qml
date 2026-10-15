@@ -84,6 +84,7 @@ public:
     Q_INVOKABLE void enqueue(const QString &source, const QVariantMap &options = QVariantMap());
     Q_INVOKABLE void clear();
     Q_INVOKABLE void advance(int ms);
+    Q_INVOKABLE QStringList paginate(const QString &text, const QString &font, int widthDots, int lines) const;
 
 signals:
     void dotDensityChanged();

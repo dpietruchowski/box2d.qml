@@ -146,6 +146,52 @@ int DmdFont::textWidth(const QString &text) const
     return width - trailing;
 }
 
+QStringList DmdFont::wrap(const QString &text, int widthDots) const
+{
+    QStringList lines;
+    const QStringList paragraphs = text.split(QLatin1Char('\n'));
+    for (const QString &paragraph : paragraphs) {
+        QString line;
+        const QStringList words = paragraph.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        for (QString word : words) {
+            while (textWidth(word) > widthDots && word.size() > 1) {
+                int fit = 1;
+                while (fit < word.size() - 1 && textWidth(word.left(fit + 1)) <= widthDots)
+                    ++fit;
+                if (!line.isEmpty()) {
+                    lines.append(line);
+                    line.clear();
+                }
+                lines.append(word.left(fit));
+                word = word.mid(fit);
+            }
+            const QString candidate = line.isEmpty() ? word : line + QLatin1Char(' ') + word;
+            if (line.isEmpty() || textWidth(candidate) <= widthDots) {
+                line = candidate;
+            } else {
+                lines.append(line);
+                line = word;
+            }
+        }
+        lines.append(line);
+    }
+    while (lines.size() > 1 && lines.last().isEmpty())
+        lines.removeLast();
+    return lines;
+}
+
+QStringList DmdFont::paginate(const QString &text, int widthDots, int lines) const
+{
+    const QStringList wrapped = wrap(text, widthDots);
+    const int perPage = std::max(1, lines);
+    QStringList pages;
+    for (int i = 0; i < wrapped.size(); i += perPage)
+        pages.append(wrapped.mid(i, perPage).join(QLatin1Char('\n')));
+    if (pages.isEmpty())
+        pages.append(QString());
+    return pages;
+}
+
 DmdBitmap DmdFont::render(const QString &text) const
 {
     DmdBitmap bmp;

@@ -1,0 +1,9 @@
+dmd 1
+name status
+size 128x32
+
+text "{floorName}" font=5x7 color=# x=center y=5
+frame x=12 y=16
+----------------------------------------------------------------------------------------------------
+end
+text "{score}" font=3x5 color=+ x=center y=22

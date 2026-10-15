@@ -82,6 +82,17 @@ qt_add_resources(box2d_app dmd_scenes
         dmd/chase.dmd
 )
 
+file(GLOB story_icon_files CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/dmd/story/icons/*.dmd)
+qt_add_resources(box2d_app dmd_story
+    PREFIX /dmd/story
+    BASE dmd/story
+    FILES
+        dmd/story/status.dmd
+        dmd/story/intro.dmd
+        dmd/story/light_on.dmd
+        ${story_icon_files}
+)
+
 qt_add_resources(box2d_app story
     PREFIX /story
     BASE story
@@ -90,7 +101,7 @@ qt_add_resources(box2d_app story
         story/texts_pl.json
 )
 
-set_source_files_properties(qml/game/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/game/Theme.qml qml/game/Narrator.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(box2d_app
     URI App
@@ -100,6 +111,7 @@ qt_add_qml_module(box2d_app
         qml/game/qmldir
     QML_FILES
         qml/game/Theme.qml
+        qml/game/Narrator.qml
         qml/kit/Decal.qml
         qml/kit/Insert.qml
         qml/kit/LightPool.qml
@@ -186,9 +198,10 @@ if(NOT ANDROID AND TARGET Qt6::Test)
         src/queststate.cpp
     )
     target_include_directories(tst_storydata PRIVATE src)
-    target_link_libraries(tst_storydata PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    target_link_libraries(tst_storydata PRIVATE Qt6::Core Qt6::Gui Qt6::Test dmd_lib)
     target_compile_definitions(tst_storydata PRIVATE
         STORY_DIR="${CMAKE_CURRENT_SOURCE_DIR}/story"
+        DMD_STORY_DIR="${CMAKE_CURRENT_SOURCE_DIR}/dmd/story"
         SYMBOLS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/symbols"
     )
     add_test(NAME tst_storydata COMMAND tst_storydata)

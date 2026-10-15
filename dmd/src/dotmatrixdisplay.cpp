@@ -1,5 +1,6 @@
 #include "dotmatrixdisplay.h"
 
+#include "dmdfont.h"
 #include "dmdlook.h"
 #include "dmdrenderer.h"
 #include "dmdsource.h"
@@ -370,6 +371,17 @@ void DotMatrixDisplay::advance(int ms)
 {
     m_clock += std::max(0, ms);
     step();
+}
+
+QStringList DotMatrixDisplay::paginate(const QString &text, const QString &font, int widthDots, int lines) const
+{
+    QString error;
+    const auto loaded = DmdFont::load(font, QString(), &error);
+    if (!loaded) {
+        qWarning().noquote() << error;
+        return { text };
+    }
+    return loaded->paginate(text, widthDots, lines);
 }
 
 void DotMatrixDisplay::syncClock()

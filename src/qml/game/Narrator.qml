@@ -1,0 +1,281 @@
+pragma Singleton
+import QtQuick
+import Pinball 1.0
+
+QtObject {
+    id: root
+
+    property var panel: null
+    property bool blocking: false
+    property string currentId: ""
+
+    readonly property string font: "5x7"
+    readonly property int panelWidth: 128
+    readonly property int panelHeight: 32
+    readonly property int iconWidth: 32
+    readonly property int margin: 2
+    readonly property int linesPerPage: 2
+    readonly property int minPageMs: 1600
+    readonly property int maxPageMs: 4500
+    readonly property int flashMs: 600
+    readonly property int meterMs: 1200
+    readonly property int cutsceneGuardMs: 8000
+    readonly property int maxQueued: 4
+    readonly property string storyRoot: "qrc:/dmd/story/"
+
+    property var active: null
+    property var queue: []
+
+    signal finished(string textId)
+
+    function pageMs(page, slow) {
+        const chars = page.replace(/\n/g, "").length
+        const base = Math.min(maxPageMs, Math.max(minPageMs, 900 + 45 * chars))
+        return slow ? Math.round(base * 1.5) : base
+    }
+
+    function quote(text) {
+        return "\"" + text.replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\""
+    }
+
+    function pageScene(page, icon) {
+        const lines = page.split("\n")
+        const left = icon ? iconWidth + margin : 0
+        const x = icon ? String(left) : "center"
+        const ys = lines.length > 1 ? [6, 19] : [12]
+        let script = "dmd 1\nsize " + panelWidth + "x" + panelHeight + "\n"
+        if (icon)
+            script += "include " + storyRoot + "icons/" + icon + ".dmd\n"
+        for (let i = 0; i < lines.length; ++i)
+            script += "text " + quote(lines[i]) + " font=" + font + " color=# x=" + x + " y=" + ys[i] + "\n"
+        return script
+    }
+
+    function textWidth(icon) {
+        return panelWidth - 2 * margin - (icon ? iconWidth : 0)
+    }
+
+    function buildItem(textId, entry, blocking, useShort) {
+        const icon = entry.icon || ""
+        const source = useShort && entry.short ? entry.short : entry.text
+        const pages = panel.paginate(source, font, textWidth(icon), linesPerPage)
+        const scenes = []
+        const durations = []
+        for (let i = 0; i < pages.length; ++i) {
+            scenes.push(pageScene(pages[i], icon))
+            durations.push(pageMs(pages[i], blocking))
+        }
+        return { id: textId, scenes: scenes, durations: durations, blocking: blocking, cutscene: entry.cutscene || "", index: 0, stage: "idle" }
+    }
+
+    function lookup(textId) {
+        const entry = Quest.text(textId)
+        if (!entry || !entry.text) {
+            console.warn("narrator: unknown text " + textId)
+            return null
+        }
+        return entry
+    }
+
+    function submit(item) {
+        if (!panel)
+            return
+        if (active && active.blocking) {
+            const next = queue.slice()
+            next.push(item)
+            while (next.length > maxQueued) {
+                const drop = next.findIndex(entry => !entry.blocking)
+                if (drop < 0)
+                    break
+                next.splice(drop, 1)
+            }
+            queue = next
+            return
+        }
+        begin(item)
+    }
+
+    function begin(item) {
+        pageTimer.stop()
+        guardTimer.stop()
+        active = item
+        blocking = item.blocking
+        currentId = item.id
+        if (item.cutscene) {
+            item.stage = "cutscene"
+            panel.show(storyRoot + item.cutscene + ".dmd", { name: "cutscene_" + item.cutscene })
+            guardTimer.restart()
+        } else {
+            showPage(0)
+        }
+    }
+
+    function showPage(index) {
+        if (!active || active.scenes.length === 0) {
+            finish()
+            return
+        }
+        active.stage = "page"
+        active.index = index
+        panel.clear()
+        panel.show(active.scenes[index], { name: "page" })
+        pageTimer.interval = active.durations[index]
+        pageTimer.restart()
+    }
+
+    function nextPage() {
+        if (!active)
+            return
+        if (active.index + 1 < active.scenes.length)
+            showPage(active.index + 1)
+        else
+            finish()
+    }
+
+    function finish() {
+        pageTimer.stop()
+        guardTimer.stop()
+        const done = active
+        active = null
+        blocking = false
+        currentId = ""
+        if (panel)
+            panel.clear()
+        if (done)
+            finished(done.id)
+        if (!active && queue.length > 0) {
+            const next = queue[0]
+            queue = queue.slice(1)
+            begin(next)
+        }
+    }
+
+    function endCutscene() {
+        if (!active || active.stage !== "cutscene")
+            return
+        guardTimer.stop()
+        showPage(0)
+    }
+
+    function say(textId) {
+        if (!panel)
+            return
+        const entry = lookup(textId)
+        if (!entry)
+            return
+        const item = buildItem(textId, entry, false, Quest.seen(textId))
+        Quest.markSeen(textId)
+        if (entry.cutscene)
+            item.cutscene = ""
+        submit(item)
+    }
+
+    function sayOnce(textId) {
+        if (!Quest.seen(textId))
+            say(textId)
+    }
+
+    function beat(textId) {
+        if (!panel)
+            return
+        const entry = lookup(textId)
+        if (!entry)
+            return
+        const item = buildItem(textId, entry, true, false)
+        Quest.markSeen(textId)
+        submit(item)
+    }
+
+    function intro(floorIndex) {
+        if (Quest.visited(floorIndex))
+            return false
+        Quest.markVisited(floorIndex)
+        const info = Quest.floorInfo(floorIndex)
+        if (!info.intro)
+            return false
+        beat(info.intro)
+        return true
+    }
+
+    function flash(text) {
+        if (!panel)
+            return
+        submit({ id: "", scenes: [pageScene(text, "")], durations: [flashMs], blocking: false, cutscene: "", index: 0, stage: "idle" })
+    }
+
+    function meter(label, value, max) {
+        if (!panel)
+            return
+        const inner = 122
+        const filled = max > 0 ? Math.round(inner * Math.max(0, Math.min(1, value / max))) : 0
+        const border = "+".repeat(inner + 2)
+        const middle = "+" + "#".repeat(filled) + ".".repeat(inner - filled) + "+"
+        let script = "dmd 1\nsize " + panelWidth + "x" + panelHeight + "\n"
+        script += "text " + quote(label) + " font=" + font + " color=# x=center y=8\n"
+        script += "frame x=" + margin + " y=21\n" + border + "\n" + middle + "\n" + middle + "\n" + middle + "\n" + border + "\nend\n"
+        submit({ id: "", scenes: [script], durations: [meterMs], blocking: false, cutscene: "", index: 0, stage: "idle" })
+    }
+
+    function cutscene(name, textId) {
+        if (!panel)
+            return
+        const item = textId && lookup(textId) ? buildItem(textId, lookup(textId), true, false) : { id: name, scenes: [], durations: [], blocking: true }
+        item.id = textId || name
+        item.cutscene = name
+        item.blocking = true
+        item.index = 0
+        item.stage = "idle"
+        submit(item)
+    }
+
+    function skip() {
+        if (!active)
+            return
+        if (active.stage === "cutscene") {
+            panel.clear()
+            endCutscene()
+        } else {
+            nextPage()
+        }
+    }
+
+    function reset() {
+        pageTimer.stop()
+        guardTimer.stop()
+        active = null
+        queue = []
+        blocking = false
+        currentId = ""
+        if (panel)
+            panel.clear()
+    }
+
+    function setStatus(floorName, score) {
+        if (panel)
+            panel.variables = { floorName: floorName, score: String(score) }
+    }
+
+    onPanelChanged: {
+        if (panel)
+            panel.background = storyRoot + "status.dmd"
+    }
+
+    property Timer pageTimer: Timer {
+        onTriggered: root.nextPage()
+    }
+
+    property Timer guardTimer: Timer {
+        interval: root.cutsceneGuardMs
+        onTriggered: root.endCutscene()
+    }
+
+    property Connections panelEvents: Connections {
+        target: root.panel
+        ignoreUnknownSignals: true
+
+        function onSceneFinished(name) {
+            if (root.active && root.active.stage === "cutscene" && name === "cutscene_" + root.active.cutscene)
+                root.endCutscene()
+        }
+    }
+}

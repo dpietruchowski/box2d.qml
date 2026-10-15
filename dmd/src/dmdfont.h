@@ -33,6 +33,8 @@ public:
     int advance(uint code) const;
     int textWidth(const QString &text) const;
     DmdBitmap render(const QString &text) const;
+    QStringList wrap(const QString &text, int widthDots) const;
+    QStringList paginate(const QString &text, int widthDots, int lines) const;
 
 private:
     struct Metrics

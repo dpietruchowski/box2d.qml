@@ -5,12 +5,17 @@
 #include <QSet>
 #include <QTemporaryDir>
 
+#include "dmdfont.h"
 #include "queststate.h"
 
 namespace {
 
-constexpr int maxTextLength = 120;
-constexpr int maxShortLength = 40;
+constexpr int panelWidth = 128;
+constexpr int iconWidth = 32;
+constexpr int textMargin = 2;
+constexpr int linesPerPage = 2;
+constexpr int maxTextPages = 3;
+constexpr int maxShortPages = 1;
 
 }
 
@@ -23,6 +28,7 @@ private slots:
     void floorLayout();
     void textsExist();
     void textLimits();
+    void storyFilesExist();
     void conditionsAreProduced();
     void doneCoversStairs();
     void noItemFromAbove();
@@ -121,10 +127,31 @@ void TstStoryData::textsExist()
 
 void TstStoryData::textLimits()
 {
+    const auto font = DmdFont::load(QStringLiteral("5x7"), QString(), nullptr);
+    QVERIFY(font);
     for (const QString &id : m_state->textIds()) {
         const QVariantMap entry = m_state->text(id);
-        QVERIFY2(entry.value("text").toString().size() <= maxTextLength, qPrintable(id));
-        QVERIFY2(entry.value("short").toString().size() <= maxShortLength, qPrintable(id));
+        const int width = panelWidth - 2 * textMargin - (entry.value("icon").toString().isEmpty() ? 0 : iconWidth);
+        const int textPages = int(font->paginate(entry.value("text").toString(), width, linesPerPage).size());
+        QVERIFY2(textPages <= maxTextPages, qPrintable(QStringLiteral("%1 needs %2 pages").arg(id).arg(textPages)));
+        if (entry.contains("short")) {
+            const int shortPages = int(font->paginate(entry.value("short").toString(), width, linesPerPage).size());
+            QVERIFY2(shortPages <= maxShortPages, qPrintable(QStringLiteral("%1 short needs %2 pages").arg(id).arg(shortPages)));
+        }
+    }
+}
+
+void TstStoryData::storyFilesExist()
+{
+    const QDir story(QStringLiteral(DMD_STORY_DIR));
+    for (const QString &id : m_state->textIds()) {
+        const QVariantMap entry = m_state->text(id);
+        const QString icon = entry.value("icon").toString();
+        if (!icon.isEmpty())
+            QVERIFY2(story.exists(QStringLiteral("icons/%1.dmd").arg(icon)), qPrintable(id + ": icon " + icon));
+        const QString cutscene = entry.value("cutscene").toString();
+        if (!cutscene.isEmpty())
+            QVERIFY2(story.exists(cutscene + QStringLiteral(".dmd")), qPrintable(id + ": cutscene " + cutscene));
     }
 }
 
