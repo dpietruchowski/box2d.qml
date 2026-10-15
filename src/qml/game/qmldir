@@ -1,2 +1,9 @@
 singleton Theme 1.0 Theme.qml
 singleton Narrator 1.0 Narrator.qml
+LighthouseGame 1.0 LighthouseGame.qml
+GameFlow 1.0 GameFlow.qml
+FloorStage 1.0 FloorStage.qml
+BallManager 1.0 BallManager.qml
+FlipperInput 1.0 FlipperInput.qml
+StatusStrip 1.0 StatusStrip.qml
+DevPanel 1.0 DevPanel.qml

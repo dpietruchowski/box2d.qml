@@ -1,10 +1,7 @@
 import QtQuick
 import Box2D 1.0
+import "game"
 
-// Dynamic body representing a pinball flipper.
-// side: 1 = left flipper (pivot at left end, arm extends right)
-//      -1 = right flipper (pivot at right end, arm extends left)
-// Set pivotPosition to place the flipper; body center is computed automatically.
 Body {
     id: flipper
 
@@ -12,8 +9,8 @@ Body {
     property real flipperLength: 90
     property real flipperHeight: 14
     property vector2d pivotPosition: Qt.vector2d(0, 0)
-    property real motorSpeed: 15       // rad/s
-    property real maxMotorTorque: 200  // N·m
+    property real motorSpeed: 15
+    property real maxMotorTorque: 200
 
     property real lowerAngle: side > 0 ? -Math.PI / 3 : -Math.PI / 4
     property real upperAngle: side > 0 ?  Math.PI / 4 :  Math.PI / 3
@@ -30,14 +27,14 @@ Body {
 
     fixtures: [
         Fixture {
-            density: 10.0     // kg/m²
+            density: 10.0
             friction: 0.4
             restitution: 0.05
             shape: BoxShape {
                 width: flipper.flipperLength
                 height: flipper.flipperHeight
-                fillColor: flipper.side > 0 ? "#CC3311" : "#1133CC"
-                strokeColor: "#FFFFFF"
+                fillColor: Theme.brass
+                strokeColor: Theme.paint
                 strokeWidth: 1
             }
         }

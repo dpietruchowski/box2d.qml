@@ -11,9 +11,6 @@
 #include "platform/soundpool.h"
 #endif
 
-// Game events played as sound effects, registered for QML as the
-// Pinball.GameSound singleton. Android uses the system SoundPool, other
-// platforms Qt Multimedia when it is available and stay silent otherwise.
 class GameSound : public QObject
 {
     Q_OBJECT
@@ -22,20 +19,15 @@ public:
     explicit GameSound(QObject *parent = nullptr);
     ~GameSound() override;
 
-    Q_INVOKABLE void flipperUp();
-    Q_INVOKABLE void flipperDown();
-    Q_INVOKABLE void scored(int points);
-    Q_INVOKABLE void launched();
-    Q_INVOKABLE void levelUp();
-    Q_INVOKABLE void multiplierRaised();
-    Q_INVOKABLE void ballLost();
-    Q_INVOKABLE void gameOver(bool newRecord);
+    Q_INVOKABLE void play(const QString &name, qreal volume = 1.0);
+    Q_INVOKABLE bool has(const QString &name) const;
+    Q_INVOKABLE QStringList names() const;
 
 private:
     struct Voice;
 
     void load(const QString &name, int copies, qint64 minIntervalMs);
-    void play(const QString &name);
+    void start(Voice &voice, qreal volume);
     Voice *find(const QString &name) const;
     bool throttled(Voice &voice) const;
 

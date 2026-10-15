@@ -1,5 +1,7 @@
 #include "gamesound.h"
 
+#include <QStringList>
+
 #if !defined(Q_OS_ANDROID) && defined(HAVE_QT_MULTIMEDIA)
 #include <QSoundEffect>
 #include <QUrl>
@@ -8,9 +10,61 @@
 namespace
 {
 
-constexpr int TickMaxPoints = 50;
-constexpr int BumpMaxPoints = 300;
-constexpr int ThudMaxPoints = 1000;
+constexpr qint64 DefaultIntervalMs = 40;
+constexpr int DefaultCopies = 2;
+
+struct Entry
+{
+    const char *name;
+    int copies;
+    qint64 intervalMs;
+};
+
+constexpr Entry registry[] = {
+    { "flipper_up", 3, 30 },
+    { "flipper_down", 3, 30 },
+    { "ding", 3, 40 },
+    { "bump", 3, 40 },
+    { "thud", 2, 80 },
+    { "reward", 1, 0 },
+    { "launch", 1, 0 },
+    { "level_up", 1, 0 },
+    { "ball_lost", 1, 0 },
+    { "game_over", 1, 0 },
+    { "new_record", 1, 0 },
+    { "wood_knock", DefaultCopies, DefaultIntervalMs },
+    { "wood_creak", DefaultCopies, 120 },
+    { "bell_small", DefaultCopies, DefaultIntervalMs },
+    { "bell_ding", DefaultCopies, DefaultIntervalMs },
+    { "bong", 1, 200 },
+    { "chime_up", 1, 200 },
+    { "match_strike", 1, 200 },
+    { "flame_whoosh", 1, 200 },
+    { "kettle_whistle", 1, 400 },
+    { "purr", 1, 400 },
+    { "squeak", DefaultCopies, 80 },
+    { "metal_ding", DefaultCopies, DefaultIntervalMs },
+    { "spark", DefaultCopies, DefaultIntervalMs },
+    { "tick", 3, 30 },
+    { "clock_ring", 1, 400 },
+    { "radio_static", 1, 400 },
+    { "radio_beep", DefaultCopies, 80 },
+    { "page_turn", DefaultCopies, 120 },
+    { "lock_rattle", 1, 200 },
+    { "flour_puff", DefaultCopies, 120 },
+    { "rope_creak", 1, 200 },
+    { "wind_gust", 1, 400 },
+    { "thunder", 1, 400 },
+    { "rain_iron", 1, 400 },
+    { "ship_horn", 1, 800 },
+    { "glass_wipe", 1, 200 },
+    { "gear_clank", DefaultCopies, 80 },
+    { "splash", 1, 200 },
+    { "item_get", 1, 0 },
+    { "light_on", 1, 0 },
+    { "stairs_open", 1, 0 },
+    { "ball_save", 1, 0 },
+};
 
 }  // namespace
 
@@ -30,48 +84,31 @@ struct GameSound::Voice
 GameSound::GameSound(QObject *parent)
     : QObject(parent)
 {
-    load(QStringLiteral("flipper_up"), 3, 30);
-    load(QStringLiteral("flipper_down"), 3, 30);
-    load(QStringLiteral("ding"), 3, 40);
-    load(QStringLiteral("bump"), 3, 40);
-    load(QStringLiteral("thud"), 2, 80);
-    load(QStringLiteral("reward"), 1, 0);
-    load(QStringLiteral("launch"), 1, 0);
-    load(QStringLiteral("level_up"), 1, 0);
-    load(QStringLiteral("ball_lost"), 1, 0);
-    load(QStringLiteral("game_over"), 1, 0);
-    load(QStringLiteral("new_record"), 1, 0);
+    for (const Entry &entry : registry)
+        load(QString::fromLatin1(entry.name), entry.copies, entry.intervalMs);
 }
 
 GameSound::~GameSound() = default;
 
-void GameSound::flipperUp() { play(QStringLiteral("flipper_up")); }
-
-void GameSound::flipperDown() { play(QStringLiteral("flipper_down")); }
-
-void GameSound::scored(int points)
+bool GameSound::has(const QString &name) const
 {
-    if (points <= TickMaxPoints)
-        play(QStringLiteral("ding"));
-    else if (points <= BumpMaxPoints)
-        play(QStringLiteral("bump"));
-    else if (points <= ThudMaxPoints)
-        play(QStringLiteral("thud"));
-    else
-        play(QStringLiteral("reward"));
+    return find(name) != nullptr;
 }
 
-void GameSound::launched() { play(QStringLiteral("launch")); }
-
-void GameSound::levelUp() { play(QStringLiteral("level_up")); }
-
-void GameSound::multiplierRaised() { play(QStringLiteral("reward")); }
-
-void GameSound::ballLost() { play(QStringLiteral("ball_lost")); }
-
-void GameSound::gameOver(bool newRecord)
+QStringList GameSound::names() const
 {
-    play(newRecord ? QStringLiteral("new_record") : QStringLiteral("game_over"));
+    QStringList list;
+    for (const Entry &entry : registry)
+        list.append(QString::fromLatin1(entry.name));
+    return list;
+}
+
+void GameSound::play(const QString &name, qreal volume)
+{
+    Voice *voice = find(name);
+    if (!voice || throttled(*voice))
+        return;
+    start(*voice, qBound<qreal>(0.0, volume, 1.0));
 }
 
 GameSound::Voice *GameSound::find(const QString &name) const
@@ -103,13 +140,10 @@ void GameSound::load(const QString &name, int, qint64 minIntervalMs)
     m_voices.push_back(std::move(voice));
 }
 
-void GameSound::play(const QString &name)
+void GameSound::start(Voice &voice, qreal volume)
 {
-    Voice *voice = find(name);
-    if (!voice || voice->soundId <= 0 || throttled(*voice))
-        return;
-
-    m_pool.play(voice->soundId);
+    if (voice.soundId > 0)
+        m_pool.play(voice.soundId, float(volume));
 }
 
 #elif defined(HAVE_QT_MULTIMEDIA)
@@ -128,21 +162,24 @@ void GameSound::load(const QString &name, int copies, qint64 minIntervalMs)
     m_voices.push_back(std::move(voice));
 }
 
-void GameSound::play(const QString &name)
+void GameSound::start(Voice &voice, qreal volume)
 {
-    Voice *voice = find(name);
-    if (!voice || throttled(*voice))
-        return;
-
-    QSoundEffect *effect = voice->copies[voice->next].get();
-    voice->next = (voice->next + 1) % voice->copies.size();
+    QSoundEffect *effect = voice.copies[voice.next].get();
+    voice.next = (voice.next + 1) % voice.copies.size();
+    effect->setVolume(volume);
     effect->play();
 }
 
 #else
 
-void GameSound::load(const QString &, int, qint64) {}
+void GameSound::load(const QString &name, int, qint64 minIntervalMs)
+{
+    auto voice = std::make_unique<Voice>();
+    voice->name = name;
+    voice->minIntervalMs = minIntervalMs;
+    m_voices.push_back(std::move(voice));
+}
 
-void GameSound::play(const QString &) {}
+void GameSound::start(Voice &, qreal) {}
 
 #endif

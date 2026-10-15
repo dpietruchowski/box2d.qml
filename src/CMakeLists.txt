@@ -73,6 +73,15 @@ qt_add_resources(box2d_app sounds
         sounds/light_on.wav
         sounds/stairs_open.wav
         sounds/ball_save.wav
+        sounds/chime_1.wav
+        sounds/chime_2.wav
+        sounds/chime_3.wav
+        sounds/chime_4.wav
+        sounds/chime_5.wav
+        sounds/chime_6.wav
+        sounds/chime_7.wav
+        sounds/chime_8.wav
+        sounds/chime_chord.wav
 )
 
 qt_add_resources(box2d_app dmd_scenes
@@ -122,6 +131,14 @@ qt_add_qml_module(box2d_app
     QML_FILES
         qml/game/Theme.qml
         qml/game/Narrator.qml
+        qml/game/ChimeLadder.qml
+        qml/game/LighthouseGame.qml
+        qml/game/GameFlow.qml
+        qml/game/FloorStage.qml
+        qml/game/BallManager.qml
+        qml/game/FlipperInput.qml
+        qml/game/StatusStrip.qml
+        qml/game/DevPanel.qml
         qml/kit/Decal.qml
         qml/kit/Insert.qml
         qml/kit/LightPool.qml
@@ -136,11 +153,24 @@ qt_add_qml_module(box2d_app
         qml/kit/LightningFlash.qml
         qml/kit/Beam.qml
         qml/kit/LightWave.qml
+        qml/kit/Darkness.qml
+        qml/kit/BallGlow.qml
+        qml/kit/Floor.qml
+        qml/kit/FloorFrame.qml
         qml/kit/CaptiveBall.qml
         qml/kit/Kickback.qml
+        qml/kit/SkillShot.qml
+        qml/floors/Floor01GroundFloor.qml
+        qml/floors/Floor02Storeroom.qml
+        qml/floors/Floor03Kitchen.qml
+        qml/floors/Floor04Bedroom.qml
+        qml/floors/Floor05Radio.qml
+        qml/floors/Floor06Workshop.qml
+        qml/floors/Floor07Maps.qml
+        qml/floors/Floor08Clock.qml
+        qml/floors/Floor09Gallery.qml
+        qml/floors/Floor10Lantern.qml
         qml/main.qml
-        qml/PinballDemo.qml
-        qml/PinballGame.qml
         qml/ScorePopup.qml
         qml/Flipper.qml
         qml/Pivot.qml
@@ -156,10 +186,6 @@ qt_add_qml_module(box2d_app
         qml/Magnet.qml
         qml/Rollover.qml
         qml/CurvedRamp.qml
-        qml/TableFrame.qml
-        qml/SectionClassic.qml
-        qml/SectionIce.qml
-        qml/SectionFire.qml
 )
 
 target_link_libraries(box2d_app PRIVATE

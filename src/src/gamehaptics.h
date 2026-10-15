@@ -2,11 +2,11 @@
 
 #include <QElapsedTimer>
 #include <QObject>
+#include <QStringList>
+#include <QTimer>
 
 #include "platform/haptics.h"
 
-// Game events mapped to device haptics through the shared Haptics backend,
-// registered for QML as the Pinball.GameHaptics singleton.
 class GameHaptics : public QObject
 {
     Q_OBJECT
@@ -14,17 +14,16 @@ class GameHaptics : public QObject
 public:
     explicit GameHaptics(QObject *parent = nullptr);
 
-    Q_INVOKABLE void flipper();
-    Q_INVOKABLE void scored(int points);
-    Q_INVOKABLE void launched();
-    Q_INVOKABLE void levelUp();
-    Q_INVOKABLE void multiplierRaised();
-    Q_INVOKABLE void ballLost();
-    Q_INVOKABLE void gameOver(bool newRecord);
+    Q_INVOKABLE void play(const QString &name);
+    Q_INVOKABLE void pattern(const QStringList &names, int intervalMs);
+    Q_INVOKABLE QStringList names() const;
 
 private:
-    void play(Haptics::Effect effect);
+    void emitEffect(Haptics::Effect effect);
+    void nextInPattern();
 
     bool m_available;
     QElapsedTimer m_lastLight;
+    QTimer m_patternTimer;
+    QStringList m_pattern;
 };

@@ -1,18 +1,33 @@
 #include "gamehaptics.h"
 
+#include <QHash>
+
 namespace
 {
 
-constexpr int TickMaxPoints = 50;
-constexpr int ClickMaxPoints = 300;
-constexpr int HeavyClickMaxPoints = 1000;
-
-// Light pulses closer together than this blur into one buzz.
 constexpr qint64 MinLightIntervalMs = 40;
+constexpr int PurrPulses = 6;
+constexpr int PurrIntervalMs = 120;
 
 bool isLight(Haptics::Effect effect)
 {
     return effect == Haptics::Effect::Tick || effect == Haptics::Effect::Click;
+}
+
+const QHash<QString, Haptics::Effect> &effects()
+{
+    static const QHash<QString, Haptics::Effect> table{
+        { QStringLiteral("flipper"), Haptics::Effect::Tick },
+        { QStringLiteral("tick"), Haptics::Effect::Tick },
+        { QStringLiteral("hit"), Haptics::Effect::Click },
+        { QStringLiteral("launch"), Haptics::Effect::HeavyClick },
+        { QStringLiteral("item_get"), Haptics::Effect::Reward },
+        { QStringLiteral("light_on"), Haptics::Effect::LevelUp },
+        { QStringLiteral("stairs"), Haptics::Effect::DoubleClick },
+        { QStringLiteral("ball_lost"), Haptics::Effect::HeavyClick },
+        { QStringLiteral("finale"), Haptics::Effect::Mastery },
+    };
+    return table;
 }
 
 }  // namespace
@@ -21,36 +36,58 @@ GameHaptics::GameHaptics(QObject *parent)
     : QObject(parent)
     , m_available(Haptics::isAvailable())
 {
+    m_patternTimer.setSingleShot(false);
+    connect(&m_patternTimer, &QTimer::timeout, this, &GameHaptics::nextInPattern);
 }
 
-void GameHaptics::flipper() { play(Haptics::Effect::Tick); }
-
-void GameHaptics::scored(int points)
+QStringList GameHaptics::names() const
 {
-    if (points <= TickMaxPoints)
-        play(Haptics::Effect::Tick);
-    else if (points <= ClickMaxPoints)
-        play(Haptics::Effect::Click);
-    else if (points <= HeavyClickMaxPoints)
-        play(Haptics::Effect::HeavyClick);
-    else
-        play(Haptics::Effect::Reward);
+    QStringList list = effects().keys();
+    list.append(QStringLiteral("purr"));
+    list.sort();
+    return list;
 }
 
-void GameHaptics::launched() { play(Haptics::Effect::HeavyClick); }
-
-void GameHaptics::levelUp() { play(Haptics::Effect::LevelUp); }
-
-void GameHaptics::multiplierRaised() { play(Haptics::Effect::Reward); }
-
-void GameHaptics::ballLost() { play(Haptics::Effect::DoubleClick); }
-
-void GameHaptics::gameOver(bool newRecord)
+void GameHaptics::play(const QString &name)
 {
-    play(newRecord ? Haptics::Effect::Mastery : Haptics::Effect::HeavyClick);
+    if (name == QLatin1String("purr"))
+    {
+        pattern(QStringList(PurrPulses, QStringLiteral("tick")), PurrIntervalMs);
+        return;
+    }
+    const auto found = effects().constFind(name);
+    if (found != effects().constEnd())
+        emitEffect(found.value());
 }
 
-void GameHaptics::play(Haptics::Effect effect)
+void GameHaptics::pattern(const QStringList &names, int intervalMs)
+{
+    m_patternTimer.stop();
+    m_pattern = names;
+    if (m_pattern.isEmpty())
+        return;
+    m_patternTimer.setInterval(qMax(1, intervalMs));
+    nextInPattern();
+    if (!m_pattern.isEmpty())
+        m_patternTimer.start();
+}
+
+void GameHaptics::nextInPattern()
+{
+    if (m_pattern.isEmpty())
+    {
+        m_patternTimer.stop();
+        return;
+    }
+    const QString name = m_pattern.takeFirst();
+    const auto found = effects().constFind(name);
+    if (found != effects().constEnd())
+        emitEffect(found.value());
+    if (m_pattern.isEmpty())
+        m_patternTimer.stop();
+}
+
+void GameHaptics::emitEffect(Haptics::Effect effect)
 {
     if (!m_available)
         return;

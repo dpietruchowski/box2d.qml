@@ -1,5 +1,6 @@
 import QtQuick
 import Box2D 1.0
+import "game"
 
 Body {
     id: wall
@@ -7,6 +8,8 @@ Body {
     property vector2d positionA: Qt.vector2d(0, 0)
     property vector2d positionB: Qt.vector2d(100, 0)
     property real thickness: 8
+    property color fillColor: Theme.iron
+    property color strokeColor: Theme.brass
 
     readonly property real dx: positionB.x - positionA.x
     readonly property real dy: positionB.y - positionA.y
@@ -28,8 +31,8 @@ Body {
                     Qt.point( wall.segmentLength / 2,  wall.thickness / 2),
                     Qt.point(-wall.segmentLength / 2,  wall.thickness / 2)
                 ]
-                fillColor: "#334455"
-                strokeColor: "#556677"
+                fillColor: wall.fillColor
+                strokeColor: wall.strokeColor
                 strokeWidth: 1
             }
         }

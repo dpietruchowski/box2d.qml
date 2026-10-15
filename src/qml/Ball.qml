@@ -1,10 +1,12 @@
 import QtQuick
 import Box2D 1.0
+import "game"
 
 Body {
     id: ball
 
     property real radius: 12
+    readonly property bool isBall: true
 
     type: Body.Dynamic
     bullet: true
@@ -16,8 +18,8 @@ Body {
             restitution: 0.5
             shape: CircleShape {
                 radius: ball.radius
-                fillColor: "#C0C0C0"
-                strokeColor: "#FFFFFF"
+                fillColor: Theme.text
+                strokeColor: Theme.paint
                 strokeWidth: 1
             }
         }

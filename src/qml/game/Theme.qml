@@ -12,4 +12,31 @@ QtObject {
     readonly property color sea: "#2F6F73"
     readonly property color spark: "#9FD7FF"
     readonly property color clear: "transparent"
+    readonly property color backdrop: "#07070F"
+    readonly property color text: "#C9D3E0"
+    readonly property color warn: "#FF7043"
+
+    property real tableScale: 1
+
+    readonly property var floors: [
+        ({ floorTone: "#3B2C1E", accent: "#FFB547" }),
+        ({ floorTone: "#3B2C1E", accent: "#FFB547" }),
+        ({ floorTone: "#2C3238", accent: "#9FD7FF" }),
+        ({ floorTone: "#4A3326", accent: "#E58A4E" }),
+        ({ floorTone: "#3A3040", accent: "#C9A0DC" }),
+        ({ floorTone: "#26343A", accent: "#7FD1B9" }),
+        ({ floorTone: "#34312B", accent: "#D0A84A" }),
+        ({ floorTone: "#3A3524", accent: "#D8C27A" }),
+        ({ floorTone: "#2A2F3A", accent: "#B08D57" }),
+        ({ floorTone: "#2B3036", accent: "#9FB4C7" }),
+        ({ floorTone: "#3D3220", accent: "#FFD27A" })
+    ]
+
+    function tone(index) {
+        return floors[Math.max(1, Math.min(10, index))].floorTone
+    }
+
+    function accent(index) {
+        return floors[Math.max(1, Math.min(10, index))].accent
+    }
 }

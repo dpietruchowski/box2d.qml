@@ -12,7 +12,7 @@ Item {
     property real cx: 0
     property real cy: 0
     property bool inWorld: true
-    property real tableScale: 1
+    property real tableScale: Theme.tableScale
     readonly property int pixels: Math.max(1, Math.ceil(size * tableScale * Screen.devicePixelRatio))
 
     x: cx - size / 2

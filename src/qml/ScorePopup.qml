@@ -1,14 +1,14 @@
 import QtQuick
+import "game"
 
-// Floating "+points" label that drifts up, fades out and destroys itself.
 Text {
     id: popup
 
-    color: "#FFE082"
+    color: Theme.amber
     font.pixelSize: 16
     font.bold: true
     style: Text.Outline
-    styleColor: "#000000"
+    styleColor: Theme.night
 
     Component.onCompleted: anim.start()
 

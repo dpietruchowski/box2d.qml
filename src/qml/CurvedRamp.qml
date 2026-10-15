@@ -1,8 +1,5 @@
 import QtQuick
 
-// Curved guide (orbit/ramp): an arc approximated with short Wall
-// segments. Angles are in radians, measured counterclockwise from the
-// positive x axis around center. Must be placed inside a World.
 Item {
     id: ramp
 

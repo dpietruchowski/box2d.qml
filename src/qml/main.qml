@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Window
+import "game"
 
 Window {
     width: 420
     height: 840
     visible: true
-    color: "#07070F"
+    color: Theme.backdrop
     title: qsTr("Latarnik")
 
     Component.onCompleted: {
@@ -17,6 +18,6 @@ Window {
         objectName: "mainLoader"
         anchors.fill: parent
         focus: true
-        source: "PinballGame.qml"
+        source: "game/LighthouseGame.qml"
     }
 }

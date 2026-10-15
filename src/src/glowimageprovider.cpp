@@ -12,7 +12,10 @@ GlowImageProvider::GlowImageProvider()
 
 QImage GlowImageProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
 {
-    const QStringList parts = id.split(QLatin1Char('/'));
+    QStringList parts = id.split(QLatin1Char('/'));
+    const bool hole = !parts.isEmpty() && parts.first() == QLatin1String("hole");
+    if (hole)
+        parts.removeFirst();
     if (parts.size() != 2)
         return QImage();
 
@@ -30,12 +33,22 @@ QImage GlowImageProvider::requestImage(const QString &id, QSize *size, const QSi
 
     const qreal radius = side / 2.0;
     QRadialGradient gradient(radius, radius, radius);
-    color.setAlphaF(strength);
-    gradient.setColorAt(0.0, color);
-    color.setAlphaF(strength * 0.4);
-    gradient.setColorAt(0.45, color);
-    color.setAlphaF(0.0);
-    gradient.setColorAt(1.0, color);
+    if (hole) {
+        color.setAlphaF(0.0);
+        gradient.setColorAt(0.0, color);
+        gradient.setColorAt(0.3, color);
+        color.setAlphaF(strength * 0.45);
+        gradient.setColorAt(0.65, color);
+        color.setAlphaF(strength);
+        gradient.setColorAt(1.0, color);
+    } else {
+        color.setAlphaF(strength);
+        gradient.setColorAt(0.0, color);
+        color.setAlphaF(strength * 0.4);
+        gradient.setColorAt(0.45, color);
+        color.setAlphaF(0.0);
+        gradient.setColorAt(1.0, color);
+    }
 
     QPainter painter(&image);
     painter.setPen(Qt::NoPen);

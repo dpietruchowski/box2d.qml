@@ -1,0 +1,254 @@
+import QtQuick
+import Box2D 1.0
+import "../game"
+import ".."
+
+Item {
+    id: frame
+
+    property int floorIndex: 1
+    property int entrySide: 0
+    property bool plungerLane: false
+    property int stairsSide: 0
+    property bool stairsOpen: false
+    property bool stairsAnnounce: false
+    property bool leftActive: false
+    property bool rightActive: false
+    readonly property var plunger: plungerLoader.item ? plungerLoader.item.plunger : null
+
+    readonly property var theme: Theme.floors[Math.max(1, Math.min(10, floorIndex))]
+    readonly property color tone: theme.floorTone
+    readonly property color accent: theme.accent
+    readonly property real boostSpeed: 1400
+    readonly property real holeHalfWidth: 50
+    readonly property vector2d entryPoint: Qt.vector2d(entrySide * 200, -372)
+    readonly property vector2d hatchPoint: Qt.vector2d(0, 410)
+    readonly property vector2d launchPoint: Qt.vector2d(200, -358)
+
+    signal slingFired(int score, vector2d pos)
+    signal drained(var ball)
+    signal climbed(var ball)
+
+    function p(x, y) { return Qt.vector2d(x, y) }
+
+    function isBall(body) {
+        return body && body.isBall === true
+    }
+
+    Rectangle {
+        x: -220
+        y: -440
+        width: 440
+        height: 880
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.darker(frame.tone, 1.6) }
+            GradientStop { position: 1.0; color: frame.tone }
+        }
+    }
+
+    Repeater {
+        model: 15
+        Rectangle {
+            required property int index
+            x: -220
+            y: -440 + (index + 1) * 55
+            width: 440
+            height: 2
+            color: Theme.night
+            opacity: 0.22
+        }
+    }
+
+    Image {
+        x: -220
+        y: -440
+        width: 440
+        height: 880
+        source: "image://glow/hole/000000/55"
+        sourceSize: Qt.size(128, 128)
+        smooth: true
+        asynchronous: false
+    }
+
+    Wall { positionA: frame.p(-220, -440); positionB: frame.p(-220, 440) }
+    Wall { positionA: frame.p( 220, -440); positionB: frame.p( 220, 440) }
+    Wall { positionA: frame.p(-220, 440); positionB: frame.p(220, 440) }
+
+    Repeater {
+        model: [-1, 1]
+        Wall {
+            required property int modelData
+            readonly property bool lane: modelData === frame.entrySide || (modelData === 1 && frame.plungerLane)
+            positionA: frame.p(modelData * frame.holeHalfWidth, -440)
+            positionB: lane ? frame.p(modelData * 180, -414) : frame.p(modelData * 220, -410)
+        }
+    }
+
+    Decal {
+        symbol: "hatch"
+        size: 44
+        cx: 0
+        cy: 415
+        color: Theme.paint
+        opacity: 0.5
+    }
+
+    Loader {
+        active: frame.entrySide !== 0
+        sourceComponent: Item {
+            readonly property int s: frame.entrySide
+            Wall { positionA: frame.p(s * 180, -408); positionB: frame.p(s * 220, -408) }
+            Wall { positionA: frame.p(s * 180, -408); positionB: frame.p(s * 180, -120) }
+            Gate {
+                hingePosition: frame.p(s * 220, -95)
+                side: -s
+                length: 48
+                restAngle: 0.45 * s
+                closeTorque: 0.1
+            }
+            Body {
+                type: Body.Static
+                position: frame.p(s * 200, -360)
+                fixtures: [
+                    Fixture {
+                        sensor: true
+                        shape: BoxShape {
+                            width: 36; height: 60
+                            fillColor: Theme.clear; strokeColor: Theme.clear
+                        }
+                    }
+                ]
+                Text {
+                    anchors.centerIn: parent
+                    text: "▲"
+                    color: Theme.amber
+                    opacity: 0.5
+                    font.pixelSize: 20
+                    transform: Scale { yScale: -1; origin.y: 12 }
+                }
+                onBeginContact: (own, other) => {
+                    const b = other.body
+                    if (frame.isBall(b) && b.velocity.y > 0) {
+                        b.position = Qt.vector2d(s * 200, b.position.y)
+                        b.velocity = Qt.vector2d(0, frame.boostSpeed)
+                    }
+                }
+            }
+        }
+    }
+
+    Loader {
+        id: plungerLoader
+        active: frame.plungerLane
+        sourceComponent: Item {
+            property alias plunger: piston
+            Wall { positionA: frame.p(180, -440); positionB: frame.p(180, 280) }
+            Wall { positionA: frame.p(180, -440); positionB: frame.p(220, -440) }
+            Gate {
+                hingePosition: frame.p(220, 305)
+                side: -1
+                length: 48
+                restAngle: 0.45
+                closeTorque: 0.1
+            }
+            Plunger {
+                id: piston
+                objectName: "plunger"
+                restPosition: frame.p(200, -380)
+                travel: 40
+                launchSpeed: 18
+                minLaunchSpeed: 9
+            }
+        }
+    }
+
+    Loader {
+        active: !(frame.stairsOpen && frame.stairsSide === 1)
+        sourceComponent: CurvedRamp {
+            center: frame.p(120, 340); radius: 100
+            startAngle: 0; endAngle: Math.PI / 2; segments: 8
+        }
+    }
+    Loader {
+        active: !(frame.stairsOpen && frame.stairsSide === -1)
+        sourceComponent: CurvedRamp {
+            center: frame.p(-120, 340); radius: 100
+            startAngle: Math.PI / 2; endAngle: Math.PI; segments: 8
+        }
+    }
+
+    Loader {
+        active: frame.stairsSide !== 0
+        sourceComponent: Insert {
+            symbol: "stairs"
+            size: 40
+            cx: frame.stairsSide * 172
+            cy: 372
+            insertState: frame.stairsAnnounce ? "lit" : (frame.stairsOpen ? "ready" : "off")
+        }
+    }
+
+    Loader {
+        active: frame.stairsSide !== 0 && frame.stairsOpen
+        sourceComponent: Body {
+            type: Body.Static
+            position: frame.p(frame.stairsSide * 190, 425)
+            fixtures: [
+                Fixture {
+                    sensor: true
+                    shape: BoxShape {
+                        width: 60; height: 30
+                        fillColor: Theme.clear; strokeColor: Theme.clear
+                    }
+                }
+            ]
+            onBeginContact: (own, other) => {
+                if (frame.isBall(other.body))
+                    frame.climbed(other.body)
+            }
+        }
+    }
+
+    Body {
+        type: Body.Static
+        position: frame.p(0, -480)
+        fixtures: [
+            Fixture {
+                sensor: true
+                shape: BoxShape {
+                    width: 2 * frame.holeHalfWidth + 40; height: 60
+                    fillColor: Theme.clear; strokeColor: Theme.clear
+                }
+            }
+        ]
+        onBeginContact: (own, other) => {
+            if (frame.isBall(other.body))
+                frame.drained(other.body)
+        }
+    }
+
+    Slingshot { side: 1;  position: frame.p(-150, -200); legHeight: 80
+                onFired: (s) => frame.slingFired(s, position) }
+    Slingshot { side: -1; position: frame.p( 150, -200); legHeight: 80
+                onFired: (s) => frame.slingFired(s, position) }
+
+    Wall { positionA: frame.p(frame.entrySide < 0 ? -180 : -220, -240); positionB: frame.p(-103, -330) }
+    Wall { positionA: frame.p(frame.plungerLane || frame.entrySide > 0 ? 180 : 220, -240); positionB: frame.p(103, -330) }
+
+    Flipper {
+        side: 1
+        pivotPosition: frame.p(-95, -335)
+        flipperLength: 78
+        lowerAngle: -0.5
+        upperAngle: 0.5
+        motorSpeed: frame.leftActive ? 30 : -15
+    }
+    Flipper {
+        side: -1
+        pivotPosition: frame.p(95, -335)
+        flipperLength: 78
+        lowerAngle: -0.5
+        upperAngle: 0.5
+        motorSpeed: frame.rightActive ? -30 : 15
+    }
+}

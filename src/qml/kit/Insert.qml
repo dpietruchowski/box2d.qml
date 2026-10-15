@@ -10,7 +10,7 @@ Item {
     property real cy: 0
     property string insertState: "off"
     property bool inWorld: true
-    property real tableScale: 1
+    property real tableScale: Theme.tableScale
     property color paintColor: Theme.paint
     property real paintOpacity: 0.4
     property color lightColor: Theme.amber

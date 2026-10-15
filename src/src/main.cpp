@@ -106,6 +106,11 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("glow"), new GlowImageProvider);
+#ifndef QT_NO_DEBUG
+    engine.rootContext()->setContextProperty(QStringLiteral("devBuild"), true);
+#else
+    engine.rootContext()->setContextProperty(QStringLiteral("devBuild"), false);
+#endif
 
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, []()
                      { QCoreApplication::exit(-1); }, Qt::QueuedConnection);

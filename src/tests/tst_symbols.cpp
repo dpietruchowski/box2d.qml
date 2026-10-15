@@ -116,6 +116,13 @@ void TstSymbols::glowProvider()
     QCOMPARE(provider.requestImage(QStringLiteral("ffb547/80"), &size, QSize()).size(), QSize(128, 128));
     QVERIFY(provider.requestImage(QStringLiteral("nonsense"), &size, QSize(64, 64)).isNull());
     QVERIFY(provider.requestImage(QStringLiteral("zzzzzz/80"), &size, QSize(64, 64)).isNull());
+
+    const QImage hole = provider.requestImage(QStringLiteral("hole/0e1626/100"), &size, QSize(64, 64));
+    QCOMPARE(hole.size(), QSize(64, 64));
+    QCOMPARE(hole.pixelColor(32, 32).alpha(), 0);
+    QVERIFY(hole.pixelColor(32, 20).alpha() < hole.pixelColor(32, 4).alpha());
+    QVERIFY(hole.pixelColor(0, 0).alpha() > 250);
+    QVERIFY(provider.requestImage(QStringLiteral("hole/0e1626"), &size, QSize(64, 64)).isNull());
 }
 
 QTEST_MAIN(TstSymbols)
