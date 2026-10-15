@@ -119,16 +119,16 @@ Item {
 
                 Rectangle {
                     required property var modelData
-                    width: 54
-                    height: 28
+                    width: 64
+                    height: 44
                     color: Theme.ochre
-                    radius: 3
+                    radius: 4
 
                     Text {
                         anchors.centerIn: parent
                         text: parent.modelData.label
                         color: Theme.night
-                        font.pixelSize: 10
+                        font.pixelSize: 12
                         font.bold: true
                     }
 

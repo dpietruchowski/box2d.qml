@@ -137,12 +137,15 @@ Rectangle {
         stage: stage
     }
 
-    MouseArea {
+    Item {
         z: 3
-        width: 64
-        height: 64
+        width: 80
+        height: 80
         enabled: devBuild
-        pressAndHoldInterval: 2000
-        onPressAndHold: dev.shown = !dev.shown
+
+        TapHandler {
+            longPressThreshold: 2
+            onLongPressed: dev.shown = !dev.shown
+        }
     }
 }
