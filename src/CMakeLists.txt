@@ -192,6 +192,15 @@ if(NOT ANDROID AND TARGET Qt6::Test)
         SYMBOLS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/symbols"
     )
     add_test(NAME tst_storydata COMMAND tst_storydata)
+
+    qt_add_executable(tst_tapfilter
+        tests/tst_tapfilter.cpp
+        src/tapfilter.h
+        src/tapfilter.cpp
+    )
+    target_include_directories(tst_tapfilter PRIVATE src)
+    target_link_libraries(tst_tapfilter PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME tst_tapfilter COMMAND tst_tapfilter)
 endif()
 
 install(TARGETS box2d_app
