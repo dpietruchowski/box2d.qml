@@ -90,6 +90,8 @@ qt_add_resources(box2d_app dmd_story
         dmd/story/status.dmd
         dmd/story/intro.dmd
         dmd/story/light_on.dmd
+        dmd/story/page.dmd
+        dmd/story/radio.dmd
         ${story_icon_files}
 )
 
