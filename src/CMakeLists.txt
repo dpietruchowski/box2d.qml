@@ -32,6 +32,15 @@ qt_add_resources(box2d_app dmd_scenes
         dmd/score.dmd
         dmd/ball_lost.dmd
         dmd/jackpot.dmd
+        dmd/chase.dmd
+)
+
+qt_add_resources(box2d_app story
+    PREFIX /story
+    BASE story
+    FILES
+        story/floors.json
+        story/texts_pl.json
 )
 
 qt_add_qml_module(box2d_app

@@ -1,0 +1,206 @@
+[
+  {
+    "index": 1,
+    "id": "ground",
+    "name": "Parter",
+    "intro": "f1.intro",
+    "entrySide": 0,
+    "stairsSide": -1,
+    "steps": [
+      { "id": "f1.crate", "produces": "f1.crate", "requires": [], "hint": "f1.hint.crate", "element": "f1.crate" },
+      { "id": "f1.matches", "produces": "item.matches", "requires": ["f1.crate>=3"], "hint": "f1.hint.matches", "element": "f1.crate" },
+      { "id": "f1.lamp", "produces": "light.1", "requires": ["item.matches"], "hint": "f1.hint.lamp", "element": "f1.lamp" },
+      { "id": "f1.barrel.B", "produces": "f1.barrels.B", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.B" },
+      { "id": "f1.barrel.E", "produces": "f1.barrels.E", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.E" },
+      { "id": "f1.barrel.C", "produces": "f1.barrels.C", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.C" },
+      { "id": "f1.barrel.Z", "produces": "f1.barrels.Z", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.Z" },
+      { "id": "f1.barrel.K", "produces": "f1.barrels.K", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.K" },
+      { "id": "f1.barrel.A", "produces": "f1.barrels.A", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.A" },
+      {
+        "id": "f1.key",
+        "produces": "item.key",
+        "requires": ["f1.barrels.B", "f1.barrels.E", "f1.barrels.C", "f1.barrels.Z", "f1.barrels.K", "f1.barrels.A"],
+        "hint": "f1.hint.key",
+        "element": "f1.barrel.A"
+      }
+    ],
+    "stairs": ["light.1"],
+    "done": ["light.1", "item.key"],
+    "theme": "ground"
+  },
+  {
+    "index": 2,
+    "id": "storeroom",
+    "name": "Magazyn",
+    "intro": "f2.intro",
+    "entrySide": -1,
+    "stairsSide": 1,
+    "steps": [
+      { "id": "f2.lamp", "produces": "light.2", "requires": ["item.matches"], "hint": "f2.hint.lamp", "element": "f2.lamp" },
+      { "id": "f2.shelf", "produces": "f2.kerosene", "requires": ["light.2"], "hint": "f2.hint.shelf", "element": "f2.shelf" },
+      { "id": "f2.kerosene", "produces": "item.kerosene", "requires": ["f2.kerosene>=5"], "hint": "f2.hint.kerosene", "element": "f2.shelf" },
+      { "id": "f2.loop", "produces": "f2.ropes", "requires": ["light.2"], "hint": "f2.hint.loop", "element": "f2.loop" },
+      { "id": "f2.rope", "produces": "item.rope", "requires": ["f2.ropes>=3"], "hint": "f2.hint.rope", "element": "f2.loop" }
+    ],
+    "stairs": ["light.2", "item.kerosene"],
+    "done": ["light.2", "item.kerosene", "item.rope"],
+    "theme": "storeroom"
+  },
+  {
+    "index": 3,
+    "id": "kitchen",
+    "name": "Kuchnia",
+    "intro": "f3.intro",
+    "entrySide": 1,
+    "stairsSide": -1,
+    "steps": [
+      { "id": "f3.pots", "produces": "f3.firewood", "requires": [], "hint": "f3.hint.pots", "element": "f3.pots" },
+      { "id": "f3.stove", "produces": "light.3", "requires": ["f3.firewood>=12", "item.matches"], "hint": "f3.hint.stove", "element": "f3.stove" },
+      { "id": "f3.mug", "produces": "f3.mug", "requires": [], "hint": "f3.hint.mug", "element": "f3.mug" },
+      { "id": "f3.cat", "produces": "f3.cat", "requires": ["light.3"], "hint": "f3.hint.cat", "element": "f3.cat" }
+    ],
+    "stairs": ["light.3", "f3.mug"],
+    "done": ["light.3", "f3.mug"],
+    "theme": "kitchen"
+  },
+  {
+    "index": 4,
+    "id": "bedroom",
+    "name": "Sypialnia",
+    "intro": "f4.intro",
+    "entrySide": -1,
+    "stairsSide": 1,
+    "steps": [
+      { "id": "f4.lamp", "produces": "light.4", "requires": ["item.matches"], "hint": "f4.hint.lamp", "element": "f4.lamp" },
+      { "id": "f4.box", "produces": "item.logbook", "requires": ["item.key", "light.4"], "hint": "f4.hint.box", "element": "f4.box" },
+      { "id": "f4.photo1", "produces": "f4.photo1", "requires": [], "hint": "f4.hint.photo", "element": "f4.photo1" },
+      { "id": "f4.photo2", "produces": "f4.photo2", "requires": [], "hint": "f4.hint.photo", "element": "f4.photo2" },
+      { "id": "f4.photo3", "produces": "f4.photo3", "requires": [], "hint": "f4.hint.photo", "element": "f4.photo3" },
+      { "id": "f4.photo4", "produces": "f4.photo4", "requires": [], "hint": "f4.hint.photo", "element": "f4.photo4" }
+    ],
+    "stairs": ["light.4", "item.logbook"],
+    "done": ["light.4", "item.logbook"],
+    "theme": "bedroom"
+  },
+  {
+    "index": 5,
+    "id": "radio",
+    "name": "Pokój radiowy",
+    "intro": "f5.intro",
+    "entrySide": 1,
+    "stairsSide": -1,
+    "steps": [
+      { "id": "f5.lamp", "produces": "light.5", "requires": ["item.matches"], "hint": "f5.hint.lamp", "element": "f5.lamp" },
+      { "id": "f5.knob", "produces": "f5.wave", "requires": ["light.5"], "hint": "f5.hint.knob", "element": "f5.knob" },
+      { "id": "f5.headphones", "produces": "f5.headphones", "requires": ["f5.wave"], "hint": "f5.hint.headphones", "element": "f5.headphones" },
+      { "id": "f5.telegraph", "produces": "f5.telegraph", "requires": ["light.5"], "hint": "f5.hint.telegraph", "element": "f5.telegraph" }
+    ],
+    "stairs": ["light.5", "f5.headphones"],
+    "done": ["light.5", "f5.headphones"],
+    "theme": "radio"
+  },
+  {
+    "index": 6,
+    "id": "workshop",
+    "name": "Warsztat",
+    "intro": "f6.intro",
+    "entrySide": -1,
+    "stairsSide": 1,
+    "steps": [
+      { "id": "f6.lamp", "produces": "light.6", "requires": ["item.matches"], "hint": "f6.hint.lamp", "element": "f6.lamp" },
+      { "id": "f6.spool", "produces": "f6.spool", "requires": ["light.6"], "hint": "f6.hint.spool", "element": "f6.spool" },
+      { "id": "f6.shears", "produces": "f6.shears", "requires": ["f6.spool"], "hint": "f6.hint.shears", "element": "f6.shears" },
+      { "id": "f6.vise", "produces": "item.wick", "requires": ["f6.shears"], "hint": "f6.hint.vise", "element": "f6.vise" },
+      { "id": "f6.hammer", "produces": "f6.hammer", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.hammer" },
+      { "id": "f6.pliers", "produces": "f6.pliers", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.pliers" },
+      { "id": "f6.screwdriver", "produces": "f6.screwdriver", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.screwdriver" },
+      {
+        "id": "f6.oilcan",
+        "produces": "item.oilcan",
+        "requires": ["f6.hammer", "f6.pliers", "f6.screwdriver"],
+        "hint": "f6.hint.tools",
+        "element": "f6.screwdriver"
+      }
+    ],
+    "stairs": ["light.6", "item.wick"],
+    "done": ["light.6", "item.wick", "item.oilcan"],
+    "theme": "workshop"
+  },
+  {
+    "index": 7,
+    "id": "maps",
+    "name": "Pokój map",
+    "intro": "f7.intro",
+    "entrySide": 1,
+    "stairsSide": -1,
+    "steps": [
+      { "id": "f7.lamp", "produces": "light.7", "requires": ["item.matches"], "hint": "f7.hint.lamp", "element": "f7.lamp" },
+      { "id": "f7.compass", "produces": "f7.compass", "requires": ["light.7"], "hint": "f7.hint.compass", "element": "f7.compass" },
+      { "id": "f7.page", "produces": "f7.page", "requires": ["item.logbook"], "hint": "f7.hint.page", "element": "f7.page" }
+    ],
+    "stairs": ["light.7", "f7.compass>=4", "f7.page"],
+    "done": ["light.7", "f7.compass>=4", "f7.page"],
+    "theme": "maps"
+  },
+  {
+    "index": 8,
+    "id": "clock",
+    "name": "Pokój zegarowy",
+    "intro": "f8.intro",
+    "entrySide": -1,
+    "stairsSide": 1,
+    "steps": [
+      { "id": "f8.lamp", "produces": "light.8", "requires": ["item.matches"], "hint": "f8.hint.lamp", "element": "f8.lamp" },
+      { "id": "f8.oiled", "produces": "f8.oiled", "requires": ["item.oilcan"], "hint": "f8.hint.oil", "element": "f8.oil" },
+      { "id": "f8.crank", "produces": "f8.weights", "requires": ["f8.oiled"], "hint": "f8.hint.crank", "element": "f8.crank" },
+      { "id": "f8.brake", "produces": "f8.mechanism", "requires": ["f8.weights>=10"], "hint": "f8.hint.brake", "element": "f8.brake" }
+    ],
+    "stairs": ["light.8", "f8.mechanism"],
+    "done": ["light.8", "f8.mechanism"],
+    "theme": "clock"
+  },
+  {
+    "index": 9,
+    "id": "gallery",
+    "name": "Galeria",
+    "intro": "f9.intro",
+    "entrySide": 1,
+    "stairsSide": -1,
+    "steps": [
+      { "id": "f9.rope", "produces": "f9.rope", "requires": ["item.rope"], "hint": "f9.hint.rope", "element": "f9.rope" },
+      { "id": "f9.lamp", "produces": "light.9", "requires": ["f9.rope", "item.matches"], "hint": "f9.hint.lamp", "element": "f9.lamp" },
+      { "id": "f9.pane1", "produces": "f9.pane1", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane1" },
+      { "id": "f9.pane2", "produces": "f9.pane2", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane2" },
+      { "id": "f9.pane3", "produces": "f9.pane3", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane3" },
+      { "id": "f9.pane4", "produces": "f9.pane4", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane4" },
+      { "id": "f9.pane5", "produces": "f9.pane5", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane5" },
+      { "id": "f9.pane6", "produces": "f9.pane6", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane6" }
+    ],
+    "stairs": ["f9.rope", "light.9", "f9.pane1", "f9.pane2", "f9.pane3", "f9.pane4", "f9.pane5", "f9.pane6"],
+    "done": ["f9.rope", "light.9", "f9.pane1", "f9.pane2", "f9.pane3", "f9.pane4", "f9.pane5", "f9.pane6"],
+    "theme": "gallery"
+  },
+  {
+    "index": 10,
+    "id": "lantern",
+    "name": "Laterna",
+    "intro": "f10.intro",
+    "entrySide": -1,
+    "stairsSide": 0,
+    "steps": [
+      { "id": "f10.kerosene", "produces": "f10.kerosene", "requires": ["item.kerosene"], "hint": "f10.hint.tank", "element": "f10.tank" },
+      { "id": "f10.wick", "produces": "f10.wick", "requires": ["item.wick"], "hint": "f10.hint.wick", "element": "f10.wick" },
+      {
+        "id": "f10.lamp",
+        "produces": "light.10",
+        "requires": ["f10.kerosene", "f10.wick", "item.matches"],
+        "hint": "f10.hint.lamp",
+        "element": "f10.lamp"
+      },
+      { "id": "f10.ship", "produces": "f10.ship", "requires": ["light.10"], "hint": "f10.hint.ship", "element": "f10.ship" }
+    ],
+    "stairs": [],
+    "done": ["light.10"],
+    "theme": "lantern"
+  }
+]
