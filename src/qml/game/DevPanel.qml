@@ -32,6 +32,16 @@ Item {
         Quest.devGrant(kind)
     }
 
+    function button(action) {
+        switch (action) {
+        case "rec": TapSensor.recording = !TapSensor.recording; break
+        case "less": GameSettings.tapSensitivity = Math.max(1.5, GameSettings.tapSensitivity - 0.5); break
+        case "more": GameSettings.tapSensitivity = Math.min(6, GameSettings.tapSensitivity + 0.5); break
+        case "toggle": GameSettings.tapEnabled = !GameSettings.tapEnabled; break
+        case "reset": resetNight(); break
+        }
+    }
+
     function handleKey(event) {
         if (!devBuild || event.isAutoRepeat)
             return
@@ -54,6 +64,7 @@ Item {
         case Qt.Key_K: flow.kettleCharge = true; break
         case Qt.Key_R: resetNight(); break
         case Qt.Key_P: shown = !shown; break
+        case Qt.Key_T: TapSensor.recording = !TapSensor.recording; break
         default: event.accepted = false
         }
     }
@@ -69,10 +80,10 @@ Item {
         visible: root.shown
         x: 4
         y: 4
-        width: info.width + 8
-        height: info.height + 8
+        width: Math.max(info.width, buttons.width) + 8
+        height: info.height + buttons.height + 12
         color: Theme.night
-        opacity: 0.8
+        opacity: 0.85
 
         Text {
             id: info
@@ -84,7 +95,49 @@ Item {
                   + "  floor " + (root.flow ? root.flow.floor : 0)
                   + "  " + (root.flow ? root.flow.phase : "")
                   + "  balls " + (root.stage ? root.stage.balls.count : 0)
-                  + "\n1-0 floor  I items  L light  S stairs  G done  F finale\nB ball  M multiball  K kettle  R reset  P panel"
+                  + "\ntap " + (TapSensor.available ? "sensor " + TapSensor.sampleRate + " Hz" : "no sensor")
+                  + "  sens " + TapSensor.sensitivity.toFixed(1)
+                  + (TapSensor.enabled ? "" : "  OFF")
+                  + (TapSensor.recording ? "  REC" : "")
+                  + "\n1-0 floor  I items  L light  S stairs  G done  F finale\nB ball  M multiball  K kettle  R reset  P panel  T record taps"
+        }
+
+        Row {
+            id: buttons
+            x: 4
+            y: info.y + info.height + 4
+            spacing: 4
+
+            Repeater {
+                model: [
+                    { label: TapSensor.recording ? "STOP" : "REC", action: "rec" },
+                    { label: "SENS -", action: "less" },
+                    { label: "SENS +", action: "more" },
+                    { label: TapSensor.enabled ? "TAP ON" : "TAP OFF", action: "toggle" },
+                    { label: "NIGHT", action: "reset" }
+                ]
+
+                Rectangle {
+                    required property var modelData
+                    width: 54
+                    height: 28
+                    color: Theme.ochre
+                    radius: 3
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: parent.modelData.label
+                        color: Theme.night
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.button(parent.modelData.action)
+                    }
+                }
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 import QtQuick
+import Pinball 1.0
 import "."
 
 Item {
@@ -6,16 +7,40 @@ Item {
 
     property bool playing: false
     property bool ballInLane: false
+    property int tapImpulseMs: 180
+    property real tapLaunchPower: 0.7
+    property int tapLaunchPullMs: 320
 
     property bool keyLeft: false
     property bool keyRight: false
+    property bool tapLeft: false
+    property bool tapRight: false
 
-    readonly property bool leftActive: playing && (keyLeft || (touch.leftPressed && !ballInLane))
-    readonly property bool rightActive: playing && (keyRight || (touch.rightPressed && !ballInLane))
+    readonly property bool leftActive: playing && (keyLeft || tapLeft || (touch.leftPressed && !ballInLane))
+    readonly property bool rightActive: playing && (keyRight || tapRight || (touch.rightPressed && !ballInLane))
 
     signal pressed()
     signal plungerPull()
-    signal plungerRelease()
+    signal plungerRelease(real power)
+
+    function tap(side) {
+        if (!playing)
+            return
+        if (ballInLane) {
+            if (!launchTimer.running) {
+                plungerPull()
+                launchTimer.restart()
+            }
+            return
+        }
+        if (side === 0) {
+            tapLeft = true
+            leftTapTimer.restart()
+        } else {
+            tapRight = true
+            rightTapTimer.restart()
+        }
+    }
 
     function press() {
         if (Narrator.blocking)
@@ -26,7 +51,31 @@ Item {
     }
 
     function release() {
-        plungerRelease()
+        plungerRelease(-1)
+    }
+
+    Timer {
+        id: launchTimer
+        interval: root.tapLaunchPullMs
+        onTriggered: root.plungerRelease(root.tapLaunchPower)
+    }
+
+    Timer {
+        id: leftTapTimer
+        interval: root.tapImpulseMs
+        onTriggered: root.tapLeft = false
+    }
+
+    Timer {
+        id: rightTapTimer
+        interval: root.tapImpulseMs
+        onTriggered: root.tapRight = false
+    }
+
+    Connections {
+        target: TapSensor
+
+        function onTapped(side) { root.tap(side) }
     }
 
     Keys.onPressed: function(event) {

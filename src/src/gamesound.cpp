@@ -64,6 +64,15 @@ constexpr Entry registry[] = {
     { "light_on", 1, 0 },
     { "stairs_open", 1, 0 },
     { "ball_save", 1, 0 },
+    { "chime_1", 1, 0 },
+    { "chime_2", 1, 0 },
+    { "chime_3", 1, 0 },
+    { "chime_4", 1, 0 },
+    { "chime_5", 1, 0 },
+    { "chime_6", 1, 0 },
+    { "chime_7", 1, 0 },
+    { "chime_8", 1, 0 },
+    { "chime_chord", 1, 0 },
 };
 
 }  // namespace

@@ -1,5 +1,6 @@
 import QtQuick
 import Box2D 1.0
+import Pinball 1.0
 import "../game"
 import "kit.js" as Kit
 

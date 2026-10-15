@@ -333,10 +333,10 @@ Item {
         ignoreUnknownSignals: true
 
         function onPressed() { flow.start() }
-        function onPlungerRelease() {
+        function onPlungerRelease(power) {
             const plunger = flow.stage ? flow.stage.plunger : null
             if (plunger)
-                plunger.release()
+                plunger.release(power < 0 ? undefined : power)
         }
         function onPlungerPull() {
             const plunger = flow.stage ? flow.stage.plunger : null

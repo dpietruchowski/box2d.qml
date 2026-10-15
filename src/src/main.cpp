@@ -17,6 +17,7 @@
 #include "gamesound.h"
 #include "glowimageprovider.h"
 #include "queststate.h"
+#include "tapsensor.h"
 #include "qmlutils/coloredsvgprovider.h"
 
 #ifdef QML_LIVE_ENABLED
@@ -93,7 +94,16 @@ int main(int argc, char *argv[])
     GameSettings gameSettings;
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameSettings", &gameSettings);
 
-    GameHaptics gameHaptics;
+    TapSensor tapSensor;
+    tapSensor.setSensitivity(gameSettings.tapSensitivity());
+    tapSensor.setEnabled(gameSettings.tapEnabled());
+    QObject::connect(&gameSettings, &GameSettings::tapSensitivityChanged, &tapSensor,
+                     [&gameSettings, &tapSensor]() { tapSensor.setSensitivity(gameSettings.tapSensitivity()); });
+    QObject::connect(&gameSettings, &GameSettings::tapEnabledChanged, &tapSensor,
+                     [&gameSettings, &tapSensor]() { tapSensor.setEnabled(gameSettings.tapEnabled()); });
+    qmlRegisterSingletonInstance("Pinball", 1, 0, "TapSensor", &tapSensor);
+
+    GameHaptics gameHaptics(&tapSensor);
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameHaptics", &gameHaptics);
 
     GameSound gameSound;

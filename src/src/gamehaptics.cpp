@@ -2,12 +2,39 @@
 
 #include <QHash>
 
+#include "tapsensor.h"
+
 namespace
 {
 
 constexpr qint64 MinLightIntervalMs = 40;
 constexpr int PurrPulses = 6;
 constexpr int PurrIntervalMs = 120;
+constexpr int SuppressMarginMs = 100;
+
+int effectDurationMs(Haptics::Effect effect)
+{
+    switch (effect)
+    {
+    case Haptics::Effect::Tick:
+        return 20;
+    case Haptics::Effect::Click:
+    case Haptics::Effect::KeyPress:
+        return 30;
+    case Haptics::Effect::HeavyClick:
+        return 60;
+    case Haptics::Effect::DoubleClick:
+        return 120;
+    case Haptics::Effect::Reward:
+        return 200;
+    case Haptics::Effect::LevelUp:
+        return 300;
+    case Haptics::Effect::Mastery:
+    case Haptics::Effect::LongPress:
+        return 500;
+    }
+    return 100;
+}
 
 bool isLight(Haptics::Effect effect)
 {
@@ -32,8 +59,9 @@ const QHash<QString, Haptics::Effect> &effects()
 
 }  // namespace
 
-GameHaptics::GameHaptics(QObject *parent)
+GameHaptics::GameHaptics(TapSensor *tapSensor, QObject *parent)
     : QObject(parent)
+    , m_tapSensor(tapSensor)
     , m_available(Haptics::isAvailable())
 {
     m_patternTimer.setSingleShot(false);
@@ -98,5 +126,7 @@ void GameHaptics::emitEffect(Haptics::Effect effect)
             return;
         m_lastLight.start();
     }
+    if (m_tapSensor)
+        m_tapSensor->suppress(effectDurationMs(effect) + SuppressMarginMs);
     Haptics::play(effect);
 }

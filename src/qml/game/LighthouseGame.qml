@@ -12,6 +12,7 @@ Rectangle {
 
     readonly property var flowItem: flow
     readonly property var stageItem: stage
+    readonly property var inputItem: input
     readonly property real tableWidth: 440
     readonly property real tableHeight: 880
     readonly property real tableScale: Math.min(width / tableWidth,
@@ -134,5 +135,14 @@ Rectangle {
         z: 2
         flow: flow
         stage: stage
+    }
+
+    MouseArea {
+        z: 3
+        width: 64
+        height: 64
+        enabled: devBuild
+        pressAndHoldInterval: 2000
+        onPressAndHold: dev.shown = !dev.shown
     }
 }

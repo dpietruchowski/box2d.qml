@@ -62,7 +62,12 @@ Window {
             console.log("ball at " + flow.mainBall.position.x + "," + flow.mainBall.position.y)
             expect(flow.mainBall.position.y > -300, "ball left the lane")
         } },
-        { wait: 300, run: function() {
+        { wait: 100, run: function() {
+            game.inputItem.tap(0)
+            expect(game.inputItem.leftActive && !game.inputItem.rightActive, "tap raises the left flipper")
+        } },
+        { wait: 400, run: function() {
+            expect(!game.inputItem.leftActive, "tap impulse ends")
             flow.ballSaveUntil = Date.now() + 20000
             expect(!stage.floorItem.lit && !stage.floorItem.stairsOpen, "dark floor with closed stairs")
             shot("t14_dark")
@@ -135,6 +140,16 @@ Window {
             expect(flow.phase === "attract" && flow.ballsLeft === 0, "shift over")
             expect(Quest.highScore === flow.score && flow.newRecord, "high score saved")
             expect(stage.balls.count === 0, "no balls in attract")
+        } },
+        { wait: 1400, run: function() {
+            flow.startShift()
+            skipNarrator()
+            expect(flow.phase === "launch" && flow.ballInLane, "second shift waits in the lane")
+            game.inputItem.tap(1)
+        } },
+        { wait: 1100, run: function() {
+            expect(flow.phase === "play", "tap launches the ball")
+            expect(flow.mainBall.position.y > -300, "tap launch leaves the lane")
         } }
     ]
 
