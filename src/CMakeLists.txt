@@ -96,6 +96,10 @@ qt_add_resources(box2d_app dmd_story
         dmd/story/light_on.dmd
         dmd/story/page.dmd
         dmd/story/radio.dmd
+        dmd/story/finale_ignite.dmd
+        dmd/story/finale_ship.dmd
+        dmd/story/dawn.dmd
+        dmd/story/cat_sleep.dmd
         ${story_icon_files}
 )
 
