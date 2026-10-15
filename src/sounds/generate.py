@@ -160,3 +160,8 @@ save("item_get", arpeggio([G5, C6, E6], 0.07, 0.25))
 save("light_on", concat([(0.0, sweep(300, 900, 0.35, power=1.5)), (0.25, bell(1320, 0.6, ((1, 1.0), (2, 0.2)), 4.0))]))
 save("stairs_open", arpeggio([G4, C5, E5], 0.1, 0.25))
 save("ball_save", arpeggio([E5, A5], 0.1, 0.3))
+
+CHIME_STEPS = (0, 2, 4, 5, 7, 9, 11, 12)
+for index, step in enumerate(CHIME_STEPS, start=1):
+    save(f"chime_{index}", bell(C6 * 2 ** (step / 12), 0.55, ((1, 1.0), (2.76, 0.3)), 4.5))
+save("chime_chord", mix(*[bell(C6 * 2 ** (step / 12), 1.1, ((1, 1.0), (2.76, 0.3)), 2.5) for step in (0, 4, 7, 12)]))

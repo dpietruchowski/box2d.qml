@@ -82,6 +82,15 @@ qt_add_resources(box2d_app sounds
         sounds/chime_7.wav
         sounds/chime_8.wav
         sounds/chime_chord.wav
+        sounds/chime_1.wav
+        sounds/chime_2.wav
+        sounds/chime_3.wav
+        sounds/chime_4.wav
+        sounds/chime_5.wav
+        sounds/chime_6.wav
+        sounds/chime_7.wav
+        sounds/chime_8.wav
+        sounds/chime_chord.wav
 )
 
 qt_add_resources(box2d_app dmd_scenes
@@ -132,6 +141,7 @@ qt_add_qml_module(box2d_app
         qml/game/Theme.qml
         qml/game/Narrator.qml
         qml/game/ChimeLadder.qml
+        qml/game/ChimeLadder.qml
         qml/game/LighthouseGame.qml
         qml/game/GameFlow.qml
         qml/game/FloorStage.qml
@@ -159,6 +169,7 @@ qt_add_qml_module(box2d_app
         qml/kit/FloorFrame.qml
         qml/kit/CaptiveBall.qml
         qml/kit/Kickback.qml
+        qml/kit/SkillShot.qml
         qml/kit/SkillShot.qml
         qml/floors/Floor01GroundFloor.qml
         qml/floors/Floor02Storeroom.qml
