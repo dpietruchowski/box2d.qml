@@ -30,6 +30,7 @@ private slots:
     void textLimits();
     void storyFilesExist();
     void conditionsAreProduced();
+    void producersAreTyped();
     void doneCoversStairs();
     void noItemFromAbove();
     void itemSymbolsExist();
@@ -171,6 +172,29 @@ void TstStoryData::conditionsAreProduced()
         for (const QuestState::Step &step : floor.steps)
             check(step.needs, step.id);
     }
+}
+
+void TstStoryData::producersAreTyped()
+{
+    const QSet<QString> flagOnly{ "f3.cat", "f4.photo1", "f4.photo2", "f4.photo3", "f4.photo4", "f5.telegraph" };
+    QSet<QString> referenced;
+    auto collect = [&](const std::vector<QuestState::Condition> &conditions) {
+        for (const QuestState::Condition &condition : conditions)
+            if (!condition.counter)
+                referenced.insert(condition.name);
+    };
+    for (const QuestState::Floor &floor : *m_floors) {
+        collect(floor.stairs);
+        collect(floor.done);
+        for (const QuestState::Step &step : floor.steps)
+            collect(step.needs);
+    }
+    for (const QuestState::Floor &floor : *m_floors)
+        for (const QuestState::Step &step : floor.steps) {
+            const bool isCounter = counterTarget(step.produces) > 0;
+            const bool isFlag = referenced.contains(step.produces) || flagOnly.contains(step.produces);
+            QVERIFY2(isCounter != isFlag, qPrintable(step.id + " produces " + step.produces + " that is neither a flag nor a counter with a target"));
+        }
 }
 
 void TstStoryData::doneCoversStairs()

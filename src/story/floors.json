@@ -200,7 +200,7 @@
       { "id": "f10.ship", "produces": "f10.ship", "requires": ["light.10"], "hint": "f10.hint.ship", "element": "f10.ship" }
     ],
     "stairs": [],
-    "done": ["light.10"],
+    "done": ["light.10", "f10.ship>=6"],
     "theme": "lantern"
   }
 ]

@@ -189,8 +189,8 @@ int QuestState::add(const QString &name, int delta, int max)
 {
     const int before = m_counters.value(name);
     int value = before + delta;
-    if (max >= 0)
-        value = std::min(value, max);
+    if (max >= 0 && delta > 0)
+        value = std::min(value, std::max(max, before));
     value = std::max(value, 0);
     if (value == before)
         return value;
@@ -294,20 +294,43 @@ QVariantMap QuestState::nextStep(int floor) const
     const Floor *info = floorAt(floor);
     if (!info)
         return {};
-    const Step *fallback = nullptr;
-    const Step *chosen = nullptr;
-    for (const Step &step : info->steps) {
-        if (stepComplete(step))
-            continue;
-        if (!fallback)
-            fallback = &step;
-        if (allMet(step.needs)) {
-            chosen = &step;
-            break;
+    QSet<QString> required;
+    for (const Condition &condition : info->stairs)
+        required.insert(condition.name);
+    for (const Condition &condition : info->done)
+        required.insert(condition.name);
+    bool grew = true;
+    while (grew) {
+        grew = false;
+        for (const Step &step : info->steps) {
+            if (!required.contains(step.produces))
+                continue;
+            for (const Condition &condition : step.needs)
+                if (!required.contains(condition.name)) {
+                    required.insert(condition.name);
+                    grew = true;
+                }
         }
     }
-    if (!chosen)
-        chosen = fallback;
+
+    const Step *chosen = nullptr;
+    for (const bool mandatory : { true, false }) {
+        const Step *blocked = nullptr;
+        for (const Step &step : info->steps) {
+            if (required.contains(step.produces) != mandatory || stepComplete(step))
+                continue;
+            if (allMet(step.needs)) {
+                chosen = &step;
+                break;
+            }
+            if (!blocked)
+                blocked = &step;
+        }
+        if (!chosen)
+            chosen = blocked;
+        if (chosen)
+            break;
+    }
     if (!chosen)
         return {};
     return { { "id", chosen->id }, { "produces", chosen->produces }, { "hint", chosen->hint }, { "element", chosen->element } };

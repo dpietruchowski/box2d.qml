@@ -19,7 +19,12 @@ private slots:
     void nextStopUp();
     void nextStep();
     void stairsOpenedOnce();
+    void addNeverLowers();
+    void finalFloorCompletes();
+    void optionalStepsComeLast();
     void persistence();
+    void debouncedSave();
+    void destructorSaves();
     void versionMismatch();
     void resetNight();
     void devGrant();
@@ -201,6 +206,70 @@ void TstQuestState::stairsOpenedOnce()
     quest->give("kerosene");
     QCOMPARE(spy.count(), 2);
     QCOMPARE(spy.last().first().toInt(), 2);
+}
+
+void TstQuestState::addNeverLowers()
+{
+    auto quest = create();
+    QVERIFY(quest);
+    quest->add("f3.firewood", 14);
+    QCOMPARE(quest->add("f3.firewood", 1, 12), 14);
+    QCOMPARE(quest->count("f3.firewood"), 14);
+    QCOMPARE(quest->add("f3.firewood", -4, 12), 10);
+}
+
+void TstQuestState::finalFloorCompletes()
+{
+    auto quest = create();
+    QVERIFY(quest);
+    quest->set("f10.kerosene");
+    quest->set("f10.wick");
+    quest->lightFloor(10);
+    QCOMPARE(quest->nextStep(10).value("id").toString(), QStringLiteral("f10.ship"));
+    QVERIFY(!quest->floorDone(10));
+    quest->add("f10.ship", 5);
+    QCOMPARE(quest->nextStep(10).value("id").toString(), QStringLiteral("f10.ship"));
+    quest->add("f10.ship");
+    QVERIFY(quest->nextStep(10).isEmpty());
+    QVERIFY(quest->floorDone(10));
+}
+
+void TstQuestState::optionalStepsComeLast()
+{
+    auto quest = create();
+    QVERIFY(quest);
+    QCOMPARE(quest->nextStep(4).value("id").toString(), QStringLiteral("f4.lamp"));
+    quest->devGrant("items");
+    QCOMPARE(quest->nextStep(4).value("id").toString(), QStringLiteral("f4.lamp"));
+    quest->lightFloor(4);
+    QCOMPARE(quest->nextStep(4).value("id").toString(), QStringLiteral("f4.photo1"));
+    QVERIFY(quest->floorDone(4));
+}
+
+void TstQuestState::debouncedSave()
+{
+    auto quest = create();
+    QVERIFY(quest);
+    quest->set("item.key");
+    QVERIFY(!QSettings(settingsPath(), QSettings::IniFormat).contains("lighthouse/state"));
+    QTRY_VERIFY_WITH_TIMEOUT(QSettings(settingsPath(), QSettings::IniFormat).contains("lighthouse/state"), 2000);
+    auto other = create();
+    QVERIFY(other);
+    QVERIFY(other->has("item.key"));
+}
+
+void TstQuestState::destructorSaves()
+{
+    {
+        auto quest = create();
+        QVERIFY(quest);
+        quest->set("item.rope");
+        quest->add("f2.ropes", 2);
+    }
+    auto quest = create();
+    QVERIFY(quest);
+    QVERIFY(quest->has("item.rope"));
+    QCOMPARE(quest->count("f2.ropes"), 2);
 }
 
 void TstQuestState::persistence()
