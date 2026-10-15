@@ -10,6 +10,10 @@ qt_add_executable(box2d_app
     src/glowimageprovider.cpp
     src/queststate.h
     src/queststate.cpp
+    src/tapfilter.h
+    src/tapfilter.cpp
+    src/tapsensor.h
+    src/tapsensor.cpp
     ${CMAKE_SOURCE_DIR}/libs/cpp/qmlutils/coloredsvgprovider.h
     ${CMAKE_SOURCE_DIR}/libs/cpp/qmlutils/coloredsvgprovider.cpp
 )
@@ -216,6 +220,17 @@ if(NOT ANDROID AND TARGET Qt6::Test)
     target_include_directories(tst_tapfilter PRIVATE src)
     target_link_libraries(tst_tapfilter PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME tst_tapfilter COMMAND tst_tapfilter)
+
+    qt_add_executable(tst_tapsensor
+        tests/tst_tapsensor.cpp
+        src/tapsensor.h
+        src/tapsensor.cpp
+        src/tapfilter.h
+        src/tapfilter.cpp
+    )
+    target_include_directories(tst_tapsensor PRIVATE src)
+    target_link_libraries(tst_tapsensor PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME tst_tapsensor COMMAND tst_tapsensor)
 endif()
 
 install(TARGETS box2d_app
