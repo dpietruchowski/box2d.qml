@@ -6,6 +6,19 @@ qt_add_executable(box2d_app
     src/gamehaptics.cpp
     src/gamesound.h
     src/gamesound.cpp
+    src/glowimageprovider.h
+    src/glowimageprovider.cpp
+    ${CMAKE_SOURCE_DIR}/libs/cpp/qmlutils/coloredsvgprovider.h
+    ${CMAKE_SOURCE_DIR}/libs/cpp/qmlutils/coloredsvgprovider.cpp
+)
+
+target_include_directories(box2d_app PRIVATE ${CMAKE_SOURCE_DIR}/libs/cpp)
+
+file(GLOB symbol_files CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/symbols/*.svg)
+qt_add_resources(box2d_app symbols
+    PREFIX /symbols
+    BASE symbols
+    FILES ${symbol_files}
 )
 
 qt_add_resources(box2d_app sounds
@@ -75,11 +88,19 @@ qt_add_resources(box2d_app story
         story/texts_pl.json
 )
 
+set_source_files_properties(qml/game/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(box2d_app
     URI App
     VERSION 1.0
     RESOURCE_PREFIX /
+    RESOURCES
+        qml/game/qmldir
     QML_FILES
+        qml/game/Theme.qml
+        qml/kit/Decal.qml
+        qml/kit/Insert.qml
+        qml/kit/LightPool.qml
         qml/main.qml
         qml/PinballDemo.qml
         qml/PinballGame.qml
@@ -124,6 +145,28 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT ANDROID)
         QML_LIVE_ENABLED
         QML_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml"
     )
+endif()
+
+if(TARGET Qt6::Svg)
+    target_link_libraries(box2d_app PRIVATE Qt6::Svg)
+endif()
+
+if(NOT ANDROID AND TARGET Qt6::Test)
+    qt_add_executable(tst_symbols
+        tests/tst_symbols.cpp
+        src/glowimageprovider.h
+        src/glowimageprovider.cpp
+        ${CMAKE_SOURCE_DIR}/libs/cpp/qmlutils/coloredsvgprovider.h
+        ${CMAKE_SOURCE_DIR}/libs/cpp/qmlutils/coloredsvgprovider.cpp
+    )
+    target_include_directories(tst_symbols PRIVATE ${CMAKE_SOURCE_DIR}/libs/cpp src)
+    target_link_libraries(tst_symbols PRIVATE Qt6::Core Qt6::Gui Qt6::Quick Qt6::Test)
+    if(TARGET Qt6::Svg)
+        target_link_libraries(tst_symbols PRIVATE Qt6::Svg)
+    endif()
+    target_compile_definitions(tst_symbols PRIVATE SYMBOLS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/symbols")
+    add_test(NAME tst_symbols COMMAND tst_symbols)
+    set_tests_properties(tst_symbols PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
 install(TARGETS box2d_app
