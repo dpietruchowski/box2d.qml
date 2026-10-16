@@ -157,6 +157,10 @@ qt_add_qml_module(box2d_app
         qml/kit/kit.js
         qml/kit/StandupTarget.qml
         qml/kit/TargetBank.qml
+        qml/kit/CatSpot.qml
+        qml/kit/catspot.js
+        qml/kit/SequenceTargets.qml
+        qml/kit/TuningDial.qml
         qml/kit/LoopLane.qml
         qml/kit/ChaseLights.qml
         qml/kit/Gear.qml
