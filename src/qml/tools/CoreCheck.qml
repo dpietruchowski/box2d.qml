@@ -28,7 +28,7 @@ Window {
     }
 
     function skipNarrator() {
-        while (Narrator.blocking || Narrator.queue.length > 0)
+        while (Narrator.active !== null || Narrator.queue.length > 0)
             Narrator.skip()
     }
 
@@ -46,13 +46,15 @@ Window {
             Quest.resetNight()
             stage.reload()
             expect(flow.phase === "attract", "starts in attract")
+        } },
+        { wait: 400, run: function() {
             flow.startShift()
             expect(flow.ballsLeft === 3, "three balls")
-            expect(flow.phase === "intro", "first floor intro")
+            expect(flow.phase === "launch" && Narrator.beatActive, "first floor intro runs while the game waits for the launch")
         } },
         { wait: 300, run: function() {
-            skipNarrator()
-            expect(flow.phase === "launch", "launch after intro")
+            expect(flow.phase === "launch" && Narrator.beatActive, "intro does not pause the game")
+            expect(!stage.hold, "physics keeps running during the intro")
             expect(stage.balls.count === 1, "one ball")
             expect(stage.plunger !== null, "plunger on floor 1")
             expect(flow.ballInLane, "ball in lane")
@@ -67,10 +69,12 @@ Window {
             expect(flow.phase === "play", "play after launch")
             console.log("ball at " + flow.mainBall.position.x + "," + flow.mainBall.position.y)
             expect(flow.mainBall.position.x < 170, "ball left the lane")
+            expect(Narrator.beatActive, "story text is still on the display while the ball moves")
         } },
         { wait: 100, run: function() {
             game.inputItem.tap(0)
-            expect(game.inputItem.leftActive && !game.inputItem.rightActive, "tap raises the left flipper")
+            expect(game.inputItem.leftActive && !game.inputItem.rightActive, "tap raises the left flipper during the story text")
+            expect(Narrator.beatActive, "the tap did not skip the story text")
         } },
         { wait: 400, run: function() {
             expect(!game.inputItem.leftActive, "tap impulse ends")

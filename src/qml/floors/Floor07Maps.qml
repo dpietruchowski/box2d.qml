@@ -173,7 +173,6 @@ Floor {
         insertSize: 50
         active: maps.hasLogbook && !maps.pageDone
         insertState: maps.pageDone ? "done" : (maps.hasLogbook ? "ready" : "off")
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(-190, -240)
     }
 

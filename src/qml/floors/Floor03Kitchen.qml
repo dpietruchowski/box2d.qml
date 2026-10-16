@@ -108,7 +108,6 @@ Floor {
         symbol: "stove"
         insertSize: 60
         insertState: kitchen.lit ? "lit" : (kitchen.woodFull && kitchen.hasMatches ? "ready" : "off")
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(-220, -280)
     }
 
@@ -118,7 +117,6 @@ Floor {
         questId: "f3.kettle"
         active: kitchen.lit
         soundName: "bell_small"
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(-240, -220)
     }
 
@@ -131,7 +129,6 @@ Floor {
         active: kitchen.lit
         insertState: kitchen.catFound ? "done" : (kitchen.lit ? "ready" : "off")
         soundName: "purr"
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(160, -300)
     }
 

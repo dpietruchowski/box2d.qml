@@ -6,7 +6,7 @@ QtObject {
     id: root
 
     property var panel: null
-    property bool blocking: false
+    property bool beatActive: false
     property string currentId: ""
 
     readonly property string font: "5x7"
@@ -55,7 +55,7 @@ QtObject {
         return panelWidth - 2 * margin - (icon ? iconWidth : 0)
     }
 
-    function buildItem(textId, entry, blocking, useShort) {
+    function buildItem(textId, entry, beat, useShort) {
         const icon = entry.icon || ""
         const source = useShort && entry.short ? entry.short : entry.text
         const pages = panel.paginate(source, font, textWidth(icon), linesPerPage)
@@ -63,9 +63,13 @@ QtObject {
         const durations = []
         for (let i = 0; i < pages.length; ++i) {
             scenes.push(pageScene(pages[i], icon))
-            durations.push(pageMs(pages[i], blocking))
+            durations.push(pageMs(pages[i], beat))
         }
-        return { id: textId, scenes: scenes, durations: durations, blocking: blocking, cutscene: entry.cutscene || "", index: 0, stage: "idle" }
+        return { id: textId, scenes: scenes, durations: durations, beat: beat, ephemeral: false, cutscene: entry.cutscene || "", index: 0, stage: "idle" }
+    }
+
+    function ephemeralItem(script, ms) {
+        return { id: "", scenes: [script], durations: [ms], beat: false, ephemeral: true, cutscene: "", index: 0, stage: "idle" }
     }
 
     function lookup(textId) {
@@ -80,11 +84,17 @@ QtObject {
     function submit(item) {
         if (!panel)
             return
-        if (active && active.blocking) {
-            const next = queue.slice()
+        if (item.ephemeral && active && active.ephemeral) {
+            begin(item)
+            return
+        }
+        if (active) {
+            let next = queue.slice()
+            if (item.ephemeral)
+                next = next.filter(entry => !entry.ephemeral)
             next.push(item)
             while (next.length > maxQueued) {
-                const drop = next.findIndex(entry => !entry.blocking)
+                const drop = next.findIndex(entry => !entry.beat)
                 if (drop < 0)
                     break
                 next.splice(drop, 1)
@@ -99,7 +109,7 @@ QtObject {
         pageTimer.stop()
         guardTimer.stop()
         active = item
-        blocking = item.blocking
+        beatActive = item.beat
         currentId = item.id
         if (item.cutscene) {
             item.stage = "cutscene"
@@ -137,7 +147,7 @@ QtObject {
         guardTimer.stop()
         const done = active
         active = null
-        blocking = false
+        beatActive = false
         currentId = ""
         if (panel)
             panel.clear()
@@ -200,7 +210,7 @@ QtObject {
     function flash(text) {
         if (!panel)
             return
-        submit({ id: "", scenes: [pageScene(text, "")], durations: [flashMs], blocking: false, cutscene: "", index: 0, stage: "idle" })
+        submit(ephemeralItem(pageScene(text, ""), flashMs))
     }
 
     function meter(label, value, max) {
@@ -213,16 +223,16 @@ QtObject {
         let script = "dmd 1\nsize " + panelWidth + "x" + panelHeight + "\n"
         script += "text " + quote(label) + " font=" + font + " color=# x=center y=8\n"
         script += "frame x=" + margin + " y=21\n" + border + "\n" + middle + "\n" + middle + "\n" + middle + "\n" + border + "\nend\n"
-        submit({ id: "", scenes: [script], durations: [meterMs], blocking: false, cutscene: "", index: 0, stage: "idle" })
+        submit(ephemeralItem(script, meterMs))
     }
 
     function cutscene(name, textId) {
         if (!panel)
             return
-        const item = textId && lookup(textId) ? buildItem(textId, lookup(textId), true, false) : { id: name, scenes: [], durations: [], blocking: true }
+        const item = textId && lookup(textId) ? buildItem(textId, lookup(textId), true, false) : { id: name, scenes: [], durations: [], beat: true, ephemeral: false }
         item.id = textId || name
         item.cutscene = name
-        item.blocking = true
+        item.beat = true
         item.index = 0
         item.stage = "idle"
         submit(item)
@@ -244,7 +254,7 @@ QtObject {
         guardTimer.stop()
         active = null
         queue = []
-        blocking = false
+        beatActive = false
         currentId = ""
         if (panel)
             panel.clear()

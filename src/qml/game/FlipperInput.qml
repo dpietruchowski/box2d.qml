@@ -24,7 +24,7 @@ Item {
     signal plungerRelease(real power)
 
     function skipBeat() {
-        if (Narrator.blocking)
+        if (!playing && Narrator.beatActive)
             Narrator.skip()
     }
 

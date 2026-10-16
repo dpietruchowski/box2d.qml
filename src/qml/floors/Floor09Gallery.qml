@@ -104,7 +104,6 @@ Floor {
         symbol: "carabiner"
         insertSize: 50
         insertState: gallery.roped ? "done" : (gallery.hasRope ? "ready" : "off")
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(230, -240)
     }
 

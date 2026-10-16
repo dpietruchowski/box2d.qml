@@ -159,7 +159,6 @@ Floor {
         symbol: "headphones"
         insertSize: 50
         insertState: radio.headphonesDone ? "done" : (radio.waveCaught ? "ready" : "off")
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(190, -240)
     }
 

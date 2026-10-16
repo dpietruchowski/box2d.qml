@@ -122,7 +122,6 @@ Floor {
         symbol: "oil_drop"
         insertSize: 50
         insertState: clock.oiled ? "done" : (clock.hasOilcan ? "ready" : "off")
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(220, -260)
     }
 

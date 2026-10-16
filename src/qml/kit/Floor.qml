@@ -89,7 +89,7 @@ Item {
         running: root.active && Qt.application.state === Qt.ApplicationActive
         onTriggered: {
             const step = Quest.nextStep(root.index)
-            if (step && step.hint && !Narrator.blocking)
+            if (step && step.hint && !Narrator.beatActive)
                 Narrator.say(step.hint)
         }
     }

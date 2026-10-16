@@ -9,7 +9,6 @@ Item {
     property var input: null
 
     property string phase: "attract"
-    property string resumePhase: "play"
     property int floor: 1
     property int ballsLeft: 0
     property int score: 0
@@ -30,7 +29,7 @@ Item {
     readonly property bool ballInLane: floor === 1 && mainBall !== null
                                        && (phase === "play" || phase === "launch")
                                        && balls.inLane(mainBall)
-    readonly property bool flippersEnabled: phase === "play" || phase === "launch" || phase === "finale"
+    readonly property bool flippersEnabled: phase === "play" || phase === "launch" || phase === "finale" || phase === "epilog"
     readonly property bool startLocked: startGuard.running
     readonly property var epilogIds: {
         Quest.revision
@@ -84,14 +83,12 @@ Item {
         arrivalPending = false
         floor = 1
         stage.show(1)
+        stage.settle()
         refreshStatus()
         const frame = stage.frame
         balls.spawn(frame.launchPoint, Qt.vector2d(0, 0))
         phase = "launch"
-        if (Narrator.intro(1)) {
-            resumePhase = "launch"
-            phase = "intro"
-        }
+        Narrator.intro(1)
     }
 
     function launched() {
@@ -251,10 +248,7 @@ Item {
             changeFloor(next)
         if (arrivalPending && !balls.carried && phase === "play" && stage.localY(ball) > -60) {
             arrivalPending = false
-            if (Narrator.intro(floor)) {
-                resumePhase = "play"
-                phase = "intro"
-            }
+            Narrator.intro(floor)
         }
         if (phase === "play" && floor === 10 && !arrivalPending && !balls.carried
                 && stage.floorItem && stage.floorItem.finaleReady === true)
@@ -430,11 +424,9 @@ Item {
         target: Narrator
 
         function onFinished(textId) {
-            if (flow.phase === "intro" && !Narrator.blocking && Narrator.queue.length === 0) {
-                flow.phase = flow.resumePhase
-            } else if (flow.phase === "finale" && textId === "finale.ignite") {
+            if (flow.phase === "finale" && textId === "finale.ignite") {
                 flow.startMultiball()
-            } else if (flow.phase === "epilog" && Narrator.queue.length === 0) {
+            } else if (flow.phase === "epilog" && textId === flow.epilogIds[flow.epilogStep]) {
                 flow.epilogStep += 1
                 if (flow.epilogStep < flow.epilogIds.length)
                     Narrator.beat(flow.epilogIds[flow.epilogStep])
@@ -447,7 +439,7 @@ Item {
     Binding {
         target: flow.stage
         property: "hold"
-        value: flow.phase === "intro" || flow.phase === "attract"
+        value: flow.phase === "attract"
         when: flow.stage !== null
     }
 }

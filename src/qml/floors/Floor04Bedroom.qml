@@ -104,7 +104,6 @@ Floor {
         symbol: "bedside_lamp"
         insertSize: 50
         insertState: bedroom.lit ? "lit" : (bedroom.hasMatches ? "ready" : "off")
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(200, -240)
     }
 
@@ -117,7 +116,6 @@ Floor {
         insertSize: 50
         active: bedroom.lit
         insertState: bedroom.boxOpen ? "done" : (bedroom.hasKey ? "ready" : "off")
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(-200, -260)
     }
 

@@ -206,8 +206,7 @@ Item {
                 const v = ball.velocity
                 const onPiston = root.plunger !== null && root.inLane(ball)
                     && ball.position.y < root.plunger.position.y + 30
-                if (onPiston || ball.held || Narrator.blocking
-                        || v.x * v.x + v.y * v.y > root.stillSpeedSquared) {
+                if (onPiston || ball.held || v.x * v.x + v.y * v.y > root.stillSpeedSquared) {
                     ball.stillMs = 0
                     continue
                 }

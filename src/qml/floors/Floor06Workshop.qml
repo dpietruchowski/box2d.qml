@@ -210,7 +210,6 @@ Floor {
         symbol: "shears"
         insertSize: 50
         insertState: workshop.shearsDone ? "done" : (workshop.spoolDone ? "ready" : "off")
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(190, -240)
     }
 

@@ -207,7 +207,6 @@ Floor {
         position: Qt.vector2d(-130, 110)
         radius: 20
         questId: "f10.tank"
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(180, -250)
     }
 
@@ -215,7 +214,6 @@ Floor {
         position: Qt.vector2d(130, 110)
         radius: 20
         questId: "f10.wick"
-        holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(-180, -250)
     }
 
@@ -224,7 +222,7 @@ Floor {
         radius: 18
         questId: "f10.lamp"
         score: 1000
-        holdWhile: Narrator.blocking || lantern.igniting
+        holdWhile: lantern.igniting
         ejectVelocity: Qt.vector2d(220, 300)
     }
 
