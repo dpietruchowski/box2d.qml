@@ -25,6 +25,9 @@ Item {
     readonly property real stairsCatchWidth: 100
     readonly property real stairsCatchHeight: 110
     readonly property real hatchBounce: 0.5
+    readonly property real valveY: -150
+    readonly property real valveKick: 220
+    readonly property real valveLift: 560
     readonly property bool hasAbove: floorIndex < 10
     readonly property bool hasBelow: floorIndex > 1
     readonly property bool stairsPassage: stairsSide !== 0 && stairsOpen && hasAbove
@@ -128,13 +131,37 @@ Item {
         sourceComponent: Item {
             readonly property int s: frame.entrySide
             Wall { positionA: frame.p(s * 180, -440); positionB: frame.p(s * 180, -120) }
-            Gate {
-                hingePosition: frame.p(s * 220, -95)
-                side: -s
-                length: 48
-                restAngle: 0.45 * s
-                closeTorque: 0.1
+            Body {
+                type: Body.Static
+                position: frame.p(s * 200, frame.valveY)
+                fixtures: [
+                    Fixture {
+                        sensor: true
+                        shape: BoxShape {
+                            width: 32; height: 24
+                            fillColor: Theme.clear; strokeColor: Theme.clear
+                        }
+                    }
+                ]
+                onBeginContact: (own, other) => {
+                    const b = other.body
+                    if (!frame.isBall(b))
+                        return
+                    if (b.velocity.y <= 0) {
+                        b.position = Qt.vector2d(s * 200, b.position.y)
+                        b.velocity = Qt.vector2d(-s * frame.valveKick, Math.max(frame.valveLift, -b.velocity.y * frame.hatchBounce))
+                    }
+                    valveFlash.restart()
+                }
             }
+            Insert {
+                symbol: "chevron"
+                size: 24
+                cx: s * 200
+                cy: frame.valveY
+                insertState: valveFlash.running ? "lit" : "ready"
+            }
+            Timer { id: valveFlash; interval: 300 }
             Body {
                 type: Body.Static
                 position: frame.p(s * 200, -420)
@@ -219,8 +246,8 @@ Item {
         sourceComponent: Insert {
             symbol: "stairs"
             size: 44
-            cx: frame.stairsSide * 160
-            cy: 385
+            cx: frame.stairsSide * (220 - frame.stairsCatchWidth / 2)
+            cy: 440 - frame.stairsCatchHeight / 2
             insertState: frame.stairsAnnounce ? "lit" : (frame.stairsOpen ? "ready" : "off")
         }
     }
@@ -231,7 +258,7 @@ Item {
             required property int index
             symbol: "chevron"
             size: 24
-            cx: frame.stairsSide * 205
+            cx: frame.stairsSide * 200
             cy: 230 + index * 40
             insertState: !frame.stairsOpen ? "off" : (frame.arrowStep === index ? "lit" : "ready")
         }

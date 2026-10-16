@@ -141,6 +141,13 @@ Window {
             skipNarrator()
             expect(flow.floor === root.fallFrom, "hatch valve keeps a fast ball on its floor: " + flow.floor)
             expect(stage.localY(flow.mainBall) < 440, "ball stayed below the ceiling")
+            const side = stage.floorItem.frame.entrySide
+            stage.balls.place(flow.mainBall, stage.worldPoint(side * 200, -100), Qt.vector2d(0, -600))
+        } },
+        { wait: 600, run: function() {
+            skipNarrator()
+            expect(flow.floor === root.fallFrom, "entry valve keeps a falling ball on its floor: " + flow.floor)
+            expect(stage.localY(flow.mainBall) > -300, "entry valve threw the ball back: " + stage.localY(flow.mainBall))
             flow.devJump(3)
         } },
         { wait: 300, run: function() {
