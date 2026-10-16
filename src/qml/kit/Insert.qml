@@ -8,6 +8,10 @@ Item {
     property real size: 48
     property real cx: 0
     property real cy: 0
+    property Item target: null
+    readonly property point anchor: target && parent
+        ? target.mapToItem(parent, target.width / 2, target.height / 2)
+        : Qt.point(cx, cy)
     property string insertState: "off"
     property bool inWorld: true
     property real tableScale: Theme.tableScale
@@ -16,8 +20,8 @@ Item {
     property color lightColor: Theme.amber
 
     z: Theme.zArt
-    x: cx - size / 2
-    y: cy - size / 2
+    x: anchor.x - size / 2
+    y: anchor.y - size / 2
     width: size
     height: size
 

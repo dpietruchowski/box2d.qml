@@ -18,7 +18,6 @@ Item {
     property string symbol
     property string insertState: "off"
     property real insertSize: 44
-    property real insertOffset: 34
     property string soundName: "wood_knock"
     property real minHitSpeed: 60
     property int cooldownMs: 200
@@ -55,16 +54,8 @@ Item {
         y: root.position.y
         rotation: root.angle * 180 / Math.PI
 
-        Insert {
-            visible: root.symbol !== ""
-            symbol: root.symbol
-            size: root.insertSize
-            cx: 0
-            cy: root.insertOffset
-            insertState: root.insertState
-        }
-
         Rectangle {
+            id: shadow
             x: -root.targetWidth / 2
             y: -root.targetHeight / 2 + 4
             width: root.targetWidth
@@ -72,6 +63,22 @@ Item {
             radius: 2
             color: Theme.backdrop
             opacity: 0.5
+        }
+
+        Item {
+            id: bar
+            x: -root.targetWidth / 2
+            y: -root.targetHeight / 2
+            width: root.targetWidth
+            height: root.targetHeight
+        }
+
+        Insert {
+            visible: root.symbol !== ""
+            symbol: root.symbol
+            size: root.insertSize
+            target: bar
+            insertState: root.insertState
         }
 
         Rectangle {

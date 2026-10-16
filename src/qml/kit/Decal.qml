@@ -11,16 +11,20 @@ Item {
     property color color: Theme.imprint
     property real cx: 0
     property real cy: 0
+    property Item target: null
     property bool inWorld: true
     property real tableScale: Theme.tableScale
     property real scaleFactor: Theme.symbolScale
     readonly property real drawSize: size * scaleFactor
+    readonly property point anchor: target && parent
+        ? target.mapToItem(parent, target.width / 2, target.height / 2)
+        : Qt.point(cx, cy)
 
     z: Theme.zArt
     readonly property int pixels: Math.max(1, Math.ceil(drawSize * tableScale * Screen.devicePixelRatio))
 
-    x: cx - drawSize / 2
-    y: cy - drawSize / 2
+    x: anchor.x - drawSize / 2
+    y: anchor.y - drawSize / 2
     width: drawSize
     height: drawSize
 
