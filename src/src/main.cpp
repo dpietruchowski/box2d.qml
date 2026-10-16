@@ -164,7 +164,8 @@ int main(int argc, char *argv[])
     watcher->setDirectory(qmlDir);
     qInfo() << "QML live reload enabled, watching:" << qmlDir;
 #else
-    engine.load(QUrl(u"qrc:/App/qml/main.qml"_qs));
+    using namespace Qt::StringLiterals;
+    engine.load(QUrl(u"qrc:/App/qml/main.qml"_s));
 #endif
 
     int result = app.exec();
