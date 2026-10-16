@@ -6,8 +6,8 @@ import "../game"
 Window {
     id: root
 
-    width: 420
-    height: 840
+    width: 440
+    height: 1020
     visible: true
     color: Theme.backdrop
 
