@@ -104,8 +104,8 @@ Floor {
         size: 120
         cx: radio.lampPosition.x
         cy: radio.lampPosition.y
-        color: radio.lit ? Theme.amber : Theme.paint
-        opacity: radio.lit ? 0.75 : 0.3
+        color: radio.lit ? Theme.amber : Theme.imprint
+        opacity: radio.lit ? 0.45 : 0.3
     }
 
     Decal {
@@ -113,8 +113,8 @@ Floor {
         size: 60
         cx: -190
         cy: 200
-        color: Theme.brass
-        opacity: 0.6
+        color: Theme.imprint
+        opacity: 0.3
     }
 
     StandupTarget {

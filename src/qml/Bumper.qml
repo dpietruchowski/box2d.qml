@@ -52,21 +52,10 @@ Body {
                 radius: bumper.radius
                 fillColor: bumper.color
                 strokeColor: Theme.paint
-                strokeWidth: 3
+                strokeWidth: 2
             }
         }
     ]
-
-    Rectangle {
-        x: -bumper.radius
-        y: -bumper.radius + 4
-        width: bumper.radius * 2
-        height: bumper.radius * 2
-        radius: bumper.radius
-        color: Theme.backdrop
-        opacity: 0.5
-        z: -1
-    }
 
     Insert {
         visible: bumper.symbol !== ""

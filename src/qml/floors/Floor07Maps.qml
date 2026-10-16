@@ -112,8 +112,8 @@ Floor {
         size: 120
         cx: maps.lampPosition.x
         cy: maps.lampPosition.y
-        color: maps.lit ? Theme.amber : Theme.paint
-        opacity: maps.lit ? 0.75 : 0.3
+        color: maps.lit ? Theme.amber : Theme.imprint
+        opacity: maps.lit ? 0.45 : 0.3
     }
 
     Decal {
@@ -121,8 +121,8 @@ Floor {
         size: 50
         cx: -190
         cy: 180
-        color: Theme.brass
-        opacity: 0.6
+        color: Theme.imprint
+        opacity: 0.3
     }
 
     Decal {
@@ -130,8 +130,8 @@ Floor {
         size: 40
         cx: 0
         cy: 240
-        color: maps.lit && !maps.compassDone ? Theme.amber : Theme.paint
-        opacity: maps.lit ? 0.9 : 0.4
+        color: maps.lit && !maps.compassDone ? Theme.amber : Theme.imprint
+        opacity: maps.lit ? 0.6 : 0.3
     }
 
     StandupTarget {

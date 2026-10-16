@@ -162,8 +162,8 @@ Floor {
         size: 120
         cx: workshop.lampPosition.x
         cy: workshop.lampPosition.y
-        color: workshop.lit ? Theme.amber : Theme.paint
-        opacity: workshop.lit ? 0.75 : 0.3
+        color: workshop.lit ? Theme.amber : Theme.imprint
+        opacity: workshop.lit ? 0.45 : 0.3
     }
 
     Decal {
@@ -171,8 +171,8 @@ Floor {
         size: 50
         cx: -150
         cy: 330
-        color: Theme.iron
-        opacity: 0.8
+        color: Theme.imprint
+        opacity: 0.3
     }
 
     StandupTarget {
