@@ -321,7 +321,7 @@ Floor {
         memberIds: ["f1.barrel.B", "f1.barrel.E", "f1.barrel.C", "f1.barrel.Z", "f1.barrel.K", "f1.barrel.A"]
         mode: "all"
         symbol: "barrel"
-        insertSize: 44
+        insertSize: 28
         lightColor: ground.barrelColor
         paintColor: ground.barrelColor
         showOff: true
