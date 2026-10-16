@@ -88,19 +88,19 @@ Body {
         onTriggered: {
             const held = magnet._held
             if (held) {
-                held.position = magnet.position
+                held.worldPosition = magnet.worldPosition
                 held.velocity = Qt.vector2d(0, 0)
                 return
             }
             for (const body of magnet._attracted) {
                 if (!body || body === magnet._released)
                     continue
-                const dx = magnet.position.x - body.position.x
-                const dy = magnet.position.y - body.position.y
+                const dx = magnet.worldPosition.x - body.worldPosition.x
+                const dy = magnet.worldPosition.y - body.worldPosition.y
                 const d = Math.sqrt(dx * dx + dy * dy)
                 if (magnet.holdMs > 0 && d < magnet.captureRadius) {
                     magnet._held = body
-                    body.position = magnet.position
+                    body.worldPosition = magnet.worldPosition
                     body.velocity = Qt.vector2d(0, 0)
                     holdTimer.restart()
                     magnet.captured()
