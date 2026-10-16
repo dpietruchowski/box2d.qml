@@ -19,6 +19,8 @@ Item {
     property real targetHeight: 10
     property real symbolSize: 30
     property real symbolOffset: 26
+    property color lightColor: Theme.amber
+    property color paintColor: Theme.imprint
     property string soundName: "wood_knock"
     property int score: 50
     property var floor: null
@@ -121,6 +123,8 @@ Item {
                     size: root.symbolSize
                     cx: 0
                     cy: root.symbolOffset
+                    lightColor: root.lightColor
+                    paintColor: root.paintColor
                     insertState: drop.down ? "lit" : (root.active ? "ready" : "off")
                 }
             }
