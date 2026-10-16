@@ -18,6 +18,9 @@ Item {
     property string symbol
     property string insertState: "off"
     property real insertSize: 44
+    property color lightColor: Theme.amber
+    property bool latchLight: false
+    property bool lit: false
     property string soundName: "wood_knock"
     property real minHitSpeed: 60
     property int cooldownMs: 200
@@ -32,6 +35,8 @@ Item {
             return
         cooldown.restart()
         hits += 1
+        if (root.latchLight)
+            root.lit = true
         flash.restart()
         GameSound.play(soundName)
         GameHaptics.play("hit")
@@ -45,6 +50,11 @@ Item {
     function simulateHit() {
         cooldown.stop()
         strike()
+    }
+
+    function reset() {
+        hits = 0
+        lit = false
     }
 
     Component.onCompleted: Kit.enroll(root)
@@ -88,8 +98,21 @@ Item {
             width: root.targetWidth + 6
             height: root.targetHeight + 6
             radius: 3
-            color: Theme.amber
+            color: root.lightColor
             opacity: 0
+        }
+
+        Rectangle {
+            id: latch
+            x: -root.targetWidth / 2 - 3
+            y: -root.targetHeight / 2 - 3
+            width: root.targetWidth + 6
+            height: root.targetHeight + 6
+            radius: 3
+            color: "transparent"
+            border.color: root.lightColor
+            border.width: 2
+            opacity: root.lit ? 0.8 : 0
         }
 
         Row {
@@ -106,7 +129,7 @@ Item {
                     width: 6
                     height: 6
                     radius: 3
-                    color: index < root.hits ? Theme.amber : Theme.iron
+                    color: index < root.hits ? root.lightColor : Theme.iron
                 }
             }
         }
