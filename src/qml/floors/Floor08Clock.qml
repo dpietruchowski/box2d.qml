@@ -235,8 +235,8 @@ Floor {
         size: 40
         cx: -20
         cy: 352
-        color: Theme.brass
-        opacity: 0.8
+        color: Theme.imprint
+        opacity: 0.4
     }
 
     Bumper {

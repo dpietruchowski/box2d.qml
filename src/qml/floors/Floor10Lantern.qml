@@ -152,8 +152,8 @@ Floor {
         size: 120
         cx: lantern.lampPosition.x
         cy: lantern.lampPosition.y
-        color: lantern.lit ? Theme.amber : Theme.paint
-        opacity: lantern.lit ? 0.75 : 0.3
+        color: lantern.lit ? Theme.amber : Theme.imprint
+        opacity: lantern.lit ? 0.45 : 0.3
     }
 
     Beam {
@@ -342,7 +342,7 @@ Floor {
             size: 56
             cx: 0
             cy: 0
-            color: Theme.paint
+            color: Theme.imprint
         }
     }
 

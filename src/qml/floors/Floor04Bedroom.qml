@@ -162,8 +162,8 @@ Floor {
         size: 44
         cx: -190
         cy: -10
-        color: Theme.brass
-        opacity: 0.8
+        color: Theme.imprint
+        opacity: 0.4
     }
 
     CatSpot {
