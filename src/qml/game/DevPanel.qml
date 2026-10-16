@@ -19,7 +19,7 @@ Item {
         if (!flow || !flow.mainBall)
             return
         for (let i = 0; i < count; ++i)
-            stage.balls.spawn(Qt.vector2d((i - count / 2) * 40, 100), Qt.vector2d((Math.random() - 0.5) * 200, 100))
+            stage.balls.spawn(stage.worldPoint((i - count / 2) * 40, 100),Qt.vector2d((Math.random() - 0.5) * 200, 100))
     }
 
     function resetNight() {

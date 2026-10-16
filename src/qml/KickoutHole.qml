@@ -57,9 +57,19 @@ Body {
         rearm.restart()
     }
 
+    function release() {
+        const ball = _captured
+        _captured = null
+        _waiting = false
+        holdTimer.stop()
+        if (ball)
+            ball.held = false
+    }
+
     type: Body.Static
 
     Component.onCompleted: Kit.enroll(hole)
+    Component.onDestruction: release()
 
     onHoldWhileChanged: {
         if (!holdWhile && _waiting)
@@ -72,8 +82,8 @@ Body {
             shape: CircleShape {
                 radius: hole.radius
                 fillColor: Theme.night
-                strokeColor: hole.holding ? Theme.amber : Theme.iron
-                strokeWidth: 3
+                strokeColor: hole.holding ? Theme.amber : Theme.brass
+                strokeWidth: 4
             }
         }
     ]
@@ -110,6 +120,8 @@ Body {
         }
         hole._captured = other.body
         hole._captured.held = true
+        hole._captured.position = hole.worldPosition
+        hole._captured.velocity = Qt.vector2d(0, 0)
         hole.notify()
         holdTimer.restart()
     }
@@ -119,10 +131,19 @@ Body {
         repeat: true
         running: hole._captured !== null
         onTriggered: {
-            if (!hole._captured)
+            const ball = hole._captured
+            if (!ball)
                 return
-            hole._captured.position = hole.worldPosition
-            hole._captured.velocity = Qt.vector2d(0, 0)
+            const here = hole.worldPosition
+            const dx = ball.position.x - here.x
+            const dy = ball.position.y - here.y
+            const reach = hole.radius + 24
+            if (dx * dx + dy * dy > reach * reach) {
+                hole.release()
+                return
+            }
+            ball.position = here
+            ball.velocity = Qt.vector2d(0, 0)
         }
     }
 

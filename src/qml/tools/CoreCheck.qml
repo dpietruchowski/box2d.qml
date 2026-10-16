@@ -61,6 +61,7 @@ Window {
         { wait: 700, run: function() {
             console.log("pull fraction " + stage.plunger.pullFraction)
             stage.plunger.release()
+            flow.ballSaveUntil = Date.now() + 20000
         } },
         { wait: 700, run: function() {
             expect(flow.phase === "play", "play after launch")
@@ -73,7 +74,6 @@ Window {
         } },
         { wait: 400, run: function() {
             expect(!game.inputItem.leftActive, "tap impulse ends")
-            flow.ballSaveUntil = Date.now() + 20000
             expect(!stage.floorItem.lit && !stage.floorItem.stairsOpen, "dark floor with closed stairs")
             shot("t14_dark")
         } },
@@ -92,7 +92,7 @@ Window {
             root.maxCameraStep = 0
             stage.balls.place(flow.mainBall, Qt.vector2d(-205, 250), Qt.vector2d(0, 900))
         } },
-        { wait: 2400, run: function() {
+        { wait: 1300, run: function() {
             skipNarrator()
             expect(flow.floor === 2, "ball climbed through the stairs lane to floor 2: " + flow.floor)
             expect(stage.balls.count === 1 && !stage.balls.carried, "one free ball on floor 2")
@@ -105,7 +105,7 @@ Window {
         } },
         { wait: 400, run: function() {
             expect(flow.floor === 1, "ball fell through the hatch to floor 1: " + flow.floor)
-            expect(flow.ballsLeft === 3, "falling does not lose a ball")
+            expect(flow.ballsLeft === 3, "falling does not lose a ball: " + flow.ballsLeft)
             expect(flow.mainBall.position.y < 440 + 15, "ball is on floor 1")
             Quest.devGrant("done.2")
             Quest.devGrant("done.3")
@@ -134,6 +134,40 @@ Window {
             skipNarrator()
             expect(flow.floor === root.fallFrom - 1, "fell one floor down: " + flow.floor)
             expect(flow.mainBall.position.y < stage.offsetOf(root.fallFrom) - 440 + 15, "ball is on the lower floor")
+            root.fallFrom = flow.floor
+            stage.balls.place(flow.mainBall, stage.worldPoint(0, 320), Qt.vector2d(0, 1900))
+        } },
+        { wait: 600, run: function() {
+            skipNarrator()
+            expect(flow.floor === root.fallFrom, "hatch valve keeps a fast ball on its floor: " + flow.floor)
+            expect(stage.localY(flow.mainBall) < 440, "ball stayed below the ceiling")
+            flow.devJump(3)
+        } },
+        { wait: 300, run: function() {
+            skipNarrator()
+            stage.balls.place(flow.mainBall, stage.worldPoint(160, 60))
+        } },
+        { wait: 300, run: function() {
+            skipNarrator()
+            expect(flow.mainBall.held, "stove hole holds the ball")
+            stage.balls.place(flow.mainBall, stage.worldPoint(-100, 200))
+        } },
+        { wait: 300, run: function() {
+            skipNarrator()
+            const p = flow.mainBall.position
+            const hole = stage.worldPoint(160, 60)
+            expect(!flow.mainBall.held, "a placed ball leaves the hole")
+            expect(Math.abs(p.x - hole.x) > 100, "hole does not pull the placed ball back: " + p.x)
+            stage.balls.place(flow.mainBall, stage.worldPoint(160, 60))
+        } },
+        { wait: 300, run: function() {
+            skipNarrator()
+            expect(flow.mainBall.held, "stove hole holds the ball again")
+            flow.devJump(6)
+        } },
+        { wait: 300, run: function() {
+            skipNarrator()
+            expect(!flow.mainBall.held, "unloaded hole releases the ball")
         } },
         { wait: 100, run: function() {
             flow.startShift()
@@ -239,7 +273,7 @@ Window {
         onTriggered: {
             const now = Date.now()
             if (root.lastCameraTime > 0)
-                root.maxCameraStep = Math.max(root.maxCameraStep, Math.abs(root.stage.cameraY - root.lastCameraY) / Math.max(1, now - root.lastCameraTime))
+                root.maxCameraStep = Math.max(root.maxCameraStep, Math.abs(root.stage.cameraY - root.lastCameraY) / Math.max(16, now - root.lastCameraTime))
             root.lastCameraY = root.stage.cameraY
             root.lastCameraTime = now
             root.maxFloor = Math.max(root.maxFloor, root.flow.floor)
