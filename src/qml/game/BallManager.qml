@@ -1,4 +1,5 @@
 import QtQuick
+import Pinball 1.0
 import "../kit"
 import ".."
 
@@ -13,9 +14,35 @@ Item {
     readonly property var regular: balls.filter(ball => ball.kind !== "yarn")
     readonly property int yarnCount: balls.length - regular.length
     readonly property real stillSpeedSquared: 25
-    readonly property int stillLimitMs: 2500
+    readonly property int stillLimitMs: 5000
+    property real nudgePower: 220
+    property int nudgeIntervalMs: 800
+    property real lastNudge: 0
 
     signal escaped(var ball)
+    signal nudged(real dx, real dy)
+
+    function nudge(dx, dy) {
+        const now = Date.now()
+        if (!watching || now - lastNudge < nudgeIntervalMs)
+            return false
+        let pushed = false
+        for (const ball of balls) {
+            if (ball.held || inLane(ball))
+                continue
+            const v = ball.velocity
+            ball.velocity = Qt.vector2d(v.x + dx * nudgePower, v.y + dy * nudgePower)
+            ball.stillMs = 0
+            pushed = true
+        }
+        if (!pushed)
+            return false
+        lastNudge = now
+        GameSound.play("wood_creak")
+        GameHaptics.play("hit")
+        nudged(dx, dy)
+        return true
+    }
 
     function spawn(pos, vel, kind) {
         const ball = ballComponent.createObject(root, {
@@ -93,7 +120,8 @@ Item {
                 const v = ball.velocity
                 const onPiston = root.plunger !== null && root.inLane(ball)
                     && ball.position.y < root.plunger.position.y + 30
-                if (onPiston || v.x * v.x + v.y * v.y > root.stillSpeedSquared) {
+                if (onPiston || ball.held || Narrator.blocking
+                        || v.x * v.x + v.y * v.y > root.stillSpeedSquared) {
                     ball.stillMs = 0
                     continue
                 }

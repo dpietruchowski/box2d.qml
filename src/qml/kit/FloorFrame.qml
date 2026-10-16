@@ -142,7 +142,7 @@ Item {
         active: frame.plungerLane
         sourceComponent: Item {
             property alias plunger: piston
-            Wall { positionA: frame.p(180, -440); positionB: frame.p(180, 280) }
+            Wall { positionA: frame.p(180, -440); positionB: frame.p(180, 240) }
             Wall { positionA: frame.p(180, -440); positionB: frame.p(220, -440) }
             Gate {
                 hingePosition: frame.p(220, 305)

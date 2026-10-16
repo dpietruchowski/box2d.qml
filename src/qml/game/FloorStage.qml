@@ -18,6 +18,7 @@ Item {
 
     readonly property real tableWidth: 440
     readonly property real tableHeight: 880
+    readonly property int settleSteps: 30
     readonly property var balls: ballManager
     readonly property var floorItem: loader.item
     readonly property var frame: loader.item ? loader.item.frame : null
@@ -55,12 +56,19 @@ Item {
             return
         floorIndex = index
         loader.source = floorUrl(index)
+        Qt.callLater(settle)
     }
 
     function reload() {
         const url = loader.source
         loader.source = ""
         loader.source = url
+        settle()
+    }
+
+    function settle() {
+        for (let i = 0; i < settleSteps; ++i)
+            physics.step()
     }
 
     function transitionTo(index, direction, durationMs) {
@@ -87,6 +95,7 @@ Item {
         pending = null
         floorIndex = job.index
         loader.source = floorUrl(job.index)
+        settle()
         swapped(job.index)
         slide.duration = job.duration
         slide.from = job.direction > 0 ? -tableHeight : tableHeight

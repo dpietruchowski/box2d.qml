@@ -24,7 +24,7 @@ Body {
     property var floor: null
     readonly property bool holding: _captured !== null
 
-    property Body _captured: null
+    property var _captured: null
     property bool _waiting: false
 
     signal captured(int score)
@@ -49,8 +49,10 @@ Body {
         const ball = _captured
         _captured = null
         _waiting = false
-        if (ball)
+        if (ball) {
+            ball.held = false
             ball.velocity = ejectVelocity
+        }
         ejected()
         rearm.restart()
     }
@@ -107,6 +109,7 @@ Body {
             return
         }
         hole._captured = other.body
+        hole._captured.held = true
         hole.notify()
         holdTimer.restart()
     }

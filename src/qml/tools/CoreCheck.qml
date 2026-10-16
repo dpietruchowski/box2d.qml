@@ -156,6 +156,10 @@ Window {
             expect(flow.mainBall.kind === "main", "main ball is not the yarn")
             flow.drain(yarn)
             expect(stage.balls.count === 1 && flow.phase === "play", "yarn drain only removes the yarn")
+            stage.balls.lastNudge = 0
+            stage.balls.place(flow.mainBall, Qt.vector2d(0, 100), Qt.vector2d(0, 0))
+            expect(stage.balls.nudge(0, 1) && flow.mainBall.velocity.y > 150, "nudge pushes the ball up")
+            expect(!stage.balls.nudge(0, 1), "nudge is rate limited")
             flow.phase = "finale"
             flow.drain(flow.mainBall)
             expect(stage.balls.count === 1 && flow.mainBall.position.y < -400, "finale drain returns the ball")

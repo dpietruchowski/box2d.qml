@@ -7,6 +7,7 @@ Body {
 
     property real radius: 12
     property string kind: "main"
+    property bool held: false
     readonly property bool isBall: true
 
     type: Body.Dynamic

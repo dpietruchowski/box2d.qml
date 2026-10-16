@@ -39,6 +39,7 @@ Item {
         case "more": GameSettings.tapSensitivity = Math.min(6, GameSettings.tapSensitivity + 0.5); break
         case "toggle": GameSettings.tapEnabled = !GameSettings.tapEnabled; break
         case "reset": resetNight(); break
+        case "nudge": stage.balls.nudge(0, 1); break
         }
     }
 
@@ -65,6 +66,7 @@ Item {
         case Qt.Key_R: resetNight(); break
         case Qt.Key_P: shown = !shown; break
         case Qt.Key_T: TapSensor.recording = !TapSensor.recording; break
+        case Qt.Key_N: stage.balls.nudge(0, 1); break
         default: event.accepted = false
         }
     }
@@ -99,13 +101,14 @@ Item {
                   + "  sens " + TapSensor.sensitivity.toFixed(1)
                   + (TapSensor.enabled ? "" : "  OFF")
                   + (TapSensor.recording ? "  REC" : "")
-                  + "\n1-0 floor  I items  L light  S stairs  G done  F finale\nB ball  M multiball  K kettle  R reset  P panel  T record taps"
+                  + "\n1-0 floor  I items  L light  S stairs  G done  F finale\nB ball  M multiball  K kettle  R reset  P panel  T record taps  N nudge"
         }
 
-        Row {
+        Flow {
             id: buttons
             x: 4
             y: info.y + info.height + 4
+            width: Math.min(root.width - 16, 5 * 68)
             spacing: 4
 
             Repeater {
@@ -114,7 +117,8 @@ Item {
                     { label: "SENS -", action: "less" },
                     { label: "SENS +", action: "more" },
                     { label: TapSensor.enabled ? "TAP ON" : "TAP OFF", action: "toggle" },
-                    { label: "NIGHT", action: "reset" }
+                    { label: "NIGHT", action: "reset" },
+                    { label: "NUDGE", action: "nudge" }
                 ]
 
                 Rectangle {

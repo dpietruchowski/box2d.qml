@@ -344,6 +344,16 @@ Item {
     }
 
     Connections {
+        target: TapSensor
+        ignoreUnknownSignals: true
+
+        function onShaken(dx, dy) {
+            if (flow.phase === "play" && flow.balls)
+                flow.balls.nudge(dx, dy)
+        }
+    }
+
+    Connections {
         target: flow.stage ? flow.stage.plunger : null
         ignoreUnknownSignals: true
 

@@ -7,6 +7,8 @@ Item {
     property bool dark: false
     property real radius: 70
 
+    x: parent ? parent.width / 2 : 0
+    y: parent ? parent.height / 2 : 0
     opacity: dark ? 1 : 0
     visible: opacity > 0
 
