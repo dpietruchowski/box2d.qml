@@ -17,12 +17,10 @@ Item {
     property bool kettleCharge: false
     property bool nightMode: Quest.finaleDone
     property bool newRecord: false
-    property var route: null
+    property bool arrivalPending: false
 
     readonly property int ballsPerShift: 3
     readonly property int saveMs: 10000
-    readonly property int hopMs: 300
-    readonly property int arriveMs: 450
     readonly property int startGuardMs: 800
     readonly property int shiftEndTextMs: 3000
     readonly property var balls: stage ? stage.balls : null
@@ -72,7 +70,7 @@ Item {
 
     function newBall() {
         balls.clear()
-        balls.visible = true
+        arrivalPending = false
         floor = 1
         stage.show(1)
         refreshStatus()
@@ -125,7 +123,7 @@ Item {
     }
 
     function returnBall(ball) {
-        balls.place(ball, Qt.vector2d((Math.random() - 0.5) * 40, -420),
+        balls.place(ball, stage.worldPoint((Math.random() - 0.5) * 40, -420),
                     Qt.vector2d((Math.random() - 0.5) * 120, 1100))
     }
 
@@ -133,8 +131,10 @@ Item {
         Narrator.say("reward.yarn.gone")
     }
 
-    function drain(ball) {
+    function drain(ball, index) {
         if (balls.balls.indexOf(ball) < 0)
+            return
+        if (index !== undefined && index !== floor)
             return
         if (ball.kind === "yarn") {
             balls.remove(ball)
@@ -162,97 +162,83 @@ Item {
             balls.remove(ball)
             return
         }
-        if (floor > 1)
-            fall(ball)
-        else
+        if (floor === 1)
             lose()
     }
 
-    function climb(ball) {
-        if (phase !== "play" || balls.balls.indexOf(ball) < 0 || ball.kind === "yarn")
+    function ballEscaped(ball) {
+        if (balls.balls.indexOf(ball) < 0)
             return
-        const target = Quest.nextStopUp(floor)
-        if (target <= floor)
+        if (ball.kind === "yarn" || balls.regular.length > 1) {
+            balls.remove(ball)
             return
-        GameSound.play("stairs_open")
-        GameHaptics.play("stairs")
-        travel(target, 1, ball)
+        }
+        if (phase === "launch") {
+            balls.place(ball, stage.frame.launchPoint)
+        } else if (floor === 1) {
+            drain(ball, 1)
+        } else {
+            balls.place(ball, stage.worldPoint(0, 410), Qt.vector2d(0, -150))
+        }
     }
 
-    function fall(ball) {
-        if (floor <= 1)
-            return
-        travel(floor - 1, -1, ball)
+    function carryPath(index) {
+        const info = Quest.floorInfo(index)
+        const base = stage.offsetOf(index)
+        return [Qt.vector2d(info.entrySide * 200, base + 400),
+                Qt.vector2d(info.stairsSide * 200, base + 405),
+                Qt.vector2d(info.stairsSide * 200, base + 470)]
     }
 
-    function travel(target, direction, ball) {
+    function changeFloor(next) {
+        const previous = floor
+        if (next === previous)
+            return
         if (balls.yarnCount > 0)
             dropYarn()
-        balls.removeAllExcept(ball)
-        const stops = []
-        for (let f = floor + direction; ; f += direction) {
-            stops.push(f)
-            if (f === target)
-                break
-        }
-        route = { stops: stops, direction: direction, ball: ball, step: 0, started: false }
-        phase = "transition"
-        routeTimer.start()
-    }
-
-    function advanceRoute() {
-        if (!route)
-            return
-        if (Narrator.blocking && !route.started)
-            return
-        const last = route.step === route.stops.length - 1
-        const index = route.stops[route.step]
-        if (!last) {
-            Narrator.flash(floorName(index))
-            balls.visible = false
-        }
-        route.started = true
-        routeTimer.stop()
-        stage.transitionTo(index, route.direction, last ? arriveMs : hopMs)
-    }
-
-    function placeArrival(index) {
-        if (!route)
-            return
-        const last = route.step === route.stops.length - 1
-        if (!last)
-            return
-        balls.visible = true
-        const frame = stage.frame
-        if (route.direction > 0) {
-            balls.place(route.ball, frame.entryPoint, Qt.vector2d(0, frame.boostSpeed))
-        } else {
-            balls.place(route.ball, Qt.vector2d((Math.random() - 0.5) * 40, frame.hatchPoint.y),
-                        Qt.vector2d(0, -150))
-        }
-    }
-
-    function arrivedAt(index) {
-        if (!route)
-            return
-        const last = route.step === route.stops.length - 1
-        if (!last) {
-            route.step += 1
-            advanceRoute()
-            return
-        }
-        const direction = route.direction
-        route = null
-        floor = index
+        balls.removeAllExcept(mainBall)
+        floor = next
+        stage.setCurrent(next)
         refreshStatus()
-        if (direction > 0 && kettleCharge) {
+        if (next > previous)
+            ascend(previous, next)
+        else
+            arrivalPending = false
+    }
+
+    function ascend(previous, next) {
+        GameSound.play("stairs_open")
+        GameHaptics.play("stairs")
+        const target = Quest.nextStopUp(previous)
+        if (target > next) {
+            Narrator.flash(floorName(next))
+            stage.ensureLoaded(target)
+            balls.carry(mainBall, carryPath(next))
+            arrivalPending = false
+            return
+        }
+        if (balls.carried)
+            balls.endCarry(true)
+        if (kettleCharge) {
             ballSaveUntil = Date.now() + saveMs
             kettleCharge = false
         }
-        phase = "play"
-        if (Narrator.intro(index)) {
-            resumePhase = "play"
-            phase = "intro"
+        arrivalPending = true
+    }
+
+    function watchFloor() {
+        const ball = mainBall
+        if (!ball || (phase !== "play" && phase !== "launch"))
+            return
+        const next = stage.floorAt(ball.position.y, floor)
+        if (next !== floor)
+            changeFloor(next)
+        if (arrivalPending && !balls.carried && phase === "play" && stage.localY(ball) > -60) {
+            arrivalPending = false
+            if (Narrator.intro(floor)) {
+                resumePhase = "play"
+                phase = "intro"
+            }
         }
     }
 
@@ -279,7 +265,7 @@ Item {
     }
 
     function devJump(index) {
-        if (route || index < 1 || index > 10)
+        if (index < 1 || index > 10)
             return
         if (phase === "attract")
             startShift()
@@ -287,16 +273,18 @@ Item {
         if (!keep)
             return
         Narrator.reset()
+        balls.endCarry(false)
         balls.removeAllExcept(keep)
+        arrivalPending = false
         floor = index
-        stage.show(index)
+        stage.jumpTo(index)
         refreshStatus()
         Quest.markVisited(index)
         if (index === 1) {
             balls.place(keep, stage.frame.launchPoint)
             phase = "launch"
         } else {
-            balls.place(keep, Qt.vector2d(0, 100))
+            balls.place(keep, stage.worldPoint(0, 100))
             phase = "play"
         }
     }
@@ -307,10 +295,10 @@ Item {
     }
 
     Timer {
-        id: routeTimer
-        interval: 100
+        interval: 50
         repeat: true
-        onTriggered: flow.advanceRoute()
+        running: flow.phase === "play" || flow.phase === "launch"
+        onTriggered: flow.watchFloor()
     }
 
     Timer {
@@ -330,17 +318,23 @@ Item {
     Connections {
         target: flow.stage
 
-        function onDrained(ball) { flow.drain(ball) }
-        function onClimbed(ball) { flow.climb(ball) }
+        function onDrained(ball, index) { flow.drain(ball, index) }
         function onScored(points, pos) { flow.addScore(points, pos) }
-        function onSwapped(index) { flow.placeArrival(index) }
-        function onArrived(index) { flow.arrivedAt(index) }
     }
 
     Connections {
         target: flow.stage ? flow.stage.balls : null
 
-        function onEscaped(ball) { flow.drain(ball) }
+        function onEscaped(ball) { flow.ballEscaped(ball) }
+    }
+
+    Connections {
+        target: Quest
+
+        function onStairsOpened(index) {
+            if (flow.phase === "play")
+                Narrator.sayOnce("f" + index + ".stairs.open")
+        }
     }
 
     Connections {
@@ -396,7 +390,7 @@ Item {
     Binding {
         target: flow.stage
         property: "hold"
-        value: flow.phase === "intro" || flow.phase === "attract" || flow.phase === "transition"
+        value: flow.phase === "intro" || flow.phase === "attract"
         when: flow.stage !== null
     }
 }

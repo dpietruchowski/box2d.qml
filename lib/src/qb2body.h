@@ -93,6 +93,7 @@ signals:
     void hit(QB2Fixture *own, QB2Fixture *other, QVector2D point, QVector2D normal, qreal approachSpeed);
 
 private:
+    QVector2D physicsOffset() const;
     void createBody();
     void updateTransform();
     void onXYChanged();

@@ -13,6 +13,11 @@ Window {
 
     property int failures: 0
     property int step: 0
+    property real maxCameraStep: 0
+    property real lastCameraY: 0
+    property real lastCameraTime: 0
+    property int maxFloor: 0
+    property int fallFrom: 0
     readonly property var flow: game.flowItem
     readonly property var stage: game.stageItem
 
@@ -60,7 +65,7 @@ Window {
         { wait: 700, run: function() {
             expect(flow.phase === "play", "play after launch")
             console.log("ball at " + flow.mainBall.position.x + "," + flow.mainBall.position.y)
-            expect(flow.mainBall.position.y > -300, "ball left the lane")
+            expect(flow.mainBall.position.x < 170, "ball left the lane")
         } },
         { wait: 100, run: function() {
             game.inputItem.tap(0)
@@ -84,47 +89,53 @@ Window {
             expect(Quest.stairsOpen(1), "stairs open on 1")
             flow.devJump(1)
             flow.phase = "play"
-            flow.climb(flow.mainBall)
-            expect(flow.phase === "transition", "transition started")
+            root.maxCameraStep = 0
+            stage.balls.place(flow.mainBall, Qt.vector2d(-205, 250), Qt.vector2d(0, 900))
         } },
-        { wait: 1630, run: function() {
+        { wait: 2400, run: function() {
             skipNarrator()
-            expect(flow.floor === 2, "arrived on floor 2: " + flow.floor)
-            expect(flow.phase === "play", "play on floor 2: " + flow.phase)
-            console.log("ball at " + flow.mainBall.position.x + "," + flow.mainBall.position.y)
+            expect(flow.floor === 2, "ball climbed through the stairs lane to floor 2: " + flow.floor)
+            expect(stage.balls.count === 1 && !stage.balls.carried, "one free ball on floor 2")
+            expect(stage.localY(flow.mainBall) > -440, "ball is inside floor 2")
+            expect(stage.cameraY === stage.offsetOf(2), "camera settled on floor 2")
+            expect(root.maxCameraStep < 5, "camera moved smoothly: " + root.maxCameraStep)
+            expect(stage.floorItem.frame.floorIndex === 2, "floor 2 is the current item")
+            flow.ballSaveUntil = 0
+            stage.balls.place(flow.mainBall, stage.worldPoint(0, -420), Qt.vector2d(0, -250))
         } },
-        { wait: 1500, run: function() {
-            console.log("entry lane ball at " + flow.mainBall.position.x + "," + flow.mainBall.position.y)
-            expect(flow.floor === 2 && stage.balls.count === 1, "still one ball on floor 2")
+        { wait: 400, run: function() {
+            expect(flow.floor === 1, "ball fell through the hatch to floor 1: " + flow.floor)
+            expect(flow.ballsLeft === 3, "falling does not lose a ball")
+            expect(flow.mainBall.position.y < 440 + 15, "ball is on floor 1")
             Quest.devGrant("done.2")
             Quest.devGrant("done.3")
             Quest.devGrant("stairs.2")
             Quest.devGrant("stairs.3")
             flow.devJump(1)
             flow.phase = "play"
-            flow.climb(flow.mainBall)
-        } },
-        { wait: 2800, run: function() {
-            skipNarrator()
-            expect(flow.floor === 4, "flew through done floors to " + flow.floor)
-            flow.drain(flow.mainBall)
-        } },
-        { wait: 1200, run: function() {
-            skipNarrator()
-            expect(flow.floor === 3, "fell to floor 3: " + flow.floor)
-            expect(Math.abs(flow.mainBall.position.x) <= 20 && flow.mainBall.position.y > 300, "ball at the hatch")
-            flow.drain(flow.mainBall)
-        } },
-        { wait: 1200, run: function() {
-            expect(flow.floor === 2, "fell to floor 2")
-            flow.devJump(1)
-            flow.phase = "play"
+            root.maxCameraStep = 0
+            root.maxFloor = 0
             stage.balls.place(flow.mainBall, Qt.vector2d(-205, 250), Qt.vector2d(0, 900))
         } },
-        { wait: 1800, run: function() {
+        { wait: 600, run: function() {
+            expect(stage.balls.carried !== null, "ball is on the carriage")
+            shot("stack_transit")
+        } },
+        { wait: 4200, run: function() {
             skipNarrator()
-            console.log("floor " + flow.floor + " phase " + flow.phase + " ball " + flow.mainBall.position.x + "," + flow.mainBall.position.y)
-            expect(flow.floor >= 2, "ball climbed through the real stairs lane")
+            expect(root.maxFloor === 4, "passed through done floors to " + root.maxFloor)
+            expect(!stage.balls.carried, "carriage finished")
+            expect(root.maxCameraStep < 5, "camera moved smoothly through done floors: " + root.maxCameraStep)
+            flow.ballSaveUntil = 0
+            root.fallFrom = flow.floor
+            stage.balls.place(flow.mainBall, stage.worldPoint(0, -420), Qt.vector2d(0, -250))
+        } },
+        { wait: 600, run: function() {
+            skipNarrator()
+            expect(flow.floor === root.fallFrom - 1, "fell one floor down: " + flow.floor)
+            expect(flow.mainBall.position.y < stage.offsetOf(root.fallFrom) - 440 + 15, "ball is on the lower floor")
+        } },
+        { wait: 100, run: function() {
             flow.startShift()
             skipNarrator()
             expect(flow.floor === 1 && flow.ballsLeft === 3, "new shift on floor 1")
@@ -170,6 +181,20 @@ Window {
             expect(flow.ballsLeft === 2 && flow.phase === "launch", "escape guard drained the stray ball")
         } }
     ]
+
+    Timer {
+        interval: 16
+        repeat: true
+        running: true
+        onTriggered: {
+            const now = Date.now()
+            if (root.lastCameraTime > 0)
+                root.maxCameraStep = Math.max(root.maxCameraStep, Math.abs(root.stage.cameraY - root.lastCameraY) / Math.max(1, now - root.lastCameraTime))
+            root.lastCameraY = root.stage.cameraY
+            root.lastCameraTime = now
+            root.maxFloor = Math.max(root.maxFloor, root.flow.floor)
+        }
+    }
 
     Timer {
         id: runner

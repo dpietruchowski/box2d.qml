@@ -14,6 +14,7 @@ Item {
     property bool stairsAnnounce: false
     property bool leftActive: false
     property bool rightActive: false
+    property int arrowStep: 0
     readonly property var plunger: plungerLoader.item ? plungerLoader.item.plunger : null
 
     readonly property var theme: Theme.floors[Math.max(1, Math.min(10, floorIndex))]
@@ -21,6 +22,9 @@ Item {
     readonly property color accent: theme.accent
     readonly property real boostSpeed: 1400
     readonly property real holeHalfWidth: 50
+    readonly property bool hasAbove: floorIndex < 10
+    readonly property bool hasBelow: floorIndex > 1
+    readonly property bool stairsPassage: stairsSide !== 0 && stairsOpen && hasAbove
     readonly property vector2d entryPoint: Qt.vector2d(entrySide * 200, -372)
     readonly property vector2d hatchPoint: Qt.vector2d(0, 410)
     readonly property vector2d launchPoint: Qt.vector2d(200, -358)
@@ -72,7 +76,29 @@ Item {
 
     Wall { positionA: frame.p(-220, -440); positionB: frame.p(-220, 440) }
     Wall { positionA: frame.p( 220, -440); positionB: frame.p( 220, 440) }
-    Wall { positionA: frame.p(-220, 440); positionB: frame.p(220, 440) }
+
+    Repeater {
+        model: [-1, 1]
+        Item {
+            id: topSide
+
+            required property int modelData
+            readonly property bool open: frame.stairsPassage && frame.stairsSide === modelData
+
+            Wall {
+                positionA: frame.p(topSide.modelData * (frame.hasAbove ? frame.holeHalfWidth : 0), 440)
+                positionB: frame.p(topSide.modelData * 180, 440)
+            }
+
+            Loader {
+                active: !topSide.open
+                sourceComponent: Wall {
+                    positionA: frame.p(topSide.modelData * 180, 440)
+                    positionB: frame.p(topSide.modelData * 220, 440)
+                }
+            }
+        }
+    }
 
     Repeater {
         model: [-1, 1]
@@ -85,6 +111,7 @@ Item {
     }
 
     Decal {
+        visible: frame.hasAbove
         symbol: "hatch"
         size: 44
         cx: 0
@@ -97,8 +124,7 @@ Item {
         active: frame.entrySide !== 0
         sourceComponent: Item {
             readonly property int s: frame.entrySide
-            Wall { positionA: frame.p(s * 180, -408); positionB: frame.p(s * 220, -408) }
-            Wall { positionA: frame.p(s * 180, -408); positionB: frame.p(s * 180, -120) }
+            Wall { positionA: frame.p(s * 180, -440); positionB: frame.p(s * 180, -120) }
             Gate {
                 hingePosition: frame.p(s * 220, -95)
                 side: -s
@@ -108,7 +134,7 @@ Item {
             }
             Body {
                 type: Body.Static
-                position: frame.p(s * 200, -360)
+                position: frame.p(s * 200, -420)
                 fixtures: [
                     Fixture {
                         sensor: true
@@ -163,14 +189,14 @@ Item {
     }
 
     Loader {
-        active: !(frame.stairsOpen && frame.stairsSide === 1)
+        active: !(frame.stairsPassage && frame.stairsSide === 1)
         sourceComponent: CurvedRamp {
             center: frame.p(120, 340); radius: 100
             startAngle: 0; endAngle: Math.PI / 2; segments: 8
         }
     }
     Loader {
-        active: !(frame.stairsOpen && frame.stairsSide === -1)
+        active: !(frame.stairsPassage && frame.stairsSide === -1)
         sourceComponent: CurvedRamp {
             center: frame.p(-120, 340); radius: 100
             startAngle: Math.PI / 2; endAngle: Math.PI; segments: 8
@@ -178,26 +204,53 @@ Item {
     }
 
     Loader {
+        active: frame.stairsPassage
+        sourceComponent: Wall {
+            positionA: frame.p(frame.stairsSide * 140, 396)
+            positionB: frame.p(frame.stairsSide * 180, 440)
+        }
+    }
+
+    Loader {
         active: frame.stairsSide !== 0
         sourceComponent: Insert {
             symbol: "stairs"
-            size: 40
-            cx: frame.stairsSide * 172
-            cy: 372
+            size: 44
+            cx: frame.stairsSide * 160
+            cy: 385
             insertState: frame.stairsAnnounce ? "lit" : (frame.stairsOpen ? "ready" : "off")
         }
+    }
+
+    Repeater {
+        model: frame.stairsSide !== 0 ? 3 : 0
+        Insert {
+            required property int index
+            symbol: "chevron"
+            size: 24
+            cx: frame.stairsSide * 205
+            cy: 230 + index * 40
+            insertState: !frame.stairsOpen ? "off" : (frame.arrowStep === index ? "lit" : "ready")
+        }
+    }
+
+    Timer {
+        interval: 270
+        repeat: true
+        running: frame.stairsOpen && frame.stairsSide !== 0
+        onTriggered: frame.arrowStep = (frame.arrowStep + 1) % 3
     }
 
     Loader {
         active: frame.stairsSide !== 0 && frame.stairsOpen
         sourceComponent: Body {
             type: Body.Static
-            position: frame.p(frame.stairsSide * 190, 425)
+            position: frame.p(frame.stairsSide * 200, 425)
             fixtures: [
                 Fixture {
                     sensor: true
                     shape: BoxShape {
-                        width: 60; height: 30
+                        width: 40; height: 30
                         fillColor: Theme.clear; strokeColor: Theme.clear
                     }
                 }
@@ -211,12 +264,13 @@ Item {
 
     Body {
         type: Body.Static
-        position: frame.p(0, -480)
+        position: frame.hasBelow ? frame.p(0, -452) : frame.p(0, -480)
         fixtures: [
             Fixture {
                 sensor: true
                 shape: BoxShape {
-                    width: 2 * frame.holeHalfWidth + 40; height: 60
+                    width: frame.hasBelow ? 2 * frame.holeHalfWidth : 2 * frame.holeHalfWidth + 40
+                    height: frame.hasBelow ? 24 : 60
                     fillColor: Theme.clear; strokeColor: Theme.clear
                 }
             }

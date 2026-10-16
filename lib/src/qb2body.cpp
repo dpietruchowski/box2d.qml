@@ -69,6 +69,18 @@ void QB2Body::componentComplete()
     }
 }
 
+QVector2D QB2Body::physicsOffset() const
+{
+    QVector2D total(0.0f, 0.0f);
+    for (QQuickItem *p = parentItem(); p && p != static_cast<QQuickItem *>(m_world); p = p->parentItem())
+    {
+        const QVariant value = p->property("physicsOffset");
+        if (value.canConvert<QVector2D>())
+            total += value.value<QVector2D>();
+    }
+    return total;
+}
+
 void QB2Body::createBody()
 {
     if (!m_world || !m_componentComplete)
@@ -81,10 +93,11 @@ void QB2Body::createBody()
         return;
 
     const qreal ppm = m_world->pixelsPerMeter();
+    const QVector2D origin = m_position + physicsOffset();
     b2BodyDef bodyDef = b2DefaultBodyDef();
     bodyDef.type = static_cast<b2BodyType>(m_type);
-    bodyDef.position = {static_cast<float>(m_position.x() / ppm),
-                        static_cast<float>(m_position.y() / ppm)};
+    bodyDef.position = {static_cast<float>(origin.x() / ppm),
+                        static_cast<float>(origin.y() / ppm)};
     bodyDef.rotation = b2MakeRot(static_cast<float>(m_angle));
     bodyDef.isBullet = m_bullet;
     bodyDef.linearDamping = static_cast<float>(m_linearDamping);
@@ -106,7 +119,7 @@ QVector2D QB2Body::position() const
     {
         const qreal ppm = m_world->pixelsPerMeter();
         b2Vec2 pos = b2Body_GetPosition(m_bodyId);
-        return QVector2D(pos.x * ppm, pos.y * ppm);
+        return QVector2D(pos.x * ppm, pos.y * ppm) - physicsOffset();
     }
     return m_position;
 }
@@ -120,9 +133,10 @@ void QB2Body::setPosition(const QVector2D &position)
     {
         const qreal ppm = m_world->pixelsPerMeter();
         b2Rot rotation = b2Body_GetRotation(m_bodyId);
+        const QVector2D origin = position + physicsOffset();
         b2Body_SetTransform(m_bodyId,
-                            {static_cast<float>(position.x() / ppm),
-                             static_cast<float>(position.y() / ppm)},
+                            {static_cast<float>(origin.x() / ppm),
+                             static_cast<float>(origin.y() / ppm)},
                             rotation);
         // A teleported body must simulate again even if it had fallen asleep.
         b2Body_SetAwake(m_bodyId, true);
@@ -328,7 +342,7 @@ void QB2Body::updateTransform()
     }
 
     // Position property stays in pixels
-    QVector2D newPos(pos.x * ppm, pos.y * ppm);
+    QVector2D newPos = QVector2D(pos.x * ppm, pos.y * ppm) - physicsOffset();
     if (m_position != newPos)
     {
         m_position = newPos;
@@ -356,9 +370,10 @@ void QB2Body::onXYChanged()
                          ? par->mapToItem(m_world, localPosPx)
                          : localPosPx;
     QVector2D centroidPosPx(worldPosPx.x(), worldPosPx.y());
-    if (centroidPosPx != m_position)
+    const QVector2D localPos = centroidPosPx - physicsOffset();
+    if (localPos != m_position)
     {
-        m_position = centroidPosPx;
+        m_position = localPos;
         b2Rot rotation = b2Body_GetRotation(m_bodyId);
         b2Body_SetTransform(m_bodyId,
                             {static_cast<float>(centroidPosPx.x() / ppm),

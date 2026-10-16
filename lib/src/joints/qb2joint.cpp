@@ -70,6 +70,17 @@ void QB2Joint::componentComplete()
 
     if (!m_world)
     {
+        for (QB2Body *body : {m_bodyA, m_bodyB})
+        {
+            for (QQuickItem *item = body ? body->parentItem() : nullptr; item && !m_world; item = item->parentItem())
+                m_world = qobject_cast<QB2World *>(item);
+            if (m_world)
+                break;
+        }
+    }
+
+    if (!m_world)
+    {
         qFatal("Joint must be a child of World");
         return;
     }
