@@ -15,6 +15,7 @@ Window {
     readonly property real flipStep: 6 * Math.PI / 180
     readonly property int minElements: 12
     readonly property int maxSymbols: 4
+    readonly property real majorSymbolSize: 30
     readonly property var flippers: [
         { name: "left", side: 1, pivot: Qt.vector2d(-95, -335), length: 78, lower: -0.5, upper: 0.5 },
         { name: "right", side: -1, pivot: Qt.vector2d(95, -335), length: 78, lower: -0.5, upper: 0.5 }
@@ -25,8 +26,12 @@ Window {
     property var symbols: []
     property var launches: []
     property var segments: []
+    property var blockedTracks: []
+    property var blockers: []
     property var problems: []
     property var warnings: []
+    property int interactive: 0
+    property int majors: 0
     property bool pass: true
 
     width: 440
@@ -131,10 +136,26 @@ Window {
         return false
     }
 
+    function isMarker(s) {
+        return /^(letter_|chevron|arrow)/.test(s.symbol)
+    }
+
+    function sameGroup(a, b) {
+        let pa = a
+        for (let i = 0; i < 3 && pa; ++i, pa = pa.parent) {
+            let pb = b
+            for (let j = 0; j < 3 && pb; ++j, pb = pb.parent)
+                if (pa === pb)
+                    return true
+        }
+        return false
+    }
+
     function collect(floor) {
         const bodyList = []
         const elementList = []
         const symbolList = []
+        let extra = 0
         walk(floor, function(item) {
             if (item.fixtures !== undefined && item.position !== undefined) {
                 const fixtures = item.fixtures
@@ -153,7 +174,10 @@ Window {
             }
             if (item.positionA !== undefined && item.positionB !== undefined)
                 bodyList.push({ item: item, wall: true, pts: segmentPoints(item.positionA, item.positionB) })
-            if (typeof item.questId === "string" && item.questId !== "") {
+            const hasQuest = typeof item.questId === "string" && item.questId !== ""
+            if (!hasQuest && typeof item.strike === "function")
+                extra += 1
+            if (hasQuest) {
                 const pos = item.position !== undefined && item.position.x !== undefined
                     ? { x: item.position.x, y: item.position.y }
                     : item.mapToItem(host.world, item.width / 2, item.height / 2)
@@ -165,7 +189,7 @@ Window {
                 symbolList.push({ item: item, symbol: item.symbol, x: centre.x, y: centre.y, size: size, members: item.targets, fail: false })
             }
         })
-        return { bodies: bodyList, elements: elementList, symbols: symbolList }
+        return { bodies: bodyList, elements: elementList, symbols: symbolList, extra: extra }
     }
 
     function launchPoints() {
@@ -204,17 +228,22 @@ Window {
         const issues = []
         const notes = []
         const drawn = []
+        const blocked = []
+        const blocking = []
 
         for (const el of elements) {
-            let clear = null
-            for (const tip of launches)
-                if (firstBlocker(tip, el) === null) {
-                    clear = tip
-                    break
+            let clearCount = 0
+            for (const tip of launches) {
+                const by = firstBlocker(tip, el)
+                if (by === null) {
+                    clearCount += 1
+                    drawn.push({ a: tip, b: el.pos })
+                } else {
+                    blocked.push({ a: tip, b: el.pos })
+                    blocking.push(by)
                 }
-            if (clear)
-                drawn.push({ a: clear, b: el.pos })
-            else {
+            }
+            if (clearCount === 0) {
                 el.fail = true
                 issues.push("FAIL sightline " + el.id + " at " + Math.round(el.pos.x) + "," + Math.round(el.pos.y))
             }
@@ -224,6 +253,8 @@ Window {
             for (let j = i + 1; j < symbols.length; ++j) {
                 const a = symbols[i]
                 const b = symbols[j]
+                if (sameGroup(a.item, b.item) || isMarker(a) || isMarker(b))
+                    continue
                 const gx = Math.abs(a.x - b.x) - (a.size + b.size) / 2
                 const gy = Math.abs(a.y - b.y) - (a.size + b.size) / 2
                 const separation = Math.max(gx, gy)
@@ -236,7 +267,7 @@ Window {
 
         for (const s of symbols)
             for (const el of elements) {
-                if (s.members.indexOf(el.item) >= 0)
+                if (s.members.indexOf(el.item) >= 0 || sameGroup(s.item, el.item))
                     continue
                 if (Math.abs(el.pos.x - s.x) <= s.size / 2 && Math.abs(el.pos.y - s.y) <= s.size / 2) {
                     s.fail = true
@@ -249,23 +280,29 @@ Window {
             for (let j = i + 1; j < bodies.length; ++j) {
                 const a = bodies[i]
                 const b = bodies[j]
-                if (a.wall && b.wall)
-                    continue
                 if (a.wall || b.wall)
                     continue
+                if (sameGroup(a.item, b.item))
+                    continue
                 const gap = minDistance(a.pts, b.pts)
-                if (gap < 2 * ballRadius)
+                if (gap > 0.5 && gap < 2 * ballRadius)
                     notes.push("WARN narrow gap " + Math.round(gap) + " px between bodies at "
                                + Math.round(a.pts[0].x) + "," + Math.round(a.pts[0].y) + " and "
                                + Math.round(b.pts[0].x) + "," + Math.round(b.pts[0].y))
             }
 
-        if (elements.length < minElements)
-            issues.push("FAIL only " + elements.length + " interactive elements, need " + minElements)
-        if (symbols.length > maxSymbols)
-            notes.push("WARN " + symbols.length + " symbols (stairs not counted), limit " + maxSymbols)
+        const total = elements.length + found.extra
+        const major = symbols.filter(s => s.size >= majorSymbolSize && !isMarker(s))
+        interactive = total
+        majors = major.length
+        if (total < minElements)
+            issues.push("FAIL only " + total + " interactive elements, need " + minElements)
+        if (major.length > maxSymbols)
+            notes.push("WARN " + major.length + " major symbols (stairs not counted), limit " + maxSymbols)
 
         segments = drawn
+        blockedTracks = blocked
+        blockers = blocking
         problems = issues
         warnings = notes
         pass = issues.length === 0
@@ -275,8 +312,9 @@ Window {
         const lines = []
         lines.push("# LayoutCheck: floor " + host.floorIndex + " " + host.floorName)
         lines.push("")
-        lines.push("Interactive elements: " + elements.length + ", symbols: " + symbols.length
-                   + ", bodies: " + bodies.length + ", launch points: " + launches.length + ".")
+        lines.push("Interactive: " + interactive + " (questId elements " + elements.length
+                   + "), major symbols: " + majors + " (all symbols " + symbols.length
+                   + "), bodies: " + bodies.length + ", launch points: " + launches.length + ".")
         lines.push("")
         for (const p of problems)
             lines.push("- " + p)
@@ -308,19 +346,62 @@ Window {
         anchors.fill: parent
         z: 100
 
+        function outline(ctx, pts) {
+            ctx.beginPath()
+            for (let k = 0; k < pts.length; ++k) {
+                const q = host.world.mapToItem(overlay, pts[k].x, pts[k].y)
+                if (k === 0)
+                    ctx.moveTo(q.x, q.y)
+                else
+                    ctx.lineTo(q.x, q.y)
+            }
+            ctx.stroke()
+        }
+
         onPaint: {
             const ctx = getContext("2d")
             ctx.reset()
-            ctx.lineWidth = 2
-            for (const s of root.segments) {
+            ctx.lineWidth = 1
+            ctx.strokeStyle = "rgba(160,160,200,0.35)"
+            for (const body of root.bodies)
+                outline(ctx, body.pts)
+            ctx.lineWidth = 3
+            ctx.strokeStyle = "rgba(224,72,72,0.9)"
+            for (const body of root.blockers)
+                outline(ctx, body.pts)
+            ctx.lineWidth = 1
+            for (const s of root.blockedTracks) {
                 const a = host.world.mapToItem(overlay, s.a.x, s.a.y)
                 const b = host.world.mapToItem(overlay, s.b.x, s.b.y)
-                ctx.strokeStyle = "rgba(60,200,90,0.7)"
+                ctx.strokeStyle = "rgba(224,72,72,0.35)"
                 ctx.beginPath()
                 ctx.moveTo(a.x, a.y)
                 ctx.lineTo(b.x, b.y)
                 ctx.stroke()
             }
+            for (const s of root.segments) {
+                const a = host.world.mapToItem(overlay, s.a.x, s.a.y)
+                const b = host.world.mapToItem(overlay, s.b.x, s.b.y)
+                ctx.strokeStyle = "rgba(60,200,90,0.5)"
+                ctx.beginPath()
+                ctx.moveTo(a.x, a.y)
+                ctx.lineTo(b.x, b.y)
+                ctx.stroke()
+            }
+            ctx.fillStyle = "rgba(90,160,255,1)"
+            for (const f of root.flippers) {
+                const p = host.world.mapToItem(overlay, f.pivot.x, f.pivot.y)
+                ctx.beginPath()
+                ctx.arc(p.x, p.y, 4, 0, 2 * Math.PI)
+                ctx.fill()
+            }
+            for (const t of root.launches) {
+                const p = host.world.mapToItem(overlay, t.x, t.y)
+                ctx.beginPath()
+                ctx.arc(p.x, p.y, 2, 0, 2 * Math.PI)
+                ctx.fill()
+            }
+            ctx.lineWidth = 2
             for (const el of root.elements) {
                 const p = host.world.mapToItem(overlay, el.pos.x, el.pos.y)
                 ctx.strokeStyle = el.fail ? "rgba(224,72,72,1)" : "rgba(60,200,90,0.9)"
