@@ -171,14 +171,64 @@ Window {
             stage.balls.place(flow.mainBall, Qt.vector2d(0, 100), Qt.vector2d(0, 0))
             expect(stage.balls.nudge(0, 1) && flow.mainBall.velocity.y > 150, "nudge pushes the ball up")
             expect(!stage.balls.nudge(0, 1), "nudge is rate limited")
-            flow.phase = "finale"
-            flow.drain(flow.mainBall)
-            expect(stage.balls.count === 1 && flow.mainBall.position.y < -400, "finale drain returns the ball")
             flow.phase = "play"
             stage.balls.place(flow.mainBall, Qt.vector2d(300, 0), Qt.vector2d(0, 0))
         } },
         { wait: 400, run: function() {
             expect(flow.ballsLeft === 2 && flow.phase === "launch", "escape guard drained the stray ball")
+            flow.phase = "play"
+            flow.devJump(10)
+            Quest.devGrant("items")
+            Quest.devGrant("f10.kerosene")
+            Quest.devGrant("f10.wick")
+        } },
+        { wait: 400, run: function() {
+            const item = stage.floorItem
+            expect(flow.floor === 10 && item.index === 10, "jumped to the lantern")
+            expect(!item.finaleReady, "finale not ready before the lamp is lit")
+            item.ignite()
+            expect(flow.phase === "finale", "lighting the lamp starts the finale")
+            expect(item.finaleReady, "finale ready after ignition")
+        } },
+        { wait: 200, run: function() {
+            skipNarrator()
+        } },
+        { wait: 200, run: function() {
+            expect(stage.balls.regular.length === 3, "multiball spawned two extra balls: " + stage.balls.regular.length)
+            expect(flow.saveActive() && flow.saveSpan === stage.floorItem.multiballSaveMs, "multiball save is active")
+            const extra = stage.balls.regular[1]
+            expect(stage.localY(extra) > -440 && stage.localY(extra) < 440, "extra ball is on floor 10")
+            flow.drain(extra, 10)
+            expect(stage.balls.regular.length === 3 && flow.phase === "finale", "drain during the save returns the ball")
+            flow.ballSaveUntil = 0
+            flow.drain(stage.balls.regular[2], 10)
+            expect(stage.balls.regular.length === 2 && flow.phase === "finale", "extra ball removed after the save")
+            flow.drain(stage.balls.regular[1], 10)
+            expect(stage.balls.regular.length === 1 && flow.phase === "finale", "second extra removed")
+            stage.balls.place(flow.mainBall, stage.worldPoint(0, -430), Qt.vector2d(0, -250))
+            flow.drain(flow.mainBall, 10)
+            expect(flow.phase === "play", "last ball ends the finale phase")
+        } },
+        { wait: 2500, run: function() {
+            expect(flow.floor === 9, "last ball fell to the gallery: " + flow.floor)
+            expect(flow.ballsLeft === 2, "finale fall does not lose a ball")
+            flow.devJump(10)
+        } },
+        { wait: 500, run: function() {
+            expect(flow.phase === "finale", "finale restarts when the lit lantern is entered")
+            skipNarrator()
+            stage.floorItem.rescue()
+            expect(flow.phase === "epilog" && Quest.finaleDone, "rescue starts the epilog")
+            expect(flow.epilogIds.length === 3 && flow.epilogIds[2] === "epilog.credits", "epilog skips the missing telegraph and photos")
+        } },
+        { wait: 200, run: function() {
+            for (let i = 0; i < 8 && flow.phase === "epilog"; ++i)
+                skipNarrator()
+        } },
+        { wait: 300, run: function() {
+            for (let i = 0; i < 8 && flow.phase === "epilog"; ++i)
+                skipNarrator()
+            expect(flow.phase === "play" && flow.nightMode, "epilog ends in night mode")
         } }
     ]
 

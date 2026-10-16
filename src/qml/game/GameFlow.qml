@@ -21,6 +21,8 @@ Item {
 
     readonly property int ballsPerShift: 3
     readonly property int saveMs: 10000
+    property int saveSpan: saveMs
+    readonly property int finaleBalls: 2
     readonly property int startGuardMs: 800
     readonly property int shiftEndTextMs: 3000
     readonly property var balls: stage ? stage.balls : null
@@ -28,9 +30,18 @@ Item {
     readonly property bool ballInLane: floor === 1 && mainBall !== null
                                        && (phase === "play" || phase === "launch")
                                        && balls.inLane(mainBall)
-    readonly property bool flippersEnabled: phase === "play" || phase === "launch"
+    readonly property bool flippersEnabled: phase === "play" || phase === "launch" || phase === "finale"
     readonly property bool startLocked: startGuard.running
-    readonly property var epilogIds: ["epilog.1", "epilog.2", "epilog.telegraph", "epilog.photos", "epilog.credits"]
+    readonly property var epilogIds: {
+        Quest.revision
+        const ids = ["epilog.1", "epilog.2"]
+        if (Quest.has("f5.telegraph"))
+            ids.push("epilog.telegraph")
+        if (Quest.has("f4.photo1") && Quest.has("f4.photo2") && Quest.has("f4.photo3") && Quest.has("f4.photo4"))
+            ids.push("epilog.photos")
+        ids.push("epilog.credits")
+        return ids
+    }
     property int epilogStep: 0
 
     signal shiftStarted()
@@ -145,7 +156,11 @@ Item {
             balls.place(ball, stage.frame.launchPoint)
             return
         }
-        if (phase === "finale" || phase === "epilog") {
+        if (phase === "finale") {
+            drainFinale(ball)
+            return
+        }
+        if (phase === "epilog") {
             if (balls.regular.length > 1)
                 balls.remove(ball)
             else
@@ -220,6 +235,7 @@ Item {
         if (balls.carried)
             balls.endCarry(true)
         if (kettleCharge) {
+            saveSpan = saveMs
             ballSaveUntil = Date.now() + saveMs
             kettleCharge = false
         }
@@ -240,19 +256,50 @@ Item {
                 phase = "intro"
             }
         }
+        if (phase === "play" && floor === 10 && !arrivalPending && !balls.carried
+                && stage.floorItem && stage.floorItem.finaleReady === true)
+            startFinale()
     }
 
     function startFinale() {
         if (phase !== "play")
             return
         phase = "finale"
-        GameHaptics.play("finale")
         Narrator.beat("finale.ignite")
+    }
+
+    function startMultiball() {
+        const item = stage.floorItem
+        if (phase !== "finale" || !item || !item.multiballPoint)
+            return
+        const point = item.multiballPoint
+        for (let i = 0; i < finaleBalls; ++i) {
+            const side = i % 2 === 0 ? -1 : 1
+            balls.spawn(stage.worldPoint(point.x + side * 46, point.y), Qt.vector2d(side * 180, 120))
+        }
+        saveSpan = item.multiballSaveMs
+        ballSaveUntil = Date.now() + saveSpan
+        GameSound.play("ball_save")
+    }
+
+    function drainFinale(ball) {
+        if (saveActive()) {
+            saveBall(ball)
+            return
+        }
+        if (balls.regular.length > 1) {
+            balls.remove(ball)
+            return
+        }
+        ballSaveUntil = 0
+        phase = "play"
     }
 
     function finishFinale() {
         if (phase !== "finale")
             return
+        balls.removeAllExcept(mainBall)
+        ballSaveUntil = 0
         Quest.finaleDone = true
         phase = "epilog"
         epilogStep = 0
@@ -329,11 +376,19 @@ Item {
     }
 
     Connections {
+        target: flow.stage ? flow.stage.floorItem : null
+        ignoreUnknownSignals: true
+
+        function onFinaleRequested() { flow.startFinale() }
+        function onRescued() { flow.finishFinale() }
+    }
+
+    Connections {
         target: Quest
 
         function onStairsOpened(index) {
-            if (flow.phase === "play")
-                Narrator.sayOnce("f" + index + ".stairs.open")
+            if (flow.phase === "play" && index === 1)
+                Narrator.sayOnce("f1.stairs.open")
         }
     }
 
@@ -377,6 +432,8 @@ Item {
         function onFinished(textId) {
             if (flow.phase === "intro" && !Narrator.blocking && Narrator.queue.length === 0) {
                 flow.phase = flow.resumePhase
+            } else if (flow.phase === "finale" && textId === "finale.ignite") {
+                flow.startMultiball()
             } else if (flow.phase === "epilog" && Narrator.queue.length === 0) {
                 flow.epilogStep += 1
                 if (flow.epilogStep < flow.epilogIds.length)

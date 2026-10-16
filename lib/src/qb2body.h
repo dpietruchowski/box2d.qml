@@ -12,6 +12,7 @@ class QB2Body : public QQuickPaintedItem
 {
     Q_OBJECT
     Q_PROPERTY(QVector2D position READ position WRITE setPosition NOTIFY positionChanged)
+    Q_PROPERTY(QVector2D worldPosition READ worldPosition NOTIFY positionChanged)
     Q_PROPERTY(qreal angle READ angle WRITE setAngle NOTIFY angleChanged)
     Q_PROPERTY(QVector2D velocity READ velocity WRITE setVelocity NOTIFY velocityChanged)
     Q_PROPERTY(qreal angularVelocity READ angularVelocity WRITE setAngularVelocity NOTIFY angularVelocityChanged)
@@ -37,6 +38,7 @@ public:
 
     QVector2D position() const;
     void setPosition(const QVector2D &position);
+    QVector2D worldPosition() const { return position() + physicsOffset(); }
 
     qreal angle() const;
     void setAngle(qreal angle);

@@ -57,9 +57,10 @@ Item {
     function spawn(pos, vel, kind) {
         const ball = ballComponent.createObject(root, {
             "position": pos,
-            "velocity": vel === undefined ? Qt.vector2d(0, 0) : vel,
             "kind": kind === undefined ? "main" : kind
         })
+        if (vel !== undefined)
+            ball.velocity = vel
         balls = balls.concat([ball])
         return ball
     }

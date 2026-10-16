@@ -12,7 +12,18 @@ Item {
     readonly property var itemNames: ["matches", "key", "kerosene", "rope", "logbook", "oilcan", "wick"]
     readonly property int revision: Quest.revision
     readonly property real saveFraction: flow && flow.ballSaveUntil > now
-        ? Math.min(1, (flow.ballSaveUntil - now) / flow.saveMs) : 0
+        ? Math.min(1, (flow.ballSaveUntil - now) / flow.saveSpan) : 0
+    readonly property string phase: flow ? flow.phase : ""
+    property int wave: 0
+
+    onPhaseChanged: {
+        if (phase === "finale") {
+            wave = 0
+            waveTimer.restart()
+        } else if (phase === "attract") {
+            wave = 0
+        }
+    }
 
     height: 30
 
@@ -38,7 +49,8 @@ Item {
 
             Rectangle {
                 required property int index
-                readonly property bool lit: root.revision >= 0 && Quest.lightOn(index + 1)
+                readonly property bool lit: root.revision >= 0
+                                            && (Quest.lightOn(index + 1) || index < root.wave)
                 readonly property bool here: root.flow !== null && root.flow.floor === index + 1
                 width: 9
                 height: 9
@@ -87,6 +99,17 @@ Item {
                 color: root.flow && index < root.flow.ballsLeft ? Theme.text : Theme.iron
                 opacity: root.flow && index < root.flow.ballsLeft ? 1 : 0.5
             }
+        }
+    }
+
+    Timer {
+        id: waveTimer
+        interval: 110
+        repeat: true
+        onTriggered: {
+            root.wave += 1
+            if (root.wave >= 10)
+                stop()
         }
     }
 

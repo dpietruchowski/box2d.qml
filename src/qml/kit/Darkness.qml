@@ -23,6 +23,7 @@ Item {
     readonly property string key: hex(Theme.night.r) + hex(Theme.night.g) + hex(Theme.night.b)
 
     opacity: lit ? litOpacity : darkOpacity
+    layer.enabled: true
 
     function hex(channel) {
         const text = Math.round(channel * 255).toString(16)
@@ -56,15 +57,15 @@ Item {
     Rectangle {
         x: -220
         y: -440
-        width: Math.max(0, root.spanLeft + 220)
+        width: root.spanLeft > -220 ? root.spanLeft + 221 : 0
         height: 880
         color: Theme.night
     }
 
     Rectangle {
-        x: root.spanRight
+        x: root.spanRight - 1
         y: -440
-        width: Math.max(0, 220 - root.spanRight)
+        width: root.spanRight < 220 ? 221 - root.spanRight : 0
         height: 880
         color: Theme.night
     }
@@ -73,15 +74,15 @@ Item {
         x: root.spanLeft
         y: -440
         width: Math.max(0, root.spanRight - root.spanLeft)
-        height: Math.max(0, root.holeBottom + 440)
+        height: Math.max(0, root.holeBottom + 441)
         color: Theme.night
     }
 
     Rectangle {
         x: root.spanLeft
-        y: Math.min(440, root.holeTop)
+        y: Math.min(440, root.holeTop) - 1
         width: Math.max(0, root.spanRight - root.spanLeft)
-        height: Math.max(0, 440 - root.holeTop)
+        height: Math.max(0, 441 - root.holeTop)
         color: Theme.night
     }
 }

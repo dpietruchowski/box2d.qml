@@ -15,6 +15,7 @@
   "f1.hint.lamp": { "text": "Masz zapałki. Zapal lampę na parterze." },
   "f1.hint.barrels": { "text": "Beczki B-E-C-Z-K-A. Zbij wszystkie litery." },
   "f1.hint.key": { "text": "Pod ostatnią beczką coś błyszczy." },
+  "f1.stairs.open": { "text": "Lampa płonie, klucz w kieszeni. Schody są wolne." },
   "f2.hint.lamp": { "text": "Zapal lampę na haku. Zapałki masz przy sobie." },
   "f2.hint.shelf": { "text": "Tory u góry. Każdy przejazd zapala literę." },
   "f2.hint.kerosene": { "text": "N-A-F-T-A. Brakuje jeszcze liter." },

@@ -121,7 +121,7 @@ Body {
         onTriggered: {
             if (!hole._captured)
                 return
-            hole._captured.position = hole.position
+            hole._captured.position = hole.worldPosition
             hole._captured.velocity = Qt.vector2d(0, 0)
         }
     }
