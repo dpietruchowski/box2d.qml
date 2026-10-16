@@ -12,6 +12,9 @@ Window {
     readonly property real stepDegrees: parseFloat(args.step || "3")
     readonly property real seconds: parseFloat(args.seconds || "4")
     readonly property var speeds: String(args.speeds || "900/1100/1300").split("/").map(Number)
+    readonly property bool openStairs: String(args.stairs || "1") !== "0"
+    readonly property var grants: args.grant ? String(args.grant).split("+") : []
+    readonly property int warmSteps: parseInt(args.warm || "0")
     readonly property real elementShare: 10
     readonly property real stairsShare: 8
     readonly property real stillSpeed: 8
@@ -95,7 +98,7 @@ Window {
         const floorData = custom ? { steps: probe.testSteps, stairs: probe.testStairs || [], done: probe.testDone || [] }
                                  : floors[probe.index - 1]
         required = Tools.requiredElements(floorData)
-        hasStairs = floorData.stairs.length > 0
+        hasStairs = floorData.stairs.length > 0 && openStairs
         flippers = mainFlippers.concat(probe.extraFlippers || [])
         host.unload()
         shots = buildShots()
@@ -110,7 +113,9 @@ Window {
         }
         if (loadPhase) {
             host.unload()
-            host.prepareQuest(host.floorIndex, floorState, true)
+            host.prepareQuest(host.floorIndex, floorState, openStairs)
+            for (const grant of grants)
+                Quest.devGrant(grant)
             loadPhase = false
             pump.start()
             return
@@ -127,6 +132,8 @@ Window {
         const launch = launchState(shot)
         climbed = false
         drained = false
+        for (let i = 0; i < warmSteps; ++i)
+            host.world.step()
         const ball = host.spawnBall(launch.position, launch.velocity)
         ball.position = launch.position
         ball.velocity = launch.velocity
@@ -208,7 +215,9 @@ Window {
         const lines = []
         lines.push("# ShotTest: floor " + host.floorIndex + " " + host.floorName)
         lines.push("")
-        lines.push("State `" + floorState + "`, " + results.length + " shots (angle step " + stepDegrees + "°, speeds "
+        lines.push("State `" + floorState + "`" + (grants.length > 0 ? " + " + grants.join(", ") : "")
+                   + (openStairs ? "" : ", stairs closed") + (warmSteps > 0 ? ", " + warmSteps + " warm steps" : "")
+                   + ", " + results.length + " shots (angle step " + stepDegrees + "°, speeds "
                    + speeds.join("/") + " px/s, " + seconds + " s each).")
         lines.push("")
         lines.push("| element | required | " + flipperNames.map(name => name + " %").join(" | ") + " | verdict |")
