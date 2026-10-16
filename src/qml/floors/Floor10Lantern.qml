@@ -52,7 +52,7 @@ Floor {
     property bool igniting: false
     property bool sailingAway: false
     property bool shipForced: false
-    property vector2d sailFrom: Qt.vector2d(0, 300)
+    property vector2d sailFrom: Qt.vector2d(0, 320)
     property int jackpot: 5000
     property var lockSaid: ({})
 
@@ -191,7 +191,7 @@ Floor {
         symbol: "great_lamp"
         size: 48
         cx: lantern.lampPosition.x
-        cy: lantern.lampPosition.y - 84
+        cy: lantern.lampPosition.y - 118
         insertState: lantern.lit ? "lit" : (lantern.lampReady ? "ready" : "off")
     }
 
@@ -200,7 +200,7 @@ Floor {
         symbol: "ship"
         size: 40
         cx: 0
-        cy: 245
+        cy: 250
         insertState: lantern.calmNight || lantern.sailingAway ? "done" : (lantern.shipLit ? "lit" : (lantern.lit ? "ready" : "off"))
     }
 
@@ -212,8 +212,8 @@ Floor {
             required property int index
             symbol: "lamp"
             size: 20
-            cx: -75 + index * 30
-            cy: 212
+            cx: index < 3 ? -110 + index * 30 : 50 + (index - 3) * 30
+            cy: 232
             insertState: lantern.shipHits > index ? "lit" : "off"
         }
     }
@@ -293,8 +293,8 @@ Floor {
         id: shipLoader
         active: !lantern.sailingAway
         sourceComponent: Mover {
-            from: Qt.vector2d(-88, 300)
-            to: Qt.vector2d(88, 300)
+            from: Qt.vector2d(-88, 320)
+            to: Qt.vector2d(88, 320)
             speed: lantern.lit ? 70 : 35
             bodyWidth: 64
             bodyHeight: 22

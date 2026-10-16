@@ -16,6 +16,7 @@ Item {
     property real startX: 12
     property real stopperX: 24
     property bool released: false
+    property int rearmMs: 0
     property string questId
     property string symbol
     property string insertState: "off"
@@ -44,6 +45,8 @@ Item {
         Kit.report(root)
         root.rang()
         GameSound.play("bong")
+        if (root.rearmMs > 0)
+            rearm.restart()
     }
 
     function simulateHit() {
@@ -51,6 +54,12 @@ Item {
     }
 
     Component.onCompleted: Kit.enroll(root)
+
+    Timer {
+        id: rearm
+        interval: root.rearmMs
+        onTriggered: root._done = false
+    }
 
     Item {
         x: root.position.x
