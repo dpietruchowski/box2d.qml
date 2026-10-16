@@ -36,6 +36,7 @@ Floor {
     readonly property int lockRepeatMs: 20000
     property var lockSaid: ({})
     property double bellSaid: 0
+    readonly property alias catSpot: cat
 
     function sayLock(textId) {
         const now = Date.now()
@@ -168,7 +169,7 @@ Floor {
     StandupTarget {
         id: brake
         position: Qt.vector2d(60, 185)
-        angle: -0.4
+        angle: -0.3
         questId: "f8.brake"
         symbol: "lever"
         insertSize: 46
@@ -260,11 +261,16 @@ Floor {
     }
 
     Gear {
-        position: Qt.vector2d(150, 260)
+        position: Qt.vector2d(105, 255)
         radius: 22
         toothDepth: 8
         angularSpeed: -1.1
         running: clock.running
         onTouched: if (clock.running) clock.sound("gear_clank", 0.5)
+    }
+
+    CatSpot {
+        id: cat
+        position: Qt.vector2d(-190, 280)
     }
 }
