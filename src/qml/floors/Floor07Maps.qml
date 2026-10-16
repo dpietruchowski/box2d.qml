@@ -178,7 +178,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(-60, 170)
+        position: Qt.vector2d(-80, 135)
         radius: 22
         soundName: "wood_knock"
     }

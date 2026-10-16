@@ -204,7 +204,7 @@ Floor {
     }
 
     KickoutHole {
-        position: Qt.vector2d(-130, 40)
+        position: Qt.vector2d(-100, 60)
         radius: 18
         questId: "f6.shears"
         symbol: "shears"
@@ -244,7 +244,7 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(110, 350)
+        position: Qt.vector2d(60, 358)
         questId: "f6.hammer"
         symbol: "hammer"
         insertSize: 40
@@ -262,7 +262,7 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(110, 260)
+        position: Qt.vector2d(125, 250)
         questId: "f6.screwdriver"
         symbol: "screwdriver"
         insertSize: 40
@@ -277,7 +277,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(-130, 250)
+        position: Qt.vector2d(-170, 190)
         radius: 22
         soundName: "metal_ding"
     }
