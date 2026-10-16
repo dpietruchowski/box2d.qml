@@ -275,7 +275,28 @@ Window {
                 skipNarrator()
             expect(flow.phase === "play" && flow.nightMode, "epilog ends in night mode")
         } }
-    ]
+    ].concat(hatchSweep(9))
+
+    function hatchSweep(top) {
+        const list = []
+        for (let n = 1; n <= top; ++n) {
+            list.push({ wait: 300, run: function() {
+                stage.syncLoad = true
+                flow.devJump(n)
+                flow.phase = "play"
+            } })
+            list.push({ wait: 300, run: function() {
+                skipNarrator()
+                flow.ballSaveUntil = Date.now() + 20000
+                stage.balls.place(flow.mainBall, stage.worldPoint(0, 330), Qt.vector2d(0, 1900))
+            } })
+            list.push({ wait: 700, run: function() {
+                skipNarrator()
+                expect(flow.floor === n && stage.localY(flow.mainBall) < 440, "hatch lid keeps a 1900 shot on floor " + n + ": " + flow.floor)
+            } })
+        }
+        return list
+    }
 
     Timer {
         interval: 16

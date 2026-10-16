@@ -25,6 +25,7 @@ Item {
     readonly property real stairsCatchWidth: 100
     readonly property real stairsCatchHeight: 110
     readonly property real hatchBounce: 0.5
+    readonly property real hatchSenseDepth: 90
     readonly property real valveY: -150
     readonly property real valveKick: 220
     readonly property real valveLift: 560
@@ -300,22 +301,76 @@ Item {
 
     Loader {
         active: frame.hasAbove
-        sourceComponent: Body {
-            type: Body.Static
-            position: frame.p(0, 432)
-            fixtures: [
-                Fixture {
-                    sensor: true
-                    shape: BoxShape {
-                        width: 2 * frame.holeHalfWidth; height: 16
-                        fillColor: Theme.clear; strokeColor: Theme.clear
+        sourceComponent: Item {
+            id: hatch
+
+            readonly property real lidY: 434
+            readonly property real lidThickness: 4
+            property var falling: []
+            property bool open: false
+
+            function localY(ball) {
+                return ball.position.y - sense.worldPosition.y + sense.position.y
+            }
+
+            function update() {
+                const clearY = lidY - lidThickness / 2 - 12
+                falling = falling.filter(b => b && localY(b) > clearY)
+                open = falling.length > 0
+            }
+
+            Body {
+                type: Body.Static
+                position: frame.p(0, hatch.lidY)
+                fixtures: [
+                    Fixture {
+                        sensor: hatch.open
+                        friction: 0.5
+                        restitution: 0.3
+                        shape: BoxShape {
+                            width: 2 * frame.holeHalfWidth
+                            height: hatch.lidThickness
+                            fillColor: hatch.open ? Theme.clear : Theme.iron
+                            strokeColor: Theme.brass
+                            strokeWidth: 1
+                        }
                     }
+                ]
+            }
+
+            Body {
+                id: sense
+                type: Body.Static
+                position: frame.p(0, 426 + frame.hatchSenseDepth / 2)
+                fixtures: [
+                    Fixture {
+                        sensor: true
+                        shape: BoxShape {
+                            width: 2 * frame.holeHalfWidth; height: frame.hatchSenseDepth
+                            fillColor: Theme.clear; strokeColor: Theme.clear
+                        }
+                    }
+                ]
+                onBeginContact: (own, other) => {
+                    const b = other.body
+                    if (!frame.isBall(b) || hatch.localY(b) <= hatch.lidY + hatch.lidThickness / 2)
+                        return
+                    if (hatch.falling.indexOf(b) < 0)
+                        hatch.falling = hatch.falling.concat([b])
+                    hatch.update()
                 }
-            ]
-            onBeginContact: (own, other) => {
-                const b = other.body
-                if (frame.isBall(b) && b.velocity.y > 0)
-                    b.velocity = Qt.vector2d(b.velocity.x, -b.velocity.y * frame.hatchBounce)
+                onEndContact: (own, other) => {
+                    const b = other.body
+                    hatch.falling = hatch.falling.filter(f => f !== b)
+                    hatch.update()
+                }
+            }
+
+            Timer {
+                interval: 30
+                repeat: true
+                running: hatch.falling.length > 0
+                onTriggered: hatch.update()
             }
         }
     }
