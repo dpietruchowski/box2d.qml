@@ -31,6 +31,7 @@ Floor {
     readonly property var smallFlipper: ({ name: "small", side: -1, pivot: Qt.vector2d(205, 30), length: 55,
                                            lower: -0.5, upper: 0.5 })
     readonly property var extraFlippers: [smallFlipper]
+    readonly property alias catSpot: cat
     readonly property var telegraphPositions: [Qt.vector2d(100, 250), Qt.vector2d(145, 285), Qt.vector2d(100, 330)]
     property var lockSaid: ({})
 
@@ -206,5 +207,10 @@ Floor {
     Wall {
         positionA: Qt.vector2d(220, 75)
         positionB: Qt.vector2d(200, 44)
+    }
+
+    CatSpot {
+        id: cat
+        position: Qt.vector2d(-190, 300)
     }
 }
