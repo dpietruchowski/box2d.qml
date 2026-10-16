@@ -21,7 +21,6 @@ Item {
     property string symbol
     property string insertState: "off"
     property real insertSize: 44
-    property real insertOffset: 34
     property var floor: null
     readonly property bool complete: _done
 
@@ -66,12 +65,17 @@ Item {
         y: root.position.y
         rotation: root.angle * 180 / Math.PI
 
+        Item {
+            id: channelMid
+            x: root.channelLength / 2
+            y: 0
+        }
+
         Insert {
             visible: root.symbol !== ""
             symbol: root.symbol
             size: root.insertSize
-            cx: 0
-            cy: root.insertOffset
+            target: channelMid
             insertState: root.insertState
         }
     }

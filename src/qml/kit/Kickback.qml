@@ -18,7 +18,6 @@ Item {
     property string symbol
     readonly property string insertState: charged ? "lit" : "off"
     property real insertSize: 44
-    property real insertOffset: 34
     property var floor: null
     property real pistonOffset: 0
 
@@ -54,12 +53,19 @@ Item {
         y: root.position.y
         rotation: root.angle * 180 / Math.PI
 
+        Item {
+            id: plate
+            x: -root.sensorWidth / 2
+            y: -root.sensorHeight / 2
+            width: root.sensorWidth
+            height: root.sensorHeight
+        }
+
         Insert {
             visible: root.symbol !== ""
             symbol: root.symbol
             size: root.insertSize
-            cx: 0
-            cy: root.insertOffset
+            target: plate
             insertState: root.insertState
         }
 
