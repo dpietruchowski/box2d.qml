@@ -10,7 +10,7 @@ Item {
 
     property vector2d position: Qt.vector2d(0, 0)
     property real radius: 26
-    property bool present: Quest.has("f3.cat")
+    property bool present: Quest.revision >= 0 && Quest.has("f3.cat")
     property string symbol: "cat_sit"
     property int yarnCooldownMs: 120000
     property var floor: null
