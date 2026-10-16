@@ -95,9 +95,14 @@ Body {
         Fixture {
             friction: 0.3
             restitution: 0.4
-            shape: BoxShape {
-                width: mover.bodyWidth
-                height: mover.bodyHeight
+            shape: PolygonShape {
+                vertices: [
+                    Qt.point(-mover.bodyWidth / 2 + mover.bodyHeight / 3, -mover.bodyHeight / 2),
+                    Qt.point(mover.bodyWidth / 2 - mover.bodyHeight / 3, -mover.bodyHeight / 2),
+                    Qt.point(mover.bodyWidth / 2, 0),
+                    Qt.point(0, mover.bodyHeight / 2),
+                    Qt.point(-mover.bodyWidth / 2, 0)
+                ]
                 fillColor: Qt.rgba(mover.color.r, mover.color.g, mover.color.b, 0.5)
                 strokeColor: Theme.brass
                 strokeWidth: 2
