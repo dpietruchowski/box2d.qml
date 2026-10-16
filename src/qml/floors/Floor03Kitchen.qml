@@ -116,10 +116,7 @@ Floor {
         position: Qt.vector2d(100, 200)
         radius: 17
         questId: "f3.kettle"
-        symbol: "kettle"
-        insertSize: 50
         active: kitchen.lit
-        insertState: kitchen.lit ? "lit" : "off"
         soundName: "bell_small"
         holdWhile: Narrator.blocking
         ejectVelocity: Qt.vector2d(-240, -220)
@@ -149,6 +146,19 @@ Floor {
     }
 
     Repeater {
+        model: [Qt.vector2d(200, 210), Qt.vector2d(200, 245), Qt.vector2d(200, 280)]
+
+        StandupTarget {
+            required property vector2d modelData
+            position: modelData
+            angle: Math.PI / 2
+            targetWidth: 30
+            soundName: "wood_knock"
+        }
+    }
+
+    Repeater {
+        id: pots
         model: [Qt.vector2d(-60, 20), Qt.vector2d(55, 0), Qt.vector2d(0, 105)]
 
         Bumper {
@@ -156,24 +166,32 @@ Floor {
             position: modelData
             radius: 22
             questId: "f3.pots"
-            symbol: "pot"
-            insertSize: 46
-            insertState: kitchen.woodFull ? "done" : "ready"
             soundName: "metal_ding"
         }
     }
 
-    Repeater {
-        model: kitchen.woodNeeded
+    Insert {
+        symbol: "pot"
+        size: 60
+        cx: -2.5
+        cy: 52.5
+        insertState: kitchen.woodFull ? "done" : "ready"
+    }
 
-        Insert {
-            required property int index
-            symbol: "lamp"
-            size: 18
-            cx: -110 + index * 20
-            cy: 372
-            insertState: kitchen.wood > index ? "lit" : "off"
+    Repeater {
+        model: [50, 95, 140]
+
+        Rollover {
+            required property real modelData
+            position: Qt.vector2d(modelData, 395)
+            latch: false
         }
+    }
+
+    Spinner {
+        pivotPosition: Qt.vector2d(185, 150)
+        length: 40
+        soundName: "metal_ding"
     }
 
     CatSpot {
