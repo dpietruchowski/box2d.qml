@@ -22,6 +22,9 @@ Item {
     readonly property color accent: theme.accent
     readonly property real boostSpeed: 1400
     readonly property real holeHalfWidth: 50
+    readonly property real stairsCatchWidth: 100
+    readonly property real stairsCatchHeight: 110
+    readonly property real hatchBounce: 0.5
     readonly property bool hasAbove: floorIndex < 10
     readonly property bool hasBelow: floorIndex > 1
     readonly property bool stairsPassage: stairsSide !== 0 && stairsOpen && hasAbove
@@ -154,7 +157,7 @@ Item {
                 }
                 onBeginContact: (own, other) => {
                     const b = other.body
-                    if (frame.isBall(b) && b.velocity.y > 0) {
+                    if (frame.isBall(b)) {
                         b.position = Qt.vector2d(s * 200, b.position.y)
                         b.velocity = Qt.vector2d(0, frame.boostSpeed)
                     }
@@ -245,19 +248,47 @@ Item {
         active: frame.stairsSide !== 0 && frame.stairsOpen
         sourceComponent: Body {
             type: Body.Static
-            position: frame.p(frame.stairsSide * 200, 425)
+            position: frame.p(frame.stairsSide * (220 - frame.stairsCatchWidth / 2), 440 - frame.stairsCatchHeight / 2)
             fixtures: [
                 Fixture {
                     sensor: true
                     shape: BoxShape {
-                        width: 40; height: 30
+                        width: frame.stairsCatchWidth; height: frame.stairsCatchHeight
                         fillColor: Theme.clear; strokeColor: Theme.clear
                     }
                 }
             ]
             onBeginContact: (own, other) => {
-                if (frame.isBall(other.body))
-                    frame.climbed(other.body)
+                const b = other.body
+                if (!frame.isBall(b) || b.velocity.y <= 0)
+                    return
+                if (frame.stairsPassage) {
+                    b.position = Qt.vector2d(frame.stairsSide * 200, b.position.y)
+                    b.velocity = Qt.vector2d(0, frame.boostSpeed)
+                }
+                frame.climbed(b)
+            }
+        }
+    }
+
+    Loader {
+        active: frame.hasAbove
+        sourceComponent: Body {
+            type: Body.Static
+            position: frame.p(0, 432)
+            fixtures: [
+                Fixture {
+                    sensor: true
+                    shape: BoxShape {
+                        width: 2 * frame.holeHalfWidth; height: 16
+                        fillColor: Theme.clear; strokeColor: Theme.clear
+                    }
+                }
+            ]
+            onBeginContact: (own, other) => {
+                const b = other.body
+                if (frame.isBall(b) && b.velocity.y > 0)
+                    b.velocity = Qt.vector2d(b.velocity.x, -b.velocity.y * frame.hatchBounce)
             }
         }
     }
