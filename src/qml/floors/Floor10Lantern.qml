@@ -147,13 +147,13 @@ Floor {
         function simulateHit() { lantern.shipStruck(true) }
     }
 
-    Decal {
+    Insert {
+        id: lensInsert
         symbol: "fresnel_lens"
         size: 120
         cx: lantern.lampPosition.x
         cy: lantern.lampPosition.y
-        color: lantern.lit ? Theme.amber : Theme.imprint
-        opacity: lantern.lit ? 0.45 : 0.3
+        insertState: lantern.lit ? "lit" : (lantern.lampReady ? "ready" : "off")
     }
 
     Beam {
@@ -186,35 +186,20 @@ Floor {
         insertState: lantern.hasWick ? "done" : (Quest.revision >= 0 && Quest.has("item.wick") ? "ready" : "off")
     }
 
-    Insert {
-        id: lampInsert
-        symbol: "great_lamp"
-        size: 48
-        cx: lantern.lampPosition.x
-        cy: lantern.lampPosition.y - 118
-        insertState: lantern.lit ? "lit" : (lantern.lampReady ? "ready" : "off")
-    }
-
-    Insert {
-        id: shipInsert
-        symbol: "ship"
-        size: 40
-        cx: 0
-        cy: 250
-        insertState: lantern.calmNight || lantern.sailingAway ? "done" : (lantern.shipLit ? "lit" : (lantern.lit ? "ready" : "off"))
-    }
-
     Repeater {
         id: shipLamps
         model: lantern.shipNeeded
 
-        Insert {
+        Rectangle {
             required property int index
-            symbol: "lamp"
-            size: 20
-            cx: index < 3 ? -110 + index * 30 : 50 + (index - 3) * 30
-            cy: 232
-            insertState: lantern.shipHits > index ? "lit" : "off"
+            readonly property bool on: lantern.shipHits > index || lantern.calmNight
+            x: (index < 3 ? -110 + index * 30 : 50 + (index - 3) * 30) - width / 2
+            y: 232 - height / 2
+            width: 12
+            height: 12
+            radius: 6
+            color: on ? Theme.amber : Theme.imprint
+            opacity: on ? 0.9 : 0.3
         }
     }
 
@@ -243,14 +228,41 @@ Floor {
         ejectVelocity: Qt.vector2d(220, 300)
     }
 
-    Bumper {
-        position: Qt.vector2d(-75, -20)
-        radius: 22
+    Repeater {
+        model: [Qt.vector2d(110, -10), Qt.vector2d(40, -40), Qt.vector2d(90, -80)]
+
+        Bumper {
+            required property vector2d modelData
+            position: modelData
+            radius: 22
+        }
     }
 
-    Bumper {
-        position: Qt.vector2d(75, -20)
-        radius: 22
+    Repeater {
+        model: [Qt.vector2d(200, 150), Qt.vector2d(200, 185), Qt.vector2d(200, 220)]
+
+        StandupTarget {
+            required property vector2d modelData
+            position: modelData
+            angle: Math.PI / 2
+            targetWidth: 30
+            soundName: "wood_knock"
+        }
+    }
+
+    Repeater {
+        model: [-30, 0, 30]
+
+        Rollover {
+            required property real modelData
+            position: Qt.vector2d(modelData, 405)
+            latch: false
+        }
+    }
+
+    Spinner {
+        pivotPosition: Qt.vector2d(-185, 210)
+        length: 40
     }
 
     Flipper {
@@ -349,7 +361,7 @@ Floor {
     LightWave {
         id: wave
         origin: Qt.vector2d(lantern.lampPosition.x, lantern.lampPosition.y)
-        targets: [lampInsert, tankInsert, wickInsert, shipInsert]
+        targets: [lensInsert, tankInsert, wickInsert]
     }
 
     Rectangle {
