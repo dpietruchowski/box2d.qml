@@ -13,7 +13,8 @@ Item {
     property real cy: 0
     property bool inWorld: true
     property real tableScale: Theme.tableScale
-    readonly property real drawSize: size * Theme.symbolScale
+    property real scaleFactor: Theme.symbolScale
+    readonly property real drawSize: size * scaleFactor
     readonly property int pixels: Math.max(1, Math.ceil(drawSize * tableScale * Screen.devicePixelRatio))
 
     x: cx - drawSize / 2

@@ -63,6 +63,7 @@ Item {
                 readonly property bool held: root.revision >= 0 && Quest.itemState(modelData) === "held"
                 symbol: modelData
                 size: 20
+                scaleFactor: 1
                 tableScale: 1
                 inWorld: false
                 color: Theme.amber
