@@ -58,9 +58,9 @@ Window {
                         radius: 4
                     }
 
-                    Insert { symbol: cell.modelData; size: 56; cx: 36; cy: 36; insertState: "off" }
-                    Insert { symbol: cell.modelData; size: 56; cx: 108; cy: 36; insertState: "ready" }
-                    Insert { symbol: cell.modelData; size: 56; cx: 180; cy: 36; insertState: "lit" }
+                    Insert { symbol: cell.modelData; size: 40; cx: 36; cy: 36; insertState: "off" }
+                    Insert { symbol: cell.modelData; size: 40; cx: 108; cy: 36; insertState: "ready" }
+                    Insert { symbol: cell.modelData; size: 40; cx: 180; cy: 36; insertState: "lit" }
                 }
 
                 Decal {

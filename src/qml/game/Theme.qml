@@ -17,6 +17,7 @@ QtObject {
     readonly property color warn: "#FF7043"
 
     property real tableScale: 1
+    property real symbolScale: 1.5
 
     readonly property var floors: [
         ({ floorTone: "#3B2C1E", accent: "#FFB547" }),

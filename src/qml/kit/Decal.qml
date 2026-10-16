@@ -13,12 +13,13 @@ Item {
     property real cy: 0
     property bool inWorld: true
     property real tableScale: Theme.tableScale
-    readonly property int pixels: Math.max(1, Math.ceil(size * tableScale * Screen.devicePixelRatio))
+    readonly property real drawSize: size * Theme.symbolScale
+    readonly property int pixels: Math.max(1, Math.ceil(drawSize * tableScale * Screen.devicePixelRatio))
 
-    x: cx - size / 2
-    y: cy - size / 2
-    width: size
-    height: size
+    x: cx - drawSize / 2
+    y: cy - drawSize / 2
+    width: drawSize
+    height: drawSize
 
     transform: Scale {
         yScale: root.inWorld ? -1 : 1
