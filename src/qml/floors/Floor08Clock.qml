@@ -105,29 +105,6 @@ Floor {
         }
     }
 
-    Item {
-        x: -20
-        y: 290
-
-        Decal {
-            id: wheel
-            symbol: "gear"
-            size: 170
-            cx: 0
-            cy: 0
-            color: Theme.brass
-            opacity: clock.lit ? 0.3 : 0.15
-
-            NumberAnimation on rotation {
-                from: 0
-                to: 360
-                duration: 12000
-                loops: Animation.Infinite
-                running: clock.running
-            }
-        }
-    }
-
     StandupTarget {
         id: lampTarget
         position: Qt.vector2d(-140, 160)
@@ -158,14 +135,6 @@ Floor {
         score: clock.oiled ? 50 : 10
     }
 
-    Insert {
-        symbol: "crank"
-        size: 46
-        cx: 10
-        cy: 148
-        insertState: clock.weightsFull ? "done" : (clock.oiled ? "ready" : "off")
-    }
-
     StandupTarget {
         id: brake
         position: Qt.vector2d(60, 185)
@@ -175,19 +144,6 @@ Floor {
         insertSize: 46
         insertState: clock.running ? "done" : (clock.weightsFull ? "ready" : "off")
         soundName: "metal_ding"
-    }
-
-    Repeater {
-        model: clock.weightsNeeded
-
-        Insert {
-            required property int index
-            symbol: "lamp"
-            size: 18
-            cx: -90 + index * 20
-            cy: 400
-            insertState: clock.weights > index ? "lit" : "off"
-        }
     }
 
     CaptiveBall {
@@ -224,31 +180,43 @@ Floor {
 
     Insert {
         symbol: "pendulum"
-        size: 44
-        cx: -64
-        cy: 270
-        insertState: clock.oiled && !clock.weightsFull ? "ready" : "off"
+        size: 50
+        cx: -5
+        cy: 157
+        insertState: clock.weightsFull ? "done" : (clock.oiled ? "ready" : "off")
     }
 
-    Decal {
-        symbol: "bell"
-        size: 40
-        cx: -20
-        cy: 352
-        color: Theme.imprint
-        opacity: 0.4
+    Repeater {
+        model: [Qt.vector2d(-60, -5), Qt.vector2d(45, -25), Qt.vector2d(-20, -85)]
+
+        Bumper {
+            required property vector2d modelData
+            position: modelData
+            radius: 22
+            soundName: "metal_ding"
+        }
     }
 
-    Bumper {
-        position: Qt.vector2d(-60, -5)
-        radius: 22
-        soundName: "metal_ding"
+    Repeater {
+        model: [Qt.vector2d(-200, 250), Qt.vector2d(-200, 285), Qt.vector2d(-200, 320)]
+
+        StandupTarget {
+            required property vector2d modelData
+            position: modelData
+            angle: Math.PI / 2
+            targetWidth: 30
+            soundName: "wood_knock"
+        }
     }
 
-    Bumper {
-        position: Qt.vector2d(45, -25)
-        radius: 22
-        soundName: "metal_ding"
+    Repeater {
+        model: [-150, -110, -70]
+
+        Rollover {
+            required property real modelData
+            position: Qt.vector2d(modelData, 395)
+            latch: false
+        }
     }
 
     Gear {
@@ -271,6 +239,6 @@ Floor {
 
     CatSpot {
         id: cat
-        position: Qt.vector2d(-190, 280)
+        position: Qt.vector2d(-150, 300)
     }
 }
