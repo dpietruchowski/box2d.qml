@@ -15,6 +15,10 @@ QtObject {
     readonly property color backdrop: "#07070F"
     readonly property color text: "#C9D3E0"
     readonly property color warn: "#FF7043"
+    readonly property color imprint: "#8F7B5A"
+
+    readonly property int zArt: -10
+    readonly property int zElements: 0
 
     property real tableScale: 1
     property real symbolScale: 1.5

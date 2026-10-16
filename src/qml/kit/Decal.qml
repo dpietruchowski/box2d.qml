@@ -15,6 +15,8 @@ Item {
     property real tableScale: Theme.tableScale
     property real scaleFactor: Theme.symbolScale
     readonly property real drawSize: size * scaleFactor
+
+    z: Theme.zArt
     readonly property int pixels: Math.max(1, Math.ceil(drawSize * tableScale * Screen.devicePixelRatio))
 
     x: cx - drawSize / 2

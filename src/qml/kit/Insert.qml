@@ -11,10 +11,11 @@ Item {
     property string insertState: "off"
     property bool inWorld: true
     property real tableScale: Theme.tableScale
-    property color paintColor: Theme.paint
-    property real paintOpacity: 0.4
+    property color paintColor: Theme.imprint
+    property real paintOpacity: 0.45
     property color lightColor: Theme.amber
 
+    z: Theme.zArt
     x: cx - size / 2
     y: cy - size / 2
     width: size
@@ -23,12 +24,12 @@ Item {
     function applyState() {
         pulse.stop()
         if (insertState === "ready") {
-            glow.opacity = 0.35
+            glow.opacity = 0.15
             pulse.start()
         } else if (insertState === "lit") {
-            glow.opacity = 1
+            glow.opacity = 0.55
         } else if (insertState === "done") {
-            glow.opacity = 0.6
+            glow.opacity = 0.3
         } else {
             glow.opacity = 0
         }
@@ -74,7 +75,7 @@ Item {
     SequentialAnimation {
         id: pulse
         loops: Animation.Infinite
-        NumberAnimation { target: glow; property: "opacity"; from: 0.35; to: 1; duration: 600; easing.type: Easing.InOutSine }
-        NumberAnimation { target: glow; property: "opacity"; from: 1; to: 0.35; duration: 600; easing.type: Easing.InOutSine }
+        NumberAnimation { target: glow; property: "opacity"; from: 0.15; to: 0.4; duration: 600; easing.type: Easing.InOutSine }
+        NumberAnimation { target: glow; property: "opacity"; from: 0.4; to: 0.15; duration: 600; easing.type: Easing.InOutSine }
     }
 }
