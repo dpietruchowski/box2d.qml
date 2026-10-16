@@ -16,11 +16,13 @@ Window {
     readonly property real stairsShare: 8
     readonly property real stillSpeed: 8
     readonly property real stillSeconds: 1.5
-    readonly property var flippers: [
+    readonly property var mainFlippers: [
         { name: "left", side: 1, pivot: Qt.vector2d(-95, -335), length: 78, lower: -0.5, upper: 0.5 },
         { name: "right", side: -1, pivot: Qt.vector2d(95, -335), length: 78, lower: -0.5, upper: 0.5 }
     ]
 
+    property var flippers: mainFlippers
+    property bool hasStairs: true
     property var floors: []
     property var shots: []
     property int shotIndex: 0
@@ -89,9 +91,12 @@ Window {
             Qt.exit(2)
             return
         }
-        required = probe.testSteps !== undefined
-            ? Tools.requiredElements({ steps: probe.testSteps, stairs: probe.testStairs || [], done: probe.testDone || [] })
-            : Tools.requiredElements(floors[probe.index - 1])
+        const custom = probe.testSteps !== undefined
+        const floorData = custom ? { steps: probe.testSteps, stairs: probe.testStairs || [], done: probe.testDone || [] }
+                                 : floors[probe.index - 1]
+        required = Tools.requiredElements(floorData)
+        hasStairs = floorData.stairs.length > 0
+        flippers = mainFlippers.concat(probe.extraFlippers || [])
         host.unload()
         shots = buildShots()
         console.log("floor " + host.floorIndex + " " + host.floorName + ": " + shots.length + " shots, state " + floorState)
@@ -130,8 +135,12 @@ Window {
         let still = 0
         let outcome = "time"
         let seen = 0
+        const trace = args.trace !== undefined && parseInt(args.trace) === shotIndex
         for (let i = 0; i < total; ++i) {
             host.world.step()
+            if (trace && i % 15 === 0)
+                console.log("trace " + i + " pos " + Math.round(ball.position.x) + "," + Math.round(ball.position.y)
+                            + " vel " + Math.round(ball.velocity.x) + "," + Math.round(ball.velocity.y))
             if (climbed) { outcome = "stairs"; break }
             if (drained) { outcome = "drain"; break }
             const p = ball.position
@@ -164,11 +173,18 @@ Window {
     }
 
     function report() {
-        const perFlipper = { left: 0, right: 0 }
+        const flipperNames = flippers.map(f => f.name)
+        const zero = function() {
+            const map = {}
+            for (const name of flipperNames)
+                map[name] = 0
+            return map
+        }
+        const perFlipper = zero()
         const counts = {}
         const outcomes = { stairs: 0, drain: 0, held: 0, stuck: 0, escaped: 0, time: 0 }
         const problems = []
-        const stairsBy = { left: 0, right: 0 }
+        const stairsBy = zero()
         for (const r of results) {
             perFlipper[r.flipper] += 1
             outcomes[r.outcome] += 1
@@ -177,9 +193,12 @@ Window {
             if (r.outcome === "stuck" || r.outcome === "escaped")
                 problems.push(r)
             for (const id of r.hits) {
-                counts[id] = counts[id] || { left: 0, right: 0 }
+                counts[id] = counts[id] || zero()
                 counts[id][r.flipper] += 1
             }
+        }
+        const shares = function(map) {
+            return flipperNames.map(name => Tools.percent(map[name], perFlipper[name]))
         }
         const names = required.slice()
         for (const id of Object.keys(counts).sort())
@@ -192,26 +211,25 @@ Window {
         lines.push("State `" + floorState + "`, " + results.length + " shots (angle step " + stepDegrees + "°, speeds "
                    + speeds.join("/") + " px/s, " + seconds + " s each).")
         lines.push("")
-        lines.push("| element | required | left % | right % | verdict |")
-        lines.push("|---|---|---|---|---|")
+        lines.push("| element | required | " + flipperNames.map(name => name + " %").join(" | ") + " | verdict |")
+        lines.push("|---|---|" + flipperNames.map(() => "---|").join("") + "---|")
         for (const id of names) {
-            const c = counts[id] || { left: 0, right: 0 }
-            const left = Tools.percent(c.left, perFlipper.left)
-            const right = Tools.percent(c.right, perFlipper.right)
+            const row = shares(counts[id] || zero())
             const isRequired = required.indexOf(id) >= 0
-            const good = Math.max(left, right) >= elementShare
+            const good = Math.max.apply(null, row) >= elementShare
             if (isRequired && !good)
                 pass = false
-            lines.push("| " + id + " | " + (isRequired ? "yes" : "no") + " | " + left + " | " + right + " | "
+            lines.push("| " + id + " | " + (isRequired ? "yes" : "no") + " | " + row.join(" | ") + " | "
                        + (isRequired ? (good ? "ok" : "FAIL < " + elementShare + "%") : "") + " |")
         }
-        const stairsShareNow = Tools.percent(outcomes.stairs, results.length)
-        const stairsGood = floorState === "dark" || stairsShareNow >= stairsShare
-        if (!stairsGood)
-            pass = false
-        lines.push("| stairs entry | yes | " + Tools.percent(stairsBy.left, perFlipper.left) + " | "
-                   + Tools.percent(stairsBy.right, perFlipper.right) + " | "
-                   + (stairsGood ? "ok, " + stairsShareNow + "% overall" : "FAIL " + stairsShareNow + "% < " + stairsShare + "%") + " |")
+        if (hasStairs) {
+            const stairsShareNow = Tools.percent(outcomes.stairs, results.length)
+            const stairsGood = floorState === "dark" || stairsShareNow >= stairsShare
+            if (!stairsGood)
+                pass = false
+            lines.push("| stairs entry | yes | " + shares(stairsBy).join(" | ") + " | "
+                       + (stairsGood ? "ok, " + stairsShareNow + "% overall" : "FAIL " + stairsShareNow + "% < " + stairsShare + "%") + " |")
+        }
         lines.push("")
         lines.push("Outcomes: " + Object.keys(outcomes).map(k => k + " " + outcomes[k]).join(", ") + ".")
         if (problems.length > 0) {

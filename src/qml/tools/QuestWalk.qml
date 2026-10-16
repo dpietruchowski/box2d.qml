@@ -71,6 +71,8 @@ Window {
         Quest.resetNight()
         for (let below = 1; below < first; ++below)
             Quest.devGrant("done." + below)
+        if (first > 1)
+            Quest.devGrant("items")
         nextFloor()
     }
 
@@ -112,8 +114,14 @@ Window {
             stalls: ({}),
             hits: 0,
             pending: null,
-            guard: 0
+            guard: 0,
+            finale: false,
+            rescued: false
         }
+        if (floor.finaleRequested !== undefined)
+            floor.finaleRequested.connect(function() { if (root.job) root.job.finale = true })
+        if (floor.rescued !== undefined)
+            floor.rescued.connect(function() { if (root.job) root.job.rescued = true })
         tick.start()
     }
 
@@ -170,10 +178,14 @@ Window {
         else
             fail(j.name + ": floor not done")
         if (!j.custom && j.index === floors.length) {
-            if (j.floor.finaleReady === true)
-                ok(j.name + ": finale ready")
+            if (j.finale)
+                ok(j.name + ": finale requested")
             else
-                fail(j.name + ": finale does not start (finaleReady is " + j.floor.finaleReady + ")")
+                fail(j.name + ": finale never requested (finaleRequested signal)")
+            if (j.rescued)
+                ok(j.name + ": ship rescued")
+            else
+                fail(j.name + ": ship never rescued (rescued signal)")
         }
         job = null
         nextFloor()
