@@ -12,7 +12,7 @@ Item {
     property bool inWorld: true
     property real tableScale: Theme.tableScale
     property color paintColor: Theme.imprint
-    property real paintOpacity: 0.45
+    property real paintOpacity: 0.3
     property color lightColor: Theme.amber
 
     z: Theme.zArt
@@ -24,12 +24,12 @@ Item {
     function applyState() {
         pulse.stop()
         if (insertState === "ready") {
-            glow.opacity = 0.15
+            glow.opacity = 0.3
             pulse.start()
         } else if (insertState === "lit") {
-            glow.opacity = 0.55
+            glow.opacity = 0.7
         } else if (insertState === "done") {
-            glow.opacity = 0.3
+            glow.opacity = 0.4
         } else {
             glow.opacity = 0
         }
@@ -57,8 +57,9 @@ Item {
         LightPool {
             x: root.size / 2 - radius
             y: root.size / 2 - radius
-            radius: root.size * 0.9
+            radius: root.size * 0.55
             color: root.lightColor
+            strength: 0.35
         }
 
         Decal {
@@ -75,7 +76,7 @@ Item {
     SequentialAnimation {
         id: pulse
         loops: Animation.Infinite
-        NumberAnimation { target: glow; property: "opacity"; from: 0.15; to: 0.4; duration: 600; easing.type: Easing.InOutSine }
-        NumberAnimation { target: glow; property: "opacity"; from: 0.4; to: 0.15; duration: 600; easing.type: Easing.InOutSine }
+        NumberAnimation { target: glow; property: "opacity"; from: 0.3; to: 0.5; duration: 600; easing.type: Easing.InOutSine }
+        NumberAnimation { target: glow; property: "opacity"; from: 0.5; to: 0.3; duration: 600; easing.type: Easing.InOutSine }
     }
 }

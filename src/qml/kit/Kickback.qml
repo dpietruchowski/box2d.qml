@@ -85,8 +85,8 @@ Item {
                     width: root.sensorWidth
                     height: root.sensorHeight
                     fillColor: "transparent"
-                    strokeColor: root.charged ? Theme.amber : Theme.iron
-                    strokeWidth: 2
+                    strokeColor: root.charged ? Theme.amber : Theme.brass
+                    strokeWidth: 3
                 }
             }
         ]

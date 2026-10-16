@@ -28,8 +28,8 @@ Body {
                 width: target.targetWidth
                 height: target.targetHeight
                 fillColor: Theme.brass
-                strokeColor: Theme.paint
-                strokeWidth: 2
+                strokeColor: Theme.backdrop
+                strokeWidth: 3
             }
         }
     ]

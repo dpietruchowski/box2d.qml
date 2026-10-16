@@ -65,6 +65,16 @@ Item {
         }
 
         Rectangle {
+            x: -root.targetWidth / 2
+            y: -root.targetHeight / 2 + 4
+            width: root.targetWidth
+            height: root.targetHeight
+            radius: 2
+            color: Theme.backdrop
+            opacity: 0.5
+        }
+
+        Rectangle {
             id: glint
             x: -root.targetWidth / 2 - 3
             y: -root.targetHeight / 2 - 3
@@ -108,9 +118,9 @@ Item {
                 shape: BoxShape {
                     width: root.targetWidth
                     height: root.targetHeight
-                    fillColor: Theme.wood
-                    strokeColor: Theme.brass
-                    strokeWidth: 2
+                    fillColor: Theme.brass
+                    strokeColor: Theme.backdrop
+                    strokeWidth: 3
                 }
             }
         ]

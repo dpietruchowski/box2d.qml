@@ -8,7 +8,7 @@ Item {
 
     property string symbol
     property real size: 48
-    property color color: Theme.paint
+    property color color: Theme.imprint
     property real cx: 0
     property real cy: 0
     property bool inWorld: true

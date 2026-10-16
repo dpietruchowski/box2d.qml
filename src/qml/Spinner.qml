@@ -50,8 +50,8 @@ Body {
                 width: plate.length
                 height: plate.thickness
                 fillColor: Theme.sea
-                strokeColor: Theme.spark
-                strokeWidth: 1
+                strokeColor: Theme.paint
+                strokeWidth: 2
             }
         }
     ]

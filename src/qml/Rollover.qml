@@ -47,7 +47,7 @@ Body {
                 radius: rollover.radius
                 fillColor: Theme.clear
                 strokeColor: Theme.amber
-                strokeWidth: 2
+                strokeWidth: 3
             }
         }
     ]

@@ -104,7 +104,7 @@ Body {
                     Qt.point(-mover.bodyWidth / 2, 0)
                 ]
                 fillColor: Qt.rgba(mover.color.r, mover.color.g, mover.color.b, 0.5)
-                strokeColor: Theme.brass
+                strokeColor: Theme.paint
                 strokeWidth: 2
             }
         }
