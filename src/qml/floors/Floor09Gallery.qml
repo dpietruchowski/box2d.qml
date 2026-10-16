@@ -40,6 +40,7 @@ Floor {
     readonly property var extraFlippers: [smallFlipper]
     readonly property int lockRepeatMs: 20000
     property var lockSaid: ({})
+    readonly property alias catSpot: cat
 
     function sayLock(textId) {
         const now = Date.now()
@@ -196,5 +197,10 @@ Floor {
 
     LightningFlash {
         enabled: gallery.active
+    }
+
+    CatSpot {
+        id: cat
+        position: Qt.vector2d(-190, 300)
     }
 }
