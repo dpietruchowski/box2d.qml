@@ -131,14 +131,6 @@ Floor {
 
             Component.onCompleted: gallery.register(questId, pane)
 
-            Insert {
-                symbol: "pane"
-                size: 40
-                cx: pane.modelData.x
-                cy: pane.modelData.y
-                insertState: pane.clean ? "done" : (gallery.roped ? "ready" : "off")
-            }
-
             DropTarget {
                 id: drop
                 position: pane.modelData
@@ -153,21 +145,38 @@ Floor {
         }
     }
 
-    Bumper {
-        position: Qt.vector2d(-90, 160)
-        radius: 22
-        soundName: "rain_iron"
+    Insert {
+        symbol: "pane"
+        size: 56
+        cx: 10
+        cy: 330
+        insertState: gallery.panesClean >= 6 ? "done" : (gallery.roped ? "ready" : "off")
     }
 
-    Bumper {
-        position: Qt.vector2d(25, 200)
-        radius: 22
-        soundName: "rain_iron"
+    Repeater {
+        model: [Qt.vector2d(-90, 160), Qt.vector2d(25, 200), Qt.vector2d(5, 65)]
+
+        Bumper {
+            required property vector2d modelData
+            position: modelData
+            radius: 22
+            soundName: "rain_iron"
+        }
     }
 
-    Bumper {
-        position: Qt.vector2d(5, 65)
-        radius: 22
+    Repeater {
+        model: [70, 110, 150]
+
+        Rollover {
+            required property real modelData
+            position: Qt.vector2d(modelData, 405)
+            latch: false
+        }
+    }
+
+    Spinner {
+        pivotPosition: Qt.vector2d(-185, 200)
+        length: 40
         soundName: "rain_iron"
     }
 
