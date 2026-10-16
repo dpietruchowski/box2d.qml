@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Window
 import Pinball 1.0
 import "../game"
+import "kit.js" as Kit
 
 Item {
     id: root
@@ -12,12 +13,13 @@ Item {
     property real cx: 0
     property real cy: 0
     property Item target: null
+    property var targets: []
     property bool inWorld: true
     property real tableScale: Theme.tableScale
     property real scaleFactor: Theme.symbolScale
     readonly property real drawSize: size * scaleFactor
-    readonly property point anchor: target && parent
-        ? target.mapToItem(parent, target.width / 2, target.height / 2)
+    readonly property point anchor: parent && (targets.length > 0 || target)
+        ? Kit.anchorOf(targets.length > 0 ? targets : [target], parent)
         : Qt.point(cx, cy)
 
     z: Theme.zArt

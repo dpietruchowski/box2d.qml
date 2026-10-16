@@ -1,5 +1,6 @@
 import QtQuick
 import "../game"
+import "kit.js" as Kit
 
 Item {
     id: root
@@ -9,8 +10,9 @@ Item {
     property real cx: 0
     property real cy: 0
     property Item target: null
-    readonly property point anchor: target && parent
-        ? target.mapToItem(parent, target.width / 2, target.height / 2)
+    property var targets: []
+    readonly property point anchor: parent && (targets.length > 0 || target)
+        ? Kit.anchorOf(targets.length > 0 ? targets : [target], parent)
         : Qt.point(cx, cy)
     property string insertState: "off"
     property bool inWorld: true

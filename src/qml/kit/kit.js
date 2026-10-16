@@ -41,6 +41,30 @@ function speed(body) {
     return Math.sqrt(v.x * v.x + v.y * v.y)
 }
 
+function anchorOf(items, parent) {
+    let left = Infinity
+    let top = Infinity
+    let right = -Infinity
+    let bottom = -Infinity
+    for (const item of items) {
+        const w = item.width
+        const h = item.height
+        const corners = [
+            item.mapToItem(parent, 0, 0),
+            item.mapToItem(parent, w, 0),
+            item.mapToItem(parent, 0, h),
+            item.mapToItem(parent, w, h)
+        ]
+        for (const p of corners) {
+            left = Math.min(left, p.x)
+            top = Math.min(top, p.y)
+            right = Math.max(right, p.x)
+            bottom = Math.max(bottom, p.y)
+        }
+    }
+    return Qt.point((left + right) / 2, (top + bottom) / 2)
+}
+
 function rotate(x, y, angle) {
     const c = Math.cos(angle)
     const s = Math.sin(angle)
