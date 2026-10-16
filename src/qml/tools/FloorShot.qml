@@ -1,0 +1,57 @@
+import QtQuick
+import QtQuick.Window
+import Pinball 1.0
+import "../game"
+import "floortools.js" as Tools
+
+Window {
+    id: root
+
+    readonly property var args: Tools.parseArgs(harnessArgs)
+    readonly property string floorState: args.state || "lit"
+    readonly property real tableScale: parseFloat(args.scale || "1")
+    readonly property int settleSteps: parseInt(args.settle || "30")
+
+    width: 440 * tableScale
+    height: 880 * tableScale
+    visible: true
+    color: Theme.backdrop
+    title: "FloorShot"
+
+    FloorHost {
+        id: host
+        transformOrigin: Item.TopLeft
+        scale: root.tableScale
+    }
+
+    Component.onCompleted: {
+        Theme.tableScale = tableScale
+        host.select(args)
+        const index = host.floorIndex > 0 ? host.floorIndex : 1
+        host.prepareQuest(index, floorState, floorState === "all")
+        if (!host.load()) {
+            console.log("FAIL floor " + host.floorName + " did not load")
+            return
+        }
+        settle.start()
+    }
+
+    Timer {
+        id: settle
+        interval: 100
+        onTriggered: root.finish()
+    }
+
+    function finish() {
+        for (let i = 0; i < settleSteps; ++i)
+            host.world.step()
+        if (args.ball) {
+            const parts = String(args.ball).split(":")
+            const pos = parts.length === 2 ? Qt.vector2d(parseFloat(parts[0]), parseFloat(parts[1])) : Qt.vector2d(0, 0)
+            host.spawnBall(pos)
+        }
+        console.log("floor " + host.floorIndex + " " + host.floorName + " state " + floorState
+                    + " lit " + host.floor.lit + " stairs " + host.floor.stairsOpen
+                    + " elements " + Object.keys(host.floor.elements).sort().join(" "))
+    }
+}
