@@ -139,7 +139,7 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(-150, 170)
+        position: Qt.vector2d(-110, 200)
         angle: 0.4
         questId: "f3.mug"
         symbol: "mug"
