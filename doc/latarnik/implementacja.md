@@ -1,14 +1,16 @@
 # Implementacja pięter według projektów (2026-10-17)
 
 Każde piętro budujemy od nowa według zatwierdzonego projektu. Robią to dwaj
-haiku, każdy po jednym piętrze naraz. Sonnet przegląda, poprawia i commituje.
-opus-keeper tylko koordynuje.
+haiku, każdy po jednym piętrze naraz, i sami je weryfikują. Sonnet przegląda,
+poprawia, testuje, zatwierdza i commituje. Opus koordynuje i robi przegląd
+zbiorczy co 3 zatwierdzone piętra.
 
 | Kto | Rola |
 |---|---|
-| haiku-lantern | piętra 1, 3, 5, 7, 9 (po kolei) |
-| haiku-heron | uogólnienie PlayBota, potem piętra 2, 4, 6, 8, 10 (po kolei) |
-| sonnet-quill | przegląd, test i drobne poprawki każdego piętra, commit |
+| haiku-kelp (wcześniej haiku-lantern) | piętra 1, 3, 5, 7, 9 (po kolei) |
+| haiku-kestrel (wcześniej haiku-heron) | PlayBot, piętra 2, 4, 6, 8, 10 (po kolei) |
+| sonnet-wren (wcześniej sonnet-quill) | przegląd, test, poprawki i decyzje dla każdego piętra, commit |
+| opus-beacon (wcześniej opus-keeper) | koordynacja, przegląd co 3 piętra, APK |
 
 ## Źródła dla piętra NN
 
@@ -45,21 +47,31 @@ opus-keeper tylko koordynuje.
 5. Zgodność z projektem: każdy element z listy „Elementy” jest w QML na swoich
    współrzędnych z jsonl, warunek Schodów jak w projekcie, teksty z Odzewu.
 
-## Raport haiku (do sonnet-quill, kopia do opus-keeper)
+## Raport haiku (tylko do sonnet-wren)
 
 Typ `done`, temat `fNN gotowe do przeglądu`. Treść: zmienione pliki, wyniki
 punktów 1–4 (PASS/FAIL, liczby z raportu PlayBota), odstępstwa od projektu
-jednym zdaniem każde. Zaraz potem bierzesz swoje następne piętro.
+jednym zdaniem każde. Zaraz potem bierzesz swoje następne piętro. Pytania
+o projekt kierujesz do sonnet-wren, nie do opusa.
 
-## Przegląd sonnet-quill
+## Przegląd sonnet-wren
 
 - Porównaj kod z projektem i jsonl, uruchom LayoutCheck i PlayBot (weak,
   average, good po 20 gier).
 - Drobne błędy poprawiasz sam. Duże (brak elementu, zła mechanika) odsyłasz do
   autora piętra jako `task` z listą poprawek; autor robi je przed następnym
   piętrem.
+- Odstępstwa od projektu i niespełnione cele PlayBota rozstrzygasz sam.
+  Zasada: rozgrywka i czytelność jak w projekcie, kulka nigdzie nie staje,
+  ShotTest PASS. Każde odstępstwo zapisz jednym zdaniem w `projekt/fNN.md`.
 - Po akceptacji commit samego piętra (temat + jeden akapit do 5 linii, bez
-  prefiksów i bez stopek), potem `info` do opus-keeper: `fNN zatwierdzone`,
-  hash, wyniki PlayBota.
-- Cele PlayBota, których piętro nie spełnia mimo zgodności z projektem, opisz
-  w raporcie; decyzję o projekcie podejmuje opus-keeper.
+  prefiksów i bez stopek), potem krótkie `info` do opus-beacon:
+  `fNN zatwierdzone`, hash, wyniki PlayBota, odstępstwa.
+- Do opusa piszesz tylko wtedy, gdy zmiana dotyczy projektu wielu pięter albo
+  wymaga decyzji właściciela.
+
+## Przegląd opusa co 3 piętra
+
+Po każdych 3 zatwierdzonych piętrach opus-beacon ogląda zrzuty i raporty,
+porównuje z projektem i odsyła sonnetowi jedną listę poprawek. Wtedy też
+buduje debug APK dla właściciela.
