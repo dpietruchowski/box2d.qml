@@ -72,6 +72,32 @@ void QB2Chain::setRestitution(qreal restitution)
     }
 }
 
+void QB2Chain::setCategories(int categories)
+{
+    if (m_categories == categories)
+        return;
+    m_categories = categories;
+    emit categoriesChanged();
+
+    if (m_componentComplete)
+    {
+        createChain();
+    }
+}
+
+void QB2Chain::setCollidesWith(int collidesWith)
+{
+    if (m_collidesWith == collidesWith)
+        return;
+    m_collidesWith = collidesWith;
+    emit collidesWithChanged();
+
+    if (m_componentComplete)
+    {
+        createChain();
+    }
+}
+
 void QB2Chain::setBody(QB2Body *body)
 {
     m_body = body;
@@ -136,6 +162,8 @@ void QB2Chain::createChain()
     chainDef.points = b2Points.data();
     chainDef.count = b2Points.size();
     chainDef.isLoop = m_isLoop;
+    chainDef.filter.categoryBits = static_cast<quint32>(m_categories);
+    chainDef.filter.maskBits = static_cast<quint32>(m_collidesWith);
 
     b2SurfaceMaterial material = b2DefaultSurfaceMaterial();
     material.friction = m_friction;

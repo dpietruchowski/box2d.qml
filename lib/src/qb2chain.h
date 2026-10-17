@@ -16,6 +16,8 @@ class QB2Chain : public QObject, public QQmlParserStatus
     Q_PROPERTY(bool isLoop READ isLoop WRITE setIsLoop NOTIFY isLoopChanged)
     Q_PROPERTY(qreal friction READ friction WRITE setFriction NOTIFY frictionChanged)
     Q_PROPERTY(qreal restitution READ restitution WRITE setRestitution NOTIFY restitutionChanged)
+    Q_PROPERTY(int categories READ categories WRITE setCategories NOTIFY categoriesChanged)
+    Q_PROPERTY(int collidesWith READ collidesWith WRITE setCollidesWith NOTIFY collidesWithChanged)
 
 public:
     explicit QB2Chain(QObject *parent = nullptr);
@@ -33,6 +35,12 @@ public:
     qreal restitution() const { return m_restitution; }
     void setRestitution(qreal restitution);
 
+    int categories() const { return m_categories; }
+    void setCategories(int categories);
+
+    int collidesWith() const { return m_collidesWith; }
+    void setCollidesWith(int collidesWith);
+
     b2ChainId chainId() const { return m_chainId; }
     void setBody(QB2Body *body);
 
@@ -44,6 +52,8 @@ signals:
     void isLoopChanged();
     void frictionChanged();
     void restitutionChanged();
+    void categoriesChanged();
+    void collidesWithChanged();
 
 private:
     void createChain();
@@ -54,5 +64,7 @@ private:
     bool m_isLoop = false;
     qreal m_friction = 0.3;
     qreal m_restitution = 0.0;
+    int m_categories = 1;
+    int m_collidesWith = -1;
     bool m_componentComplete = false;
 };

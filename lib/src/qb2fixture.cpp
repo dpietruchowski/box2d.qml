@@ -140,6 +140,34 @@ void QB2Fixture::setEnableHitEvents(bool enable)
     emit enableHitEventsChanged();
 }
 
+void QB2Fixture::setCategories(int categories)
+{
+    if (m_categories == categories)
+        return;
+    m_categories = categories;
+    applyFilter();
+    emit categoriesChanged();
+}
+
+void QB2Fixture::setCollidesWith(int collidesWith)
+{
+    if (m_collidesWith == collidesWith)
+        return;
+    m_collidesWith = collidesWith;
+    applyFilter();
+    emit collidesWithChanged();
+}
+
+void QB2Fixture::applyFilter()
+{
+    if (!b2Shape_IsValid(m_shapeId))
+        return;
+    b2Filter filter = b2Shape_GetFilter(m_shapeId);
+    filter.categoryBits = static_cast<quint32>(m_categories);
+    filter.maskBits = static_cast<quint32>(m_collidesWith);
+    b2Shape_SetFilter(m_shapeId, filter);
+}
+
 void QB2Fixture::setBody(QB2Body *body)
 {
     m_body = body;
@@ -219,6 +247,8 @@ void QB2Fixture::createShape()
     shapeDef.enableContactEvents = m_enableContactEvents;
     shapeDef.enableHitEvents = m_enableHitEvents;
     shapeDef.userData = this;
+    shapeDef.filter.categoryBits = static_cast<quint32>(m_categories);
+    shapeDef.filter.maskBits = static_cast<quint32>(m_collidesWith);
 
     const float invPpm = m_body->world()
                        ? static_cast<float>(1.0 / m_body->world()->pixelsPerMeter())

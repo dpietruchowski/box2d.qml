@@ -11,6 +11,7 @@ Body {
     property vector2d pivotPosition: Qt.vector2d(0, 0)
     property real motorSpeed: 15
     property real maxMotorTorque: 200
+    property int ignoredCategories: 2
 
     property real lowerAngle: side > 0 ? -Math.PI / 3 : -Math.PI / 4
     property real upperAngle: side > 0 ?  Math.PI / 4 :  Math.PI / 3
@@ -30,6 +31,7 @@ Body {
             density: 10.0
             friction: 0.4
             restitution: 0.05
+            collidesWith: ~flipper.ignoredCategories
             shape: BoxShape {
                 width: flipper.flipperLength
                 height: flipper.flipperHeight

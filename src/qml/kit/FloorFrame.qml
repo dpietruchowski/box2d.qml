@@ -53,8 +53,8 @@ Item {
     readonly property var shoulderRightHigh: [[178, 310], [178, -40]]
     readonly property var shoulderRightGap: [[178, -40], [178, -97]]
     readonly property var shoulderRightLow: [[178, -97], [178, -484], [50, -510]]
-    readonly property var guideLeft: [[-103.3, -399.5], [-144, -372.5], [-144, -225]]
-    readonly property var guideRight: [[103.3, -399.5], [144, -372.5], [144, -225]]
+    readonly property var guideLeft: [[-92.6, -400.6], [-144, -372.5], [-144, -225]]
+    readonly property var guideRight: [[92.6, -400.6], [144, -372.5], [144, -225]]
     readonly property var topRightEven: [[12, 508], [80, 508], [94.9, 506.9], [109.5, 503.5], [123.3, 497.9], [136.2, 490.3]]
     readonly property var stairsArcEven: [[136.2, 490.3], [146.2, 482.3], [155.1, 473.0], [162.7, 462.7], [168.8, 451.4]]
     readonly property var stairsLaneOuterEven: [[168.8, 451.4], [172.8, 441.5], [175.7, 431.2], [177.4, 420.7], [178, 410], [178, 398]]
@@ -85,12 +85,14 @@ Item {
 
         property var points: []
         property bool solid: true
+        property int category: 1
 
         Repeater {
             model: chain.solid ? chain.points.length - 1 : 0
 
             Wall {
                 required property int index
+                category: chain.category
                 positionA: frame.p(chain.points[index][0], chain.points[index][1])
                 positionB: frame.p(chain.points[index + 1][0], chain.points[index + 1][1])
                 thickness: frame.wallThickness
@@ -156,8 +158,8 @@ Item {
     Chain { points: frame.plungerWallEven; solid: frame.leftEntry }
     Chain { points: frame.rightLowerEven; solid: frame.leftEntry }
     Chain { points: frame.plungerFloor; solid: frame.plungerLane }
-    Chain { points: frame.guideLeft }
-    Chain { points: frame.guideRight }
+    Chain { points: frame.guideLeft; category: 2 }
+    Chain { points: frame.guideRight; category: 2 }
     Chain { points: frame.returnFloorLeft; solid: frame.leftEntry }
     Chain { points: frame.returnInnerLeft; solid: frame.leftEntry }
     Chain { points: frame.inlaneWallLeft; solid: frame.leftEntry }

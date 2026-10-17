@@ -20,6 +20,8 @@ class QB2Fixture : public QObject, public QQmlParserStatus
     Q_PROPERTY(bool sensor READ sensor WRITE setSensor NOTIFY sensorChanged)
     Q_PROPERTY(bool enableContactEvents READ enableContactEvents WRITE setEnableContactEvents NOTIFY enableContactEventsChanged)
     Q_PROPERTY(bool enableHitEvents READ enableHitEvents WRITE setEnableHitEvents NOTIFY enableHitEventsChanged)
+    Q_PROPERTY(int categories READ categories WRITE setCategories NOTIFY categoriesChanged)
+    Q_PROPERTY(int collidesWith READ collidesWith WRITE setCollidesWith NOTIFY collidesWithChanged)
     Q_PROPERTY(QB2Body *body READ body CONSTANT)
 
 public:
@@ -47,6 +49,12 @@ public:
     bool enableHitEvents() const;
     void setEnableHitEvents(bool enable);
 
+    int categories() const { return m_categories; }
+    void setCategories(int categories);
+
+    int collidesWith() const { return m_collidesWith; }
+    void setCollidesWith(int collidesWith);
+
     b2ShapeId shapeId() const { return m_shapeId; }
     void setBody(QB2Body *body);
     QB2Body *body() const { return m_body; }
@@ -68,12 +76,15 @@ signals:
     void sensorChanged();
     void enableContactEventsChanged();
     void enableHitEventsChanged();
+    void categoriesChanged();
+    void collidesWithChanged();
     void beginContact(QB2Fixture *other);
     void endContact(QB2Fixture *other);
     void hit(QB2Fixture *other, QVector2D point, QVector2D normal, qreal approachSpeed);
 
 private:
     void createShape();
+    void applyFilter();
 
     b2ShapeId m_shapeId;
     QB2Body *m_body = nullptr;
@@ -81,6 +92,8 @@ private:
     qreal m_density = 1.0;
     qreal m_friction = 0.3;
     qreal m_restitution = 0.0;
+    int m_categories = 1;
+    int m_collidesWith = -1;
     bool m_sensor = false;
     bool m_enableContactEvents = true;
     bool m_enableHitEvents = false;

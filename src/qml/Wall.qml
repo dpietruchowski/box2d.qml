@@ -8,6 +8,7 @@ Body {
     property vector2d positionA: Qt.vector2d(0, 0)
     property vector2d positionB: Qt.vector2d(100, 0)
     property real thickness: 8
+    property int category: 1
     property color fillColor: Theme.iron
     property color strokeColor: Theme.brass
 
@@ -24,6 +25,7 @@ Body {
         Fixture {
             friction: 0.5
             restitution: 0.3
+            categories: wall.category
             shape: PolygonShape {
                 vertices: [
                     Qt.point(-wall.segmentLength / 2, -wall.thickness / 2),
