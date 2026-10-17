@@ -480,7 +480,7 @@ nazw, odstęp)`). Przed każdym efektem `TapSensor.suppress`.
   Sprawdza połączenia elementów z flagami bez fizyki.
 - **`ShotTest.qml`**: fizyka krokowana ręcznie (`World.running = false`,
   pętla `step()`). Dla każdego flippera i kąta wyrzutu (co 3° w zakresie
-  flippera) i 3 prędkości (900/1100/1300 px/s) stawia kulkę na końcu flippera
+  flippera) i 3 prędkości (1500/1700/1900 px/s; motor flippera 30 rad/s na 64 px od osi daje do ok. 1900 px/s, a przy g = 1200 px/s² 900 px/s nie dosięga nawet połowy stołu) stawia kulkę na końcu flippera
   i liczy, które `questId` zostały trafione w ciągu 4 s symulacji oraz czy
   kulka utknęła. Raport markdown w `tmp/shots-floorN.md`. Kryterium: każdy
   wymagany element ≥ 10% strzałów z co najmniej jednego flippera, wejście na

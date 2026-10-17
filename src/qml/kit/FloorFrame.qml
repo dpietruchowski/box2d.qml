@@ -2,6 +2,7 @@ import QtQuick
 import Box2D 1.0
 import "../game"
 import ".."
+import "kit.js" as Kit
 
 Item {
     id: frame
@@ -20,177 +21,299 @@ Item {
     readonly property var theme: Theme.floors[Math.max(1, Math.min(10, floorIndex))]
     readonly property color tone: theme.floorTone
     readonly property color accent: theme.accent
-    readonly property real boostSpeed: 1400
-    readonly property real holeHalfWidth: 50
-    readonly property real stairsCatchWidth: 100
-    readonly property real stairsCatchHeight: 110
-    readonly property real hatchBounce: 0.5
-    readonly property real hatchSenseDepth: 90
-    readonly property real valveY: -150
-    readonly property real valveKick: 220
-    readonly property real valveLift: 560
     readonly property bool hasAbove: floorIndex < 10
     readonly property bool hasBelow: floorIndex > 1
     readonly property bool stairsPassage: stairsSide !== 0 && stairsOpen && hasAbove
-    readonly property vector2d entryPoint: Qt.vector2d(entrySide * 200, -372)
-    readonly property vector2d hatchPoint: Qt.vector2d(0, 410)
-    readonly property vector2d launchPoint: Qt.vector2d(200, -358)
+    readonly property bool leftEntry: entrySide === -1
+    readonly property bool rightEntry: entrySide === 1
+    readonly property vector2d launchPoint: Qt.vector2d(200, -438)
+    readonly property vector2d entryPoint: entrySide === 0 ? launchPoint : Qt.vector2d(entrySide * 200, -70)
+
+    readonly property rect field: Qt.rect(-218, -510, 436, 1020)
+    readonly property real wallThickness: 4
+    readonly property real ballRadius: 12
+    readonly property var flippers: [
+        { name: "left", side: 1, pivot: Qt.vector2d(-95, -405), length: 78, lower: -0.5, upper: 0.5 },
+        { name: "right", side: -1, pivot: Qt.vector2d(95, -405), length: 78, lower: -0.5, upper: 0.5 }
+    ]
+
+    readonly property var shellLeftLow: [[-218, -200], [-218, -97]]
+    readonly property var shellLeftGap: [[-218, -97], [-218, -40]]
+    readonly property var shellLeft: [[-218, -40], [-218, 410], [-217.2, 422.8], [-214.7, 435.4], [-210.5, 447.5], [-204.9, 459.0]]
+    readonly property var stairsArcLeft: [[-204.9, 459.0], [-197.7, 469.7], [-189.3, 479.3], [-179.7, 487.7], [-169.0, 494.9]]
+    readonly property var shellTopLeft: [[-169.0, 494.9], [-157.5, 500.5], [-145.4, 504.7], [-132.8, 507.2], [-120.0, 508.0], [-24, 508]]
+    readonly property var shellTopRight: [[12, 508], [120, 508], [132.8, 507.2], [145.4, 504.7], [157.5, 500.5], [169.0, 494.9]]
+    readonly property var stairsArcRight: [[169.0, 494.9], [179.7, 487.7], [189.3, 479.3], [197.7, 469.7], [204.9, 459.0]]
+    readonly property var shellRight: [[204.9, 459.0], [210.5, 447.5], [214.7, 435.4], [217.2, 422.8], [218, 410], [218, -40]]
+    readonly property var shellRightGap: [[218, -40], [218, -97]]
+    readonly property var shellRightLow: [[218, -97], [218, -440]]
+    readonly property var plungerFloor: [[218, -440], [218, -512], [178, -512], [178, -484]]
+    readonly property var laneInner: [[-168, -30], [-168, 410], [-167.6, 416.3], [-166.4, 422.4], [-164.3, 428.4], [-161.6, 434.0], [-158.1, 439.2], [-153.9, 443.9], [-149.2, 448.1], [-144.0, 451.6], [-138.4, 454.3], [-132.4, 456.4], [-126.3, 457.6], [-120.0, 458.0], [-60.0, 458.0]]
+    readonly property var shoulderLeft: [[-218, -200], [-178, -240], [-178, -484], [-50, -510]]
+    readonly property var shoulderRightHigh: [[178, 310], [178, -40]]
+    readonly property var shoulderRightGap: [[178, -40], [178, -97]]
+    readonly property var shoulderRightLow: [[178, -97], [178, -484], [50, -510]]
+    readonly property var guideLeft: [[-92.6, -400.6], [-144, -372.5], [-144, -225]]
+    readonly property var guideRight: [[92.6, -400.6], [144, -372.5], [144, -225]]
+    readonly property var topRightEven: [[12, 508], [80, 508], [94.9, 506.9], [109.5, 503.5], [123.3, 497.9], [136.2, 490.3]]
+    readonly property var stairsArcEven: [[136.2, 490.3], [146.2, 482.3], [155.1, 473.0], [162.7, 462.7], [168.8, 451.4]]
+    readonly property var stairsLaneOuterEven: [[168.8, 451.4], [172.8, 441.5], [175.7, 431.2], [177.4, 420.7], [178, 410], [178, 398]]
+    readonly property var laneInnerEven: [[128, -30], [128, 410], [127.1, 419.4], [124.3, 428.4], [119.9, 436.7], [113.9, 443.9], [106.7, 449.9], [98.4, 454.3], [89.4, 457.1], [80, 458], [60, 458]]
+    readonly property var plungerWallEven: [[218, -440], [218, 330], [178, 398]]
+    readonly property var rightLowerEven: [[178, 350], [178, -484], [50, -510]]
+    readonly property var returnFloorLeft: [[-218, -128], [-150, -180]]
+    readonly property var returnInnerLeft: [[-172, -20], [-172, -90], [-118, -131]]
+    readonly property var inlaneWallLeft: [[-108, -282], [-108, -224]]
+    readonly property var returnFloorRight: [[178, -120], [150, -176]]
+    readonly property var returnInnerRight: [[134, 345], [134, -60], [107, -114]]
+    readonly property var inlaneWallRight: [[108, -282], [108, -224]]
 
     signal slingFired(int score, vector2d pos)
     signal drained(var ball)
     signal climbed(var ball)
 
-    function p(x, y) { return Qt.vector2d(x, y) }
-
-    function isBall(body) {
-        return body && body.isBall === true
+    function p(x, y) {
+        return Qt.vector2d(x, y)
     }
 
-    Rectangle {
-        x: -220
-        y: -440
-        width: 440
-        height: 880
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.darker(frame.tone, 1.6) }
-            GradientStop { position: 1.0; color: frame.tone }
+    function chargeKickback() {
+        leftKickback.recharge()
+    }
+
+    component Chain: Item {
+        id: chain
+
+        property var points: []
+        property bool solid: true
+
+        Repeater {
+            model: chain.solid ? chain.points.length - 1 : 0
+
+            Wall {
+                required property int index
+                positionA: frame.p(chain.points[index][0], chain.points[index][1])
+                positionB: frame.p(chain.points[index + 1][0], chain.points[index + 1][1])
+                thickness: frame.wallThickness
+            }
         }
     }
 
+    component Post: Body {
+        required property vector2d at
+
+        type: Body.Static
+        position: at
+        fixtures: [
+            Fixture {
+                restitution: 0.6
+                shape: CircleShape {
+                    radius: 5
+                    fillColor: Theme.iron
+                    strokeColor: Theme.paint
+                    strokeWidth: 1
+                }
+            }
+        ]
+    }
+
+    Rectangle {
+        x: frame.field.x
+        y: frame.field.y
+        width: frame.field.width
+        height: frame.field.height
+        color: frame.tone
+    }
+
     Repeater {
-        model: 15
+        model: 18
         Rectangle {
             required property int index
-            x: -220
-            y: -440 + (index + 1) * 55
-            width: 440
+            x: frame.field.x
+            y: frame.field.y + (index + 1) * 55
+            width: frame.field.width
             height: 2
             color: Theme.night
             opacity: 0.22
         }
     }
 
-    Image {
-        x: -220
-        y: -440
-        width: 440
-        height: 880
-        source: "image://glow/hole/000000/55"
-        sourceSize: Qt.size(128, 128)
-        smooth: true
-        asynchronous: false
+    Chain { points: frame.shellLeftLow }
+    Chain { points: frame.shellLeftGap; solid: !frame.leftEntry }
+    Chain { points: frame.shellLeft }
+    Chain { points: frame.shellTopLeft }
+    Chain { points: frame.shellTopRight; solid: !frame.leftEntry }
+    Chain { points: frame.shellRight; solid: !frame.leftEntry }
+    Chain { points: frame.shellRightGap; solid: !frame.rightEntry && !frame.leftEntry }
+    Chain { points: frame.shellRightLow; solid: !frame.leftEntry }
+    Chain { points: frame.shoulderLeft }
+    Chain { points: frame.shoulderRightHigh; solid: !frame.leftEntry }
+    Chain { points: frame.shoulderRightGap; solid: !frame.rightEntry && !frame.leftEntry }
+    Chain { points: frame.shoulderRightLow; solid: !frame.leftEntry }
+    Chain { points: frame.laneInner; solid: !frame.leftEntry }
+    Chain { points: frame.topRightEven; solid: frame.leftEntry }
+    Chain { points: frame.stairsLaneOuterEven; solid: frame.leftEntry }
+    Chain { points: frame.laneInnerEven; solid: frame.leftEntry }
+    Chain { points: frame.plungerWallEven; solid: frame.leftEntry }
+    Chain { points: frame.rightLowerEven; solid: frame.leftEntry }
+    Chain { points: frame.plungerFloor; solid: frame.plungerLane }
+    Chain { points: frame.guideLeft }
+    Chain { points: frame.guideRight }
+    Chain { points: frame.returnFloorLeft; solid: frame.leftEntry }
+    Chain { points: frame.returnInnerLeft; solid: frame.leftEntry }
+    Chain { points: frame.inlaneWallLeft; solid: frame.leftEntry }
+    Chain { points: frame.returnFloorRight; solid: frame.rightEntry }
+    Chain { points: frame.returnInnerRight; solid: frame.rightEntry }
+    Chain { points: frame.inlaneWallRight; solid: frame.rightEntry }
+
+    Chain {
+        points: frame.stairsArcLeft
+        solid: !frame.stairsPassage || frame.stairsSide !== -1
     }
 
-    Wall { positionA: frame.p(-220, -440); positionB: frame.p(-220, 440) }
-    Wall { positionA: frame.p( 220, -440); positionB: frame.p( 220, 440) }
-
-    Repeater {
-        model: [-1, 1]
-        Item {
-            id: topSide
-
-            required property int modelData
-            readonly property bool open: frame.stairsPassage && frame.stairsSide === modelData
-
-            Wall {
-                positionA: frame.p(topSide.modelData * (frame.hasAbove ? frame.holeHalfWidth : 0), 440)
-                positionB: frame.p(topSide.modelData * 180, 440)
-            }
-
-            Loader {
-                active: !topSide.open
-                sourceComponent: Wall {
-                    positionA: frame.p(topSide.modelData * 180, 440)
-                    positionB: frame.p(topSide.modelData * 220, 440)
-                }
-            }
-        }
+    Chain {
+        points: frame.stairsArcRight
+        solid: !frame.leftEntry && (!frame.stairsPassage || frame.stairsSide !== 1)
     }
 
-    Repeater {
-        model: [-1, 1]
-        Wall {
-            required property int modelData
-            readonly property bool lane: modelData === frame.entrySide || (modelData === 1 && frame.plungerLane)
-            positionA: frame.p(modelData * frame.holeHalfWidth, -440)
-            positionB: lane ? frame.p(modelData * 180, -414) : frame.p(modelData * 220, -410)
-        }
-    }
-
-    Decal {
-        visible: frame.hasAbove
-        symbol: "hatch"
-        size: 44
-        cx: 0
-        cy: 415
-        color: Theme.paint
-        opacity: 0.5
+    Chain {
+        points: frame.stairsArcEven
+        solid: frame.leftEntry && !frame.stairsPassage
     }
 
     Loader {
-        active: frame.entrySide !== 0
-        sourceComponent: Item {
-            readonly property int s: frame.entrySide
-            Wall { positionA: frame.p(s * 180, -440); positionB: frame.p(s * 180, -120) }
-            Body {
-                type: Body.Static
-                position: frame.p(s * 200, frame.valveY)
-                fixtures: [
-                    Fixture {
-                        sensor: true
-                        shape: BoxShape {
-                            width: 32; height: 24
-                            fillColor: Theme.clear; strokeColor: Theme.clear
-                        }
-                    }
-                ]
-                onBeginContact: (own, other) => {
-                    const b = other.body
-                    if (!frame.isBall(b))
-                        return
-                    if (b.velocity.y <= 0) {
-                        b.position = Qt.vector2d(s * 200, b.position.y)
-                        b.velocity = Qt.vector2d(-s * frame.valveKick, Math.max(frame.valveLift, -b.velocity.y * frame.hatchBounce))
-                    }
-                    valveFlash.restart()
-                }
-            }
-            Insert {
-                symbol: "chevron"
-                size: 24
-                cx: s * 200
-                cy: frame.valveY
-                insertState: valveFlash.running ? "lit" : "ready"
-            }
-            Timer { id: valveFlash; interval: 300 }
-            Body {
-                type: Body.Static
-                position: frame.p(s * 200, -420)
-                fixtures: [
-                    Fixture {
-                        sensor: true
-                        shape: BoxShape {
-                            width: 36; height: 60
-                            fillColor: Theme.clear; strokeColor: Theme.clear
-                        }
-                    }
-                ]
-                Text {
-                    anchors.centerIn: parent
-                    text: "▲"
-                    color: Theme.amber
-                    opacity: 0.5
-                    font.pixelSize: 20
-                    transform: Scale { yScale: -1; origin.y: 12 }
-                }
-                onBeginContact: (own, other) => {
-                    const b = other.body
-                    if (frame.isBall(b)) {
-                        b.position = Qt.vector2d(s * 200, b.position.y)
-                        b.velocity = Qt.vector2d(0, frame.boostSpeed)
+        active: frame.stairsPassage
+        sourceComponent: Body {
+            type: Body.Static
+            position: frame.leftEntry ? frame.p(152.6, 470.9) : frame.p(frame.stairsSide * 186.95, 476.95)
+            angle: frame.leftEntry ? -0.8727 : frame.stairsSide * -Math.PI / 4
+            fixtures: [
+                Fixture {
+                    sensor: true
+                    shape: BoxShape {
+                        width: 50
+                        height: 14
+                        fillColor: Theme.clear
+                        strokeColor: Theme.clear
                     }
                 }
+            ]
+            onBeginContact: (own, other) => {
+                const b = other.body
+                if (!Kit.isBall(b))
+                    return
+                const outward = frame.leftEntry ? b.velocity.x * 0.766 + b.velocity.y * 0.643
+                                                : b.velocity.x * frame.stairsSide * 0.7071 + b.velocity.y * 0.7071
+                if (outward > 0)
+                    frame.climbed(b)
             }
+        }
+    }
+
+    Loader {
+        active: frame.hasAbove
+        sourceComponent: Gate {
+            hingePosition: frame.p(-24, 508)
+            side: -1
+            length: 36
+            restAngle: Math.PI
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: !frame.hasAbove
+        sourceComponent: Wall {
+            positionA: frame.p(-24, 508)
+            positionB: frame.p(12, 508)
+            thickness: frame.wallThickness
+        }
+    }
+
+    Loader {
+        active: !frame.leftEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(-60, 508)
+            side: 1
+            length: 50
+            restAngle: -Math.PI / 2
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.leftEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(60, 508)
+            side: -1
+            length: 50
+            restAngle: Math.PI / 2
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.leftEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(178, 398)
+            side: -1
+            length: 48
+            restAngle: Math.PI / 2
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.leftEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(-218, -40)
+            side: 1
+            length: 57
+            restAngle: -Math.PI / 2
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.leftEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(-108, -160)
+            side: -1
+            length: 64
+            restAngle: Math.PI / 2
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.rightEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(218, -40)
+            side: -1
+            length: 57
+            restAngle: Math.PI / 2
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.rightEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(178, -40)
+            side: -1
+            length: 57
+            restAngle: Math.PI / 2
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.rightEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(108, -160)
+            side: 1
+            length: 64
+            restAngle: -Math.PI / 2
+            closeTorque: 0.2
         }
     }
 
@@ -199,19 +322,18 @@ Item {
         active: frame.plungerLane
         sourceComponent: Item {
             property alias plunger: piston
-            Wall { positionA: frame.p(180, -440); positionB: frame.p(180, 240) }
-            Wall { positionA: frame.p(180, -440); positionB: frame.p(220, -440) }
+
             Gate {
-                hingePosition: frame.p(220, 305)
-                side: -1
-                length: 48
-                restAngle: 0.45
-                closeTorque: 0.1
+                hingePosition: frame.p(178, 330)
+                side: 1
+                length: 73.8
+                restAngle: Math.atan2(62, 40)
+                closeTorque: 0.2
             }
+
             Plunger {
                 id: piston
-                objectName: "plunger"
-                restPosition: frame.p(200, -380)
+                restPosition: frame.p(200, -458)
                 travel: 40
                 launchSpeed: 18
                 minLaunchSpeed: 9
@@ -219,203 +341,66 @@ Item {
         }
     }
 
-    Loader {
-        active: !(frame.stairsPassage && frame.stairsSide === 1)
-        sourceComponent: CurvedRamp {
-            center: frame.p(120, 340); radius: 100
-            startAngle: 0; endAngle: Math.PI / 2; segments: 8
-        }
-    }
-    Loader {
-        active: !(frame.stairsPassage && frame.stairsSide === -1)
-        sourceComponent: CurvedRamp {
-            center: frame.p(-120, 340); radius: 100
-            startAngle: Math.PI / 2; endAngle: Math.PI; segments: 8
-        }
+    Post { at: frame.p(-144, -225) }
+    Post { at: frame.p(144, -225) }
+
+    Slingshot {
+        side: 1
+        position: frame.p(-90, -322.2)
+        baseWidth: 36
+        legHeight: 80
+        onFired: (score) => frame.slingFired(score, position)
     }
 
-    Loader {
-        active: frame.stairsPassage
-        sourceComponent: Wall {
-            positionA: frame.p(frame.stairsSide * 140, 396)
-            positionB: frame.p(frame.stairsSide * 180, 440)
-        }
+    Slingshot {
+        side: -1
+        position: frame.p(90, -322.2)
+        baseWidth: 36
+        legHeight: 80
+        onFired: (score) => frame.slingFired(score, position)
     }
 
-    Loader {
-        active: frame.stairsSide !== 0
-        sourceComponent: Insert {
-            symbol: "stairs"
-            size: 44
-            cx: frame.stairsSide * (220 - frame.stairsCatchWidth / 2)
-            cy: 440 - frame.stairsCatchHeight / 2
-            insertState: frame.stairsAnnounce ? "lit" : (frame.stairsOpen ? "ready" : "off")
-        }
-    }
-
-    Repeater {
-        model: frame.stairsSide !== 0 ? 3 : 0
-        Insert {
-            required property int index
-            symbol: "chevron"
-            size: 24
-            cx: frame.stairsSide * 200
-            cy: 230 + index * 40
-            insertState: !frame.stairsOpen ? "off" : (frame.arrowStep === index ? "lit" : "ready")
-        }
-    }
-
-    Timer {
-        interval: 270
-        repeat: true
-        running: frame.stairsOpen && frame.stairsSide !== 0
-        onTriggered: frame.arrowStep = (frame.arrowStep + 1) % 3
-    }
-
-    Loader {
-        active: frame.stairsSide !== 0 && frame.stairsOpen
-        sourceComponent: Body {
-            type: Body.Static
-            position: frame.p(frame.stairsSide * (220 - frame.stairsCatchWidth / 2), 440 - frame.stairsCatchHeight / 2)
-            fixtures: [
-                Fixture {
-                    sensor: true
-                    shape: BoxShape {
-                        width: frame.stairsCatchWidth; height: frame.stairsCatchHeight
-                        fillColor: Theme.clear; strokeColor: Theme.clear
-                    }
-                }
-            ]
-            onBeginContact: (own, other) => {
-                const b = other.body
-                if (!frame.isBall(b) || b.velocity.y <= 0)
-                    return
-                if (frame.stairsPassage) {
-                    b.position = Qt.vector2d(frame.stairsSide * 200, b.position.y)
-                    b.velocity = Qt.vector2d(0, frame.boostSpeed)
-                }
-                frame.climbed(b)
-            }
-        }
-    }
-
-    Loader {
-        active: frame.hasAbove
-        sourceComponent: Item {
-            id: hatch
-
-            readonly property real lidY: 434
-            readonly property real lidThickness: 4
-            property var falling: []
-            property bool open: false
-
-            function localY(ball) {
-                return ball.position.y - sense.worldPosition.y + sense.position.y
-            }
-
-            function update() {
-                const clearY = lidY - lidThickness / 2 - 12
-                falling = falling.filter(b => b && b.position && localY(b) > clearY)
-                open = falling.length > 0
-            }
-
-            Body {
-                type: Body.Static
-                position: frame.p(0, hatch.lidY)
-                fixtures: [
-                    Fixture {
-                        sensor: hatch.open
-                        friction: 0.5
-                        restitution: 0.3
-                        shape: BoxShape {
-                            width: 2 * frame.holeHalfWidth
-                            height: hatch.lidThickness
-                            fillColor: hatch.open ? Theme.clear : Theme.iron
-                            strokeColor: Theme.brass
-                            strokeWidth: 1
-                        }
-                    }
-                ]
-            }
-
-            Body {
-                id: sense
-                type: Body.Static
-                position: frame.p(0, 426 + frame.hatchSenseDepth / 2)
-                fixtures: [
-                    Fixture {
-                        sensor: true
-                        shape: BoxShape {
-                            width: 2 * frame.holeHalfWidth; height: frame.hatchSenseDepth
-                            fillColor: Theme.clear; strokeColor: Theme.clear
-                        }
-                    }
-                ]
-                onBeginContact: (own, other) => {
-                    const b = other.body
-                    if (!frame.isBall(b) || hatch.localY(b) <= hatch.lidY + hatch.lidThickness / 2)
-                        return
-                    if (hatch.falling.indexOf(b) < 0)
-                        hatch.falling = hatch.falling.concat([b])
-                    hatch.update()
-                }
-                onEndContact: (own, other) => {
-                    const b = other.body
-                    hatch.falling = hatch.falling.filter(f => f !== b)
-                    hatch.update()
-                }
-            }
-
-            Timer {
-                interval: 30
-                repeat: true
-                running: hatch.falling.length > 0
-                onTriggered: hatch.update()
-            }
-        }
+    Kickback {
+        id: leftKickback
+        position: frame.p(-176, -318)
+        angle: -Math.PI / 3
     }
 
     Body {
         type: Body.Static
-        position: frame.hasBelow ? frame.p(0, -452) : frame.p(0, -480)
+        position: frame.p(0, -516)
         fixtures: [
             Fixture {
                 sensor: true
                 shape: BoxShape {
-                    width: frame.hasBelow ? 2 * frame.holeHalfWidth : 2 * frame.holeHalfWidth + 40
-                    height: frame.hasBelow ? 24 : 60
-                    fillColor: Theme.clear; strokeColor: Theme.clear
+                    width: 100
+                    height: 16
+                    fillColor: Theme.clear
+                    strokeColor: Theme.clear
                 }
             }
         ]
         onBeginContact: (own, other) => {
-            if (frame.isBall(other.body))
+            if (Kit.isBall(other.body))
                 frame.drained(other.body)
         }
     }
 
-    Slingshot { side: 1;  position: frame.p(-150, -200); legHeight: 80
-                onFired: (s) => frame.slingFired(s, position) }
-    Slingshot { side: -1; position: frame.p( 150, -200); legHeight: 80
-                onFired: (s) => frame.slingFired(s, position) }
-
-    Wall { positionA: frame.p(frame.entrySide < 0 ? -180 : -220, frame.entrySide < 0 ? -280.59 : -258.73); positionB: frame.p(-91.64, -328.86) }
-    Wall { positionA: frame.p(frame.plungerLane || frame.entrySide > 0 ? 180 : 220, frame.plungerLane || frame.entrySide > 0 ? -280.59 : -258.73); positionB: frame.p(91.64, -328.86) }
-
     Flipper {
-        side: 1
-        pivotPosition: frame.p(-95, -335)
-        flipperLength: 78
-        lowerAngle: -0.5
-        upperAngle: 0.5
+        side: frame.flippers[0].side
+        pivotPosition: frame.flippers[0].pivot
+        flipperLength: frame.flippers[0].length
+        lowerAngle: frame.flippers[0].lower
+        upperAngle: frame.flippers[0].upper
         motorSpeed: frame.leftActive ? 30 : -15
     }
+
     Flipper {
-        side: -1
-        pivotPosition: frame.p(95, -335)
-        flipperLength: 78
-        lowerAngle: -0.5
-        upperAngle: 0.5
+        side: frame.flippers[1].side
+        pivotPosition: frame.flippers[1].pivot
+        flipperLength: frame.flippers[1].length
+        lowerAngle: frame.flippers[1].lower
+        upperAngle: frame.flippers[1].upper
         motorSpeed: frame.rightActive ? -30 : 15
     }
 }

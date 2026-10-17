@@ -11,7 +11,7 @@ Window {
     readonly property string floorState: args.state || "lit"
     readonly property real stepDegrees: parseFloat(args.step || "3")
     readonly property real seconds: parseFloat(args.seconds || "4")
-    readonly property var speeds: String(args.speeds || "900/1100/1300").split("/").map(Number)
+    readonly property var speeds: String(args.speeds || "1500/1700/1900").split("/").map(Number)
     readonly property bool openStairs: String(args.stairs || "1") !== "0"
     readonly property var grants: args.grant ? String(args.grant).split("+") : []
     readonly property int warmSteps: parseInt(args.warm || "0")
@@ -19,12 +19,7 @@ Window {
     readonly property real stairsShare: 8
     readonly property real stillSpeed: 8
     readonly property real stillSeconds: 1.5
-    readonly property var mainFlippers: [
-        { name: "left", side: 1, pivot: Qt.vector2d(-95, -335), length: 78, lower: -0.5, upper: 0.5 },
-        { name: "right", side: -1, pivot: Qt.vector2d(95, -335), length: 78, lower: -0.5, upper: 0.5 }
-    ]
-
-    property var flippers: mainFlippers
+    property var flippers: []
     property bool hasStairs: true
     property var floors: []
     property var shots: []
@@ -99,7 +94,7 @@ Window {
                                  : floors[probe.index - 1]
         required = Tools.requiredElements(floorData)
         hasStairs = floorData.stairs.length > 0 && openStairs
-        flippers = mainFlippers.concat(probe.extraFlippers || [])
+        flippers = host.frame.flippers.concat(probe.extraFlippers || [])
         host.unload()
         shots = buildShots()
         console.log("floor " + host.floorIndex + " " + host.floorName + ": " + shots.length + " shots, state " + floorState)
@@ -164,8 +159,12 @@ Window {
             }
         }
         const hit = {}
-        for (const id of floor.hitLog)
+        for (const id of floor.hitLog) {
             hit[id] = true
+            for (const name of required)
+                if (id.startsWith(name + "."))
+                    hit[name] = true
+        }
         results.push({
             flipper: shot.flipper.name,
             angle: Math.round(shot.angle * 1800 / Math.PI) / 10,
