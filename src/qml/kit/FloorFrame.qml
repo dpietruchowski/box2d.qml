@@ -315,7 +315,7 @@ Item {
 
             function update() {
                 const clearY = lidY - lidThickness / 2 - 12
-                falling = falling.filter(b => b && localY(b) > clearY)
+                falling = falling.filter(b => b && b.position && localY(b) > clearY)
                 open = falling.length > 0
             }
 
@@ -399,8 +399,8 @@ Item {
     Slingshot { side: -1; position: frame.p( 150, -200); legHeight: 80
                 onFired: (s) => frame.slingFired(s, position) }
 
-    Wall { positionA: frame.p(frame.entrySide < 0 ? -180 : -220, -240); positionB: frame.p(-103, -330) }
-    Wall { positionA: frame.p(frame.plungerLane || frame.entrySide > 0 ? 180 : 220, -240); positionB: frame.p(103, -330) }
+    Wall { positionA: frame.p(frame.entrySide < 0 ? -180 : -220, frame.entrySide < 0 ? -280.59 : -258.73); positionB: frame.p(-91.64, -328.86) }
+    Wall { positionA: frame.p(frame.plungerLane || frame.entrySide > 0 ? 180 : 220, frame.plungerLane || frame.entrySide > 0 ? -280.59 : -258.73); positionB: frame.p(91.64, -328.86) }
 
     Flipper {
         side: 1

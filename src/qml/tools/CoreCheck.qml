@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Window
 import Pinball 1.0
 import "../game"
+import "../kit"
 
 Window {
     id: root
@@ -41,7 +42,45 @@ Window {
         anchors.fill: parent
     }
 
+    QtObject {
+        id: fakeFloor
+        signal questHit(string questId)
+    }
+
+    Mission {
+        id: allMission
+        floor: fakeFloor
+        memberIds: ["a", "b", "c"]
+        mode: "all"
+    }
+
+    Mission {
+        id: countMission
+        floor: fakeFloor
+        memberIds: ["x"]
+        mode: "count"
+        hitsNeeded: 2
+    }
+
     readonly property var steps: [
+        { wait: 50, run: function() {
+            fakeFloor.questHit("a")
+            fakeFloor.questHit("a")
+            expect(allMission.progress === 1 && !allMission.done, "all mission counts each member once")
+            fakeFloor.questHit("z")
+            expect(allMission.progress === 1, "all mission ignores foreign ids")
+            fakeFloor.questHit("b")
+            fakeFloor.questHit("c")
+            expect(allMission.done && allMission.flashing, "all mission completes and flashes")
+            allMission.reset()
+            expect(allMission.progress === 0 && !allMission.done, "all mission resets")
+            fakeFloor.questHit("x")
+            expect(countMission.progress === 1 && !countMission.done, "count mission counts hits")
+            fakeFloor.questHit("x")
+            expect(countMission.done, "count mission completes after hitsNeeded hits")
+            countMission.reset()
+            expect(countMission.progress === 0, "count mission resets")
+        } },
         { wait: 400, run: function() {
             Quest.resetNight()
             stage.reload()

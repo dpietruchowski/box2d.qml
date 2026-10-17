@@ -35,7 +35,7 @@ Window {
     property bool pass: true
 
     width: 440
-    height: 880
+    height: 1020
     visible: true
     color: Theme.backdrop
     title: "LayoutCheck"
