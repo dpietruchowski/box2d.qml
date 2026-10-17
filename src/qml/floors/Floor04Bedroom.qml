@@ -33,9 +33,9 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(-175, 100)
     readonly property vector2d chestSpot: Qt.vector2d(92, 160)
     readonly property vector2d stairsSpot: Qt.vector2d(150, 470)
-    readonly property var photoSpots: [
-        Qt.vector2d(-167, 205), Qt.vector2d(-135, 205), Qt.vector2d(-103, 205), Qt.vector2d(-71, 205)
-    ]
+    readonly property real photoTilt: -0.2
+    readonly property var photoSpots: [-167, -135, -103, -71].map(
+        x => Qt.vector2d(x, 205 + (x + 119) * Math.tan(photoTilt)))
     readonly property int lockRepeatMs: 20000
     property var lockSaid: ({})
 
@@ -180,7 +180,7 @@ Floor {
             required property int index
             required property vector2d modelData
             position: modelData
-            angle: 0
+            angle: bedroom.photoTilt
             targetWidth: 26
             targetHeight: 12
             questId: "f4.photo" + (index + 1)
