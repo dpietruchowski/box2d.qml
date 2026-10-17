@@ -238,8 +238,8 @@ Floor {
     }
 
     Wall {
-        positionA: Qt.vector2d(24, 262)
-        positionB: Qt.vector2d(24, 318)
+        positionA: Qt.vector2d(12, 262)
+        positionB: Qt.vector2d(12, 318)
     }
 
     Wall {

@@ -278,10 +278,10 @@ Item {
     Loader {
         active: frame.leftEntry
         sourceComponent: Gate {
-            hingePosition: frame.p(-108, -160)
+            hingePosition: frame.p(-108, -224)
             side: -1
             length: 64
-            restAngle: Math.PI / 2
+            restAngle: -Math.PI / 2
             closeTorque: 0.2
         }
     }
@@ -311,10 +311,21 @@ Item {
     Loader {
         active: frame.rightEntry
         sourceComponent: Gate {
-            hingePosition: frame.p(108, -160)
+            hingePosition: frame.p(108, -224)
             side: 1
             length: 64
-            restAngle: -Math.PI / 2
+            restAngle: Math.PI / 2
+            closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.rightEntry
+        sourceComponent: Gate {
+            hingePosition: frame.p(178, 330)
+            side: 1
+            length: 73.8
+            restAngle: Math.atan2(62, 40)
             closeTorque: 0.2
         }
     }

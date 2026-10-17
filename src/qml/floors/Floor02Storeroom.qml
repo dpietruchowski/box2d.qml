@@ -286,6 +286,12 @@ Floor {
         }
     }
 
+    Wall {
+        positionA: Qt.vector2d(-172, -20)
+        positionB: Qt.vector2d(-139, -8)
+        fillColor: storeroom.ringColor
+    }
+
     LoopLane {
         id: ropeLoop
         entry: storeroom.ringPoint(36, 170)
