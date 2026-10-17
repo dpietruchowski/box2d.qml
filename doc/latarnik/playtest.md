@@ -40,3 +40,13 @@ Limits of the bot:
 - A ball in the lane pit for 3 s is reset to the plate (a lane reset, as BallManager does), and is not counted as stuck.
 - The hatch exit is not measured. Stuck and escaped balls are counted.
 - Dead time is seconds with a launched ball slower than 8 px/s.
+
+## ShotTest
+
+Shot-coverage check for one floor: each flipper, each angle, several kick speeds. Gravity is read from the test World (12 m/s² × 100 px/m = 1200 px/s², the same as in the game). Kick speeds default to 2000/2250/2500 px/s, which matches the flipper tip speed (motor 30 rad/s × 0.78 m ≈ 2340 px/s) at the ball contact.
+
+Run one floor at 1° steps, for example floor 2:
+
+    env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME=tmp/xdg QML_XHR_ALLOW_FILE_READ=1 QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/ShotTest.qml LIGHTHOUSE_ARGS=floor=2,state=lit,step=1 timeout 900 build-desktop/src/box2d_app
+
+Arguments: `speeds=a/b/c` overrides the kick speeds, `out=<path>` sets the report file, `stairs=0` closes the stairs.

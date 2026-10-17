@@ -169,7 +169,7 @@ Floor {
         flipperSide: 1
         to: Qt.vector2d(153, -45)
         along: 0.82
-        tint: storeroom.lampColor
+        tint: Theme.stairs
         wanted: storeroom.lit && storeroom.hasKerosene && !storeroom.stairsOpen
     }
 
@@ -177,7 +177,7 @@ Floor {
         start: Qt.vector2d(112.7, -134.3)
         end: Qt.vector2d(129.1, -97.9)
         count: 3
-        color: storeroom.lampColor
+        color: Theme.stairs
         running: storeroom.lit && storeroom.hasKerosene && !storeroom.stairsOpen
         opacity: running ? 1 : 0.25
     }

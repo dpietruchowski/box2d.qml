@@ -11,16 +11,17 @@ Window {
     readonly property string floorState: args.state || "lit"
     readonly property real stepDegrees: parseFloat(args.step || "3")
     readonly property real seconds: parseFloat(args.seconds || "4")
-    readonly property var speeds: String(args.speeds || "1500/1700/1900").split("/").map(Number)
+    readonly property var speeds: String(args.speeds || "2000/2250/2500").split("/").map(Number)
     readonly property bool openStairs: String(args.stairs || "1") !== "0"
     readonly property var grants: args.grant ? String(args.grant).split("+") : []
     readonly property int warmSteps: parseInt(args.warm || "0")
+    readonly property int traceEvery: parseInt(args.every || "15")
     readonly property real elementShare: 10
     readonly property real stairsShare: 8
     readonly property real idealFraction: 0.5
     readonly property real ballRadius: 12
     readonly property real stairsReach: 13
-    readonly property real gravity: 1200
+    readonly property real gravity: -host.world.gravity.y * host.world.pixelsPerMeter
     property var targetGroups: ({})
     property var stairsPoints: null
     readonly property real stillSpeed: 8
@@ -188,7 +189,7 @@ Window {
                                  : floors[probe.index - 1]
         required = Tools.requiredElements(floorData)
         hasStairs = floorData.stairs.length > 0 && openStairs
-        flippers = host.frame.flippers.concat(probe.extraFlippers || [])
+        flippers = host.frame.flippers.concat(probe.extraFlippers || [], probe.launchFlippers || [])
         targetGroups = collectTargets(probe)
         stairsPoints = stairsTarget(host.frame)
         host.unload()
@@ -213,6 +214,8 @@ Window {
         }
         const floor = host.load()
         floor.recordHits = true
+        if (floor.testArm !== undefined)
+            floor.testArm()
         loadPhase = true
         settle.start()
     }
@@ -236,7 +239,7 @@ Window {
         const trace = args.trace !== undefined && parseInt(args.trace) === shotIndex
         for (let i = 0; i < total; ++i) {
             host.world.step()
-            if (trace && i % 15 === 0)
+            if (trace && i % traceEvery === 0)
                 console.log("trace " + i + " pos " + Math.round(ball.position.x) + "," + Math.round(ball.position.y)
                             + " vel " + Math.round(ball.velocity.x) + "," + Math.round(ball.velocity.y))
             if (climbed) { outcome = "stairs"; break }

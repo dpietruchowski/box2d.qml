@@ -36,7 +36,6 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color barrelColor: Theme.spark
     readonly property color crateColor: Theme.warn
-    readonly property color stairsColor: "#6FBF73"
     readonly property var crateScores: [10, 20, 100, 5]
     readonly property int crateScore: crateScores[Math.min(crateHits, crateNeeded)]
     readonly property vector2d crateCentre: Qt.vector2d(122, -60)
@@ -153,14 +152,20 @@ Floor {
     }
 
     function crateHit() {
-        if (crateHits >= crateNeeded)
+        const score = crateScore
+        if (crateHits >= crateNeeded) {
+            points(score, crateCentre)
             return
+        }
         const now = Quest.add("f1.crate", 1, crateNeeded)
         if (now < crateNeeded) {
+            sound("wood_creak")
+            points(score, crateCentre)
             if (now === 1)
                 sayLock("f1.hint.crate")
             return
         }
+        points(score, crateCentre)
         say("f1.crate.open")
         Quest.give("matches")
         sound("item_get")
@@ -469,14 +474,14 @@ Floor {
         cx: ground.stairsCentre.x
         cy: ground.stairsCentre.y
         insertState: ground.stairsOpen ? "lit" : "off"
-        lightColor: ground.stairsColor
+        lightColor: Theme.stairs
     }
 
     ShotArrow {
         flipperSide: -1
         to: Qt.vector2d(-193, -45)
         along: 0.83
-        tint: ground.stairsColor
+        tint: Theme.stairs
         wanted: ground.stairsOpen
     }
 

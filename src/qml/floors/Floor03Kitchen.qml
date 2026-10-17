@@ -34,7 +34,6 @@ Floor {
     readonly property color mugColor: Theme.amber
     readonly property color kettleColor: Theme.sea
     readonly property color catColor: Theme.ochre
-    readonly property color stairsColor: "#6FBF73"
     readonly property var potSpecs: [Qt.vector2d(-46, 322), Qt.vector2d(34, 354), Qt.vector2d(80, 306)]
     readonly property vector2d potCentre: Qt.vector2d(23, 327)
     readonly property vector2d stoveCentre: Qt.vector2d(-62, 90)
@@ -299,7 +298,7 @@ Floor {
         cx: kitchen.stairsCentre.x
         cy: kitchen.stairsCentre.y
         insertState: kitchen.stairsOpen ? "lit" : "off"
-        lightColor: kitchen.stairsColor
+        lightColor: Theme.stairs
     }
 
     ChaseLights {
@@ -308,9 +307,17 @@ Floor {
         start: ends.start
         end: ends.end
         count: 3
-        color: kitchen.stairsColor
+        color: Theme.stairs
         running: kitchen.lit && !kitchen.stairsOpen
         opacity: running ? 1 : 0.25
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(-161, -103)
+        along: 0.97
+        tint: Theme.stairs
+        wanted: kitchen.lit && !kitchen.stairsOpen
     }
 
     Insert {

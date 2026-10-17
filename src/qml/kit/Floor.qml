@@ -28,7 +28,7 @@ Item {
 
     function say(textId) { Narrator.say(textId) }
     function beat(textId) { Narrator.beat(textId) }
-    function points(score, pos) { scored(score, pos) }
+    function points(score, pos) { if (score !== 0) scored(score, pos) }
     function sound(name, volume) { GameSound.play(name, volume === undefined ? 1 : volume) }
     function haptic(name) { GameHaptics.play(name) }
 

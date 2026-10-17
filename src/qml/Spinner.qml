@@ -26,7 +26,7 @@ Body {
         rotations++
         GameSound.play(soundName)
         const f = Kit.floorOf(plate)
-        if (f)
+        if (f && score > 0)
             f.points(score, position)
         Kit.report(plate)
         spun()

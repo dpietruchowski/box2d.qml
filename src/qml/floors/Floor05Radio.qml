@@ -27,7 +27,6 @@ Floor {
     readonly property color knobColor: Theme.sea
     readonly property color phonesColor: Theme.warn
     readonly property color telegraphColor: Theme.spark
-    readonly property color stairsColor: "#6FBF73"
     readonly property vector2d lampSpot: Qt.vector2d(-156, 120)
     readonly property vector2d knobSpot: Qt.vector2d(40, 170)
     readonly property vector2d phonesSpot: Qt.vector2d(86, 60)
@@ -143,6 +142,10 @@ Floor {
         points(20, telegraphSpot)
     }
 
+    function testArm() {
+        waveOn = true
+    }
+
     onQuestHit: function(questId) {
         if (questId === "f5.lamp")
             lampHit()
@@ -232,23 +235,23 @@ Floor {
     }
 
     Wall {
-        positionA: Qt.vector2d(18, 142)
-        positionB: Qt.vector2d(18, 198)
+        positionA: Qt.vector2d(12, 142)
+        positionB: Qt.vector2d(12, 198)
     }
 
     Wall {
-        positionA: Qt.vector2d(62, 142)
-        positionB: Qt.vector2d(62, 198)
+        positionA: Qt.vector2d(68, 142)
+        positionB: Qt.vector2d(68, 198)
     }
 
     Wall {
-        positionA: Qt.vector2d(18, 198)
+        positionA: Qt.vector2d(12, 198)
         positionB: Qt.vector2d(40, 214)
     }
 
     Wall {
         positionA: Qt.vector2d(40, 214)
-        positionB: Qt.vector2d(62, 198)
+        positionB: Qt.vector2d(68, 198)
     }
 
     Insert {
@@ -274,13 +277,15 @@ Floor {
         position: radio.phonesSpot
         radius: 18
         questId: "f5.headphones"
-        active: radio.waveOn && !radio.phonesDone
+        active: !radio.phonesDone
+        locked: !radio.waveOn
         soundName: "radio_beep"
         score: 0
         symbol: "headphones"
         insertSize: 56
         insertState: radio.phonesDone ? "done" : (radio.waveOn ? "lit" : (radio.lit ? "ready" : "off"))
         ejectVelocity: Qt.vector2d(-180, -260)
+        onLockedTouched: radio.sayLock("f5.phones.miss")
     }
 
     ShotArrow {
@@ -357,7 +362,7 @@ Floor {
         cx: radio.stairsCentre.x
         cy: radio.stairsCentre.y
         insertState: radio.stairsOpen ? "lit" : "off"
-        lightColor: radio.stairsColor
+        lightColor: Theme.stairs
     }
 
     ChaseLights {
@@ -366,9 +371,17 @@ Floor {
         start: ends.start
         end: ends.end
         count: 3
-        color: radio.stairsColor
+        color: Theme.stairs
         running: radio.lit && !radio.stairsOpen
         opacity: running ? 1 : 0.25
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(-161, -103)
+        along: 0.97
+        tint: Theme.stairs
+        wanted: radio.lit && !radio.stairsOpen
     }
 
     Decal {

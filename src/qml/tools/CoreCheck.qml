@@ -19,6 +19,9 @@ Window {
     property real lastCameraTime: 0
     property int maxFloor: 0
     property int fallFrom: 0
+    property int scoreBeforeMultiball: 0
+    property int scoreBeforeBonus: 0
+    readonly property real rockAngle: Math.atan2(376 - 255, -52 + 70)
     readonly property var flow: game.flowItem
     readonly property var stage: game.stageItem
 
@@ -31,6 +34,27 @@ Window {
     function skipNarrator() {
         while (Narrator.active !== null || Narrator.queue.length > 0)
             Narrator.skip()
+    }
+
+    function findBeam(item) {
+        if (item.sweepTo !== undefined && item.covers !== undefined)
+            return item
+        const kids = item.children
+        for (let i = 0; i < kids.length; ++i) {
+            const found = findBeam(kids[i])
+            if (found)
+                return found
+        }
+        return null
+    }
+
+    function shootRock(angle) {
+        const beam = findBeam(stage.floorItem)
+        beam.rotating = false
+        beam.angle = angle
+        const from = stage.worldPoint(-52, 336)
+        const to = stage.worldPoint(-52, 376)
+        stage.balls.place(flow.mainBall, from, Qt.vector2d((to.x - from.x) * 8, (to.y - from.y) * 8))
     }
 
     function shot(name) {
@@ -271,6 +295,7 @@ Window {
             expect(flow.floor === 10 && item.index === 10, "jumped to the lantern")
             expect(!item.finaleReady, "finale not ready before the lamp is lit")
             item.ignite()
+            root.scoreBeforeMultiball = flow.score
             expect(flow.phase === "finale", "lighting the lamp starts the finale")
             expect(item.finaleReady, "finale ready after ignition")
         } },
@@ -280,6 +305,8 @@ Window {
         { wait: 200, run: function() {
             expect(stage.balls.regular.length === 3, "multiball spawned two extra balls: " + stage.balls.regular.length)
             expect(flow.saveActive() && flow.saveSpan === stage.floorItem.multiballSaveMs, "multiball save is active")
+            expect(flow.score - root.scoreBeforeMultiball === 500, "multiball start scores 500: " + (flow.score - root.scoreBeforeMultiball))
+            expect(Quest.seen("f10.multiball.20"), "multiball start says its line")
             const extra = stage.balls.regular[1]
             expect(stage.localY(extra) > -510 && stage.localY(extra) < 510, "extra ball is on floor 10")
             flow.drain(extra, 10)
@@ -291,16 +318,45 @@ Window {
             expect(stage.balls.regular.length === 1 && flow.phase === "finale", "second extra removed")
             stage.balls.place(flow.mainBall, stage.worldPoint(0, -430), Qt.vector2d(0, -250))
             flow.drain(flow.mainBall, 10)
-            expect(flow.phase === "play", "last ball ends the finale phase")
+            expect(flow.phase === "play" && flow.finaleSuspended, "last ball ends the finale and holds it off: " + flow.phase + " " + flow.finaleSuspended)
         } },
-        { wait: 2500, run: function() {
-            expect(flow.floor === 9, "last ball fell to the gallery: " + flow.floor)
+        { wait: 300, run: function() {
+            expect(flow.phase === "play", "finale does not restart while the last ball is still on the lantern floor: " + flow.phase)
+            stage.balls.place(flow.mainBall, stage.worldPoint(0, 0, 9), Qt.vector2d(0, 0))
+        } },
+        { wait: 300, run: function() {
             expect(flow.ballsLeft === 2, "finale fall does not lose a ball")
-            flow.devJump(10)
+            expect(flow.floor === 9 && flow.phase === "play", "last ball falls to floor 9: " + flow.phase + " " + flow.floor)
+            expect(Quest.seen("f10.multiball.fall"), "last ball says it falls a floor")
+            expect(flow.finaleSuspended, "finale stays held off on the floor below")
+            root.scoreBeforeMultiball = flow.score
+            stage.balls.place(flow.mainBall, stage.worldPoint(0, 0, 10), Qt.vector2d(0, 0))
         } },
-        { wait: 500, run: function() {
-            expect(flow.phase === "finale", "finale restarts when the lit lantern is entered")
+        { wait: 300, run: function() {
+            expect(flow.phase === "finale", "finale restarts once the ball is back on the lantern floor: " + flow.phase + " " + flow.floor)
             skipNarrator()
+        } },
+        { wait: 200, run: function() {
+            expect(flow.score - root.scoreBeforeMultiball === 500, "second multiball start scores 500: " + (flow.score - root.scoreBeforeMultiball))
+            expect(stage.balls.regular.length === 3, "second multiball spawns two extra balls: " + stage.balls.regular.length)
+        } },
+        { wait: 1000, run: function() {
+            root.scoreBeforeBonus = flow.score
+            shootRock(rockAngle)
+        } },
+        { wait: 400, run: function() {
+            expect(flow.score - root.scoreBeforeBonus === 100, "beam bonus for a ball hitting the lit rock: " + (flow.score - root.scoreBeforeBonus) + " ship " + Quest.count("f10.ship") + " seen bonus " + Quest.seen("f10.bonus"))
+            expect(Quest.seen("f10.bonus"), "beam bonus says its line")
+            root.scoreBeforeBonus = flow.score
+            shootRock(rockAngle + Math.PI)
+        } },
+        { wait: 400, run: function() {
+            expect(flow.score === root.scoreBeforeBonus, "no bonus when the beam points away from the rock")
+        } },
+        { wait: 19500, run: function() {
+            expect(!flow.saveActive() && Quest.seen("f10.multiball.end"), "save end says its line when the timer fires")
+        } },
+        { wait: 300, run: function() {
             stage.floorItem.rescue()
             expect(flow.phase === "epilog" && Quest.finaleDone, "rescue starts the epilog")
             expect(flow.epilogIds.length === 3 && flow.epilogIds[2] === "epilog.credits", "epilog skips the missing telegraph and photos")

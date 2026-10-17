@@ -2,6 +2,7 @@ import QtQuick
 import Box2D 1.0
 import Pinball 1.0
 import "../kit"
+import "../kit/kit.js" as Kit
 import "../game"
 import ".."
 
@@ -9,7 +10,7 @@ Floor {
     id: lantern
 
     index: 10
-    lampPosition: Qt.point(0, 130)
+    lampPosition: Qt.point(-70, 255)
 
     readonly property int shipNeeded: 6
     readonly property int shipHits: {
@@ -32,28 +33,39 @@ Floor {
         Quest.revision
         return Quest.has("f10.wick")
     }
-    readonly property bool lampReady: {
+    readonly property bool hasTankItem: {
         Quest.revision
-        return hasKerosene && hasWick && Quest.has("item.matches")
+        return Quest.has("item.kerosene")
     }
-    readonly property bool finaleReady: lit && !calmNight && !sailingAway && shipHits < shipNeeded
-    readonly property vector2d multiballPoint: Qt.vector2d(lampPosition.x, lampPosition.y)
-    readonly property int multiballSaveMs: telegraph ? 40000 : 20000
-    readonly property int lockRepeatMs: 20000
+    readonly property bool hasWickItem: {
+        Quest.revision
+        return Quest.has("item.wick")
+    }
+    readonly property bool hasMatches: {
+        Quest.revision
+        return Quest.has("item.matches")
+    }
+    readonly property bool lampArmed: hasKerosene && hasWick
+    readonly property vector2d lampSpot: Qt.vector2d(-70, 255)
+    readonly property vector2d tankSpot: Qt.vector2d(68, 150)
+    readonly property vector2d wickSpot: Qt.vector2d(-135, 105)
+    readonly property vector2d shipPath: Qt.vector2d(-112, 401)
     readonly property bool shipLit: lit && !sailingAway && shipLoader.item !== null
                                     && beam.covers(shipLoader.item.position)
-    readonly property bool guiding: lit && !calmNight && !sailingAway && shipLoader.item !== null
-    readonly property real shipAngle: shipLoader.item
-        ? Math.atan2(shipLoader.item.position.y - lampPosition.y, shipLoader.item.position.x - lampPosition.x)
-        : Math.PI / 2
-    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-205, 30), length: 58,
-                                           lower: -0.5, upper: 0.5 })
+    readonly property bool finaleReady: lit && !calmNight && !sailingAway && shipHits < shipNeeded
+    readonly property vector2d multiballPoint: lampSpot
+    readonly property int multiballSaveMs: telegraph ? 40000 : 20000
+    readonly property int lockRepeatMs: 20000
+    readonly property int bonusCooldownMs: 300
+    readonly property int contactSpeed: 60
+    property real bonusAt: 0
+    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-208, 200), length: 52,
+                                           lower: -0.384, upper: 0.489 })
     readonly property var extraFlippers: [smallFlipper]
     property bool igniting: false
     property bool sailingAway: false
     property bool shipForced: false
-    property vector2d sailFrom: Qt.vector2d(0, 320)
-    property int jackpot: 5000
+    property vector2d sailFrom: shipPath
     property var lockSaid: ({})
 
     signal finaleRequested()
@@ -69,10 +81,40 @@ Floor {
 
     function ignite() {
         Quest.lightFloor(10)
-        points(10000, multiballPoint)
+        sound("match_strike")
+        sound("chime_chord")
+        haptic("light_on")
+        points(1000, lampSpot)
         igniting = true
         ignition.restart()
         finaleRequested()
+        say("f10.lamp.lit")
+    }
+
+    function multiballStarted() {
+        sound("chime_chord")
+        haptic("item_get")
+        points(500, multiballPoint)
+        say(telegraph ? "f10.multiball.40" : "f10.multiball.20")
+    }
+
+    function multiballSaveEnded() {
+        sound("chime", 0.5)
+        say("f10.multiball.end")
+    }
+
+    function beamBonus(pos) {
+        if (!lit || igniting || !beam.covers(pos))
+            return false
+        const now = Date.now()
+        if (now - bonusAt < bonusCooldownMs)
+            return false
+        bonusAt = now
+        sound("chime")
+        haptic("hit")
+        points(100, pos)
+        say("f10.bonus")
+        return true
     }
 
     function shipStruck(simulated) {
@@ -82,60 +124,82 @@ Floor {
     }
 
     function shipPosition() {
-        return shipLoader.item ? shipLoader.item.position : multiballPoint
+        return shipLoader.item ? shipLoader.item.position : shipPath
     }
 
     function rescue() {
         sailFrom = shipPosition()
         sailingAway = true
-        beat("finale.ship")
+        sound("siren")
         rescueShow.restart()
         rescued()
+        say("f10.rescue")
     }
 
     onQuestHit: function(questId) {
         if (questId === "f10.tank") {
             if (hasKerosene)
                 return
-            if (Quest.has("item.kerosene")) {
+            if (hasTankItem) {
                 Quest.set("f10.kerosene")
                 Quest.use("kerosene")
-                sound("splash")
+                sound("chime")
+                haptic("item_get")
+                points(200, tankSpot)
+                say("f10.kerosene")
             } else {
+                sound("hit")
+                haptic("hit")
                 sayLock("f10.lock.tank")
             }
         } else if (questId === "f10.wick") {
             if (hasWick)
                 return
-            if (Quest.has("item.wick")) {
+            if (hasWickItem) {
                 Quest.set("f10.wick")
                 Quest.use("wick")
-                sound("item_get")
+                sound("chime_up")
+                haptic("item_get")
+                points(200, wickSpot)
+                say("f10.wick")
             } else {
+                sound("hit")
+                haptic("hit")
                 sayLock("f10.lock.wick")
             }
         } else if (questId === "f10.lamp") {
             if (lit)
                 return
-            if (lampReady)
-                ignite()
-            else
+            if (!lampArmed) {
+                sound("hit")
+                haptic("hit")
+                sayLock("f10.lamp.cold")
+                return
+            }
+            if (!hasMatches) {
+                sound("hit")
+                haptic("hit")
                 sayLock("f10.lock.lamp")
+                return
+            }
+            ignite()
         } else if (questId === "f10.ship") {
             if (!lit || sailingAway)
                 return
-            if (calmNight || shipHits >= shipNeeded) {
-                points(1000, shipPosition())
+            if (!shipForced && !shipLit) {
+                sound("hit", 0.5)
                 return
             }
-            if (!shipForced && !shipLit)
-                return
-            points(jackpot, shipPosition())
-            jackpot += 2500
-            haptic("item_get")
-            sound("bell_ding")
-            if (Quest.add("f10.ship", 1, shipNeeded) >= shipNeeded)
+            const hits = Quest.add("f10.ship", 1, shipNeeded)
+            haptic("hit")
+            if (hits >= shipNeeded) {
+                points(5000, shipPosition())
                 rescue()
+                return
+            }
+            points(200 * hits, shipPosition())
+            sound("chime_up")
+            say("f10.ship." + hits)
         }
     }
 
@@ -148,119 +212,96 @@ Floor {
     }
 
     Insert {
-        id: lensInsert
-        symbol: "fresnel_lens"
-        size: 120
-        cx: lantern.lampPosition.x
-        cy: lantern.lampPosition.y
-        insertState: lantern.lit ? "lit" : (lantern.lampReady ? "ready" : "off")
-    }
-
-    Beam {
-        id: beam
-        origin: Qt.vector2d(lantern.lampPosition.x, lantern.lampPosition.y)
-        length: 560
-        width: 0.6
-        angularSpeed: lantern.guiding ? 0.7 : 0.9
-        sweepFrom: lantern.guiding ? lantern.shipAngle - 0.5 : 0
-        sweepTo: lantern.guiding ? lantern.shipAngle + 0.5 : 0
-        rotating: lantern.lit
-        visible: lantern.lit && !lantern.igniting
-    }
-
-    Insert {
         id: tankInsert
         symbol: "kerosene"
-        size: 44
-        cx: -130
-        cy: 160
-        insertState: lantern.hasKerosene ? "done" : (Quest.revision >= 0 && Quest.has("item.kerosene") ? "ready" : "off")
+        size: 52
+        cx: lantern.tankSpot.x
+        cy: lantern.tankSpot.y
+        insertState: lantern.hasKerosene ? "done" : (lantern.hasTankItem ? "ready" : "off")
+        paintColor: Theme.sea
+        lightColor: Theme.sea
     }
 
     Insert {
         id: wickInsert
         symbol: "wick"
-        size: 44
-        cx: 130
-        cy: 160
-        insertState: lantern.hasWick ? "done" : (Quest.revision >= 0 && Quest.has("item.wick") ? "ready" : "off")
+        size: 52
+        cx: lantern.wickSpot.x
+        cy: lantern.wickSpot.y
+        insertState: lantern.hasWick ? "done" : (lantern.hasWickItem ? "ready" : "off")
+        paintColor: Theme.warn
+        lightColor: Theme.warn
     }
 
-    Repeater {
-        id: shipLamps
-        model: lantern.shipNeeded
+    Insert {
+        id: lampInsert
+        symbol: "great_lamp"
+        size: 62
+        cx: lantern.lampSpot.x
+        cy: lantern.lampSpot.y
+        insertState: lantern.lit ? "lit" : (lantern.lampArmed ? "ready" : "off")
+        paintColor: Theme.amber
+        lightColor: Theme.amber
+    }
 
-        Rectangle {
-            required property int index
-            readonly property bool on: lantern.shipHits > index || lantern.calmNight
-            x: (index < 3 ? -110 + index * 30 : 50 + (index - 3) * 30) - width / 2
-            y: 232 - height / 2
-            width: 12
-            height: 12
-            radius: 6
-            color: on ? Theme.amber : Theme.imprint
-            opacity: on ? 0.9 : 0.3
-        }
+    ShotArrow {
+        flipperSide: -1
+        to: lantern.tankSpot
+        along: 0.62
+        tint: Theme.sea
+        wanted: !lantern.hasKerosene
+    }
+
+    ShotArrow {
+        flipperSide: 1
+        to: lantern.wickSpot
+        along: 0.863
+        tint: Theme.warn
+        wanted: !lantern.hasWick
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: lantern.lampSpot
+        along: 0.606
+        tint: Theme.amber
+        wanted: lantern.lampArmed && !lantern.lit
     }
 
     KickoutHole {
-        position: Qt.vector2d(-130, 110)
-        radius: 20
-        questId: "f10.tank"
-        ejectVelocity: Qt.vector2d(180, -250)
-    }
-
-    KickoutHole {
-        position: Qt.vector2d(130, 110)
-        radius: 20
-        questId: "f10.wick"
-        ejectVelocity: Qt.vector2d(-180, -250)
-    }
-
-    KickoutHole {
-        position: Qt.vector2d(lantern.lampPosition.x, lantern.lampPosition.y)
+        position: lantern.tankSpot
         radius: 18
+        questId: "f10.tank"
+        score: 0
+        ejectVelocity: Qt.vector2d(-150, -240)
+    }
+
+    KickoutHole {
+        position: lantern.wickSpot
+        radius: 18
+        questId: "f10.wick"
+        score: 0
+        ejectVelocity: Qt.vector2d(150, -240)
+    }
+
+    KickoutHole {
+        position: lantern.lampSpot
+        radius: 22
         questId: "f10.lamp"
-        score: 1000
         holdWhile: lantern.igniting
-        ejectVelocity: Qt.vector2d(220, 300)
+        score: 0
+        ejectVelocity: Qt.vector2d(120, -260)
     }
 
-    Repeater {
-        model: [Qt.vector2d(110, -10), Qt.vector2d(40, -40), Qt.vector2d(90, -80)]
-
-        Bumper {
-            required property vector2d modelData
-            position: modelData
-            radius: 22
-        }
-    }
-
-    Repeater {
-        model: [Qt.vector2d(200, 150), Qt.vector2d(200, 185), Qt.vector2d(200, 220)]
-
-        StandupTarget {
-            required property vector2d modelData
-            position: modelData
-            angle: Math.PI / 2
-            targetWidth: 30
-            soundName: "wood_knock"
-        }
-    }
-
-    Repeater {
-        model: [-30, 0, 30]
-
-        Rollover {
-            required property real modelData
-            position: Qt.vector2d(modelData, 405)
-            latch: false
-        }
-    }
-
-    Spinner {
-        pivotPosition: Qt.vector2d(-185, 210)
-        length: 40
+    Beam {
+        id: beam
+        origin: lantern.lampSpot
+        length: 200
+        width: 0.45
+        angle: 1.85
+        angularSpeed: 0.6
+        rotating: lantern.lit
+        visible: lantern.lit && !lantern.igniting
     }
 
     Flipper {
@@ -271,15 +312,15 @@ Floor {
         lowerAngle: lantern.smallFlipper.lower
         upperAngle: lantern.smallFlipper.upper
         motorSpeed: lantern.frame.leftActive ? 30 : -15
-    }
 
-    Wall {
-        positionA: Qt.vector2d(-220, 75)
-        positionB: Qt.vector2d(-200, 44)
+        onBeginContact: (own, other) => {
+            if (Kit.isBall(other.body) && Kit.speed(other.body) >= lantern.contactSpeed)
+                lantern.sound("hit", 0.5)
+        }
     }
 
     Repeater {
-        model: [Qt.vector2d(-168, 285), Qt.vector2d(168, 285), Qt.vector2d(-60, 372), Qt.vector2d(60, 372)]
+        model: [Qt.vector2d(-172, 426), Qt.vector2d(-52, 426), Qt.vector2d(-172, 376), Qt.vector2d(-52, 376)]
 
         Body {
             required property vector2d modelData
@@ -289,26 +330,57 @@ Floor {
                 Fixture {
                     restitution: 0.4
                     shape: CircleShape {
-                        radius: 13
+                        radius: 9
                         fillColor: Theme.iron
                         strokeColor: Theme.paint
                         strokeWidth: 1
                     }
                 }
             ]
+
+            Rectangle {
+                id: glint
+                x: -12
+                y: -12
+                width: 24
+                height: 24
+                radius: 12
+                color: Theme.amber
+                opacity: 0
+            }
+
+            SequentialAnimation {
+                id: flash
+                NumberAnimation { target: glint; property: "opacity"; to: 0.8; duration: 40 }
+                NumberAnimation { target: glint; property: "opacity"; to: 0; duration: 220; easing.type: Easing.OutQuad }
+            }
+
+            onBeginContact: (own, other) => {
+                if (Kit.isBall(other.body) && Kit.speed(other.body) >= lantern.contactSpeed && lantern.beamBonus(modelData))
+                    flash.restart()
+            }
         }
+    }
+
+    ProgressDots {
+        n: lantern.shipNeeded
+        count: lantern.shipHits
+        color: Theme.amber
+        x: -112 - width / 2
+        y: 468 - height / 2
     }
 
     Loader {
         id: shipLoader
         active: !lantern.sailingAway
         sourceComponent: Mover {
-            from: Qt.vector2d(-88, 320)
-            to: Qt.vector2d(88, 320)
+            from: Qt.vector2d(-132, 401)
+            to: Qt.vector2d(-92, 401)
             speed: lantern.lit ? 70 : 35
-            bodyWidth: 64
-            bodyHeight: 22
+            bodyWidth: 34
+            bodyHeight: 16
             symbol: "ship"
+            symbolSize: 40
             soundName: "wood_knock"
             onStruck: lantern.shipStruck(false)
 
@@ -333,33 +405,34 @@ Floor {
         onTriggered: on = !on
     }
 
-    Item {
-        id: sailing
-        visible: lantern.sailingAway
+    Loader {
+        id: sailingLoader
+        active: lantern.sailingAway
         x: lantern.sailFrom.x
         y: lantern.sailFrom.y
+        sourceComponent: Item {
+            LightPool {
+                x: -radius
+                y: -radius
+                radius: 60
+                color: Theme.amber
+                strength: 0.5
+            }
 
-        LightPool {
-            x: -radius
-            y: -radius
-            radius: 60
-            color: Theme.amber
-            strength: 0.5
-        }
-
-        Decal {
-            symbol: "ship"
-            size: 56
-            cx: 0
-            cy: 0
-            color: Theme.imprint
+            Decal {
+                symbol: "ship"
+                size: 56
+                cx: 0
+                cy: 0
+                color: Theme.imprint
+            }
         }
     }
 
     LightWave {
         id: wave
-        origin: Qt.vector2d(lantern.lampPosition.x, lantern.lampPosition.y)
-        targets: [lensInsert, tankInsert, wickInsert]
+        origin: lantern.lampSpot
+        targets: [lampInsert, tankInsert, wickInsert]
     }
 
     Rectangle {
@@ -387,7 +460,6 @@ Floor {
 
         ScriptAction {
             script: {
-                lantern.sound("match_strike")
                 GameHaptics.pattern(["tick", "tick", "tick", "hit", "hit", "hit", "launch", "finale"], 140)
             }
         }
@@ -408,7 +480,6 @@ Floor {
         }
         ScriptAction {
             script: {
-                lantern.sound("light_on")
                 lantern.igniting = false
             }
         }
@@ -419,13 +490,12 @@ Floor {
 
         ScriptAction {
             script: {
-                lantern.sound("ship_horn")
                 GameHaptics.pattern(["hit", "launch", "item_get", "light_on", "finale"], 220)
                 wave.play()
             }
         }
         ParallelAnimation {
-            NumberAnimation { target: sailing; property: "y"; to: 480; duration: 4000; easing.type: Easing.InQuad }
+            NumberAnimation { target: sailingLoader; property: "y"; to: 480; duration: 4000; easing.type: Easing.InQuad }
             SequentialAnimation {
                 loops: 3
                 NumberAnimation { target: flare; property: "opacity"; to: 0.5; duration: 160 }

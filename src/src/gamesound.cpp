@@ -75,6 +75,35 @@ constexpr Entry registry[] = {
     { "chime_chord", 1, 0 },
 };
 
+struct Alias
+{
+    const char *name;
+    const char *target;
+};
+
+constexpr Alias aliases[] = {
+    { "hit", "bump" },
+    { "chime", "chime_up" },
+    { "planks_fall", "thud" },
+    { "radio_hiss", "radio_static" },
+    { "siren", "ship_horn" },
+    { "pane_wipe", "glass_wipe" },
+    { "wind", "wind_gust" },
+    { "gear_tick", "tick" },
+    { "gear_grind", "gear_clank" },
+    { "bell_bong", "bong" },
+};
+
+QString resolveAlias(const QString &name)
+{
+    for (const Alias &alias : aliases)
+    {
+        if (name == QLatin1String(alias.name))
+            return QLatin1String(alias.target);
+    }
+    return name;
+}
+
 }  // namespace
 
 struct GameSound::Voice
@@ -122,9 +151,10 @@ void GameSound::play(const QString &name, qreal volume)
 
 GameSound::Voice *GameSound::find(const QString &name) const
 {
+    const QString target = resolveAlias(name);
     for (const auto &voice : m_voices)
     {
-        if (voice->name == name)
+        if (voice->name == target)
             return voice.get();
     }
     return nullptr;

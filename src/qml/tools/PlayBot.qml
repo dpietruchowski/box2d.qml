@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Box2D 1.0
 import Pinball 1.0
 import "../game"
 import "floortools.js" as Tools
@@ -20,6 +21,10 @@ Window {
     readonly property int floorNumber: Math.max(1, Math.min(10, parseInt(args.floor || "1")))
     readonly property string outDir: String(args.out || "tmp/playtest/l" + (floorNumber < 10 ? "0" : "") + floorNumber)
     readonly property real maxGame: parseFloat(args.maxgame || "600")
+    readonly property real carrySpeed: 1500
+    readonly property real carryBoost: 1400
+    readonly property bool carryEntry: String(args.entry || "") === "carry"
+    readonly property bool topEntry: String(args.entry || "top") === "top"
     readonly property real stillSpeed: 8
     readonly property real stillSeconds: 3
     readonly property int ballsPerGame: 3
@@ -27,6 +32,9 @@ Window {
     readonly property int cols: 22
     readonly property int rows: 51
     readonly property real laneX: 182
+    readonly property var itemSources: ({
+        matches: 1, key: 1, kerosene: 2, rope: 2, logbook: 4, wick: 6, oilcan: 6
+    })
 
     property var games: []
     property var elementIds: []
@@ -85,11 +93,20 @@ Window {
         return String(m.questKey || m.symbol)
     }
 
+    function entryPath() {
+        const info = Quest.floorInfo(floorNumber)
+        return [Qt.vector2d(info.entrySide * 200, 400),
+                Qt.vector2d(info.stairsSide * 200, 405),
+                Qt.vector2d(info.stairsSide * 200, 470)]
+    }
+
     function* playGame(index) {
         rngState = (seedBase + index * 7919) % 4294967296
         host.unload()
         Quest.resetNight()
         host.prepareQuest(floorNumber, "dark", false)
+        for (const name of carriedItems())
+            Quest.give(name)
         const floorItem = host.load()
         yield
         floorItem.recordHits = true
@@ -97,7 +114,8 @@ Window {
         const missions = scanFloor(floorItem)
         const frame = host.frame
         const plunger = frame.plunger
-        const spawnPoint = plunger ? frame.launchPoint : frame.entryPoint
+        const entry = plunger || !carryEntry ? [] : entryPath()
+        const spawnPoint = plunger ? frame.launchPoint : (carryEntry ? entry[0] : (topEntry ? Qt.vector2d(0, 410) : frame.entryPoint))
         const laneSide = plunger ? 1 : frame.entrySide
         const flipperY = frame.flippers[0].pivot.y
         const laneLow = flipperY + 5
@@ -121,6 +139,8 @@ Window {
         let cleared = false
         let drainNow = false
         let climbNow = false
+        let carrying = false
+        let carryIdx = 0
         let steps = 0
         const zone = { left: false, right: false }
         const struck = { left: false, right: false }
@@ -145,6 +165,36 @@ Window {
             t += dt
             steps += 1
 
+            if (carrying && ball) {
+                let remaining = carrySpeed * dt
+                let x = ball.position.x
+                let y = ball.position.y
+                while (remaining > 0 && carryIdx < entry.length) {
+                    const target = entry[carryIdx]
+                    const dx = target.x - x
+                    const dy = target.y - y
+                    const distance = Math.hypot(dx, dy)
+                    if (distance <= remaining) {
+                        x = target.x
+                        y = target.y
+                        remaining -= distance
+                        carryIdx += 1
+                    } else {
+                        x += dx / distance * remaining
+                        y += dy / distance * remaining
+                        remaining = 0
+                    }
+                }
+                ball.position = Qt.vector2d(x, y)
+                if (carryIdx >= entry.length) {
+                    carrying = false
+                    ball.type = Body.Dynamic
+                    ball.isBall = true
+                    ball.held = false
+                    ball.velocity = Qt.vector2d(0, carryBoost)
+                }
+            }
+
             if (!ball && t >= spawnAt && game.drained < ballsPerGame) {
                 ball = host.spawnBall(spawnPoint)
                 launched = false
@@ -154,6 +204,16 @@ Window {
                 ballResets = 0
                 launchT = -1
                 if (!plunger) {
+                    if (carryEntry) {
+                        ball.isBall = false
+                        ball.held = true
+                        ball.type = Body.Kinematic
+                        carrying = true
+                        carryIdx = 0
+                    } else if (topEntry)
+                        ball.velocity = Qt.vector2d(0, -150)
+                    else if (frame.rightEntry)
+                        ball.velocity = Qt.vector2d(-600, 0)
                     launched = true
                     launchT = t
                     cleared = false
@@ -196,7 +256,7 @@ Window {
                 break
             }
 
-            if (ball) {
+            if (ball && !carrying) {
                 const p = ball.position
                 const v = ball.velocity
                 if (args.trace && index === 0 && t >= nextTrace) {
@@ -235,6 +295,7 @@ Window {
                         game.stuck += 1
                         console.log("stuck game " + game.index + " at " + p.x.toFixed(1) + " " + p.y.toFixed(1) + " speed " + speed.toFixed(1))
                         game.drained += 1
+                        ball.position = Qt.vector2d(0, -3000)
                         ball.destroy()
                         ball = null
                         spawnAt = t + 0.5
@@ -318,6 +379,12 @@ Window {
         frame.leftActive = false
         frame.rightActive = false
         return game
+    }
+
+    function carriedItems() {
+        if (args.items !== undefined)
+            return args.items === "none" ? [] : String(args.items).split(",")
+        return Object.keys(itemSources).filter(name => itemSources[name] < floorNumber)
     }
 
     function percentOf(part, whole) {

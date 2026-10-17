@@ -17,7 +17,11 @@ Item {
     property bool nightMode: Quest.finaleDone
     property bool newRecord: false
     property bool arrivalPending: false
+    property real lastFallAt: 0
+    property bool finaleSuspended: false
 
+    readonly property int fallMs: 20000
+    readonly property var stairsUpTexts: ({ 6: "f6.stairs.up", 7: "f7.stairs.up", 8: "f8.stairs.up", 9: "f9.stairs.up" })
     readonly property int ballsPerShift: 3
     readonly property int saveMs: 10000
     property int saveSpan: saveMs
@@ -35,9 +39,9 @@ Item {
         Quest.revision
         const ids = ["epilog.1", "epilog.2"]
         if (Quest.has("f5.telegraph"))
-            ids.push("epilog.telegraph")
+            ids.push("epilog.telegraph", "f10.epilog.telegraph")
         if (Quest.has("f4.photo1") && Quest.has("f4.photo2") && Quest.has("f4.photo3") && Quest.has("f4.photo4"))
-            ids.push("epilog.photos")
+            ids.push("epilog.photos", "f10.epilog.photos")
         ids.push("epilog.credits")
         return ids
     }
@@ -171,7 +175,7 @@ Item {
             return
         }
         if (balls.regular.length > 1) {
-            balls.remove(ball)
+            loseExtraBall(ball)
             return
         }
         if (floor === 1)
@@ -212,15 +216,32 @@ Item {
         floor = next
         stage.setCurrent(next)
         refreshStatus()
+        if (next === 10)
+            finaleSuspended = false
         if (next > previous)
             ascend(previous, next)
         else
-            arrivalPending = false
+            fall()
+    }
+
+    function fall() {
+        arrivalPending = false
+        const now = Date.now()
+        if (now - lastFallAt < fallMs)
+            return
+        lastFallAt = now
+        GameSound.play("hit")
+        GameHaptics.play("hit")
+        Narrator.say("fall.above")
     }
 
     function ascend(previous, next) {
         GameSound.play("stairs_open")
         GameHaptics.play("stairs")
+        if (stairsUpTexts[previous]) {
+            GameSound.play("wood_creak")
+            Narrator.say(stairsUpTexts[previous])
+        }
         const target = Quest.nextStopUp(previous)
         if (target > next) {
             Narrator.flash(floorName(next))
@@ -248,10 +269,11 @@ Item {
             changeFloor(next)
         if (arrivalPending && !balls.carried && phase === "play" && stage.localY(ball) > -60) {
             arrivalPending = false
-            Narrator.intro(floor)
+            if (Narrator.intro(floor))
+                GameSound.play("wood_creak")
         }
         if (phase === "play" && floor === 10 && !arrivalPending && !balls.carried
-                && stage.floorItem && stage.floorItem.finaleReady === true)
+                && !finaleSuspended && stage.floorItem && stage.floorItem.finaleReady === true)
             startFinale()
     }
 
@@ -273,7 +295,15 @@ Item {
         }
         saveSpan = item.multiballSaveMs
         ballSaveUntil = Date.now() + saveSpan
-        GameSound.play("ball_save")
+        saveEnd.interval = saveSpan
+        saveEnd.restart()
+        item.multiballStarted()
+    }
+
+    function loseExtraBall(ball) {
+        balls.remove(ball)
+        GameSound.play("hit")
+        GameHaptics.play("hit")
     }
 
     function drainFinale(ball) {
@@ -282,10 +312,15 @@ Item {
             return
         }
         if (balls.regular.length > 1) {
-            balls.remove(ball)
+            loseExtraBall(ball)
             return
         }
         ballSaveUntil = 0
+        finaleSuspended = true
+        lastFallAt = Date.now()
+        GameSound.play("hit")
+        GameHaptics.play("hit")
+        Narrator.say("f10.multiball.fall")
         phase = "play"
     }
 
@@ -313,6 +348,7 @@ Item {
         const keep = mainBall
         if (!keep)
             return
+        finaleSuspended = false
         Narrator.reset()
         balls.endCarry(false)
         balls.removeAllExcept(keep)
@@ -356,6 +392,16 @@ Item {
         }
     }
 
+    Timer {
+        id: saveEnd
+        onTriggered: {
+            const item = flow.stage ? flow.stage.floorItem : null
+            const inPlay = flow.phase === "finale" || flow.phase === "play"
+            if (inPlay && flow.balls.regular.length > 1 && item && item.multiballSaveEnded)
+                item.multiballSaveEnded()
+        }
+    }
+
     Connections {
         target: flow.stage
 
@@ -381,6 +427,7 @@ Item {
         target: Quest
 
         function onStairsOpened(index) {
+            GameSound.play("wood_creak")
             if (flow.phase === "play" && index === 1)
                 Narrator.sayOnce("f1.stairs.open")
         }

@@ -16,7 +16,7 @@ Window {
     readonly property int minElements: 6
     readonly property int maxSymbols: 4
     readonly property real majorSymbolSize: 30
-    readonly property var flippers: host.frame ? host.frame.flippers : []
+    readonly property var flippers: (host.frame ? host.frame.flippers : []).concat(host.floor && host.floor.launchFlippers ? host.floor.launchFlippers : [])
 
     property var bodies: []
     property var elements: []

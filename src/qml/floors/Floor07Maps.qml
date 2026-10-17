@@ -9,7 +9,7 @@ Floor {
     id: maps
 
     index: 7
-    lampPosition: Qt.point(-60, 120)
+    lampPosition: Qt.point(-142, 90)
 
     readonly property bool hasMatches: {
         Quest.revision
@@ -28,15 +28,19 @@ Floor {
         return Quest.count("f7.compass")
     }
     readonly property bool compassDone: trackCount >= 4
-    readonly property var releaseAngles: [Math.PI / 2, 0, -Math.PI / 2, Math.PI]
-    readonly property var letters: ["letter_N", "letter_E", "letter_S", "letter_W"]
+    readonly property color lampColor: Theme.amber
+    readonly property color compassColor: Theme.sea
+    readonly property color pageColor: Theme.warn
+    readonly property vector2d lampSpot: Qt.vector2d(-142, 90)
+    readonly property vector2d compassCentre: Qt.vector2d(50, 300)
+    readonly property vector2d pageSpot: Qt.vector2d(82, 185)
+    readonly property vector2d telescopeSpot: Qt.vector2d(88, 40)
+    readonly property vector2d globeSpot: Qt.vector2d(-106, 245)
+    readonly property vector2d stairsCentre: Qt.vector2d(-135, 425)
+    readonly property var trackSpots: [Qt.vector2d(50, 258), Qt.vector2d(8, 300), Qt.vector2d(50, 342), Qt.vector2d(92, 300)]
+    readonly property var stepTexts: ["f7.step.south", "f7.step.west", "f7.step.north"]
+    readonly property var releaseAngles: [-Math.PI / 2, Math.PI, Math.PI / 2, 0]
     readonly property int lockRepeatMs: 20000
-    readonly property var smallFlipper: ({ name: "small", side: -1, pivot: Qt.vector2d(205, 30), length: 55,
-                                           lower: -0.5, upper: 0.5 })
-    readonly property var extraFlippers: [smallFlipper]
-    readonly property alias catSpot: cat
-    readonly property var trackPositions: [Qt.vector2d(-40, 300), Qt.vector2d(30, 275),
-                                           Qt.vector2d(90, 320), Qt.vector2d(40, 360)]
     property var lockSaid: ({})
 
     function sayLock(textId) {
@@ -47,164 +51,282 @@ Floor {
         say(textId)
     }
 
-    function strikeTrack(index) {
-        if (!lit)
-            return
-        if (compassDone || index !== trackCount) {
-            sayLock("f7.hint.compass")
-            return
-        }
-        Quest.add("f7.compass", 1, 4)
-        sound("metal_ding")
-        haptic("hit")
-        points(800 + index * 200, trackPositions[index])
-        reportHit("f7.compass")
+    function arrowEnds(x, y, angleDeg, length) {
+        const a = angleDeg * Math.PI / 180
+        const dx = Math.cos(a) * length / 2
+        const dy = Math.sin(a) * length / 2
+        return { start: Qt.vector2d(x - dx, y - dy), end: Qt.vector2d(x + dx, y + dy) }
     }
 
-    function takePage() {
-        Quest.set("f7.page")
-        Quest.use("logbook")
+    function lampHit() {
+        if (lit)
+            return
+        if (!hasMatches) {
+            sayLock("f7.lock.lamp")
+            return
+        }
+        Quest.lightFloor(7)
+        sound("match_strike")
+        sound("chime_chord")
+        haptic("light_on")
+        lampWave.play()
+        points(500, lampSpot)
+        say("f7.lamp.lit")
+    }
+
+    function strikeTrack(index) {
+        if (!lit || compassDone)
+            return
+        if (index !== trackCount) {
+            sound("bump")
+            sayLock("f7.track.wrong")
+            return
+        }
+        const now = Quest.add("f7.compass", 1, 4)
+        haptic("hit")
+        if (now < 4) {
+            sound("chime_up")
+            points(20, trackSpots[index])
+            say(stepTexts[index])
+            return
+        }
+        sound("chime_chord")
         haptic("item_get")
-        Narrator.cutscene("page", "f7.page")
+        points(200, compassCentre)
+        say("f7.compass.done")
+    }
+
+    function pageHit() {
+        if (pageDone)
+            return
+        if (!hasLogbook) {
+            sayLock("f7.lock.page")
+            return
+        }
+        Quest.set("f7.page")
+        sound("page_turn")
+        sound("chime_chord")
+        haptic("item_get")
+        points(300, pageSpot)
+        say("f7.page")
     }
 
     onQuestHit: function(questId) {
-        if (questId === "f7.lamp") {
-            if (lit)
-                return
-            if (hasMatches) {
-                Quest.lightFloor(7)
-                sound("match_strike")
-                sound("light_on")
-                haptic("light_on")
-                points(2000, Qt.vector2d(lampPosition.x, lampPosition.y))
-            } else {
-                sayLock("f7.lock.lamp")
+        if (questId === "f7.lamp")
+            lampHit()
+        else if (questId.startsWith("f7.compass."))
+            strikeTrack(Number(questId.slice(-1)) - 1)
+        else if (questId === "f7.page")
+            pageHit()
+        else if (questId === "f7.telescope")
+            sayLock("f7.telescope")
+    }
+
+    Connections {
+        target: Quest
+
+        function onStairsOpened(floor) {
+            if (floor === maps.index) {
+                maps.points(150, maps.stairsCentre)
+                maps.say("f7.stairs.open")
             }
-        } else if (questId.startsWith("f7.track.")) {
-            strikeTrack(Number(questId.slice("f7.track.".length)) - 1)
-        } else if (questId === "f7.page") {
-            if (pageDone)
-                return
-            if (!hasLogbook) {
-                sayLock("f7.lock.page")
-                return
-            }
-            takePage()
         }
-    }
-
-    Component.onCompleted: {
-        register("f7.compass", compassProxy)
-    }
-
-    QtObject {
-        id: compassProxy
-
-        function simulateHit() {
-            for (let i = maps.trackCount; i < 4; ++i)
-                maps.strikeTrack(i)
-        }
-    }
-
-    Decal {
-        symbol: "fresnel_lens"
-        size: 120
-        cx: maps.lampPosition.x
-        cy: maps.lampPosition.y
-        color: maps.lit ? Theme.amber : Theme.imprint
-        opacity: maps.lit ? 0.45 : 0.3
-    }
-
-    Decal {
-        symbol: "globe"
-        size: 50
-        cx: -190
-        cy: 180
-        color: Theme.imprint
-        opacity: 0.3
-    }
-
-    Decal {
-        symbol: maps.compassDone ? "compass" : maps.letters[Math.min(maps.trackCount, 3)]
-        size: 40
-        cx: 0
-        cy: 240
-        color: maps.lit && !maps.compassDone ? Theme.amber : Theme.imprint
-        opacity: maps.lit ? 0.6 : 0.3
     }
 
     StandupTarget {
-        position: Qt.vector2d(-120, 230)
-        angle: 0.4
+        position: Qt.vector2d(-162, 90)
+        targetWidth: 12
+        targetHeight: 54
         questId: "f7.lamp"
-        symbol: "pendant_lamp"
-        insertSize: 46
-        insertState: maps.lit ? "lit" : (maps.hasMatches ? "ready" : "off")
+        score: 0
+        lit: maps.lit
+        lightColor: maps.lampColor
+        soundName: "wood_knock"
     }
 
-    Magnet {
-        position: Qt.vector2d(0, 150)
-        range: 60
-        holdMs: 1000
-        active: maps.lit && !maps.compassDone
-        releaseAngle: maps.releaseAngles[Math.min(maps.trackCount, 3)]
+    Insert {
+        id: lampInsert
+        symbol: "pendant_lamp"
+        size: 44
+        cx: -138
+        cy: 135
+        insertState: maps.lit ? "lit" : (maps.hasMatches ? "ready" : "off")
+        paintColor: maps.lampColor
+        lightColor: maps.lampColor
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(-156, 90)
+        along: 0.502
+        tint: maps.lampColor
+        wanted: maps.hasMatches && !maps.lit
+    }
+
+    LightWave {
+        id: lampWave
+        origin: maps.lampSpot
+        durationMs: 900
+        targets: [lampInsert, compassInsert, needleInsert, stairsInsert]
     }
 
     Repeater {
         model: 4
 
-        StandupTarget {
+        Rollover {
             required property int index
-            position: maps.trackPositions[index]
-            questId: "f7.track." + (index + 1)
-            symbol: "compass_needle"
-            insertSize: 40
-            active: maps.lit && maps.trackCount === index && !maps.compassDone
-            insertState: maps.trackCount > index ? "done" : (maps.lit ? "ready" : "off")
+            position: maps.trackSpots[index]
+            radius: 14
+            latch: false
+            litMs: 700
+            score: 0
+            questId: "f7.compass." + (index + 1)
         }
     }
 
+    Magnet {
+        position: maps.compassCentre
+        range: 12
+        holdMs: 1000
+        active: maps.lit && !maps.compassDone
+        releaseAngle: maps.releaseAngles[Math.min(maps.trackCount, 3)]
+    }
+
+    Insert {
+        id: compassInsert
+        symbol: "compass"
+        size: 84
+        cx: maps.compassCentre.x
+        cy: maps.compassCentre.y
+        insertState: maps.compassDone ? "lit" : (maps.lit ? "ready" : "off")
+        paintColor: maps.compassColor
+        lightColor: maps.compassColor
+    }
+
+    Insert {
+        id: needleInsert
+        symbol: "compass_needle"
+        size: 30
+        cx: maps.compassCentre.x
+        cy: maps.compassCentre.y
+        insertState: maps.compassDone ? "done" : (maps.lit ? "ready" : "off")
+        paintColor: maps.compassColor
+        lightColor: maps.compassColor
+    }
+
+    ShotArrow {
+        flipperSide: 1
+        to: Qt.vector2d(50, 258)
+        along: 0.532
+        tint: maps.compassColor
+        wanted: maps.lit && !maps.compassDone
+    }
+
     KickoutHole {
-        position: Qt.vector2d(-130, 40)
+        position: maps.pageSpot
         radius: 18
         questId: "f7.page"
         symbol: "torn_page"
-        insertSize: 50
-        active: maps.hasLogbook && !maps.pageDone
+        insertSize: 52
+        active: !maps.pageDone
         insertState: maps.pageDone ? "done" : (maps.hasLogbook ? "ready" : "off")
+        soundName: "page_turn"
+        score: 0
         ejectVelocity: Qt.vector2d(-190, -240)
     }
 
-    Bumper {
-        position: Qt.vector2d(-80, 135)
-        radius: 22
+    ShotArrow {
+        flipperSide: 1
+        to: maps.pageSpot
+        along: 0.689
+        tint: maps.pageColor
+        wanted: maps.hasLogbook && !maps.pageDone
+    }
+
+    Spinner {
+        pivotPosition: maps.globeSpot
+        length: 34
+        thickness: 6
+        score: 0
+        soundName: "wood_creak"
+        questId: "f7.globe"
+    }
+
+    Insert {
+        symbol: "globe"
+        size: 34
+        cx: -56
+        cy: 245
+        insertState: "off"
+        paintColor: Theme.imprint
+        lightColor: Theme.imprint
+    }
+
+    KickoutHole {
+        position: maps.telescopeSpot
+        radius: 12
+        questId: "f7.telescope"
+        symbol: "spyglass"
+        insertSize: 44
+        insertState: "ready"
         soundName: "wood_knock"
+        score: 0
+        ejectVelocity: Qt.vector2d(-120, -200)
     }
 
     Bumper {
-        position: Qt.vector2d(70, 130)
-        radius: 22
-        soundName: "wood_knock"
+        position: Qt.vector2d(8, 400)
+        radius: 17
+        soft: true
+        score: 0
+        color: Theme.iron
+        soundName: "page_turn"
     }
 
-    Flipper {
-        side: maps.smallFlipper.side
-        pivotPosition: maps.smallFlipper.pivot
-        flipperLength: maps.smallFlipper.length
-        flipperHeight: 12
-        lowerAngle: maps.smallFlipper.lower
-        upperAngle: maps.smallFlipper.upper
-        motorSpeed: maps.frame.rightActive ? -30 : 15
+    Bumper {
+        position: Qt.vector2d(-70, 392)
+        radius: 17
+        soft: true
+        score: 0
+        color: Theme.iron
+        soundName: "page_turn"
     }
 
-    Wall {
-        positionA: Qt.vector2d(220, 75)
-        positionB: Qt.vector2d(200, 44)
+    Insert {
+        id: stairsInsert
+        symbol: "stairs"
+        size: 42
+        cx: maps.stairsCentre.x
+        cy: maps.stairsCentre.y
+        insertState: maps.stairsOpen ? "lit" : "off"
+        lightColor: Theme.stairs
     }
 
-    CatSpot {
-        id: cat
-        position: Qt.vector2d(-190, 300)
+    ChaseLights {
+        readonly property var ends: maps.arrowEnds(-155.3, -113.3, 118.9, 24)
+
+        start: ends.start
+        end: ends.end
+        count: 3
+        color: Theme.stairs
+        running: maps.lit && !maps.stairsOpen
+        opacity: running ? 1 : 0.25
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(-161, -103)
+        along: 0.97
+        tint: Theme.stairs
+        wanted: maps.lit && !maps.stairsOpen
+    }
+
+    Decal {
+        symbol: "hatch"
+        size: 38
+        cx: -6
+        cy: 462
+        color: Theme.imprint
+        opacity: 0.5
     }
 }

@@ -430,7 +430,7 @@ Floor {
         flipperSide: 1
         to: Qt.vector2d(153, -45)
         along: 0.82
-        tint: workshop.lampColor
+        tint: Theme.stairs
         wanted: workshop.lit && workshop.wickDone && !workshop.stairsOpen
     }
 
@@ -438,7 +438,7 @@ Floor {
         start: Qt.vector2d(112.5, -125)
         end: Qt.vector2d(129, -89)
         count: 3
-        color: workshop.lampColor
+        color: Theme.stairs
         running: workshop.lit && !workshop.stairsOpen
         opacity: running ? 1 : 0.25
     }

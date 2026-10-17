@@ -34,6 +34,9 @@ Floor {
     readonly property vector2d chestSpot: Qt.vector2d(92, 160)
     readonly property vector2d stairsSpot: Qt.vector2d(150, 470)
     readonly property real photoTilt: -0.2
+    readonly property real alarmFastSpeed: 30
+    readonly property real alarmRearmSpeed: 10
+    property bool alarmArmed: true
     readonly property var photoSpots: [-167, -135, -103, -71].map(
         x => Qt.vector2d(x, 205 + (x + 119) * Math.tan(photoTilt)))
     readonly property int lockRepeatMs: 20000
@@ -84,7 +87,7 @@ Floor {
         Quest.use("key")
         Quest.give("logbook")
         Quest.set("f4.box")
-        sound("lock_rattle")
+        sound("item_get")
         haptic("item_get")
         points(500, chestSpot)
         say("f4.box.open")
@@ -181,7 +184,7 @@ Floor {
             required property vector2d modelData
             position: modelData
             angle: bedroom.photoTilt
-            targetWidth: 26
+            targetWidth: 32
             targetHeight: 12
             questId: "f4.photo" + (index + 1)
             lightColor: bedroom.photoColor
@@ -248,11 +251,23 @@ Floor {
     }
 
     Spinner {
+        id: alarm
         pivotPosition: Qt.vector2d(60, 290)
         length: 32
         thickness: 6
-        score: 5
+        score: 0
         questId: "f4.alarm"
+        onAngleChanged: {
+            if (Math.abs(alarm.angularVelocity) < alarmRearmSpeed)
+                alarmArmed = true
+        }
+        onSpun: {
+            if (alarmArmed && Math.abs(alarm.angularVelocity) >= alarmFastSpeed) {
+                alarmArmed = false
+                sound("chime")
+                points(5, alarm.position)
+            }
+        }
     }
 
     Decal {
@@ -277,8 +292,16 @@ Floor {
         start: Qt.vector2d(112.5, -125)
         end: Qt.vector2d(129, -89)
         count: 3
-        color: bedroom.lampColor
+        color: Theme.stairs
         running: bedroom.lit && !bedroom.stairsOpen
         opacity: running ? 1 : 0.25
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(129, -89)
+        along: 0.95
+        tint: Theme.stairs
+        wanted: bedroom.lit && !bedroom.stairsOpen
     }
 }
