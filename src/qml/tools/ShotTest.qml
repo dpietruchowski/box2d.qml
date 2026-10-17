@@ -242,7 +242,7 @@ Window {
             if (climbed) { outcome = "stairs"; break }
             if (drained) { outcome = "drain"; break }
             const p = ball.position
-            if (Math.abs(p.x) > 240 || p.y > 500 || p.y < -520) { outcome = "escaped"; break }
+            if (Math.abs(p.x) > 240 || p.y > 522 || p.y < -520) { outcome = "escaped"; break }
             if (floor.hitLog.length !== seen) {
                 seen = floor.hitLog.length
                 if (anyHolding(floor)) { outcome = "held"; break }

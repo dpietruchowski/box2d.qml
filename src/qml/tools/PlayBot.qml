@@ -10,9 +10,9 @@ Window {
     readonly property var args: Tools.parseArgs(harnessArgs)
     readonly property string skillName: String(args.skill || "average")
     readonly property var skills: ({
-        weak: { reaction: 0.12, miss: 0.35, hold: 0.12, powerSpread: 0.6 },
-        average: { reaction: 0.06, miss: 0.2, hold: 0.15, powerSpread: 0.3 },
-        good: { reaction: 0.02, miss: 0.05, hold: 0.18, powerSpread: 0.1 }
+        weak: { reaction: 0.12, miss: 0.35, hold: 0.12, powerSpread: 0.6, aim: [0.15, 0.9] },
+        average: { reaction: 0.06, miss: 0.2, hold: 0.15, powerSpread: 0.3, aim: [0.25, 0.8] },
+        good: { reaction: 0.02, miss: 0.05, hold: 0.18, powerSpread: 0.1, aim: [0.35, 0.7] }
     })
     readonly property var skill: skills[skillName] || skills.average
     readonly property int gameCount: parseInt(args.games || "1")
@@ -27,8 +27,6 @@ Window {
     readonly property int cols: 22
     readonly property int rows: 51
     readonly property real laneX: 182
-    readonly property real flipLead: 0.08
-    readonly property real reachOut: 50
 
     property var games: []
     property var elementIds: []
@@ -58,6 +56,15 @@ Window {
             return
         for (let i = 0; i < kids.length; ++i)
             walk(kids[i], visit)
+    }
+
+    function flipperBody(frame, side) {
+        let found = null
+        walk(frame, function(item) {
+            if (!found && item.pivotPosition !== undefined && item.lowerAngle !== undefined && item.side === side)
+                found = item
+        })
+        return found
     }
 
     function scanFloor(floorItem) {
@@ -115,12 +122,15 @@ Window {
         let drainNow = false
         let climbNow = false
         let steps = 0
-        const armed = { left: false, right: false }
-        const reactAt = { left: 0, right: 0 }
+        const zone = { left: false, right: false }
+        const struck = { left: false, right: false }
         const missed = { left: false, right: false }
+        const reactAt = { left: 0, right: 0 }
+        const aim = { left: 0, right: 0 }
+        const stall = { left: 0, right: 0 }
         const holdUntil = { left: 0, right: 0 }
-        const blockedUntil = { left: 0, right: 0 }
         const active = { left: false, right: false }
+        const bodies = { left: flipperBody(frame, 1), right: flipperBody(frame, -1) }
         const dt = host.world.timeStep
         let t = 0
         let nextTrace = 0
@@ -191,7 +201,7 @@ Window {
                 const v = ball.velocity
                 if (args.trace && index === 0 && t >= nextTrace) {
                     nextTrace = t + 0.25
-                    console.log("trace " + t.toFixed(2) + " x " + p.x.toFixed(1) + " y " + p.y.toFixed(1) + " v " + v.x.toFixed(0) + " " + v.y.toFixed(0) + " launched " + launched + " flips " + game.flips)
+                    console.log("trace " + t.toFixed(2) + " x " + p.x.toFixed(1) + " y " + p.y.toFixed(1) + " v " + v.x.toFixed(0) + " " + v.y.toFixed(0) + " launched " + launched + " flips " + game.flips + " rotL " + bodies.left.rotation.toFixed(1) + " rotR " + bodies.right.rotation.toFixed(1))
                 }
                 const speed = Math.hypot(v.x, v.y)
                 const field = frame.field
@@ -230,30 +240,44 @@ Window {
                         spawnAt = t + 0.5
                     }
                 }
-                const side = p.x < 0 ? "left" : "right"
                 if (ball && launched) {
-                    const fl = frame.flippers[side === "left" ? 0 : 1]
-                    const ahead = Qt.vector2d(p.x + v.x * flipLead, p.y + v.y * flipLead)
-                    const along = (ahead.x - fl.pivot.x) * fl.side
-                    const above = ahead.y - (fl.pivot.y + (ahead.x - fl.pivot.x) * Math.tan(fl.lower))
-                    const inBand = along >= -12 - reachOut && along <= fl.length + 12 && above >= -12 && above <= 40 && t >= blockedUntil[side]
-                    if (inBand) {
-                        if (!armed[side]) {
-                            armed[side] = true
-                            reactAt[side] = t + skill.reaction
-                            missed[side] = random() < skill.miss
-                        }
-                        if (!missed[side] && t >= reactAt[side] && !active[side]) {
-                            active[side] = true
-                            game.flips += 1
-                            holdUntil[side] = t + 0.25
-                            blockedUntil[side] = t + 0.25
-                        }
-                    } else
-                        armed[side] = false
-                    for (const s of ["left", "right"])
-                        if (active[s] && t >= holdUntil[s])
+                    for (const s of ["left", "right"]) {
+                        const fl = frame.flippers[s === "left" ? 0 : 1]
+                        const theta = bodies[s].rotation * Math.PI / 180
+                        const dx = fl.side * Math.cos(theta)
+                        const dy = fl.side * Math.sin(theta)
+                        const sign = dx > 0 ? 1 : -1
+                        const rx = p.x - fl.pivot.x
+                        const ry = p.y - fl.pivot.y
+                        const along = rx * dx + ry * dy
+                        const above = (rx * -dy + ry * dx) * sign
+                        const onPaddle = along >= 0 && along <= fl.length && above >= -4 && above <= 24
+                        if (onPaddle && !zone[s]) {
+                            zone[s] = true
+                            const range = skill.aim
+                            aim[s] = fl.length * (range[0] + random() * (range[1] - range[0]))
+                            missed[s] = random() < skill.miss
+                            reactAt[s] = t + skill.reaction
+                            struck[s] = false
+                        } else if (!onPaddle)
+                            zone[s] = false
+                        const stalled = onPaddle && speed < 60
+                        stall[s] = stalled ? stall[s] + dt : 0
+                        if (stalled && active[s] && stall[s] >= skill.hold) {
                             active[s] = false
+                            struck[s] = false
+                            reactAt[s] = t + skill.reaction
+                            stall[s] = 0
+                        }
+                        if (onPaddle && !missed[s] && !struck[s] && !active[s] && t >= reactAt[s] && (along >= aim[s] || stalled)) {
+                            struck[s] = true
+                            active[s] = true
+                            game.flips += 1
+                            holdUntil[s] = t + skill.hold
+                        }
+                        if (active[s] && !stalled && t >= holdUntil[s])
+                            active[s] = false
+                    }
                     frame.leftActive = active.left
                     frame.rightActive = active.right
                     if (steps % 5 === 0) {
