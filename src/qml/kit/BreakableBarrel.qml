@@ -23,6 +23,7 @@ Body {
 
     function strike() {
         cooldown.restart()
+        Kit.report(barrel)
         wobble.restart()
         if (stage >= 2) {
             hit(3, position)
@@ -32,7 +33,6 @@ Body {
         if (stage === 2) {
             if (persistId)
                 Quest.set(persistId)
-            Kit.report(barrel)
             hit(2, position)
             broken()
         } else {
