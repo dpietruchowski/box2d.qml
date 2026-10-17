@@ -10,6 +10,7 @@ Body {
     property vector2d pivotPosition: Qt.vector2d(0, 0)
     property real length: 44
     property real thickness: 5
+    property real turnAngle: 2 * Math.PI
     property int rotations: 0
     property int score: 50
     property string soundName: "tick"
@@ -76,8 +77,8 @@ Body {
             d += 2 * Math.PI
         _accum += d
         _lastAngle = angle
-        if (Math.abs(_accum) >= 2 * Math.PI) {
-            _accum -= Math.sign(_accum) * 2 * Math.PI
+        if (Math.abs(_accum) >= plate.turnAngle) {
+            _accum -= Math.sign(_accum) * plate.turnAngle
             turn()
         }
     }

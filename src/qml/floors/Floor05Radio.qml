@@ -9,17 +9,13 @@ Floor {
     id: radio
 
     index: 5
-    lampPosition: Qt.point(-60, 120)
+    lampPosition: Qt.point(-142, 120)
 
     readonly property bool hasMatches: {
         Quest.revision
         return Quest.has("item.matches")
     }
-    readonly property bool waveCaught: {
-        Quest.revision
-        return Quest.has("f5.wave")
-    }
-    readonly property bool headphonesDone: {
+    readonly property bool phonesDone: {
         Quest.revision
         return Quest.has("f5.headphones")
     }
@@ -27,13 +23,28 @@ Floor {
         Quest.revision
         return Quest.has("f5.telegraph")
     }
+    readonly property color lampColor: Theme.amber
+    readonly property color knobColor: Theme.sea
+    readonly property color phonesColor: Theme.warn
+    readonly property color telegraphColor: Theme.spark
+    readonly property color stairsColor: "#6FBF73"
+    readonly property vector2d lampSpot: Qt.vector2d(-156, 120)
+    readonly property vector2d knobSpot: Qt.vector2d(40, 170)
+    readonly property vector2d phonesSpot: Qt.vector2d(86, 60)
+    readonly property vector2d telegraphSpot: Qt.vector2d(-86, 230)
+    readonly property vector2d stairsCentre: Qt.vector2d(-135, 425)
+    readonly property vector2d cableCentre: Qt.vector2d(-6, 335)
+    readonly property var cableSpecs: [Qt.vector2d(-90, 372), Qt.vector2d(50, 376), Qt.vector2d(84, 318)]
     readonly property int lockRepeatMs: 20000
-    readonly property var smallFlipper: ({ name: "small", side: -1, pivot: Qt.vector2d(205, 30), length: 55,
-                                           lower: -0.5, upper: 0.5 })
-    readonly property var extraFlippers: [smallFlipper]
-    readonly property alias catSpot: cat
-    readonly property var telegraphPositions: [Qt.vector2d(100, 250), Qt.vector2d(145, 285), Qt.vector2d(100, 330)]
+    readonly property int shipMin: 60
+    readonly property int shipMax: 80
+    readonly property int needleStep: 20
+    readonly property bool inShipRange: needle >= shipMin && needle <= shipMax
     property var lockSaid: ({})
+    property real needle: 0
+    property bool waveOn: false
+    property bool waveReady: true
+    property int telegraphStep: 0
 
     function sayLock(textId) {
         const now = Date.now()
@@ -43,173 +54,329 @@ Floor {
         say(textId)
     }
 
-    function catchWave() {
-        if (waveCaught)
+    function arrowEnds(x, y, angleDeg, length) {
+        const a = angleDeg * Math.PI / 180
+        const dx = Math.cos(a) * length / 2
+        const dy = Math.sin(a) * length / 2
+        return { start: Qt.vector2d(x - dx, y - dy), end: Qt.vector2d(x + dx, y + dy) }
+    }
+
+    function lampHit() {
+        if (lit)
             return
+        if (!hasMatches) {
+            sayLock("f5.lock.lamp")
+            return
+        }
+        Quest.lightFloor(5)
+        sound("match_strike")
+        sound("chime_chord")
+        haptic("light_on")
+        lampWave.play()
+        points(500, lampSpot)
+        say("f5.lamp.lit")
+    }
+
+    function turnKnob() {
+        needle = Math.min(100, needle + needleStep)
+        Narrator.meter(qsTr("STROJENIE"), Math.round(needle), 100)
+        updateWave()
+    }
+
+    function updateWave() {
+        if (!inShipRange) {
+            waveReady = true
+            if (waveOn)
+                loseWave()
+        } else if (waveReady && !waveOn && !phonesDone) {
+            waveReady = false
+            catchWave()
+        }
+    }
+
+    function catchWave() {
+        waveOn = true
+        waveTimer.restart()
         Quest.set("f5.wave")
-        sound("chime_up")
+        sound("chime_chord")
         haptic("item_get")
-        points(1500, Qt.vector2d(0, 60))
+        points(200, knobSpot)
+        say("f5.wave.caught")
+    }
+
+    function loseWave() {
+        waveOn = false
+        waveTimer.stop()
+        sound("wood_creak")
+        say("f5.wave.lost")
+    }
+
+    function phonesHit() {
+        if (!waveOn || phonesDone)
+            return
+        waveOn = false
+        waveTimer.stop()
+        Quest.set("f5.headphones")
+        sound("chime_chord")
+        haptic("item_get")
+        points(300, phonesSpot)
+        say("f5.headphones")
+    }
+
+    function telegraphHit(index) {
+        if (!lit || telegraphDone)
+            return
+        const correct = index === telegraphStep
+        telegraphStep = correct ? telegraphStep + 1 : (index === 0 ? 1 : 0)
+        if (!correct) {
+            sound("bump")
+            return
+        }
+        if (telegraphStep === 3) {
+            Quest.set("f5.telegraph")
+            sound("chime_chord")
+            points(300, telegraphSpot)
+            say("f5.telegraph")
+            return
+        }
+        sound("chime_up")
+        points(20, telegraphSpot)
     }
 
     onQuestHit: function(questId) {
-        if (questId === "f5.lamp") {
+        if (questId === "f5.lamp")
+            lampHit()
+        else if (questId === "f5.knob") {
             if (lit)
-                return
-            if (hasMatches) {
-                Quest.lightFloor(5)
-                sound("match_strike")
-                sound("light_on")
-                haptic("light_on")
-                points(2000, Qt.vector2d(lampPosition.x, lampPosition.y))
-            } else {
-                sayLock("f5.lock.lamp")
+                turnKnob()
+        } else if (questId === "f5.headphones")
+            phonesHit()
+        else if (questId.startsWith("f5.tg"))
+            telegraphHit(Number(questId.slice(-1)) - 1)
+    }
+
+    Connections {
+        target: Quest
+
+        function onStairsOpened(floor) {
+            if (floor === radio.index) {
+                radio.points(150, radio.stairsCentre)
+                radio.say("f5.stairs.open")
             }
-        } else if (questId === "f5.knob") {
-            if (lit && !waveCaught)
-                dial.spin()
-        } else if (questId === "f5.headphones") {
-            if (!waveCaught || headphonesDone)
-                return
-            Quest.set("f5.headphones")
-            haptic("item_get")
-            Narrator.cutscene("radio", "f5.headphones")
-        } else if (questId.startsWith("f5.tg.")) {
-            reportHit("f5.telegraph")
         }
     }
 
-    Component.onCompleted: {
-        register("f5.knob", knobProxy)
-        register("f5.telegraph", telegraphProxy)
-    }
-
-    QtObject {
-        id: knobProxy
-
-        function simulateHit() { radio.catchWave() }
-    }
-
-    QtObject {
-        id: telegraphProxy
-
-        function simulateHit() {
-            for (const index of telegraph.pattern)
-                telegraph.hit(index)
+    Timer {
+        id: needleTimer
+        interval: 250
+        repeat: true
+        running: radio.needle > 0
+        onTriggered: {
+            radio.needle = Math.max(0, radio.needle - 1.5)
+            radio.updateWave()
         }
     }
 
-    Decal {
-        symbol: "fresnel_lens"
-        size: 120
-        cx: radio.lampPosition.x
-        cy: radio.lampPosition.y
-        color: radio.lit ? Theme.amber : Theme.imprint
-        opacity: radio.lit ? 0.45 : 0.3
+    Timer {
+        id: waveTimer
+        interval: 20000
+        onTriggered: radio.loseWave()
+    }
+
+    StandupTarget {
+        position: Qt.vector2d(-162, 120)
+        targetWidth: 12
+        targetHeight: 54
+        questId: "f5.lamp"
+        score: 0
+        lit: radio.lit
+        lightColor: radio.lampColor
+        soundName: "wood_knock"
+    }
+
+    Insert {
+        id: lampInsert
+        symbol: "desk_lamp"
+        size: 44
+        cx: -142
+        cy: 165
+        insertState: radio.lit ? "lit" : (radio.hasMatches ? "ready" : "off")
+        paintColor: radio.lampColor
+        lightColor: radio.lampColor
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(-156, 120)
+        along: 0.751
+        tint: radio.lampColor
+        wanted: radio.hasMatches && !radio.lit
+    }
+
+    LightWave {
+        id: lampWave
+        origin: radio.lampSpot
+        durationMs: 900
+        targets: [lampInsert, knobInsert, telegraphInsert, stairsInsert]
+    }
+
+    Spinner {
+        pivotPosition: radio.knobSpot
+        length: 34
+        thickness: 6
+        angularDamping: 0.2
+        turnAngle: Math.PI
+        score: 0
+        soundName: "radio_static"
+        questId: "f5.knob"
+    }
+
+    Wall {
+        positionA: Qt.vector2d(18, 142)
+        positionB: Qt.vector2d(18, 198)
+    }
+
+    Wall {
+        positionA: Qt.vector2d(62, 142)
+        positionB: Qt.vector2d(62, 198)
+    }
+
+    Wall {
+        positionA: Qt.vector2d(18, 198)
+        positionB: Qt.vector2d(40, 214)
+    }
+
+    Wall {
+        positionA: Qt.vector2d(40, 214)
+        positionB: Qt.vector2d(62, 198)
+    }
+
+    Insert {
+        id: knobInsert
+        symbol: "tuning_knob"
+        size: 34
+        cx: 92
+        cy: 210
+        insertState: radio.waveOn ? "lit" : (radio.lit ? "ready" : "off")
+        paintColor: radio.knobColor
+        lightColor: radio.knobColor
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(40, 142)
+        along: 0.928
+        tint: radio.knobColor
+        wanted: radio.lit
+    }
+
+    KickoutHole {
+        position: radio.phonesSpot
+        radius: 18
+        questId: "f5.headphones"
+        active: radio.waveOn && !radio.phonesDone
+        soundName: "radio_beep"
+        score: 0
+        symbol: "headphones"
+        insertSize: 56
+        insertState: radio.phonesDone ? "done" : (radio.waveOn ? "lit" : (radio.lit ? "ready" : "off"))
+        ejectVelocity: Qt.vector2d(-180, -260)
+    }
+
+    ShotArrow {
+        flipperSide: 1
+        to: radio.phonesSpot
+        along: 0.761
+        tint: radio.phonesColor
+        wanted: radio.waveOn && !radio.phonesDone
+    }
+
+    Repeater {
+        model: 3
+
+        StandupTarget {
+            required property int index
+            position: Qt.vector2d(-116 + 30 * index, 230)
+            targetWidth: 24
+            targetHeight: 12
+            questId: "f5.tg" + (index + 1)
+            score: 0
+            lit: radio.telegraphDone || radio.telegraphStep > index
+            lightColor: radio.telegraphColor
+            soundName: "tick"
+        }
+    }
+
+    Insert {
+        id: telegraphInsert
+        symbol: "telegraph_key"
+        size: 40
+        cx: -86
+        cy: 270
+        insertState: radio.telegraphDone ? "done" : (radio.lit ? "ready" : "off")
+        paintColor: radio.telegraphColor
+        lightColor: radio.telegraphColor
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: radio.telegraphSpot
+        along: 0.723
+        tint: radio.telegraphColor
+        wanted: radio.lit && !radio.telegraphDone
+    }
+
+    Repeater {
+        model: radio.cableSpecs
+
+        Bumper {
+            required property vector2d modelData
+
+            position: modelData
+            radius: 17
+            soft: true
+            score: 0
+            color: Theme.iron
+            soundName: "spark"
+        }
     }
 
     Decal {
         symbol: "spark_cable"
-        size: 60
-        cx: -190
-        cy: 200
+        size: 48
+        cx: radio.cableCentre.x
+        cy: radio.cableCentre.y
         color: Theme.imprint
-        opacity: 0.3
-    }
-
-    StandupTarget {
-        position: Qt.vector2d(-120, 230)
-        angle: 0.4
-        questId: "f5.lamp"
-        symbol: "desk_lamp"
-        insertSize: 46
-        insertState: radio.lit ? "lit" : (radio.hasMatches ? "ready" : "off")
-    }
-
-    Spinner {
-        pivotPosition: Qt.vector2d(30, 230)
-        length: 46
-        questId: "f5.knob"
+        opacity: 0.6
     }
 
     Insert {
-        symbol: "tuning_knob"
-        size: 40
-        cx: 30
-        cy: 270
-        insertState: radio.waveCaught ? "done" : (radio.lit ? "ready" : "off")
+        id: stairsInsert
+        symbol: "stairs"
+        size: 42
+        cx: radio.stairsCentre.x
+        cy: radio.stairsCentre.y
+        insertState: radio.stairsOpen ? "lit" : "off"
+        lightColor: radio.stairsColor
     }
 
-    Item {
-        x: 0
-        y: 60
+    ChaseLights {
+        readonly property var ends: radio.arrowEnds(-155.3, -113.3, 118.9, 24)
 
-        TuningDial {
-            id: dial
-            x: -24
-            y: -24
-            onTuned: radio.catchWave()
-        }
+        start: ends.start
+        end: ends.end
+        count: 3
+        color: radio.stairsColor
+        running: radio.lit && !radio.stairsOpen
+        opacity: running ? 1 : 0.25
     }
 
-    KickoutHole {
-        position: Qt.vector2d(-130, 40)
-        radius: 18
-        questId: "f5.headphones"
-        symbol: "headphones"
-        insertSize: 50
-        insertState: radio.headphonesDone ? "done" : (radio.waveCaught ? "ready" : "off")
-        ejectVelocity: Qt.vector2d(190, -240)
-    }
-
-    SequenceTargets {
-        id: telegraph
-
-        positions: radio.telegraphPositions
-        symbols: ["spark", "spark", "spark"]
-        pattern: [0, 2, 1]
-        questPrefix: "f5.tg"
-
-        onCompleted: {
-            if (radio.lit) {
-                Quest.set("f5.telegraph")
-                radio.points(1000, Qt.vector2d(60, 300))
-                radio.say("f5.telegraph")
-            } else {
-                telegraph.reset()
-            }
-        }
-    }
-
-    Bumper {
-        position: Qt.vector2d(-60, 150)
-        radius: 22
-        soundName: "wood_knock"
-    }
-
-    Bumper {
-        position: Qt.vector2d(70, 130)
-        radius: 22
-        soundName: "wood_knock"
-    }
-
-    Flipper {
-        side: radio.smallFlipper.side
-        pivotPosition: radio.smallFlipper.pivot
-        flipperLength: radio.smallFlipper.length
-        flipperHeight: 12
-        lowerAngle: radio.smallFlipper.lower
-        upperAngle: radio.smallFlipper.upper
-        motorSpeed: radio.frame.rightActive ? -30 : 15
-    }
-
-    Wall {
-        positionA: Qt.vector2d(220, 75)
-        positionB: Qt.vector2d(200, 44)
-    }
-
-    CatSpot {
-        id: cat
-        position: Qt.vector2d(-190, 300)
+    Decal {
+        symbol: "hatch"
+        size: 38
+        cx: -6
+        cy: 462
+        color: Theme.imprint
+        opacity: 0.5
     }
 }
