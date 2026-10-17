@@ -20,8 +20,8 @@ Item {
         "Floor06Workshop", "Floor07Maps", "Floor08Clock", "Floor09Gallery", "Floor10Lantern"
     ]
 
-    width: 440
-    height: 880
+    width: 436
+    height: 1020
     clip: true
 
     function select(args) {

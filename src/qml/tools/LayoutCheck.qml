@@ -16,10 +16,7 @@ Window {
     readonly property int minElements: 6
     readonly property int maxSymbols: 4
     readonly property real majorSymbolSize: 30
-    readonly property var flippers: [
-        { name: "left", side: 1, pivot: Qt.vector2d(-95, -335), length: 78, lower: -0.5, upper: 0.5 },
-        { name: "right", side: -1, pivot: Qt.vector2d(95, -335), length: 78, lower: -0.5, upper: 0.5 }
-    ]
+    readonly property var flippers: host.frame ? host.frame.flippers : []
 
     property var bodies: []
     property var elements: []
@@ -34,7 +31,7 @@ Window {
     property int majors: 0
     property bool pass: true
 
-    width: 440
+    width: 436
     height: 1020
     visible: true
     color: Theme.backdrop

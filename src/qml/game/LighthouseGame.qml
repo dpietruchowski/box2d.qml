@@ -13,8 +13,8 @@ Rectangle {
     readonly property var flowItem: flow
     readonly property var stageItem: stage
     readonly property var inputItem: input
-    readonly property real tableWidth: 440
-    readonly property real tableHeight: 880
+    readonly property real tableWidth: 436
+    readonly property real tableHeight: 1020
     readonly property real tableScale: Math.min(width / tableWidth,
                                                 (height - dmd.height - strip.height) / tableHeight)
 

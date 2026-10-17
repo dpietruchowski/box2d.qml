@@ -364,20 +364,20 @@ Floor {
 
     Rectangle {
         id: blackout
-        x: -220
-        y: -440
-        width: 440
-        height: 880
+        x: -218
+        y: -510
+        width: 436
+        height: 1020
         color: Theme.night
         opacity: 0
     }
 
     Rectangle {
         id: flare
-        x: -220
-        y: -440
-        width: 440
-        height: 880
+        x: -218
+        y: -510
+        width: 436
+        height: 1020
         color: Theme.amber
         opacity: 0
     }

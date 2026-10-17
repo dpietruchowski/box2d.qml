@@ -42,17 +42,17 @@ Window {
             function points(score, pos) {}
 
             Rectangle {
-                x: -220
-                y: -440
-                width: 440
-                height: 880
+                x: -218
+                y: -510
+                width: 436
+                height: 1020
                 color: Theme.tone(10)
             }
 
-            Wall { positionA: Qt.vector2d(-220, -440); positionB: Qt.vector2d(-220, 440) }
-            Wall { positionA: Qt.vector2d(220, -440); positionB: Qt.vector2d(220, 440) }
-            Wall { positionA: Qt.vector2d(-220, 440); positionB: Qt.vector2d(220, 440) }
-            Wall { positionA: Qt.vector2d(-220, -440); positionB: Qt.vector2d(220, -440) }
+            Wall { positionA: Qt.vector2d(-218, -510); positionB: Qt.vector2d(-218, 510) }
+            Wall { positionA: Qt.vector2d(218, -510); positionB: Qt.vector2d(218, 510) }
+            Wall { positionA: Qt.vector2d(-218, 510); positionB: Qt.vector2d(218, 510) }
+            Wall { positionA: Qt.vector2d(-218, -510); positionB: Qt.vector2d(218, -510) }
 
             CatSpot {
                 id: cat

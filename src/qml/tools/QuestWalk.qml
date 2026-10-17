@@ -15,8 +15,8 @@ Window {
     property int failures: 0
     property int totalHits: 0
 
-    width: 440
-    height: 880
+    width: 436
+    height: 1020
     visible: true
     color: Theme.backdrop
     title: "QuestWalk"

@@ -7,7 +7,7 @@ import "../kit"
 Window {
     id: root
 
-    width: 440
+    width: 436
     height: 1020
     visible: true
     color: Theme.backdrop
@@ -139,7 +139,7 @@ Window {
             skipNarrator()
             expect(flow.floor === 2, "ball climbed through the stairs lane to floor 2: " + flow.floor)
             expect(stage.balls.count === 1 && !stage.balls.carried, "one free ball on floor 2")
-            expect(stage.localY(flow.mainBall) > -440, "ball is inside floor 2")
+            expect(stage.localY(flow.mainBall) > -510, "ball is inside floor 2")
             expect(stage.cameraY === stage.offsetOf(2), "camera settled on floor 2")
             expect(root.maxCameraStep < 5, "camera moved smoothly: " + root.maxCameraStep)
             expect(stage.floorItem.frame.floorIndex === 2, "floor 2 is the current item")
@@ -149,7 +149,7 @@ Window {
         { wait: 400, run: function() {
             expect(flow.floor === 1, "ball fell through the hatch to floor 1: " + flow.floor)
             expect(flow.ballsLeft === 3, "falling does not lose a ball: " + flow.ballsLeft)
-            expect(flow.mainBall.position.y < 440 + 15, "ball is on floor 1")
+            expect(flow.mainBall.position.y < 510 + 15, "ball is on floor 1")
             Quest.devGrant("done.2")
             Quest.devGrant("done.3")
             Quest.devGrant("stairs.2")
@@ -176,14 +176,14 @@ Window {
         { wait: 600, run: function() {
             skipNarrator()
             expect(flow.floor === root.fallFrom - 1, "fell one floor down: " + flow.floor)
-            expect(flow.mainBall.position.y < stage.offsetOf(root.fallFrom) - 440 + 15, "ball is on the lower floor")
+            expect(flow.mainBall.position.y < stage.offsetOf(root.fallFrom) - 510 + 15, "ball is on the lower floor")
             root.fallFrom = flow.floor
             stage.balls.place(flow.mainBall, stage.worldPoint(0, 320), Qt.vector2d(0, 1900))
         } },
         { wait: 600, run: function() {
             skipNarrator()
             expect(flow.floor === root.fallFrom, "hatch valve keeps a fast ball on its floor: " + flow.floor)
-            expect(stage.localY(flow.mainBall) < 440, "ball stayed below the ceiling")
+            expect(stage.localY(flow.mainBall) < 510, "ball stayed below the ceiling")
             const side = stage.floorItem.frame.entrySide
             stage.balls.place(flow.mainBall, stage.worldPoint(side * 200, -100), Qt.vector2d(0, -600))
         } },
@@ -281,7 +281,7 @@ Window {
             expect(stage.balls.regular.length === 3, "multiball spawned two extra balls: " + stage.balls.regular.length)
             expect(flow.saveActive() && flow.saveSpan === stage.floorItem.multiballSaveMs, "multiball save is active")
             const extra = stage.balls.regular[1]
-            expect(stage.localY(extra) > -440 && stage.localY(extra) < 440, "extra ball is on floor 10")
+            expect(stage.localY(extra) > -510 && stage.localY(extra) < 510, "extra ball is on floor 10")
             flow.drain(extra, 10)
             expect(stage.balls.regular.length === 3 && flow.phase === "finale", "drain during the save returns the ball")
             flow.ballSaveUntil = 0
@@ -331,7 +331,7 @@ Window {
             } })
             list.push({ wait: 700, run: function() {
                 skipNarrator()
-                expect(flow.floor === n && stage.localY(flow.mainBall) < 440, "hatch lid keeps a 1900 shot on floor " + n + ": " + flow.floor)
+                expect(flow.floor === n && stage.localY(flow.mainBall) < 510, "hatch lid keeps a 1900 shot on floor " + n + ": " + flow.floor)
             } })
         }
         return list

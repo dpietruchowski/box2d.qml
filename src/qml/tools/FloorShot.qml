@@ -12,8 +12,8 @@ Window {
     readonly property real tableScale: parseFloat(args.scale || "1")
     readonly property int settleSteps: parseInt(args.settle || "30")
 
-    width: 440 * tableScale
-    height: 880 * tableScale
+    width: 436 * tableScale
+    height: 1020 * tableScale
     visible: true
     color: Theme.backdrop
     title: "FloorShot"

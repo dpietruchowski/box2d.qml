@@ -19,9 +19,9 @@ Item {
     property bool reloading: false
     property var items: []
 
-    readonly property real tableWidth: 440
-    readonly property real tableHeight: 880
-    readonly property real floorHeight: 880
+    readonly property real tableWidth: 436
+    readonly property real tableHeight: 1020
+    readonly property real floorHeight: 1020
     readonly property int floorCount: 10
     readonly property int settleSteps: 30
     readonly property int cameraMs: 700

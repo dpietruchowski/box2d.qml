@@ -18,8 +18,8 @@ Item {
     readonly property real holeRight: lamp.x + radius
     readonly property real holeBottom: lamp.y - radius
     readonly property real holeTop: lamp.y + radius
-    readonly property real spanLeft: Math.max(-220, Math.min(220, holeLeft))
-    readonly property real spanRight: Math.max(-220, Math.min(220, holeRight))
+    readonly property real spanLeft: Math.max(-218, Math.min(218, holeLeft))
+    readonly property real spanRight: Math.max(-218, Math.min(218, holeRight))
     readonly property string key: hex(Theme.night.r) + hex(Theme.night.g) + hex(Theme.night.b)
 
     opacity: lit ? litOpacity : darkOpacity
@@ -55,34 +55,34 @@ Item {
     }
 
     Rectangle {
-        x: -220
-        y: -440
-        width: root.spanLeft > -220 ? root.spanLeft + 221 : 0
-        height: 880
+        x: -218
+        y: -510
+        width: root.spanLeft > -218 ? root.spanLeft + 219 : 0
+        height: 1020
         color: Theme.night
     }
 
     Rectangle {
         x: root.spanRight - 1
-        y: -440
-        width: root.spanRight < 220 ? 221 - root.spanRight : 0
-        height: 880
+        y: -510
+        width: root.spanRight < 218 ? 219 - root.spanRight : 0
+        height: 1020
         color: Theme.night
     }
 
     Rectangle {
         x: root.spanLeft
-        y: -440
+        y: -510
         width: Math.max(0, root.spanRight - root.spanLeft)
-        height: Math.max(0, root.holeBottom + 441)
+        height: Math.max(0, root.holeBottom + 511)
         color: Theme.night
     }
 
     Rectangle {
         x: root.spanLeft
-        y: Math.min(440, root.holeTop) - 1
+        y: Math.min(510, root.holeTop) - 1
         width: Math.max(0, root.spanRight - root.spanLeft)
-        height: Math.max(0, 441 - root.holeTop)
+        height: Math.max(0, 511 - root.holeTop)
         color: Theme.night
     }
 }
