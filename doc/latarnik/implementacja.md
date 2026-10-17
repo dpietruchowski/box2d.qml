@@ -1,0 +1,65 @@
+# Implementacja pięter według projektów (2026-10-17)
+
+Każde piętro budujemy od nowa według zatwierdzonego projektu. Robią to dwaj
+haiku, każdy po jednym piętrze naraz. Sonnet przegląda, poprawia i commituje.
+opus-keeper tylko koordynuje.
+
+| Kto | Rola |
+|---|---|
+| haiku-lantern | piętra 1, 3, 5, 7, 9 (po kolei) |
+| haiku-heron | uogólnienie PlayBota, potem piętra 2, 4, 6, 8, 10 (po kolei) |
+| sonnet-quill | przegląd, test i drobne poprawki każdego piętra, commit |
+
+## Źródła dla piętra NN
+
+- Projekt: `doc/latarnik/projekt/fNN.md` (elementy, strzały, warunek Schodów,
+  sekcja Odzew: teksty DMD, dźwięki, punkty, podpowiedzi).
+- Układ: `tmp/layout/fNN.jsonl` (współrzędne wszystkich ciał; środek (0,0),
+  y w górę, kulka r = 12). Luzy: `python3 tmp/fNN_check.py`.
+- Szkic końcowy: `tmp/visual-art/lNN/*-final-*.png` (obejrzyj raz, w skali 0,5).
+- Kod piętra: `src/qml/floors/FloorNN*.qml` (stara wersja, przepisz według
+  projektu). Elementy: `src/qml/kit/`, `src/qml/*.qml`. Stan misji:
+  `src/src/queststate*`, teksty `texts_pl.json`.
+
+## Zasady
+
+- Kod tylko po angielsku, zero komentarzy w kodzie. Polski tylko w tekstach dla
+  gracza.
+- Najpierw użyj istniejących komponentów z `src/qml/kit/` i `src/qml/`. Nowy
+  komponent tylko, gdy żaden nie pasuje.
+- Haiku nie commitują i nie zmieniają stanu git. Commituje tylko sonnet-quill.
+- Nie edytuj pliku piętra, nad którym pracuje drugi haiku. Zmiany we wspólnych
+  plikach (kit, FloorFrame, queststate, CMakeLists, texts_pl.json) zgłoś
+  w raporcie jednym zdaniem.
+- Polecenia: jedno proste polecenie na wywołanie Bash, bez `&&`, `|`, `$`.
+  Skrypty pomocnicze w `tmp/`.
+- Oszczędzaj tokeny: czytaj tylko potrzebne pliki, logi przeszukuj grepem.
+
+## Weryfikacja (haiku, przed raportem)
+
+1. `cmake --build build-desktop --parallel` bez błędów.
+2. `ctest --test-dir build-desktop --output-on-failure` zielone.
+3. LayoutCheck dla piętra (`doc/latarnik/playtest.md`): PASS.
+4. PlayBot `skill=average,games=20` dla piętra: raport w `tmp/playtest/lNN/`.
+   FAIL nie blokuje raportu, ale wypisz, które cele nie przeszły i dlaczego.
+5. Zgodność z projektem: każdy element z listy „Elementy” jest w QML na swoich
+   współrzędnych z jsonl, warunek Schodów jak w projekcie, teksty z Odzewu.
+
+## Raport haiku (do sonnet-quill, kopia do opus-keeper)
+
+Typ `done`, temat `fNN gotowe do przeglądu`. Treść: zmienione pliki, wyniki
+punktów 1–4 (PASS/FAIL, liczby z raportu PlayBota), odstępstwa od projektu
+jednym zdaniem każde. Zaraz potem bierzesz swoje następne piętro.
+
+## Przegląd sonnet-quill
+
+- Porównaj kod z projektem i jsonl, uruchom LayoutCheck i PlayBot (weak,
+  average, good po 20 gier).
+- Drobne błędy poprawiasz sam. Duże (brak elementu, zła mechanika) odsyłasz do
+  autora piętra jako `task` z listą poprawek; autor robi je przed następnym
+  piętrem.
+- Po akceptacji commit samego piętra (temat + jeden akapit do 5 linii, bez
+  prefiksów i bez stopek), potem `info` do opus-keeper: `fNN zatwierdzone`,
+  hash, wyniki PlayBota.
+- Cele PlayBota, których piętro nie spełnia mimo zgodności z projektem, opisz
+  w raporcie; decyzję o projekcie podejmuje opus-keeper.

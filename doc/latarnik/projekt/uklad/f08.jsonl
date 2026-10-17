@@ -1,0 +1,68 @@
+{"type": "floor", "id": "f08", "width": 440, "height": 1020, "_schema": "Pietro 8 (Pokoj zegarowy). Format i typy jak w f01.jsonl, f02.jsonl i f04.jsonl, wspolrzedne gry: x w prawo, y W GORE, srodek (0,0), stol 440x1020. Baza (obudowa, Schody po PRAWEJ na luku prawego gornego naroza, orbita, wyrzutnia z klapka, lewy kanal powrotu z bramka wejscia, flippery) skopiowana z f04.jsonl. Nowe w f08: standup_target na scianie obudowy + symbol lantern: lampa przy mechanizmie (zapalana zapalkami). kickout_hole + symbol oildrop: smarowanie (aktywne z oliwiarka). spinner [istniejacy kit Spinner] w krotkim torze z dwoma scianami (crank-lane-left, crank-lane-right) + symbol crank: korba. progress_dots n=10 [styl weights]: pasek ciezarkow, count = f8.weights. standup_target + symbol lever: dzwignia hamulca (aktywna przy pelnym pasku). gear [nowy komponent KinematicGear]: x,y,r,teeth, kolo zebate kinematyczne (state still = stoi, turning = kreci sie po dzwigni); dwa kola po obu stronach wjazdu na Schody; bez osobnego symbolu (kola sa symbolem). captive_ball [istniejacy kit CaptiveBall] w krotkim kanale (pendulum-wall-left, pendulum-wall-right) + bumper style bell: wahadlo i dzwon (klimat, kazdy bong dokłada 1 do paska); symbol pendulum. bumper style balance: kolo balansowe (klimat) pod spadkiem z wlazu. shot_line w kolorze strzalki; shot_line w kolorze grey to adnotacja elementu klimatycznego bez strzalki (wahadlo). light_wave: fala swiatla po zapaleniu lampy. layer lamp|oil|crank|lever|gears|pendulum|balance|hatch_fall|notes: elementy kolejnych szkicow. stairs_exit: podczas wyrzutu zostaje closed do pierwszego ruchu flippera albo 3 s po minieciu klapki wyrzutni (jak na pietrach 2, 4 i 6). Napisow na stole nie ma."}
+{"type": "wall", "id": "housing-left-low", "points": [[-218, -200], [-218, -97]]}
+{"type": "gate", "id": "entrance-gate", "points": [[-218, -40], [-218, -97]], "name": "bramka jednokierunkowa"}
+{"type": "wall", "id": "housing-left", "points": [[-218, -40], [-218, 410], [-216.1, 429.1], [-210.5, 447.5], [-201.5, 464.4], [-189.3, 479.3], [-174.4, 491.5], [-157.5, 500.5], [-139.1, 506.1], [-120.0, 508.0], [-24, 508]]}
+{"type": "gate", "id": "hatch-gate", "points": [[-24, 508], [12, 508]]}
+{"type": "wall", "id": "housing-top-right", "points": [[12, 508], [80, 508], [94.9, 506.9], [109.5, 503.5], [123.3, 497.9], [136.2, 490.3]]}
+{"type": "stairs_exit", "id": "stairs-exit", "points": [[136.2, 490.3], [146.2, 482.3], [155.1, 473.0], [162.7, 462.7], [168.8, 451.4]], "state": "closed", "name": "Schody (przerwa)"}
+{"type": "wall", "id": "stairs-lane-outer", "points": [[168.8, 451.4], [172.8, 441.5], [175.7, 431.2], [177.4, 420.7], [178.0, 410.0], [178, 398]]}
+{"type": "symbol", "id": "stairs-sym", "symbol": "stairs", "x": 95, "y": 425, "size": 42, "state": "dim", "name": "schody"}
+{"type": "wall", "id": "shoulder", "points": [[-218, -200], [-178, -240]], "name": "ściana / prowadnica"}
+{"type": "wall", "id": "left-lower", "points": [[-178, -240], [-178, -484], [-50, -510]]}
+{"type": "wall", "id": "return-floor", "points": [[-218, -128], [-150, -180]]}
+{"type": "wall", "id": "return-inner", "points": [[-172, -20], [-172, -90], [-118, -131]]}
+{"type": "wall", "id": "inlane-wall", "points": [[-108, -282], [-108, -224]]}
+{"type": "gate", "id": "inlane-gate", "points": [[-108, -160], [-108, -224]]}
+{"type": "wall", "id": "right-lower", "points": [[178, 350], [178, -484], [50, -510]]}
+{"type": "wall", "id": "plunger-wall", "points": [[218, -440], [218, 330], [178, 398]]}
+{"type": "gate", "id": "launch-flap", "points": [[178, 398], [178, 350]], "name": "klapka wyrzutni"}
+{"type": "wall", "id": "left-guide", "points": [[-92.6, -400.6], [-144.0, -372.5]]}
+{"type": "wall", "id": "left-divider", "points": [[-144.0, -372.5], [-144.0, -225.0]]}
+{"type": "post", "id": "left-post", "x": -144.0, "y": -225.0}
+{"type": "sling", "id": "left-sling", "points": [[-108.0, -362.2], [-72.0, -362.2], [-108.0, -282.2]], "name": "proca"}
+{"type": "flipper", "id": "left-flipper", "x": -95.0, "y": -405.0, "len": 78, "angle": -28.65, "name": "flipper"}
+{"type": "wall", "id": "right-guide", "points": [[92.6, -400.6], [144.0, -372.5]]}
+{"type": "wall", "id": "right-divider", "points": [[144.0, -372.5], [144.0, -225.0]]}
+{"type": "post", "id": "right-post", "x": 144.0, "y": -225.0}
+{"type": "sling", "id": "right-sling", "points": [[108.0, -362.2], [72.0, -362.2], [108.0, -282.2]]}
+{"type": "flipper", "id": "right-flipper", "x": 95.0, "y": -405.0, "len": 78, "angle": -151.35}
+{"type": "kickback", "id": "left-kickback", "x": -176.0, "y": -318.0, "name": "kickback (lewy outlane)"}
+{"type": "plunger", "id": "plunger", "x": 200, "y": -458, "name": "wyrzutnia"}
+{"type": "wall", "id": "lane-inner", "points": [[128, -30], [128, 410], [127.1, 419.4], [124.3, 428.4], [119.9, 436.7], [113.9, 443.9], [106.7, 449.9], [98.4, 454.3], [89.4, 457.1], [80.0, 458.0], [60, 458]]}
+{"type": "gate", "id": "orbit-gate", "points": [[60, 508], [60, 458]]}
+{"type": "shot_line", "id": "stairs-shot", "from": [-26.5, -442.4], "to": [153, -45], "color": "green"}
+{"type": "insert_arrow", "x": 120.9, "y": -116.1, "angle": 65.7, "id": "stairs-arrow", "color": "green", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka Schodów (ciemna)"}
+{"type": "path_note", "id": "orbit-path", "layer": "notes", "color": "teal", "points": [[153, 0], [153, 410], [151.6, 424.2], [147.4, 437.9], [140.7, 450.6], [131.6, 461.6], [120.6, 470.7], [107.9, 477.4], [94.2, 481.6], [80.0, 483.0], [60, 483], [20, 495], [-120.0, 496.0], [-136.8, 494.3], [-152.9, 489.5], [-167.8, 481.5], [-180.8, 470.8], [-191.5, 457.8], [-199.5, 442.9], [-204.3, 426.8], [-206.0, 410.0], [-205, -60], [-203, -110], [-170, -151], [-140, -176], [-126, -200], [-124, -262]], "name": "tor orbity (adnotacja)"}
+{"type": "path_note", "id": "launch-path", "layer": "notes", "color": "orange", "points": [[198, 100], [198, 364], [166, 392], [152, 430]], "name": "tor wystrzału (adnotacja)"}
+{"type": "path_note", "id": "entrance-path", "layer": "notes", "color": "pink", "points": [[-212, -70], [-196, -112], [-176, -142], [-144, -158], [-128, -180]], "name": "wejście z Pokoju map"}
+{"type": "symbol", "id": "hatch-sym", "layer": "hatch", "symbol": "hatch", "x": -6, "y": 462, "size": 38, "state": "dim", "name": "właz"}
+{"type": "standup_target", "id": "lamp-target", "layer": "lamp", "x": -212, "y": 240, "w": 12, "h": 54, "state": "on"}
+{"type": "symbol", "id": "lamp-sym", "layer": "lamp", "symbol": "lantern", "x": -184, "y": 285, "size": 44, "state": "dim", "name": "lampa przy mechanizmie"}
+{"type": "light_wave", "id": "lamp-wave", "layer": "lamp", "x": -192, "y": 240, "state": "off", "name": "fala światła"}
+{"type": "shot_line", "id": "lamp-shot", "layer": "lamp", "from": [26.5, -442.4], "to": [-206, 240], "color": "amber"}
+{"type": "insert_arrow", "x": -64.6, "y": -175, "angle": 108.8, "id": "lamp-arrow", "layer": "lamp", "color": "amber", "state": "on", "phase": 3, "size": 1.0, "name": "strzałka lampy"}
+{"type": "kickout_hole", "id": "oil-hole", "layer": "oil", "x": -83, "y": 195, "r": 18, "state": "on"}
+{"type": "symbol", "id": "oil-sym", "layer": "oil", "symbol": "oildrop", "x": -83, "y": 195, "size": 52, "state": "dim", "name": "smarowanie"}
+{"type": "shot_line", "id": "oil-shot", "layer": "oil", "from": [26.5, -442.4], "to": [-83, 195], "color": "blue"}
+{"type": "insert_arrow", "x": -47.8, "y": -10, "angle": 99.8, "id": "oil-arrow", "layer": "oil", "color": "blue", "state": "on", "phase": 3, "size": 1.0, "name": "strzałka smarowania"}
+{"type": "wall", "id": "crank-lane-left", "layer": "crank", "points": [[-35, 115], [-35, 175]]}
+{"type": "wall", "id": "crank-lane-right", "layer": "crank", "points": [[13, 115], [13, 175]]}
+{"type": "spinner", "id": "crank-spinner", "layer": "crank", "x": -11, "y": 145, "w": 34, "h": 6, "state": "on"}
+{"type": "symbol", "id": "crank-sym", "layer": "crank", "symbol": "crank", "x": 90, "y": 145, "size": 40, "state": "dim", "name": "korba"}
+{"type": "shot_line", "id": "crank-shot", "layer": "crank", "from": [-26.5, -442.4], "to": [-11, 115], "color": "purple"}
+{"type": "insert_arrow", "x": -16.2, "y": -70, "angle": 88.4, "id": "crank-arrow", "layer": "crank", "color": "purple", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka korby"}
+{"type": "progress_dots", "id": "weights-bar", "layer": "crank", "style": "weights", "x": -78, "y": 245, "n": 10, "count": 0, "name": "pasek ciężarków"}
+{"type": "standup_target", "id": "lever-target", "layer": "lever", "x": -115, "y": 95, "w": 32, "h": 12, "state": "on", "name": "tabliczka dźwigni"}
+{"type": "symbol", "id": "lever-sym", "layer": "lever", "symbol": "lever", "x": -160, "y": 95, "size": 40, "state": "dim", "name": "dźwignia hamulca"}
+{"type": "shot_line", "id": "lever-shot", "layer": "lever", "from": [-26.5, -442.4], "to": [-115, 89], "color": "red"}
+{"type": "insert_arrow", "x": -108.5, "y": 50, "angle": 99.5, "id": "lever-arrow", "layer": "lever", "color": "red", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka dźwigni"}
+{"type": "gear", "id": "gear-a", "layer": "gears", "x": 66, "y": -84, "r": 28, "teeth": 12, "dir": 1, "state": "still", "name": "koło zębate [nowe]"}
+{"type": "gear", "id": "gear-b", "layer": "gears", "x": 176, "y": -112, "r": 18, "teeth": 9, "dir": -1, "state": "still"}
+{"type": "wall", "id": "pendulum-wall-left", "layer": "pendulum", "points": [[46, 288], [46, 346]]}
+{"type": "wall", "id": "pendulum-wall-right", "layer": "pendulum", "points": [[78, 288], [78, 346]]}
+{"type": "captive_ball", "id": "pendulum-ball", "layer": "pendulum", "x": 62, "y": 310, "r": 12, "name": "wahadło (uwięziona kulka)"}
+{"type": "bumper", "id": "bell", "layer": "pendulum", "style": "bell", "x": 62, "y": 372, "r": 12, "name": "dzwon"}
+{"type": "symbol", "id": "pendulum-sym", "layer": "pendulum", "symbol": "pendulum", "x": 103, "y": 335, "size": 36, "state": "dim", "name": "wahadło"}
+{"type": "shot_line", "id": "pendulum-shot", "layer": "pendulum", "from": [-26.5, -442.4], "to": [62, 284], "color": "grey"}
+{"type": "bumper", "id": "balance", "layer": "balance", "style": "balance", "x": 8, "y": 400, "r": 17, "name": "koło balansowe"}
+{"type": "path_note", "id": "hatch-fall", "layer": "hatch_fall", "color": "pink", "points": [[-6, 508], [-6, 440]], "name": "spadek z piętra 9"}

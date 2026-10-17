@@ -1,0 +1,57 @@
+{"type": "floor", "id": "f10", "width": 440, "height": 1020, "_schema": "Pietro 10 (Laterna, final). Format i typy jak w f01.jsonl, f02.jsonl i f04.jsonl, wspolrzedne gry: x w prawo, y W GORE, srodek (0,0), stol 440x1020. Baza (obudowa, orbita, wyrzutnia z klapka, lewy kanal powrotu z bramka wejscia, flippery, kickback w lewym outlane) skopiowana z f08.jsonl, BEZ Schodow: przerwa stairs-exit zastapiona sciana stairs-closed, bez symbolu, linii i strzalki Schodow. Nowe w f10: kickout_hole + symbol canister: zbiornik lampy (nafta). kickout_hole + symbol wick: uchwyt knota. kickout_hole r22 + symbol biglamp: wielka lampa (aktywna po nafcie i knocie, z zapalkami). beam [nowe]: snop swiatla soczewki, x,y = lampa, angle = kierunek, spread = polowa kata, len; obraca sie po stole po zaplonie (bez strzalki i bez celu); soczewka jest czescia symbolu wielkiej lampy. flipper small-flipper: maly flipper na lewej scianie obudowy (jak na f09), path_note small-flipper-raised pokazuje pozycje uniesiona. mover ship [Mover]: x,y srodek, w,h, travel = [xmin, xmax] zakres srodka statku, plynie miedzy czterema skalami; bez osobnego symbolu (Mover sam jest statkiem). post style rock r: skala z piatra 7 (4 sztuki, nieruchome). progress_dots n=6: licznik ocalenia, count = f10.ship. shot_line w kolorze strzalki; shot_line w kolorze grey to adnotacja elementu klimatycznego bez strzalki. layer kerosene|wick|lamp|lens|small|ship|rocks|notes: elementy kolejnych szkicow. Brak Schodow: nie ma stairs-sym, stairs-shot, stairs-arrow, stairs-exit. Brak wlazu: laterna jest najwyzej, hatch-closed to zwykla sciana, bez hatch-sym i spadku. Napisow na stole nie ma."}
+{"type": "wall", "id": "housing-left-low", "points": [[-218, -200], [-218, -97]]}
+{"type": "gate", "id": "entrance-gate", "points": [[-218, -40], [-218, -97]], "name": "bramka jednokierunkowa"}
+{"type": "wall", "id": "housing-left", "points": [[-218, -40], [-218, 410], [-216.1, 429.1], [-210.5, 447.5], [-201.5, 464.4], [-189.3, 479.3], [-174.4, 491.5], [-157.5, 500.5], [-139.1, 506.1], [-120.0, 508.0], [-24, 508]]}
+{"type": "wall", "id": "hatch-closed", "points": [[-24, 508], [12, 508]]}
+{"type": "wall", "id": "housing-top-right", "points": [[12, 508], [80, 508], [94.9, 506.9], [109.5, 503.5], [123.3, 497.9], [136.2, 490.3]]}
+{"type": "wall", "id": "stairs-closed", "points": [[136.2, 490.3], [146.2, 482.3], [155.1, 473.0], [162.7, 462.7], [168.8, 451.4]]}
+{"type": "wall", "id": "stairs-lane-outer", "points": [[168.8, 451.4], [172.8, 441.5], [175.7, 431.2], [177.4, 420.7], [178.0, 410.0], [178, 398]]}
+{"type": "wall", "id": "shoulder", "points": [[-218, -200], [-178, -240]], "name": "ściana / prowadnica"}
+{"type": "wall", "id": "left-lower", "points": [[-178, -240], [-178, -484], [-50, -510]]}
+{"type": "wall", "id": "return-floor", "points": [[-218, -128], [-150, -180]]}
+{"type": "wall", "id": "return-inner", "points": [[-172, -20], [-172, -90], [-118, -131]]}
+{"type": "wall", "id": "inlane-wall", "points": [[-108, -282], [-108, -224]]}
+{"type": "gate", "id": "inlane-gate", "points": [[-108, -160], [-108, -224]]}
+{"type": "wall", "id": "right-lower", "points": [[178, 350], [178, -484], [50, -510]]}
+{"type": "wall", "id": "plunger-wall", "points": [[218, -440], [218, 330], [178, 398]]}
+{"type": "gate", "id": "launch-flap", "points": [[178, 398], [178, 350]], "name": "klapka wyrzutni"}
+{"type": "wall", "id": "left-guide", "points": [[-92.6, -400.6], [-144.0, -372.5]]}
+{"type": "wall", "id": "left-divider", "points": [[-144.0, -372.5], [-144.0, -225.0]]}
+{"type": "post", "id": "left-post", "x": -144.0, "y": -225.0}
+{"type": "sling", "id": "left-sling", "points": [[-108.0, -362.2], [-72.0, -362.2], [-108.0, -282.2]], "name": "proca"}
+{"type": "flipper", "id": "left-flipper", "x": -95.0, "y": -405.0, "len": 78, "angle": -28.65, "name": "flipper"}
+{"type": "wall", "id": "right-guide", "points": [[92.6, -400.6], [144.0, -372.5]]}
+{"type": "wall", "id": "right-divider", "points": [[144.0, -372.5], [144.0, -225.0]]}
+{"type": "post", "id": "right-post", "x": 144.0, "y": -225.0}
+{"type": "sling", "id": "right-sling", "points": [[108.0, -362.2], [72.0, -362.2], [108.0, -282.2]]}
+{"type": "flipper", "id": "right-flipper", "x": 95.0, "y": -405.0, "len": 78, "angle": -151.35}
+{"type": "kickback", "id": "left-kickback", "x": -176.0, "y": -318.0, "name": "kickback (lewy outlane)"}
+{"type": "plunger", "id": "plunger", "x": 200, "y": -458, "name": "wyrzutnia"}
+{"type": "wall", "id": "lane-inner", "points": [[128, -30], [128, 410], [127.1, 419.4], [124.3, 428.4], [119.9, 436.7], [113.9, 443.9], [106.7, 449.9], [98.4, 454.3], [89.4, 457.1], [80.0, 458.0], [60, 458]]}
+{"type": "gate", "id": "orbit-gate", "points": [[60, 508], [60, 458]]}
+{"type": "path_note", "id": "orbit-path", "layer": "notes", "color": "teal", "points": [[153, 0], [153, 410], [151.6, 424.2], [147.4, 437.9], [140.7, 450.6], [131.6, 461.6], [120.6, 470.7], [107.9, 477.4], [94.2, 481.6], [80.0, 483.0], [60, 483], [20, 495], [-120.0, 496.0], [-136.8, 494.3], [-152.9, 489.5], [-167.8, 481.5], [-180.8, 470.8], [-191.5, 457.8], [-199.5, 442.9], [-204.3, 426.8], [-206.0, 410.0], [-205, -60], [-203, -110], [-170, -151], [-140, -176], [-126, -200], [-124, -262]], "name": "tor orbity (adnotacja)"}
+{"type": "path_note", "id": "launch-path", "layer": "notes", "color": "orange", "points": [[198, 100], [198, 364], [166, 392], [152, 430]], "name": "tor wystrzału (adnotacja)"}
+{"type": "path_note", "id": "entrance-path", "layer": "notes", "color": "pink", "points": [[-212, -70], [-196, -112], [-176, -142], [-144, -158], [-128, -180]], "name": "wejście z Galerii"}
+{"type": "kickout_hole", "id": "kerosene-hole", "layer": "kerosene", "x": 68, "y": 150, "r": 18, "state": "on"}
+{"type": "symbol", "id": "kerosene-sym", "layer": "kerosene", "symbol": "canister", "x": 68, "y": 150, "size": 52, "state": "dim", "name": "zbiornik lampy"}
+{"type": "shot_line", "id": "kerosene-shot", "layer": "kerosene", "from": [26.5, -442.4], "to": [68, 150], "color": "blue"}
+{"type": "insert_arrow", "x": 52.3, "y": -75, "angle": 86.0, "id": "kerosene-arrow", "layer": "kerosene", "color": "blue", "state": "on", "phase": 3, "size": 1.0, "name": "strzałka zbiornika"}
+{"type": "kickout_hole", "id": "wick-hole", "layer": "wick", "x": -135, "y": 105, "r": 18, "state": "on"}
+{"type": "symbol", "id": "wick-sym", "layer": "wick", "symbol": "wick", "x": -135, "y": 105, "size": 52, "state": "dim", "name": "uchwyt knota"}
+{"type": "shot_line", "id": "wick-shot", "layer": "wick", "from": [-26.5, -442.4], "to": [-135, 105], "color": "red"}
+{"type": "insert_arrow", "x": -120.1, "y": 30, "angle": 101.2, "id": "wick-arrow", "layer": "wick", "color": "red", "state": "on", "phase": 3, "size": 1.0, "name": "strzałka knota"}
+{"type": "kickout_hole", "id": "lamp-hole", "layer": "lamp", "x": -70, "y": 255, "r": 22, "state": "on"}
+{"type": "symbol", "id": "lamp-sym", "layer": "lamp", "symbol": "biglamp", "x": -70, "y": 255, "size": 62, "state": "dim", "name": "wielka lampa z soczewką"}
+{"type": "shot_line", "id": "lamp-shot", "layer": "lamp", "from": [26.5, -442.4], "to": [-70, 255], "color": "amber"}
+{"type": "insert_arrow", "x": -31.9, "y": -20, "angle": 97.9, "id": "lamp-arrow", "layer": "lamp", "color": "amber", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka lampy"}
+{"type": "beam", "id": "lens-beam", "layer": "lens", "x": -70, "y": 255, "angle": 106, "spread": 13, "len": 200, "state": "on"}
+{"type": "flipper", "id": "small-flipper", "layer": "small", "x": -208, "y": 200, "len": 52, "angle": -22, "name": "mały flipper"}
+{"type": "path_note", "id": "small-flipper-raised", "layer": "small", "color": "grey", "points": [[-208, 200], [-162.1, 224.4]], "name": "mały flipper uniesiony"}
+{"type": "mover", "id": "ship", "layer": "ship", "x": -112, "y": 401, "w": 34, "h": 16, "travel": [-132, -92], "name": "statek"}
+{"type": "progress_dots", "id": "ship-dots", "layer": "ship", "style": "weights", "x": -112, "y": 468, "n": 6, "count": 0, "name": "licznik ocalenia"}
+{"type": "shot_line", "id": "ship-shot", "layer": "ship", "from": [-162.1, 224.4], "to": [-112, 393], "color": "purple"}
+{"type": "insert_arrow", "x": -139.6, "y": 300, "angle": 73.5, "id": "ship-arrow", "layer": "ship", "color": "purple", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka statku"}
+{"type": "post", "id": "rock-1", "layer": "rocks", "style": "rock", "x": -172, "y": 426, "r": 9, "name": "skały"}
+{"type": "post", "id": "rock-2", "layer": "rocks", "style": "rock", "x": -52, "y": 426, "r": 9}
+{"type": "post", "id": "rock-3", "layer": "rocks", "style": "rock", "x": -172, "y": 376, "r": 9}
+{"type": "post", "id": "rock-4", "layer": "rocks", "style": "rock", "x": -52, "y": 376, "r": 9}

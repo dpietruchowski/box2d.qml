@@ -1,0 +1,71 @@
+{"type": "floor", "id": "f01", "width": 440, "height": 1020, "_schema": "Jedna linia = jeden element. Pola wspolne: type, id, opcjonalnie name (nazwa do legendy, nigdy na stole), layer (base|barrels; barrels widoczne tylko na szkicu beczek), state. Wspolrzedne gry: x w prawo, y W GORE, srodek (0,0), stol 440x1020. Kat w stopniach, 0 = +x, dodatni przeciwnie do wskazowek, y w gore. wall/gate: points [[x,y],...] (polilinia, grubosc 4); gate = jednokierunkowa klapka, pierwszy punkt to zawias. flipper: x,y = os, len, angle (kierunek czubka w spoczynku). sling: points (trojkat). post, plunger, kickback: x,y. breakable_target: x,y,r,label (litera). kickout_hole: x,y,r. standup_target, spinner: x,y,w,h. state future = przygaszony szkic miejsca na przyszly element. stairs_exit [nowy komponent]: points = polilinia po luku lewego gornego naroza obudowy (srodek (-120,410), r 98, 120..150 stopni), ktora jest przerwa na nastepne pietro; state closed (ciagla przyciemniona belka po luku) | open (przerwa). Obudowa ma w tym miejscu luke, element ja zamyka. shot_line [nowy]: from [x,y], to [x,y], color. path_note [adnotacja, layer notes]: points, color; cienka przerywana linia z grotem na koncu, droga kulki, tylko na szkicu (w grze jej nie ma). insert_arrow: x,y = srodek, angle = kierunek grotu, color (blue|green|teal|orange), state on|off, phase 0..3 = ile szewronow swieci od tylu (domyslnie 3), size. symbol: x,y,size, symbol = barrel|key|lamp|crate|door|stairs, state lit|dim; crate ma open true|false (otwarta skrzynia z zapalkami). standup_target: state future (ramka) | on (aktywny cel, pelna plytka). progress_dots [nowy komponent]: x,y = srodek rzedu, n = liczba kropek, count 0..n zapalonych (postep misji, plaskie wkladki nad symbolem). layer crate: elementy skrzyni, widoczne na szkicu skrzyni. kickout_hole: state on (dziura lampy, ring zelazny) | lit (ring bursztynowy, lampa zapalona) | future (szkic). light_wave [nowy komponent]: x,y = srodek, state off | on; fala swiatla z lampy, trzy rozchodzace sie okregi, tylko efekt (bez fizyki). layer lamp: wyrzut i fala lampy, widoczne na szkicu lampy. rollover (istniejacy kit Rollover): x,y = srodek toru, state off | on (mruga); owalna wkladka z blyskawica w torze. bumper (istniejacy kit Bumper): x,y,r; miekki odbijacz, polprzezroczysta nakladka. layer sparks: gorne tory iskry, odbijacze, widoczne na szkicu iskier. symbol hatch: wlaz u gory pomiedzy (klapa w suficie); w suficie jest luka, w luce gate (bramka jednokierunkowa, tylko w dol), kulka z pietra 2 wpada tedy. color pink w path_note: droga spadajacej kulki. layer hatch_fall: adnotacja spadku. Napisow na stole nie ma; wyjatek: label liter B-E-C-Z-K-A."}
+{"type": "wall", "id": "housing-left", "points": [[-218, -200], [-218, 410], [-217.2, 422.8], [-214.7, 435.4], [-210.5, 447.5], [-204.9, 459.0]]}
+{"type": "wall", "id": "housing-right", "points": [[-169.0, 494.9], [-157.5, 500.5], [-145.4, 504.7], [-132.8, 507.2], [-120.0, 508.0], [-24, 508]]}
+{"type": "wall", "id": "housing-top-right", "points": [[12, 508], [120, 508], [132.8, 507.2], [145.4, 504.7], [157.5, 500.5], [169.0, 494.9], [179.7, 487.7], [189.3, 479.3], [197.7, 469.7], [204.9, 459.0], [210.5, 447.5], [214.7, 435.4], [217.2, 422.8], [218.0, 410.0], [218, 410], [218, -440]]}
+{"type": "gate", "id": "hatch-gate", "points": [[-24, 508], [12, 508]], "name": "bramka jednokierunkowa"}
+{"type": "stairs_exit", "id": "stairs-exit", "points": [[-204.9, 459.0], [-197.7, 469.7], [-189.3, 479.3], [-179.7, 487.7], [-169.0, 494.9]], "state": "closed", "name": "Schody (przerwa)"}
+{"type": "symbol", "id": "stairs-sym", "symbol": "stairs", "x": -135, "y": 425, "size": 42, "state": "dim", "name": "schody"}
+{"type": "wall", "id": "shoulder", "points": [[-218, -200], [-178, -240]], "name": "ściana / prowadnica"}
+{"type": "wall", "id": "left-lower", "points": [[-178, -240], [-178, -484], [-50, -510]]}
+{"type": "wall", "id": "right-lower", "points": [[178, 310], [178, -484], [50, -510]]}
+{"type": "wall", "id": "left-guide", "points": [[-92.6, -400.6], [-144.0, -372.5]]}
+{"type": "wall", "id": "left-divider", "points": [[-144.0, -372.5], [-144.0, -225.0]]}
+{"type": "post", "id": "left-post", "x": -144.0, "y": -225.0}
+{"type": "sling", "id": "left-sling", "points": [[-108.0, -362.2], [-72.0, -362.2], [-108.0, -282.2]], "name": "proca"}
+{"type": "flipper", "id": "left-flipper", "x": -95.0, "y": -405.0, "len": 78, "angle": -28.65, "name": "flipper"}
+{"type": "wall", "id": "right-guide", "points": [[92.6, -400.6], [144.0, -372.5]]}
+{"type": "wall", "id": "right-divider", "points": [[144.0, -372.5], [144.0, -225.0]]}
+{"type": "post", "id": "right-post", "x": 144.0, "y": -225.0}
+{"type": "sling", "id": "right-sling", "points": [[108.0, -362.2], [72.0, -362.2], [108.0, -282.2]]}
+{"type": "flipper", "id": "right-flipper", "x": 95.0, "y": -405.0, "len": 78, "angle": -151.35}
+{"type": "kickback", "id": "left-kickback", "x": -176.0, "y": -318.0, "name": "kickback (lewy outlane)"}
+{"type": "plunger", "id": "plunger", "x": 200, "y": -458, "name": "wyrzutnia"}
+{"type": "wall", "id": "lane-inner", "points": [[-168.0, -30.0], [-168.0, 410], [-167.6, 416.3], [-166.4, 422.4], [-164.3, 428.4], [-161.6, 434.0], [-158.1, 439.2], [-153.9, 443.9], [-149.2, 448.1], [-144.0, 451.6], [-138.4, 454.3], [-132.4, 456.4], [-126.3, 457.6], [-120.0, 458.0], [-60.0, 458.0]]}
+{"type": "gate", "id": "orbit-gate", "points": [[-60.0, 508], [-60.0, 458]], "name": "bramka jednokierunkowa"}
+{"type": "gate", "id": "plunger-gate", "points": [[178, 330], [218, 392]]}
+{"type": "shot_line", "id": "right-stairs-shot", "from": [26.5, -442.4], "to": [-193.0, -45.0], "color": "purple"}
+{"type": "insert_arrow", "id": "stairs-shot", "x": -155.3, "y": -113.3, "angle": 118.9, "color": "green", "state": "off", "size": 1.0, "name": "strzałka Schodów (ciemna)"}
+{"type": "path_note", "id": "orbit-path", "layer": "notes", "color": "teal", "points": [[-193, 60], [-193, 410], [-191.6, 424.2], [-187.4, 437.9], [-180.7, 450.6], [-171.6, 461.6], [-160.6, 470.7], [-147.9, 477.4], [-134.2, 481.6], [-120.0, 483.0], [-60, 483], [0, 495], [120.0, 496.0], [132.2, 495.1], [144.1, 492.6], [155.5, 488.3], [166.2, 482.5], [176.0, 475.3], [184.7, 466.7], [192.0, 457.0], [197.9, 446.3], [150, 300], [138, 270], [138, 200], [160, 168], [162, 120], [162, -240]], "name": "tor orbity (adnotacja)"}
+{"type": "path_note", "id": "launch-path", "layer": "notes", "color": "orange", "points": [[198, 100], [198, 410], [196.5, 425.2], [192.1, 439.8], [184.9, 453.3], [175.2, 465.2], [163.3, 474.9], [149.8, 482.1], [135.2, 486.5], [120.0, 488.0], [-30, 488], [-30, 440]], "name": "tor wystrzału (adnotacja)"}
+{"type": "kickout_hole", "id": "lamp-hole", "x": 90, "y": 300, "r": 22, "state": "on", "name": "dziura lampy"}
+{"type": "symbol", "id": "lamp-sym", "symbol": "lamp", "x": 90, "y": 300, "size": 53, "state": "dim", "name": "lampa"}
+{"type": "spinner", "id": "door-spinner", "x": 138, "y": 230, "w": 40, "h": 64, "state": "on"}
+{"type": "symbol", "id": "door-sym", "symbol": "door", "x": 138, "y": 230, "size": 76, "state": "dim", "name": "drzwi"}
+{"type": "wall", "id": "door-guide", "points": [[122, 186], [158, 160]]}
+{"type": "shot_line", "id": "left-pocket-shot", "layer": "barrels", "from": [-26.5, -442.4], "to": [-42.0, 95.0], "color": "green"}
+{"type": "shot_line", "id": "right-pocket-shot", "layer": "barrels", "from": [26.5, -442.4], "to": [-42.0, 95.0], "color": "purple"}
+{"type": "wall", "id": "pocket-back", "layer": "barrels", "points": [[-103.9, 184.1], [-21.7, 201.5]]}
+{"type": "breakable_target", "id": "barrel-B", "layer": "barrels", "x": -102.3, "y": 95.1, "r": 14, "label": "B", "name": "beczka (B-E-C-Z-K-A)"}
+{"type": "breakable_target", "id": "barrel-E", "layer": "barrels", "x": -96.4, "y": 129.5, "r": 14, "label": "E"}
+{"type": "breakable_target", "id": "barrel-C", "layer": "barrels", "x": -90.4, "y": 163.8, "r": 14, "label": "C"}
+{"type": "breakable_target", "id": "barrel-A", "layer": "barrels", "x": 13.1, "y": 119.6, "r": 14, "label": "A"}
+{"type": "breakable_target", "id": "barrel-K", "layer": "barrels", "x": -6.4, "y": 148.6, "r": 14, "label": "K"}
+{"type": "breakable_target", "id": "barrel-Z", "layer": "barrels", "x": -25.8, "y": 177.6, "r": 14, "label": "Z"}
+{"type": "symbol", "id": "barrels-sym", "layer": "barrels", "symbol": "barrel", "x": -49.9, "y": 132.2, "size": 48, "state": "dim", "name": "skład beczek"}
+{"type": "symbol", "id": "key-sym", "layer": "barrels", "symbol": "key", "x": -58.2, "y": 171.3, "size": 34, "state": "dim", "name": "klucz"}
+{"type": "insert_arrow", "id": "barrels-shot", "layer": "barrels", "x": -33.3, "y": 53.9, "angle": 102.0, "color": "blue", "state": "on", "phase": 3, "size": 1.2, "name": "strzałka składu"}
+{"type": "standup_target", "id": "crate-target", "layer": "crate", "x": 122, "y": -60, "w": 48, "h": 42, "state": "on"}
+{"type": "progress_dots", "id": "crate-dots", "layer": "crate", "x": 122, "y": -18, "n": 3, "count": 0, "name": "kropki skrzyni"}
+{"type": "symbol", "id": "crate-sym", "layer": "crate", "symbol": "crate", "x": 122, "y": -60, "size": 62, "state": "lit", "open": false, "name": "skrzynia"}
+{"type": "shot_line", "id": "crate-shot", "layer": "crate", "from": [-26.5, -442.4], "to": [98, -60], "color": "green"}
+{"type": "insert_arrow", "id": "crate-arrow", "layer": "crate", "x": 63.9, "y": -164.6, "angle": 72.0, "color": "red", "state": "on", "phase": 3, "size": 1.0, "name": "strzałka skrzyni"}
+{"type": "shot_line", "id": "lamp-shot", "layer": "crate", "from": [26.5, -442.4], "to": [90, 300], "color": "purple"}
+{"type": "insert_arrow", "id": "lamp-arrow", "layer": "crate", "x": 79.8, "y": 180.4, "angle": 85.1, "color": "amber", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka lampy (ciemna)"}
+{"type": "wall", "id": "spark-div-0", "layer": "sparks", "points": [[-60, 392], [-60, 424]]}
+{"type": "post", "id": "spark-post-0", "layer": "sparks", "x": -60, "y": 426}
+{"type": "wall", "id": "spark-div-1", "layer": "sparks", "points": [[-24, 392], [-24, 424]]}
+{"type": "post", "id": "spark-post-1", "layer": "sparks", "x": -24, "y": 426}
+{"type": "wall", "id": "spark-div-2", "layer": "sparks", "points": [[12, 392], [12, 424]]}
+{"type": "post", "id": "spark-post-2", "layer": "sparks", "x": 12, "y": 426}
+{"type": "wall", "id": "spark-div-3", "layer": "sparks", "points": [[48, 392], [48, 424]]}
+{"type": "post", "id": "spark-post-3", "layer": "sparks", "x": 48, "y": 426}
+{"type": "rollover", "id": "spark-0", "layer": "sparks", "x": -42, "y": 408, "state": "off", "name": "tor iskry"}
+{"type": "rollover", "id": "spark-1", "layer": "sparks", "x": -6, "y": 408, "state": "off"}
+{"type": "rollover", "id": "spark-2", "layer": "sparks", "x": 30, "y": 408, "state": "off"}
+{"type": "bumper", "id": "bumper-0", "layer": "sparks", "x": -38, "y": 350, "r": 17, "name": "odbijacz"}
+{"type": "bumper", "id": "bumper-1", "layer": "sparks", "x": 6, "y": 364, "r": 17}
+{"type": "bumper", "id": "bumper-2", "layer": "sparks", "x": 50, "y": 344, "r": 17}
+{"type": "symbol", "id": "hatch-sym", "symbol": "hatch", "x": -6, "y": 462, "size": 38, "state": "dim", "name": "właz"}
+{"type": "path_note", "id": "hatch-fall", "layer": "hatch_fall", "color": "pink", "points": [[-6, 508], [-6, 440]], "name": "spadek z piętra 2"}
+{"type": "path_note", "id": "lamp-eject", "layer": "lamp", "color": "amber", "points": [[84.3, 270.5], [74.2, 217.5]], "name": "wyrzut z lampy (adnotacja)"}
+{"type": "light_wave", "id": "lamp-wave", "layer": "lamp", "x": 90, "y": 300, "state": "off", "name": "fala światła"}

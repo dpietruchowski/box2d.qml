@@ -1,0 +1,63 @@
+{"type": "floor", "id": "f04", "width": 440, "height": 1020, "_schema": "Pietro 4 (Sypialnia). Format i typy jak w f01.jsonl i f02.jsonl, wspolrzedne gry: x w prawo, y W GORE, srodek (0,0), stol 440x1020. Baza (obudowa, Schody po PRAWEJ na luku prawego gornego naroza, orbita, wyrzutnia z klapka, lewy kanal powrotu, flippery) skopiowana z f02.jsonl. Nowe w f04: bumper style mattress: sprezysty odbijacz-materac (lozko, dwa sztuki). kickout_hole + symbol nightlamp | chest: lampka nocna, skrzynka pod lozkiem. standup_target w poziomym rzedzie (w wiekszy od h): cztery tabliczki-ramki na fotografie, lica skierowane w dol; symbol frames stoi nad rzedem. spinner [istniejacy kit Spinner]: x,y,w; budzik w krotkim torze z dwoma scianami (clock-lane-left, clock-lane-right); symbol clock obok. symbol bed: lozko, stoi miedzy odbijaczami. light_wave: fala swiatla po zapaleniu lampki. layer lamp|chest|photos|bed|clock|hatch_fall|notes: elementy kolejnych szkicow. stairs_exit: podczas wyrzutu zostaje closed do pierwszego ruchu flippera albo 3 s po minieciu klapki wyrzutni (jak na pietrze 2). Napisow na stole nie ma."}
+{"type": "wall", "id": "housing-left-low", "points": [[-218, -200], [-218, -97]]}
+{"type": "gate", "id": "entrance-gate", "points": [[-218, -40], [-218, -97]], "name": "bramka jednokierunkowa"}
+{"type": "wall", "id": "housing-left", "points": [[-218, -40], [-218, 410], [-216.1, 429.1], [-210.5, 447.5], [-201.5, 464.4], [-189.3, 479.3], [-174.4, 491.5], [-157.5, 500.5], [-139.1, 506.1], [-120.0, 508.0], [-24, 508]]}
+{"type": "gate", "id": "hatch-gate", "points": [[-24, 508], [12, 508]]}
+{"type": "wall", "id": "housing-top-right", "points": [[12, 508], [80, 508], [94.9, 506.9], [109.5, 503.5], [123.3, 497.9], [136.2, 490.3]]}
+{"type": "stairs_exit", "id": "stairs-exit", "points": [[136.2, 490.3], [146.2, 482.3], [155.1, 473.0], [162.7, 462.7], [168.8, 451.4]], "state": "closed", "name": "Schody (przerwa)"}
+{"type": "wall", "id": "stairs-lane-outer", "points": [[168.8, 451.4], [172.8, 441.5], [175.7, 431.2], [177.4, 420.7], [178.0, 410.0], [178, 398]]}
+{"type": "symbol", "id": "stairs-sym", "symbol": "stairs", "x": 95, "y": 425, "size": 42, "state": "dim", "name": "schody"}
+{"type": "wall", "id": "shoulder", "points": [[-218, -200], [-178, -240]], "name": "ściana / prowadnica"}
+{"type": "wall", "id": "left-lower", "points": [[-178, -240], [-178, -484], [-50, -510]]}
+{"type": "wall", "id": "return-floor", "points": [[-218, -128], [-150, -180]]}
+{"type": "wall", "id": "return-inner", "points": [[-172, -20], [-172, -90], [-118, -131]]}
+{"type": "wall", "id": "inlane-wall", "points": [[-108, -282], [-108, -224]]}
+{"type": "gate", "id": "inlane-gate", "points": [[-108, -160], [-108, -224]]}
+{"type": "wall", "id": "right-lower", "points": [[178, 350], [178, -484], [50, -510]]}
+{"type": "wall", "id": "plunger-wall", "points": [[218, -440], [218, 330], [178, 398]]}
+{"type": "gate", "id": "launch-flap", "points": [[178, 398], [178, 350]], "name": "klapka wyrzutni"}
+{"type": "wall", "id": "left-guide", "points": [[-92.6, -400.6], [-144.0, -372.5]]}
+{"type": "wall", "id": "left-divider", "points": [[-144.0, -372.5], [-144.0, -225.0]]}
+{"type": "post", "id": "left-post", "x": -144.0, "y": -225.0}
+{"type": "sling", "id": "left-sling", "points": [[-108.0, -362.2], [-72.0, -362.2], [-108.0, -282.2]], "name": "proca"}
+{"type": "flipper", "id": "left-flipper", "x": -95.0, "y": -405.0, "len": 78, "angle": -28.65, "name": "flipper"}
+{"type": "wall", "id": "right-guide", "points": [[92.6, -400.6], [144.0, -372.5]]}
+{"type": "wall", "id": "right-divider", "points": [[144.0, -372.5], [144.0, -225.0]]}
+{"type": "post", "id": "right-post", "x": 144.0, "y": -225.0}
+{"type": "sling", "id": "right-sling", "points": [[108.0, -362.2], [72.0, -362.2], [108.0, -282.2]]}
+{"type": "flipper", "id": "right-flipper", "x": 95.0, "y": -405.0, "len": 78, "angle": -151.35}
+{"type": "kickback", "id": "left-kickback", "x": -176.0, "y": -318.0, "name": "kickback (lewy outlane)"}
+{"type": "plunger", "id": "plunger", "x": 200, "y": -458, "name": "wyrzutnia"}
+{"type": "wall", "id": "lane-inner", "points": [[128, -30], [128, 410], [127.1, 419.4], [124.3, 428.4], [119.9, 436.7], [113.9, 443.9], [106.7, 449.9], [98.4, 454.3], [89.4, 457.1], [80.0, 458.0], [60, 458]]}
+{"type": "gate", "id": "orbit-gate", "points": [[60, 508], [60, 458]]}
+{"type": "shot_line", "id": "stairs-shot", "from": [-26.5, -442.4], "to": [153, -45], "color": "green"}
+{"type": "insert_arrow", "x": 120.9, "y": -116.1, "angle": 65.7, "id": "stairs-arrow", "color": "green", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka Schodów (ciemna)"}
+{"type": "path_note", "id": "orbit-path", "layer": "notes", "color": "teal", "points": [[153, 0], [153, 410], [151.6, 424.2], [147.4, 437.9], [140.7, 450.6], [131.6, 461.6], [120.6, 470.7], [107.9, 477.4], [94.2, 481.6], [80.0, 483.0], [60, 483], [20, 495], [-120.0, 496.0], [-136.8, 494.3], [-152.9, 489.5], [-167.8, 481.5], [-180.8, 470.8], [-191.5, 457.8], [-199.5, 442.9], [-204.3, 426.8], [-206.0, 410.0], [-205, -60], [-203, -110], [-170, -151], [-140, -176], [-126, -200], [-124, -262]], "name": "tor orbity (adnotacja)"}
+{"type": "path_note", "id": "launch-path", "layer": "notes", "color": "orange", "points": [[198, 100], [198, 364], [166, 392], [152, 430]], "name": "tor wystrzału (adnotacja)"}
+{"type": "path_note", "id": "entrance-path", "layer": "notes", "color": "pink", "points": [[-212, -70], [-196, -112], [-176, -142], [-144, -158], [-128, -180]], "name": "wejście z Parteru"}
+{"type": "symbol", "id": "hatch-sym", "layer": "hatch", "symbol": "hatch", "x": -6, "y": 462, "size": 38, "state": "dim", "name": "właz"}
+{"type": "kickout_hole", "id": "lamp-hole", "layer": "lamp", "x": -130, "y": 100, "r": 18, "state": "on"}
+{"type": "symbol", "id": "lamp-sym", "layer": "lamp", "symbol": "nightlamp", "x": -130, "y": 100, "size": 58, "state": "dim", "name": "lampka nocna"}
+{"type": "light_wave", "id": "lamp-wave", "layer": "lamp", "x": -130, "y": 100, "state": "off", "name": "fala światła"}
+{"type": "shot_line", "id": "lamp-shot", "layer": "lamp", "from": [26.5, -442.4], "to": [-130, 100], "color": "purple"}
+{"type": "insert_arrow", "x": -82.9, "y": -63.3, "angle": 106.1, "id": "lamp-arrow", "layer": "lamp", "color": "amber", "state": "on", "phase": 3, "size": 1.0}
+{"type": "kickout_hole", "id": "chest-hole", "layer": "chest", "x": 92, "y": 160, "r": 18, "state": "on"}
+{"type": "symbol", "id": "chest-sym", "layer": "chest", "symbol": "chest", "x": 92, "y": 160, "size": 56, "state": "dim", "name": "skrzynka pod łóżkiem"}
+{"type": "shot_line", "id": "chest-shot", "layer": "chest", "from": [-26.5, -442.4], "to": [92, 160], "color": "green"}
+{"type": "insert_arrow", "x": 80.2, "y": 100.1, "angle": 78.9, "id": "chest-arrow", "layer": "chest", "color": "copper", "state": "off", "phase": 3, "size": 1.0}
+{"type": "standup_target", "id": "photo-1", "layer": "photos", "x": -167, "y": 205, "w": 26, "h": 12, "state": "on", "name": "tabliczka-ramka"}
+{"type": "standup_target", "id": "photo-2", "layer": "photos", "x": -135, "y": 205, "w": 26, "h": 12, "state": "on"}
+{"type": "standup_target", "id": "photo-3", "layer": "photos", "x": -103, "y": 205, "w": 26, "h": 12, "state": "on"}
+{"type": "standup_target", "id": "photo-4", "layer": "photos", "x": -71, "y": 205, "w": 26, "h": 12, "state": "on"}
+{"type": "symbol", "id": "frames-sym", "layer": "photos", "symbol": "frames", "x": -119, "y": 245, "size": 46, "state": "dim", "name": "fotografie"}
+{"type": "shot_line", "id": "photo-shot", "layer": "photos", "from": [26.5, -442.4], "to": [-103, 199], "color": "blue"}
+{"type": "insert_arrow", "x": -71.9, "y": 45.1, "angle": 101.4, "id": "photo-arrow", "layer": "photos", "color": "blue", "state": "on", "phase": 3, "size": 1.0, "name": "strzałka fotografii"}
+{"type": "bumper", "id": "bed-0", "layer": "bed", "style": "mattress", "x": -60, "y": 374, "r": 17, "name": "materac"}
+{"type": "bumper", "id": "bed-1", "layer": "bed", "style": "mattress", "x": 48, "y": 374, "r": 17}
+{"type": "symbol", "id": "bed-sym", "layer": "bed", "symbol": "bed", "x": -6, "y": 340, "size": 52, "state": "dim", "name": "łóżko"}
+{"type": "wall", "id": "clock-lane-left", "layer": "clock", "points": [[40, 262], [40, 318]]}
+{"type": "wall", "id": "clock-lane-right", "layer": "clock", "points": [[80, 262], [80, 318]]}
+{"type": "spinner", "id": "clock-spinner", "layer": "clock", "x": 60, "y": 290, "w": 32, "h": 6, "state": "on"}
+{"type": "symbol", "id": "clock-sym", "layer": "clock", "symbol": "clock", "x": 102, "y": 290, "size": 30, "state": "dim", "name": "budzik"}
+{"type": "shot_line", "id": "clock-shot", "layer": "clock", "from": [26.5, -442.4], "to": [60, 262], "color": "orange"}
+{"type": "path_note", "id": "hatch-fall", "layer": "hatch_fall", "color": "pink", "points": [[-6, 508], [-6, 440]], "name": "spadek z piętra 5"}

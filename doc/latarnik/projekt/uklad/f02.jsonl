@@ -1,0 +1,67 @@
+{"type": "floor", "id": "f02", "width": 440, "height": 1020, "_schema": "Piętro 2 (Magazyn). Format i typy jak w f01.jsonl (patrz _schema tam), wspolrzedne gry: x w prawo, y W GORE, srodek (0,0), stol 440x1020. Nowe w f02: mover [nowy komponent, Mover z kitu]: x1,y1,x2,y2 = tor ruchomej tabliczki (przerywana szyna z ogranicznikami), state on. loop_ring [nowy komponent, wariant LoopLane]: x,y = srodek, r_out, r_in, open_from, open_to = kat otwarcia wjazdu (stopnie); pierscieniowy tor wokol wyspy, kulka wjezdza otworem i krazy; ring-sensor liczy przejazdy. bumper style sack: miekki odbijacz z biala nakladka i supelkiem (worek z maka). symbol hooklamp (lampa na haku), shelf (polka z literami N-A-F-T-A; lit 0..5 zapalonych liter; tylko tu napisy N A F T A), rope (zwoj liny), mouse (mysz na tabliczce), stairs, hatch. stairs_exit: tu po luku PRAWEGO gornego naroza (srodek (80,410), r 98, 25..55 stopni), state closed|open. gate: pierwszy punkt to zawias; launch-flap, entrance-gate i inlane-gate sa jednokierunkowe. rollover style drop: wkladka z kropla nafty zamiast blyskawicy. return-floor/return-inner/inlane-wall/inlane-gate: kanal powrotu lewej strony (orbita i wejscie z Parteru laduja w lewym inlane). stairs_exit: podczas wyrzutu zostaje closed do pierwszego ruchu flippera albo 3 s po minieciu klapki wyrzutni. layer lamp|shelf|ring|mouse|hatch_fall|notes: elementy kolejnych szkicow. Napisow na stole nie ma; wyjatek: litery N-A-F-T-A na symbolu polki."}
+{"type": "wall", "id": "housing-left-low", "points": [[-218, -200], [-218, -97]]}
+{"type": "gate", "id": "entrance-gate", "points": [[-218, -40], [-218, -97]], "name": "bramka jednokierunkowa"}
+{"type": "wall", "id": "housing-left", "points": [[-218, -40], [-218, 410], [-216.1, 429.1], [-210.5, 447.5], [-201.5, 464.4], [-189.3, 479.3], [-174.4, 491.5], [-157.5, 500.5], [-139.1, 506.1], [-120.0, 508.0], [-24, 508]]}
+{"type": "gate", "id": "hatch-gate", "points": [[-24, 508], [12, 508]]}
+{"type": "wall", "id": "housing-top-right", "points": [[12, 508], [80, 508], [94.9, 506.9], [109.5, 503.5], [123.3, 497.9], [136.2, 490.3]]}
+{"type": "stairs_exit", "id": "stairs-exit", "points": [[136.2, 490.3], [146.2, 482.3], [155.1, 473.0], [162.7, 462.7], [168.8, 451.4]], "state": "closed", "name": "Schody (przerwa)"}
+{"type": "wall", "id": "stairs-lane-outer", "points": [[168.8, 451.4], [172.8, 441.5], [175.7, 431.2], [177.4, 420.7], [178.0, 410.0], [178, 398]]}
+{"type": "symbol", "id": "stairs-sym", "symbol": "stairs", "x": 95, "y": 425, "size": 42, "state": "dim", "name": "schody"}
+{"type": "wall", "id": "shoulder", "points": [[-218, -200], [-178, -240]], "name": "ściana / prowadnica"}
+{"type": "wall", "id": "left-lower", "points": [[-178, -240], [-178, -484], [-50, -510]]}
+{"type": "wall", "id": "return-floor", "points": [[-218, -128], [-150, -180]]}
+{"type": "wall", "id": "return-inner", "points": [[-172, -20], [-172, -90], [-118, -131]]}
+{"type": "wall", "id": "inlane-wall", "points": [[-108, -282], [-108, -224]]}
+{"type": "gate", "id": "inlane-gate", "points": [[-108, -160], [-108, -224]]}
+{"type": "wall", "id": "right-lower", "points": [[178, 350], [178, -484], [50, -510]]}
+{"type": "wall", "id": "plunger-wall", "points": [[218, -440], [218, 330], [178, 398]]}
+{"type": "gate", "id": "launch-flap", "points": [[178, 398], [178, 350]], "name": "klapka wyrzutni"}
+{"type": "wall", "id": "left-guide", "points": [[-92.6, -400.6], [-144.0, -372.5]]}
+{"type": "wall", "id": "left-divider", "points": [[-144.0, -372.5], [-144.0, -225.0]]}
+{"type": "post", "id": "left-post", "x": -144.0, "y": -225.0}
+{"type": "sling", "id": "left-sling", "points": [[-108.0, -362.2], [-72.0, -362.2], [-108.0, -282.2]], "name": "proca"}
+{"type": "flipper", "id": "left-flipper", "x": -95.0, "y": -405.0, "len": 78, "angle": -28.65, "name": "flipper"}
+{"type": "wall", "id": "right-guide", "points": [[92.6, -400.6], [144.0, -372.5]]}
+{"type": "wall", "id": "right-divider", "points": [[144.0, -372.5], [144.0, -225.0]]}
+{"type": "post", "id": "right-post", "x": 144.0, "y": -225.0}
+{"type": "sling", "id": "right-sling", "points": [[108.0, -362.2], [72.0, -362.2], [108.0, -282.2]]}
+{"type": "flipper", "id": "right-flipper", "x": 95.0, "y": -405.0, "len": 78, "angle": -151.35}
+{"type": "kickback", "id": "left-kickback", "x": -176.0, "y": -318.0, "name": "kickback (lewy outlane)"}
+{"type": "plunger", "id": "plunger", "x": 200, "y": -458, "name": "wyrzutnia"}
+{"type": "wall", "id": "lane-inner", "points": [[128, -30], [128, 410], [127.1, 419.4], [124.3, 428.4], [119.9, 436.7], [113.9, 443.9], [106.7, 449.9], [98.4, 454.3], [89.4, 457.1], [80.0, 458.0], [60, 458]]}
+{"type": "gate", "id": "orbit-gate", "points": [[60, 508], [60, 458]]}
+{"type": "shot_line", "id": "stairs-shot", "from": [-26.5, -442.4], "to": [153, -45], "color": "green"}
+{"type": "insert_arrow", "x": 120.9, "y": -116.1, "angle": 65.7, "id": "stairs-arrow", "color": "green", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka Schodów (ciemna)"}
+{"type": "path_note", "id": "orbit-path", "layer": "notes", "color": "teal", "points": [[153, 0], [153, 410], [151.6, 424.2], [147.4, 437.9], [140.7, 450.6], [131.6, 461.6], [120.6, 470.7], [107.9, 477.4], [94.2, 481.6], [80.0, 483.0], [60, 483], [20, 495], [-120.0, 496.0], [-136.8, 494.3], [-152.9, 489.5], [-167.8, 481.5], [-180.8, 470.8], [-191.5, 457.8], [-199.5, 442.9], [-204.3, 426.8], [-206.0, 410.0], [-205, -60], [-203, -110], [-170, -151], [-140, -176], [-126, -200], [-124, -262]], "name": "tor orbity (adnotacja)"}
+{"type": "path_note", "id": "launch-path", "layer": "notes", "color": "orange", "points": [[198, 100], [198, 364], [166, 392], [152, 430]], "name": "tor wystrzału (adnotacja)"}
+{"type": "path_note", "id": "entrance-path", "layer": "notes", "color": "pink", "points": [[-212, -70], [-196, -112], [-176, -142], [-144, -158], [-128, -180]], "name": "wejście z Parteru"}
+{"type": "standup_target", "id": "lamp-target", "layer": "lamp", "x": 121, "y": 177, "w": 12, "h": 54, "state": "on"}
+{"type": "symbol", "id": "lamp-sym", "layer": "lamp", "symbol": "hooklamp", "x": 84, "y": 182, "size": 58, "state": "dim", "name": "lampa na haku"}
+{"type": "shot_line", "id": "lamp-shot", "layer": "lamp", "from": [-26.5, -442.4], "to": [115, 177], "color": "green"}
+{"type": "insert_arrow", "x": 81.6, "y": 30.8, "angle": 77.1, "id": "lamp-arrow", "layer": "lamp", "color": "amber", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka lampy (ciemna)"}
+{"type": "light_wave", "id": "lamp-wave", "layer": "lamp", "x": 84, "y": 182, "state": "off", "name": "fala światła"}
+{"type": "wall", "id": "shelf-div-0", "layer": "shelf", "points": [[-60, 392], [-60, 424]]}
+{"type": "post", "id": "shelf-post-0", "layer": "shelf", "x": -60, "y": 426}
+{"type": "wall", "id": "shelf-div-1", "layer": "shelf", "points": [[-24, 392], [-24, 424]]}
+{"type": "post", "id": "shelf-post-1", "layer": "shelf", "x": -24, "y": 426}
+{"type": "wall", "id": "shelf-div-2", "layer": "shelf", "points": [[12, 392], [12, 424]]}
+{"type": "post", "id": "shelf-post-2", "layer": "shelf", "x": 12, "y": 426}
+{"type": "wall", "id": "shelf-div-3", "layer": "shelf", "points": [[48, 392], [48, 424]]}
+{"type": "post", "id": "shelf-post-3", "layer": "shelf", "x": 48, "y": 426}
+{"type": "rollover", "id": "shelf-lane-0", "layer": "shelf", "x": -42, "y": 408, "state": "off", "style": "drop", "name": "tor półki"}
+{"type": "rollover", "id": "shelf-lane-1", "layer": "shelf", "x": -6, "y": 408, "state": "off", "style": "drop"}
+{"type": "rollover", "id": "shelf-lane-2", "layer": "shelf", "x": 30, "y": 408, "state": "off", "style": "drop"}
+{"type": "bumper", "id": "sack-0", "layer": "shelf", "style": "sack", "x": -58, "y": 314, "r": 17, "name": "worek z mąką"}
+{"type": "bumper", "id": "sack-1", "layer": "shelf", "style": "sack", "x": 46, "y": 312, "r": 17}
+{"type": "symbol", "id": "shelf-sym", "layer": "shelf", "symbol": "shelf", "x": -6, "y": 370, "size": 70, "state": "dim", "lit": 0, "name": "półka z literami"}
+{"type": "shot_line", "id": "shelf-shot", "layer": "shelf", "from": [26.5, -442.4], "to": [-6, 392], "color": "purple"}
+{"type": "insert_arrow", "x": 6.9, "y": 62.3, "angle": 92.2, "id": "shelf-arrow", "layer": "shelf", "color": "blue", "state": "on", "phase": 3, "size": 1.1, "name": "strzałka półek"}
+{"type": "loop_ring", "id": "rope-ring", "layer": "ring", "x": -110, "y": 120, "r_out": 58, "r_in": 26, "open_from": -80, "open_to": -30, "state": "on", "name": "pętla lin"}
+{"type": "symbol", "id": "rope-sym", "layer": "ring", "symbol": "rope", "x": -110, "y": 120, "size": 42, "state": "dim", "name": "zwój liny"}
+{"type": "progress_dots", "id": "rope-dots", "layer": "ring", "x": -110, "y": 196, "n": 3, "count": 0, "name": "kropki liny"}
+{"type": "shot_line", "id": "ring-shot", "layer": "ring", "from": [26.5, -442.4], "to": [-76.7, 72.5], "color": "purple"}
+{"type": "insert_arrow", "x": -47.2, "y": -74.6, "angle": 101.3, "id": "ring-arrow", "layer": "ring", "color": "teal", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka pętli"}
+{"type": "mover", "id": "mouse-rail", "layer": "mouse", "x1": 30, "y1": 258, "x2": 95, "y2": 258, "state": "on"}
+{"type": "symbol", "id": "mouse-sym", "layer": "mouse", "symbol": "mouse", "x": 62, "y": 258, "size": 30, "state": "dim", "name": "mysz na tabliczce"}
+{"type": "symbol", "id": "hatch-sym", "layer": "hatch", "symbol": "hatch", "x": -6, "y": 462, "size": 38, "state": "dim", "name": "właz"}
+{"type": "path_note", "id": "hatch-fall", "layer": "hatch_fall", "color": "pink", "points": [[-6, 508], [-6, 440]], "name": "spadek z piętra 3"}

@@ -1,0 +1,68 @@
+{"type": "floor", "id": "f07", "width": 440, "height": 1020, "_schema": "Pietro 7 (Pokoj map). Format i typy jak w f01.jsonl, f02.jsonl i f03.jsonl, wspolrzedne gry: x w prawo, y W GORE, srodek (0,0), stol 440x1020. Baza (obudowa, Schody po LEWEJ na luku lewego gornego naroza, orbita, wyrzutnia z klapka, prawy kanal powrotu z przedsionkiem wejscia, flippery) skopiowana z f03.jsonl. Nowe w f07: standup_target 12x54 na scianie toru Schodow + symbol hanginglamp: lampa nad stolem (zapalana zapalkami). rollover x4 (compass-n/e/s/w, state on = podswietlony nastepny tor, wkladka ze znakiem skaly: trzy zabki) na okregu r=42 wokol srodka kompasu; symbol compassrose to tarcza z gwiazda i trojkatami na zewnatrz (bez liter), N ma wypelniony czubek. magnet [nowy komponent Magnet]: x,y,r = zasieg zlapania kulki, w srodku kompasu; symbol needle (igla kompasu). kickout_hole + symbol page: wyrwana kartka (aktywna z dziennikiem). spinner [istniejacy kit Spinner]: x,y,w; globus w krotkim torze z dwoma scianami (globe-lane-left, globe-lane-right); symbol globe obok. kickout_hole r=12 + symbol telescope: luneta (waska dziurka, klimat). bumper style map x2: miekkie odbijacze-zwoje map (klimat), bez osobnego symbolu (odbijacz sam jest mapa). shot_line w kolorze strzalki; shot_line w kolorze grey to adnotacja elementu klimatycznego bez strzalki (globus, luneta). light_wave: fala swiatla po zapaleniu lampy. layer lamp|compass|page|globe|luneta|maps|hatch_fall|notes: elementy kolejnych szkicow. stairs_exit: podczas wyrzutu zostaje closed do pierwszego ruchu flippera albo 3 s po minieciu klapki wyrzutni (jak na pietrach 2, 3 i 5). Napisow na stole nie ma (rowniez liter N, E, S, W)."}
+{"type": "wall", "id": "housing-left", "points": [[-218, -200], [-218, 410], [-217.2, 422.8], [-214.7, 435.4], [-210.5, 447.5], [-204.9, 459.0]]}
+{"type": "wall", "id": "housing-right", "points": [[-169.0, 494.9], [-157.5, 500.5], [-145.4, 504.7], [-132.8, 507.2], [-120.0, 508.0], [-24, 508]]}
+{"type": "gate", "id": "hatch-gate", "points": [[-24, 508], [12, 508]], "name": "bramka jednokierunkowa"}
+{"type": "stairs_exit", "id": "stairs-exit", "points": [[-204.9, 459.0], [-197.7, 469.7], [-189.3, 479.3], [-179.7, 487.7], [-169.0, 494.9]], "state": "closed", "name": "Schody (przerwa)"}
+{"type": "symbol", "id": "stairs-sym", "symbol": "stairs", "x": -135, "y": 425, "size": 42, "state": "dim", "name": "schody"}
+{"type": "wall", "id": "shoulder", "points": [[-218, -200], [-178, -240]], "name": "ściana / prowadnica"}
+{"type": "wall", "id": "left-lower", "points": [[-178, -240], [-178, -484], [-50, -510]]}
+{"type": "wall", "id": "left-guide", "points": [[-92.6, -400.6], [-144.0, -372.5]]}
+{"type": "wall", "id": "left-divider", "points": [[-144.0, -372.5], [-144.0, -225.0]]}
+{"type": "post", "id": "left-post", "x": -144.0, "y": -225.0}
+{"type": "sling", "id": "left-sling", "points": [[-108.0, -362.2], [-72.0, -362.2], [-108.0, -282.2]], "name": "proca"}
+{"type": "flipper", "id": "left-flipper", "x": -95.0, "y": -405.0, "len": 78, "angle": -28.65, "name": "flipper"}
+{"type": "wall", "id": "right-guide", "points": [[92.6, -400.6], [144.0, -372.5]]}
+{"type": "wall", "id": "right-divider", "points": [[144.0, -372.5], [144.0, -225.0]]}
+{"type": "post", "id": "right-post", "x": 144.0, "y": -225.0}
+{"type": "sling", "id": "right-sling", "points": [[108.0, -362.2], [72.0, -362.2], [108.0, -282.2]]}
+{"type": "flipper", "id": "right-flipper", "x": 95.0, "y": -405.0, "len": 78, "angle": -151.35}
+{"type": "kickback", "id": "left-kickback", "x": -176.0, "y": -318.0, "name": "kickback (lewy outlane)"}
+{"type": "plunger", "id": "plunger", "x": 200, "y": -458, "name": "wyrzutnia"}
+{"type": "wall", "id": "lane-inner", "points": [[-168.0, -30.0], [-168.0, 410], [-167.6, 416.3], [-166.4, 422.4], [-164.3, 428.4], [-161.6, 434.0], [-158.1, 439.2], [-153.9, 443.9], [-149.2, 448.1], [-144.0, 451.6], [-138.4, 454.3], [-132.4, 456.4], [-126.3, 457.6], [-120.0, 458.0], [-60.0, 458.0]]}
+{"type": "gate", "id": "orbit-gate", "points": [[-60.0, 508], [-60.0, 458]], "name": "bramka jednokierunkowa"}
+{"type": "symbol", "id": "hatch-sym", "symbol": "hatch", "x": -6, "y": 462, "size": 38, "state": "dim", "name": "właz"}
+{"type": "path_note", "id": "launch-path", "layer": "notes", "color": "orange", "points": [[198, 100], [198, 410], [196.5, 425.2], [192.1, 439.8], [184.9, 453.3], [175.2, 465.2], [163.3, 474.9], [149.8, 482.1], [135.2, 486.5], [120.0, 488.0], [-30, 488], [-30, 440]], "name": "tor wystrzału (adnotacja)"}
+{"type": "wall", "id": "housing-top-right", "points": [[12, 508], [120, 508], [132.8, 507.2], [145.4, 504.7], [157.5, 500.5], [169.0, 494.9], [179.7, 487.7], [189.3, 479.3], [197.7, 469.7], [204.9, 459.0], [210.5, 447.5], [214.7, 435.4], [217.2, 422.8], [218.0, 410.0], [218, 410], [218, -40]]}
+{"type": "gate", "id": "entrance-gate-outer", "points": [[218, -40], [218, -97]], "name": "bramka wejścia z Warsztatu"}
+{"type": "wall", "id": "housing-right-low", "points": [[218, -97], [218, -440]]}
+{"type": "wall", "id": "right-lower-a", "points": [[178, 310], [178, -40]]}
+{"type": "gate", "id": "entrance-gate-inner", "points": [[178, -40], [178, -97]]}
+{"type": "wall", "id": "right-lower-b", "points": [[178, -97], [178, -484], [50, -510]]}
+{"type": "gate", "id": "plunger-gate", "points": [[178, 330], [218, 392]], "name": "klapka wyrzutni"}
+{"type": "wall", "id": "return-floor", "points": [[178, -120], [150, -176]]}
+{"type": "wall", "id": "return-inner", "points": [[134, 345], [134, -60], [107, -114]]}
+{"type": "wall", "id": "inlane-wall", "points": [[108, -282], [108, -224]]}
+{"type": "gate", "id": "inlane-gate", "points": [[108, -160], [108, -224]], "name": "klapka kanału powrotu"}
+{"type": "shot_line", "id": "stairs-shot", "from": [26.5, -442.4], "to": [-193.0, -45.0], "color": "green"}
+{"type": "insert_arrow", "x": -155.3, "y": -113.3, "angle": 118.9, "id": "stairs-arrow", "color": "green", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka Schodów (ciemna)"}
+{"type": "path_note", "id": "orbit-path", "layer": "notes", "color": "teal", "points": [[-193, 60], [-193, 410], [-191.6, 424.2], [-187.4, 437.9], [-180.7, 450.6], [-171.6, 461.6], [-160.6, 470.7], [-147.9, 477.4], [-134.2, 481.6], [-120.0, 483.0], [-60, 483], [0, 495], [120.0, 496.0], [132.2, 495.1], [144.1, 492.6], [155.5, 488.3], [166.2, 482.5], [176.0, 475.3], [184.7, 466.7], [192.0, 457.0], [197.9, 446.3], [185, 392], [160, 340], [156, 300], [156, 100], [158, -60], [163, -100], [152, -134], [138, -168], [124, -200], [122, -262]], "name": "tor orbity (adnotacja)"}
+{"type": "path_note", "id": "entrance-path", "layer": "notes", "color": "pink", "points": [[236, -68], [200, -68], [170, -72], [158, -92], [154, -150], [132, -190], [124, -250]], "name": "wejście z Warsztatu"}
+{"type": "standup_target", "id": "lamp-target", "layer": "lamp", "x": -162, "y": 90, "w": 12, "h": 54, "state": "on"}
+{"type": "symbol", "id": "lamp-sym", "layer": "lamp", "symbol": "hanginglamp", "x": -138, "y": 135, "size": 44, "state": "dim", "name": "lampa nad stołem"}
+{"type": "light_wave", "id": "lamp-wave", "layer": "lamp", "x": -142, "y": 90, "state": "off", "name": "fala światła"}
+{"type": "shot_line", "id": "lamp-shot", "layer": "lamp", "from": [26.5, -442.4], "to": [-156, 90], "color": "amber"}
+{"type": "insert_arrow", "x": -65.1, "y": -175, "angle": 108.9, "id": "lamp-arrow", "layer": "lamp", "color": "amber", "state": "on", "phase": 3, "size": 1.0, "name": "strzałka lampy"}
+{"type": "wall", "id": "globe-lane-left", "layer": "globe", "points": [[-128, 217], [-128, 273]]}
+{"type": "wall", "id": "globe-lane-right", "layer": "globe", "points": [[-84, 217], [-84, 273]]}
+{"type": "spinner", "id": "globe-spinner", "layer": "globe", "x": -106, "y": 245, "w": 34, "h": 6, "state": "on"}
+{"type": "symbol", "id": "globe-sym", "layer": "globe", "symbol": "globe", "x": -56, "y": 245, "size": 34, "state": "dim", "name": "globus"}
+{"type": "shot_line", "id": "globe-shot", "layer": "globe", "from": [26.5, -442.4], "to": [-106, 217], "color": "grey"}
+{"type": "kickout_hole", "id": "luneta-hole", "layer": "luneta", "x": 88, "y": 40, "r": 12, "state": "on"}
+{"type": "symbol", "id": "luneta-sym", "layer": "luneta", "symbol": "telescope", "x": 88, "y": 40, "size": 44, "state": "dim", "name": "luneta"}
+{"type": "shot_line", "id": "luneta-shot", "layer": "luneta", "from": [-26.5, -442.4], "to": [88, 40], "color": "grey"}
+{"type": "kickout_hole", "id": "page-hole", "layer": "page", "x": 82, "y": 185, "r": 18, "state": "on"}
+{"type": "symbol", "id": "page-sym", "layer": "page", "symbol": "page", "x": 82, "y": 185, "size": 52, "state": "dim", "name": "wyrwana kartka"}
+{"type": "shot_line", "id": "page-shot", "layer": "page", "from": [-26.5, -442.4], "to": [82, 185], "color": "red"}
+{"type": "insert_arrow", "x": 48.3, "y": -10, "angle": 80.2, "id": "page-arrow", "layer": "page", "color": "red", "state": "off", "phase": 3, "size": 1.0, "name": "strzałka kartki"}
+{"type": "rollover", "id": "compass-n", "layer": "compass", "x": 50, "y": 342, "state": "on", "name": "tor kompasu"}
+{"type": "rollover", "id": "compass-e", "layer": "compass", "x": 92, "y": 300, "state": "off"}
+{"type": "rollover", "id": "compass-s", "layer": "compass", "x": 50, "y": 258, "state": "off"}
+{"type": "rollover", "id": "compass-w", "layer": "compass", "x": 8, "y": 300, "state": "off"}
+{"type": "magnet", "id": "compass-magnet", "layer": "compass", "x": 50, "y": 300, "r": 12, "name": "magnes [nowy komponent]"}
+{"type": "symbol", "id": "compass-rose", "layer": "compass", "symbol": "compassrose", "x": 50, "y": 300, "size": 84, "state": "dim", "name": "róża wiatrów"}
+{"type": "symbol", "id": "compass-needle", "layer": "compass", "symbol": "needle", "x": 50, "y": 300, "size": 30, "state": "dim", "name": "igła kompasu"}
+{"type": "shot_line", "id": "compass-shot", "layer": "compass", "from": [-26.5, -442.4], "to": [50, 258], "color": "blue"}
+{"type": "insert_arrow", "x": 14.2, "y": -70, "angle": 83.8, "id": "compass-arrow", "layer": "compass", "color": "blue", "state": "on", "phase": 3, "size": 1.0, "name": "strzałka kompasu"}
+{"type": "bumper", "id": "maps-1", "layer": "maps", "style": "map", "x": 8, "y": 400, "r": 17, "name": "zwój mapy"}
+{"type": "bumper", "id": "maps-2", "layer": "maps", "style": "map", "x": -70, "y": 392, "r": 17}
+{"type": "path_note", "id": "hatch-fall", "layer": "hatch_fall", "color": "pink", "points": [[-6, 508], [-6, 440]], "name": "spadek z piętra 8"}
