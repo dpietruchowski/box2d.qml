@@ -9,7 +9,7 @@ Floor {
     id: workshop
 
     index: 6
-    lampPosition: Qt.point(-120, 230)
+    lampPosition: Qt.point(122, 40)
 
     readonly property bool hasMatches: {
         Quest.revision
@@ -44,13 +44,27 @@ Floor {
         return Quest.has("f6.screwdriver")
     }
     readonly property bool toolsReady: hammerDone && pliersDone && screwdriverDone
+    readonly property color lampColor: Theme.amber
+    readonly property color spoolColor: Theme.sea
+    readonly property color shearsColor: Theme.spark
+    readonly property color viseColor: Theme.sea
+    readonly property color toolsColor: Theme.brass
+    readonly property vector2d lampSpot: Qt.vector2d(122, 40)
+    readonly property vector2d spoolCentre: Qt.vector2d(-110, 335)
+    readonly property vector2d shearsSpot: Qt.vector2d(78, 215)
+    readonly property vector2d viseSpot: Qt.vector2d(30, 262)
+    readonly property vector2d toolsSpot: Qt.vector2d(-135, 110)
+    readonly property vector2d stairsSpot: Qt.vector2d(150, 470)
+    readonly property real toolsTilt: -0.2
     readonly property int lockRepeatMs: 20000
-    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-205, 30), length: 55,
-                                           lower: -0.5, upper: 0.5 })
-    readonly property var extraFlippers: [smallFlipper]
     readonly property alias catSpot: cat
     property int viseIndex: 0
     property var lockSaid: ({})
+
+    function ringPoint(radius, degrees) {
+        const a = degrees * Math.PI / 180
+        return Qt.vector2d(spoolCentre.x + radius * Math.cos(a), spoolCentre.y + radius * Math.sin(a))
+    }
 
     function sayLock(textId) {
         const now = Date.now()
@@ -60,79 +74,100 @@ Floor {
         say(textId)
     }
 
-    function strikeVise(forced) {
-        if (!shearsDone) {
-            sayLock("f6.lock.vise")
+    function lampHit() {
+        if (lit)
+            return
+        if (!hasMatches) {
+            sayLock("f6.lamp.dark")
             return
         }
-        if (wickDone || (!forced && viseIndex !== 2))
+        Quest.lightFloor(6)
+        sound("match_strike")
+        sound("chime_chord")
+        sound("light_on")
+        haptic("light_on")
+        lampWave.play()
+        points(500, lampSpot)
+        say("f6.lamp.lit")
+    }
+
+    function shearsHit() {
+        if (shearsDone)
             return
+        if (!spoolDone) {
+            sayLock("f6.shears.lock")
+            return
+        }
+        Quest.set("f6.shears")
+        sound("rope_creak")
+        haptic("hit")
+        points(50, shearsSpot)
+        say("f6.shears.done")
+    }
+
+    function strikeVise(forced) {
+        if (!shearsDone) {
+            sayLock("f6.vise.lock")
+            return
+        }
+        if (wickDone)
+            return
+        if (!forced && viseIndex !== 2) {
+            sayLock("f6.vise.miss")
+            return
+        }
         Quest.give("wick")
         sound("item_get")
         haptic("item_get")
-        points(2500, Qt.vector2d(0, 300))
+        points(500, viseSpot)
+        say("f6.vise.wick")
     }
 
-    function strikeTool(questId) {
-        if (Quest.has(questId))
+    function toolHit(questId) {
+        if (!lit || Quest.has(questId))
             return
         Quest.set(questId)
         sound("metal_ding")
         haptic("hit")
-        points(400, Qt.vector2d(110, 300))
-    }
-
-    function strikeScrewdriver() {
-        if (!screwdriverDone) {
-            strikeTool("f6.screwdriver")
-        } else if (toolsReady && !oilcanDone) {
+        points(20, toolsSpot)
+        if (Quest.has("f6.hammer") && Quest.has("f6.pliers") && Quest.has("f6.screwdriver") && !oilcanDone) {
             Quest.give("oilcan")
             sound("item_get")
             haptic("item_get")
-            points(3000, Qt.vector2d(110, 265))
-        } else if (!toolsReady) {
-            sayLock("f6.lock.tools")
+            points(500, toolsSpot)
+            say("f6.tools.done")
+            return
         }
+        say(questId + ".done")
     }
 
     onQuestHit: function(questId) {
-        if (questId === "f6.lamp") {
-            if (lit)
-                return
-            if (hasMatches) {
-                Quest.lightFloor(6)
-                sound("match_strike")
-                sound("light_on")
-                haptic("light_on")
-                points(2000, Qt.vector2d(lampPosition.x, lampPosition.y))
-            } else {
-                sayLock("f6.lock.lamp")
-            }
-        } else if (questId === "f6.shears") {
-            if (shearsDone)
-                return
-            if (!spoolDone) {
-                sayLock("f6.lock.spool")
-                return
-            }
-            Quest.set("f6.shears")
-            sound("rope_creak")
-            haptic("hit")
-            points(500, Qt.vector2d(-130, 40))
-        } else if (questId === "f6.vise") {
+        if (questId === "f6.lamp")
+            lampHit()
+        else if (questId === "f6.shears")
+            shearsHit()
+        else if (questId === "f6.vise")
             strikeVise(false)
-        } else if (questId === "f6.hammer" || questId === "f6.pliers") {
-            if (lit)
-                strikeTool(questId)
-        } else if (questId === "f6.screwdriver") {
-            if (lit)
-                strikeScrewdriver()
+        else if (questId === "f6.hammer" || questId === "f6.pliers" || questId === "f6.screwdriver")
+            toolHit(questId)
+    }
+
+    Connections {
+        target: Quest
+
+        function onStairsOpened(floor) {
+            if (floor === workshop.index) {
+                workshop.points(150, workshop.stairsSpot)
+                workshop.say("f6.stairs.open")
+            }
         }
     }
 
     Component.onCompleted: {
         register("f6.spool", spoolProxy)
         register("f6.vise", viseProxy)
+        register("f6.hammer", hammerProxy)
+        register("f6.pliers", pliersProxy)
         register("f6.screwdriver", screwdriverProxy)
     }
 
@@ -152,65 +187,142 @@ Floor {
     }
 
     QtObject {
+        id: hammerProxy
+
+        function simulateHit() { workshop.toolHit("f6.hammer") }
+    }
+
+    QtObject {
+        id: pliersProxy
+
+        function simulateHit() { workshop.toolHit("f6.pliers") }
+    }
+
+    QtObject {
         id: screwdriverProxy
 
-        function simulateHit() { workshop.strikeScrewdriver() }
+        function simulateHit() { workshop.toolHit("f6.screwdriver") }
     }
 
     Decal {
-        symbol: "fresnel_lens"
-        size: 120
-        cx: workshop.lampPosition.x
-        cy: workshop.lampPosition.y
-        color: workshop.lit ? Theme.amber : Theme.imprint
-        opacity: workshop.lit ? 0.45 : 0.3
-    }
-
-    Decal {
-        symbol: "anvil"
-        size: 50
-        cx: -150
-        cy: 330
+        symbol: "hatch"
+        size: 38
+        cx: -6
+        cy: 462
         color: Theme.imprint
-        opacity: 0.3
+        opacity: 0.5
     }
 
     StandupTarget {
-        position: Qt.vector2d(-120, 230)
-        angle: 0.4
+        position: workshop.lampSpot
+        angle: 0
+        targetWidth: 12
+        targetHeight: 54
+        score: 0
         questId: "f6.lamp"
+        lit: workshop.lit
+        lightColor: workshop.lampColor
+        latchLight: true
+    }
+
+    LightWave {
+        id: lampWave
+        origin: workshop.lampSpot
+        durationMs: 900
+        targets: [lampInsert, lampArrow]
+    }
+
+    Insert {
+        id: lampInsert
         symbol: "lamp"
-        insertSize: 46
+        size: 44
+        cx: 88
+        cy: 85
+        lightColor: workshop.lampColor
         insertState: workshop.lit ? "lit" : (workshop.hasMatches ? "ready" : "off")
+    }
+
+    ShotArrow {
+        id: lampArrow
+        flipperSide: 1
+        to: workshop.lampSpot
+        along: 0.56
+        tint: workshop.lampColor
+        wanted: workshop.hasMatches && !workshop.lit
     }
 
     LoopLane {
         id: spool
 
-        entry: Qt.vector2d(30, 240)
-        exit: Qt.vector2d(95, 240)
-        symbol: "spool"
-        symbolPosition: Qt.vector2d(60, 290)
-        symbolSize: 44
-        questId: "f6.spool"
+        entry: workshop.ringPoint(36, 170)
+        exit: workshop.ringPoint(36, 180)
+        sensorRadius: 16
+        windowMs: 6000
         needed: 3
+        score: 10
+        questId: "f6.spool"
+        symbol: "spool"
+        symbolPosition: workshop.spoolCentre
+        symbolSize: 42
         active: workshop.lit && !workshop.spoolDone
         insertState: workshop.spoolDone ? "done" : (workshop.lit ? "ready" : "off")
 
+        onLooped: function(count) {
+            if (count < spool.needed)
+                workshop.say("f6.spool." + count)
+        }
+
         onCompleted: {
             Quest.set("f6.spool")
-            workshop.say("f6.hint.shears")
+            workshop.points(200, workshop.spoolCentre)
+            workshop.say("f6.spool.done")
         }
     }
 
+    Repeater {
+        model: 24
+
+        Wall {
+            required property int index
+            positionA: workshop.ringPoint(58, -15 + index * 280 / 24)
+            positionB: workshop.ringPoint(58, -15 + (index + 1) * 280 / 24)
+            fillColor: workshop.spoolColor
+        }
+    }
+
+    ProgressDots {
+        n: spool.needed
+        count: workshop.spoolDone ? spool.needed : Math.min(spool.passes, spool.needed)
+        color: workshop.spoolColor
+        x: workshop.spoolCentre.x - width / 2
+        y: 411 - height / 2
+    }
+
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(-76.7, 287.5)
+        along: 0.59
+        tint: workshop.spoolColor
+        wanted: workshop.lit && !workshop.spoolDone
+    }
+
     KickoutHole {
-        position: Qt.vector2d(-100, 60)
+        position: workshop.shearsSpot
         radius: 18
+        score: 0
         questId: "f6.shears"
         symbol: "shears"
-        insertSize: 50
+        insertSize: 56
         insertState: workshop.shearsDone ? "done" : (workshop.spoolDone ? "ready" : "off")
         ejectVelocity: Qt.vector2d(190, -240)
+    }
+
+    ShotArrow {
+        flipperSide: 1
+        to: workshop.shearsSpot
+        along: 0.76
+        tint: workshop.shearsColor
+        wanted: workshop.spoolDone && !workshop.shearsDone
     }
 
     Timer {
@@ -228,76 +340,111 @@ Floor {
             required property int index
             symbol: "lamp"
             size: 16
-            cx: -90 + index * 30
-            cy: 340
+            cx: workshop.viseSpot.x + (index - 2) * 24
+            cy: 298
             insertState: workshop.lit && workshop.viseIndex === index ? "lit" : (workshop.lit ? "ready" : "off")
         }
     }
 
     StandupTarget {
-        position: Qt.vector2d(-30, 300)
+        position: workshop.viseSpot
+        angle: 0
+        targetWidth: 32
+        targetHeight: 12
+        score: 0
         questId: "f6.vise"
+        lightColor: workshop.viseColor
+    }
+
+    Insert {
         symbol: "vise"
-        insertSize: 40
+        size: 34
+        cx: 104
+        cy: 285
+        paintColor: workshop.viseColor
+        lightColor: workshop.viseColor
         insertState: workshop.wickDone ? "done" : (workshop.shearsDone ? "ready" : "off")
     }
 
-    StandupTarget {
-        position: Qt.vector2d(60, 358)
-        questId: "f6.hammer"
+    ShotArrow {
+        flipperSide: -1
+        to: workshop.viseSpot
+        along: 0.85
+        tint: workshop.viseColor
+        wanted: workshop.shearsDone && !workshop.wickDone
+    }
+
+    Repeater {
+        model: ["hammer", "pliers", "screwdriver"]
+
+        DropTarget {
+            required property int index
+            required property string modelData
+            readonly property string questId: "f6." + modelData
+
+            position: Qt.vector2d(workshop.toolsSpot.x + (index - 1) * 32,
+                                  workshop.toolsSpot.y + (index - 1) * 32 * Math.tan(workshop.toolsTilt))
+            angle: workshop.toolsTilt
+            targetWidth: 28
+            targetHeight: 12
+            score: 0
+            minHitSpeed: workshop.lit ? 100 : 1e9
+            down: {
+                Quest.revision
+                return Quest.has(questId)
+            }
+
+            onKnockedDown: workshop.reportHit(questId)
+        }
+    }
+
+    Insert {
         symbol: "hammer"
-        insertSize: 40
-        active: workshop.lit && !workshop.hammerDone
-        insertState: workshop.hammerDone ? "done" : (workshop.lit ? "ready" : "off")
+        size: 44
+        cx: -135
+        cy: 155
+        paintColor: workshop.toolsColor
+        lightColor: workshop.toolsColor
+        insertState: workshop.toolsReady ? "done" : (workshop.lit ? "ready" : "off")
     }
 
-    StandupTarget {
-        position: Qt.vector2d(150, 305)
-        questId: "f6.pliers"
-        symbol: "pliers"
-        insertSize: 40
-        active: workshop.lit && !workshop.pliersDone
-        insertState: workshop.pliersDone ? "done" : (workshop.lit ? "ready" : "off")
-    }
-
-    StandupTarget {
-        position: Qt.vector2d(125, 250)
-        questId: "f6.screwdriver"
-        symbol: "screwdriver"
-        insertSize: 40
-        active: workshop.lit && !workshop.oilcanDone
-        insertState: workshop.oilcanDone ? "done" : (workshop.lit ? "ready" : "off")
+    ShotArrow {
+        flipperSide: -1
+        to: workshop.toolsSpot
+        along: 0.68
+        tint: workshop.toolsColor
+        wanted: workshop.lit && !workshop.toolsReady
     }
 
     Bumper {
-        position: Qt.vector2d(-60, 170)
-        radius: 22
+        position: Qt.vector2d(14, 400)
+        radius: 17
+        soft: false
+        score: 5
+        color: Theme.paint
         soundName: "metal_ding"
     }
 
-    Bumper {
-        position: Qt.vector2d(-170, 190)
-        radius: 22
-        soundName: "metal_ding"
+    ShotArrow {
+        id: stairsArrow
+        flipperSide: 1
+        to: Qt.vector2d(153, -45)
+        along: 0.82
+        tint: workshop.lampColor
+        wanted: workshop.lit && workshop.wickDone && !workshop.stairsOpen
     }
 
-    Flipper {
-        side: workshop.smallFlipper.side
-        pivotPosition: workshop.smallFlipper.pivot
-        flipperLength: workshop.smallFlipper.length
-        flipperHeight: 12
-        lowerAngle: workshop.smallFlipper.lower
-        upperAngle: workshop.smallFlipper.upper
-        motorSpeed: workshop.frame.leftActive ? 30 : -15
-    }
-
-    Wall {
-        positionA: Qt.vector2d(-220, 75)
-        positionB: Qt.vector2d(-200, 44)
+    ChaseLights {
+        start: Qt.vector2d(112.5, -125)
+        end: Qt.vector2d(129, -89)
+        count: 3
+        color: workshop.lampColor
+        running: workshop.lit && !workshop.stairsOpen
+        opacity: running ? 1 : 0.25
     }
 
     CatSpot {
         id: cat
-        position: Qt.vector2d(-190, 200)
+        position: Qt.vector2d(-186, 262)
     }
 }
