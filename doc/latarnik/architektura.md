@@ -484,7 +484,11 @@ nazw, odstęp)`). Przed każdym efektem `TapSensor.suppress`.
   i liczy, które `questId` zostały trafione w ciągu 4 s symulacji oraz czy
   kulka utknęła. Raport markdown w `tmp/shots-floorN.md`. Kryterium: każdy
   wymagany element ≥ 10% strzałów z co najmniej jednego flippera, wejście na
-  Schody ≥ 8%, zero utknięć poza dziurkami.
+  Schody ≥ 8%, zero utknięć poza dziurkami. Dla celu o małym oknie próg jest
+  względny: raport podaje „ideal %” (udział strzałów, których tor paraboliczny
+  bez przeszkód przechodzi przez cel z promieniem kulki i celu; dla Schodów
+  przez czujnik toru) i wymaga min(10% lub 8%, połowa ideal). Cel z oknem
+  poniżej 20% jest więc oceniany wg połowy swojego teoretycznego okna.
 - **`DevPanel.qml`** (Debug): klawisze `1`–`0` skok na piętro, `I` wszystkie
   przedmioty, `L` światło bieżącego piętra, `S` otwórz Schody, `B` +kulka,
   `M` multiball, `R` reset nocy, `T` zapis próbek akcelerometru włącz/wyłącz.

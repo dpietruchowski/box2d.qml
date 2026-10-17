@@ -17,6 +17,12 @@ Window {
     readonly property int warmSteps: parseInt(args.warm || "0")
     readonly property real elementShare: 10
     readonly property real stairsShare: 8
+    readonly property real idealFraction: 0.5
+    readonly property real ballRadius: 12
+    readonly property real stairsReach: 13
+    readonly property real gravity: 1200
+    property var targetGroups: ({})
+    property var stairsPoints: null
     readonly property real stillSpeed: 8
     readonly property real stillSeconds: 1.5
     property var flippers: []
@@ -31,8 +37,8 @@ Window {
     property bool climbed: false
     property bool drained: false
 
-    width: 440
-    height: 880
+    width: 436
+    height: 1020
     visible: true
     color: Theme.backdrop
     title: "ShotTest"
@@ -58,6 +64,94 @@ Window {
         const pos = Qt.vector2d(f.pivot.x + along.x * reach + normal.x * lift,
                                 f.pivot.y + along.y * reach + normal.y * lift)
         return { position: pos, velocity: Qt.vector2d(normal.x * shot.speed, normal.y * shot.speed) }
+    }
+
+    function collectTargets(root) {
+        const groups = {}
+        const visit = function(item) {
+            const id = item.questId
+            if (typeof id === "string" && id !== "") {
+                let at = null
+                let extent = 6
+                if (item.entry !== undefined && item.entry.x !== undefined) {
+                    at = { x: item.entry.x, y: item.entry.y }
+                    extent = item.sensorRadius || 16
+                } else if (item.position !== undefined && item.position.x !== undefined) {
+                    at = { x: item.position.x, y: item.position.y }
+                    extent = Math.max(item.targetWidth ? item.targetWidth / 2 : 0, item.radius || 0, 6)
+                } else if (item.width > 0) {
+                    const mapped = item.mapToItem(host.world, item.width / 2, item.height / 2)
+                    at = { x: mapped.x, y: mapped.y }
+                    extent = Math.max(item.width, item.height) / 2
+                }
+                if (at) {
+                    for (const name of required)
+                        if (id === name || id.startsWith(name + ".")) {
+                            groups[name] = groups[name] || []
+                            groups[name].push({ x: at.x, y: at.y, reach: ballRadius + extent })
+                        }
+                }
+            }
+            const kids = item.children
+            if (kids)
+                for (let i = 0; i < kids.length; ++i)
+                    visit(kids[i])
+        }
+        visit(root)
+        return groups
+    }
+
+    function stairsTarget(frame) {
+        if (!frame || !hasStairs)
+            return null
+        if (frame.leftEntry) {
+            const q = frame.p(152.6, 470.9)
+            return [{ x: q.x, y: q.y, reach: stairsReach }]
+        }
+        return [{ x: frame.stairsSide * 186.95, y: 476.95, reach: stairsReach }]
+    }
+
+    function passesNear(shot, targets) {
+        const launch = launchState(shot)
+        const dt = 0.004
+        for (let t = 0; t < 3; t += dt) {
+            const x = launch.position.x + launch.velocity.x * t
+            const y = launch.position.y + launch.velocity.y * t - 0.5 * gravity * t * t
+            for (const target of targets)
+                if (Math.hypot(x - target.x, y - target.y) <= target.reach)
+                    return true
+        }
+        return false
+    }
+
+    function idealShares(targets) {
+        const total = zeroCounts()
+        const hits = zeroCounts()
+        for (const shot of shots) {
+            total[shot.flipper.name] += 1
+            if (passesNear(shot, targets))
+                hits[shot.flipper.name] += 1
+        }
+        const row = {}
+        let all = 0
+        let sum = 0
+        for (const name of Object.keys(total)) {
+            row[name] = Tools.percent(hits[name], total[name])
+            all += hits[name]
+            sum += total[name]
+        }
+        return { perFlipper: row, overall: Tools.percent(all, sum) }
+    }
+
+    function zeroCounts() {
+        const map = {}
+        for (const f of flippers)
+            map[f.name] = 0
+        return map
+    }
+
+    function neededShare(ideal, base) {
+        return ideal > 0 ? Math.min(base, ideal * idealFraction) : base
     }
 
     function anyHolding(item) {
@@ -95,6 +189,8 @@ Window {
         required = Tools.requiredElements(floorData)
         hasStairs = floorData.stairs.length > 0 && openStairs
         flippers = host.frame.flippers.concat(probe.extraFlippers || [])
+        targetGroups = collectTargets(probe)
+        stairsPoints = stairsTarget(host.frame)
         host.unload()
         shots = buildShots()
         console.log("floor " + host.floorIndex + " " + host.floorName + ": " + shots.length + " shots, state " + floorState)
@@ -146,7 +242,7 @@ Window {
             if (climbed) { outcome = "stairs"; break }
             if (drained) { outcome = "drain"; break }
             const p = ball.position
-            if (Math.abs(p.x) > 240 || p.y > 470 || p.y < -520) { outcome = "escaped"; break }
+            if (Math.abs(p.x) > 240 || p.y > 500 || p.y < -520) { outcome = "escaped"; break }
             if (floor.hitLog.length !== seen) {
                 seen = floor.hitLog.length
                 if (anyHolding(floor)) { outcome = "held"; break }
@@ -219,24 +315,37 @@ Window {
                    + ", " + results.length + " shots (angle step " + stepDegrees + "°, speeds "
                    + speeds.join("/") + " px/s, " + seconds + " s each).")
         lines.push("")
-        lines.push("| element | required | " + flipperNames.map(name => name + " %").join(" | ") + " | verdict |")
-        lines.push("|---|---|" + flipperNames.map(() => "---|").join("") + "---|")
+        lines.push("| element | required | " + flipperNames.map(name => name + " %").join(" | ")
+                   + " | ideal % | needed % | verdict |")
+        lines.push("|---|---|" + flipperNames.map(() => "---|").join("") + "---|---|---|")
         for (const id of names) {
             const row = shares(counts[id] || zero())
             const isRequired = required.indexOf(id) >= 0
-            const good = Math.max.apply(null, row) >= elementShare
+            let ideal = null
+            let needed = elementShare
+            if (isRequired && targetGroups[id]) {
+                ideal = idealShares(targetGroups[id])
+                needed = flipperNames.map(name => neededShare(ideal.perFlipper[name], elementShare))
+            }
+            const good = Array.isArray(needed)
+                ? row.some((value, i) => value >= needed[i] && value > 0)
+                : Math.max.apply(null, row) >= needed
             if (isRequired && !good)
                 pass = false
             lines.push("| " + id + " | " + (isRequired ? "yes" : "no") + " | " + row.join(" | ") + " | "
-                       + (isRequired ? (good ? "ok" : "FAIL < " + elementShare + "%") : "") + " |")
+                       + (ideal ? flipperNames.map(name => ideal.perFlipper[name]).join("/") : "") + " | "
+                       + (isRequired ? (Array.isArray(needed) ? needed.join("/") : elementShare) : "") + " | "
+                       + (isRequired ? (good ? "ok" : "FAIL") : "") + " |")
         }
         if (hasStairs) {
             const stairsShareNow = Tools.percent(outcomes.stairs, results.length)
-            const stairsGood = floorState === "dark" || stairsShareNow >= stairsShare
+            const stairsIdeal = stairsPoints ? idealShares(stairsPoints).overall : 0
+            const stairsNeeded = stairsPoints ? neededShare(stairsIdeal, stairsShare) : stairsShare
+            const stairsGood = floorState === "dark" || stairsShareNow >= stairsNeeded
             if (!stairsGood)
                 pass = false
-            lines.push("| stairs entry | yes | " + shares(stairsBy).join(" | ") + " | "
-                       + (stairsGood ? "ok, " + stairsShareNow + "% overall" : "FAIL " + stairsShareNow + "% < " + stairsShare + "%") + " |")
+            lines.push("| stairs entry | yes | " + shares(stairsBy).join(" | ") + " | " + stairsIdeal + " | " + stairsNeeded + " | "
+                       + (stairsGood ? "ok, " + stairsShareNow + "% overall" : "FAIL " + stairsShareNow + "% overall") + " |")
         }
         lines.push("")
         lines.push("Outcomes: " + Object.keys(outcomes).map(k => k + " " + outcomes[k]).join(", ") + ".")
