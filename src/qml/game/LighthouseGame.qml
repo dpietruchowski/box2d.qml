@@ -15,8 +15,11 @@ Rectangle {
     readonly property var inputItem: input
     readonly property real tableWidth: 436
     readonly property real tableHeight: 1020
-    readonly property real tableScale: Math.min(width / tableWidth,
-                                                (height - dmd.height - strip.height) / tableHeight)
+    readonly property real minViewHeight: 600
+    readonly property real availableHeight: height - dmd.height - strip.height
+    readonly property real viewHeight: Math.max(minViewHeight,
+                                                Math.min(tableHeight, availableHeight * tableWidth / width))
+    readonly property real tableScale: Math.min(width / tableWidth, availableHeight / viewHeight)
 
     function formatNumber(value) {
         return value.toLocaleString(Qt.locale("en_US"), "f", 0)
@@ -44,6 +47,7 @@ Rectangle {
         flow: flow
         x: (root.width - tableWidth) / 2
         y: dmd.height
+        viewHeight: root.viewHeight
         transformOrigin: Item.Top
         scale: root.tableScale
         leftActive: input.leftActive

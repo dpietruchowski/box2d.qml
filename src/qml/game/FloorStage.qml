@@ -18,7 +18,13 @@ Item {
     property bool cameraAnimated: true
     property bool reloading: false
     property var items: []
+    property real viewHeight: 1020
+    property real pan: 0
 
+    readonly property real panLimit: Math.max(0, (floorHeight - viewHeight) / 2)
+    readonly property real panRiseFrom: 0
+    readonly property real panRiseTo: 380
+    readonly property real panCatchUp: 0.3
     readonly property real tableWidth: 436
     readonly property real tableHeight: 1020
     readonly property real floorHeight: 1020
@@ -40,7 +46,7 @@ Item {
     signal scored(int score, vector2d pos)
 
     width: tableWidth
-    height: tableHeight
+    height: viewHeight
     clip: true
 
     Binding {
@@ -59,6 +65,22 @@ Item {
     onFloorIndexChanged: {
         if (floorIndex >= preloadTo)
             preloadTo = 0
+    }
+
+    onPanLimitChanged: followBall(true)
+
+    function panTarget() {
+        const ball = ballManager.regular.length > 0 ? ballManager.regular[0] : null
+        if (!ball || panLimit === 0)
+            return -panLimit
+        const t = (localY(ball) - panRiseFrom) / (panRiseTo - panRiseFrom)
+        return -panLimit + 2 * panLimit * Math.max(0, Math.min(1, t))
+    }
+
+    function followBall(snap) {
+        const target = panTarget()
+        const gap = target - pan
+        pan = snap || Math.abs(gap) < 0.1 ? target : pan + gap * panCatchUp
     }
 
     function floorUrl(index) {
@@ -98,6 +120,7 @@ Item {
         floorIndex = index
         cameraAnimated = true
         settle()
+        followBall(true)
     }
 
     function show(index) {
@@ -135,14 +158,14 @@ Item {
         popupComponent.createObject(popupLayer, {
             text: "+" + score,
             x: pos.x + tableWidth / 2 - 16,
-            y: tableHeight / 2 - pos.y - 20
+            y: viewHeight / 2 + pan - pos.y - 20
         })
     }
 
     World {
         id: physics
         x: stage.tableWidth / 2
-        y: stage.tableHeight / 2 + stage.cameraY
+        y: stage.viewHeight / 2 + stage.cameraY + stage.pan
         pixelsPerMeter: 100
         stepsPerTick: 4
         gravity: Qt.vector2d(0, -12)
@@ -221,6 +244,13 @@ Item {
             lowY: stage.floorIndex <= 1 ? -520 : stage.offsetOf(stage.floorIndex - 1) - 520
             highY: stage.offsetOf(Math.min(stage.floorCount, stage.floorIndex + 1)) + 470
         }
+    }
+
+    Timer {
+        interval: 16
+        repeat: true
+        running: stage.panLimit > 0
+        onTriggered: stage.followBall(false)
     }
 
     Item {
