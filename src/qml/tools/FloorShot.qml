@@ -38,6 +38,26 @@ Window {
         settle.start()
     }
 
+    Component {
+        id: lineComponent
+
+        Rectangle {
+            property real ax: 0
+            property real ay: 0
+            property real length: 0
+            property real angleDeg: 0
+
+            x: ax
+            y: ay - 0.5
+            z: 1000
+            width: length
+            height: 1
+            color: "#ff00ff"
+            transformOrigin: Item.Left
+            rotation: angleDeg
+        }
+    }
+
     Timer {
         id: settle
         interval: 100
@@ -52,6 +72,15 @@ Window {
             const pos = parts.length === 2 ? Qt.vector2d(parseFloat(parts[0]), parseFloat(parts[1])) : Qt.vector2d(0, 0)
             host.spawnBall(pos)
         }
+        if (args.lines)
+            for (const spec of String(args.lines).split("+")) {
+                const v = spec.split(":").map(parseFloat)
+                lineComponent.createObject(host.world, {
+                    "ax": v[0], "ay": v[1],
+                    "length": Math.hypot(v[2] - v[0], v[3] - v[1]),
+                    "angleDeg": Math.atan2(v[3] - v[1], v[2] - v[0]) * 180 / Math.PI
+                })
+            }
         if (args.hit)
             for (const questId of String(args.hit).split("+"))
                 if (!host.floor.simulate(questId))

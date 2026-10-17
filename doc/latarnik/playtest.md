@@ -22,11 +22,13 @@ Overlay colours: green is a clear sightline, red marks a failing element or symb
 
 ## PlayBot
 
-Headless player for floor 1: three balls, real flippers, a plunger with a random pull and power, skill `weak`, `average` or `good`.
+Headless player for any floor `floor=N` (1–10, default 1): three balls, real flippers, skill `weak`, `average` or `good`. Floor 1 launches from the plunger lane. Other floors have no plunger, so each ball is dropped at the entry point and the entry valve carries it in.
 
-Run one skill (20 games):
+Run one skill (20 games), floor 2 shown:
 
-    env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME=tmp/xdg QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/PlayBot.qml LIGHTHOUSE_ARGS=floor=1,skill=average,games=20,seed=201,out=tmp/playtest/l1 timeout 900 build-desktop/src/box2d_app
+    env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME=tmp/xdg QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/PlayBot.qml LIGHTHOUSE_ARGS=floor=2,skill=average,games=20,seed=201 timeout 900 build-desktop/src/box2d_app
+
+Default output directory is `tmp/playtest/lNN` (for example `tmp/playtest/l02`). Add `out=<dir>` to change it. The output folder must exist before the run: without it the report is not written, even though the log says "report written".
 
 Output: `<out>/<skill>.md` (goal table, missions, element hits, per-game rows) and `<out>/heatmap-<skill>.png` (ball positions, 20 px cells).
 Exit code 0 is PASS, 1 is FAIL.

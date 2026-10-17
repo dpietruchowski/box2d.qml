@@ -165,6 +165,9 @@ qt_add_qml_module(box2d_app
         qml/kit/FloorFrame.qml
         qml/kit/CaptiveBall.qml
         qml/kit/Kickback.qml
+        qml/kit/BreakableBarrel.qml
+        qml/kit/ProgressDots.qml
+        qml/kit/ShotArrow.qml
         qml/kit/SkillShot.qml
         qml/floors/Floor01GroundFloor.qml
         qml/floors/Floor02Storeroom.qml
