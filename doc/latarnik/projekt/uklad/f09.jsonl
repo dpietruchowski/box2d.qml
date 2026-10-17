@@ -6,12 +6,12 @@
 {"type": "symbol", "id": "stairs-sym", "symbol": "stairs", "x": -135, "y": 425, "size": 42, "state": "dim", "name": "schody"}
 {"type": "wall", "id": "shoulder", "points": [[-218, -200], [-178, -240]], "name": "ściana / prowadnica"}
 {"type": "wall", "id": "left-lower", "points": [[-178, -240], [-178, -484], [-50, -510]]}
-{"type": "wall", "id": "left-guide", "points": [[-92.6, -400.6], [-144.0, -372.5]]}
+{"type": "wall", "id": "left-guide", "points": [[-103.3, -399.5], [-144.0, -372.5]]}
 {"type": "wall", "id": "left-divider", "points": [[-144.0, -372.5], [-144.0, -225.0]]}
 {"type": "post", "id": "left-post", "x": -144.0, "y": -225.0}
 {"type": "sling", "id": "left-sling", "points": [[-108.0, -362.2], [-72.0, -362.2], [-108.0, -282.2]], "name": "proca"}
 {"type": "flipper", "id": "left-flipper", "x": -95.0, "y": -405.0, "len": 78, "angle": -28.65, "name": "flipper"}
-{"type": "wall", "id": "right-guide", "points": [[92.6, -400.6], [144.0, -372.5]]}
+{"type": "wall", "id": "right-guide", "points": [[103.3, -399.5], [144.0, -372.5]]}
 {"type": "wall", "id": "right-divider", "points": [[144.0, -372.5], [144.0, -225.0]]}
 {"type": "post", "id": "right-post", "x": 144.0, "y": -225.0}
 {"type": "sling", "id": "right-sling", "points": [[108.0, -362.2], [72.0, -362.2], [108.0, -282.2]]}
