@@ -27,6 +27,11 @@ Item {
     readonly property var stairsUpTexts: ({ 6: "f6.stairs.up", 7: "f7.stairs.up", 8: "f8.stairs.up", 9: "f9.stairs.up" })
     readonly property int ballsPerShift: 3
     readonly property int saveMs: 10000
+    readonly property int launchSaveMs: 10000
+    readonly property int saveWarnMs: 2000
+    property bool launchSaveReady: false
+    property bool savePost: false
+    property bool saveEnding: false
     property int saveSpan: saveMs
     readonly property int finaleBalls: 2
     readonly property int startGuardMs: 800
@@ -120,6 +125,12 @@ Item {
             saveSpan = ms
             ballSaveUntil = until
         }
+    }
+
+    function refreshSave() {
+        const left = ballSaveUntil - Date.now()
+        savePost = left > 0
+        saveEnding = left > 0 && left < saveWarnMs
     }
 
     function floorName(index) {
@@ -241,6 +252,7 @@ Item {
         balls.clear()
         arrivalPending = false
         ballSaveUntil = 0
+        launchSaveReady = true
         floor = 1
         stage.show(1)
         stage.settle()
@@ -254,6 +266,10 @@ Item {
     function launched() {
         if (phase === "launch") {
             phase = "play"
+            if (launchSaveReady) {
+                launchSaveReady = false
+                grantSave(launchSaveMs)
+            }
         }
         GameSound.play("launch")
         GameHaptics.play("launch")
@@ -293,8 +309,22 @@ Item {
     }
 
     function returnBall(ball) {
-        balls.place(ball, stage.worldPoint((Math.random() - 0.5) * 40, -420),
-                    Qt.vector2d((Math.random() - 0.5) * 120, 1100))
+        const item = stage.floorItem
+        if (item && item.multiballPoint) {
+            const point = item.multiballPoint
+            balls.place(ball, stage.worldPoint(point.x, point.y), Qt.vector2d((Math.random() - 0.5) * 240, 120))
+        } else {
+            returnToLane(ball)
+        }
+    }
+
+    function returnToLane(ball) {
+        ballSaveUntil = 0
+        balls.place(ball, stage.frame.launchPoint)
+        phase = "launch"
+        Narrator.say("ball.save")
+        GameSound.play("ball_save")
+        GameHaptics.play("hit")
     }
 
     function dropYarn() {
@@ -328,8 +358,8 @@ Item {
         }
         if (phase !== "play")
             return
-        if (saveActive()) {
-            saveBall(ball)
+        if (saveActive() && floor === 1 && balls.regular.length === 1) {
+            returnToLane(ball)
             return
         }
         if (balls.regular.length > 1) {
@@ -547,6 +577,14 @@ Item {
         repeat: true
         running: flow.phase === "play" || flow.phase === "launch"
         onTriggered: flow.watchFloor()
+    }
+
+    Timer {
+        interval: 100
+        repeat: true
+        triggeredOnStart: true
+        running: flow.ballSaveUntil > 0 || flow.savePost
+        onTriggered: flow.refreshSave()
     }
 
     Timer {

@@ -209,6 +209,20 @@ Item {
                     when: slot.item !== null
                 }
 
+                Binding {
+                    target: slot.item ? slot.item.frame : null
+                    property: "savePost"
+                    value: slot.current && stage.flow !== null && stage.flow.savePost
+                    when: slot.item !== null
+                }
+
+                Binding {
+                    target: slot.item ? slot.item.frame : null
+                    property: "saveEnding"
+                    value: slot.current && stage.flow !== null && stage.flow.saveEnding
+                    when: slot.item !== null
+                }
+
                 Connections {
                     target: slot.item
                     ignoreUnknownSignals: true

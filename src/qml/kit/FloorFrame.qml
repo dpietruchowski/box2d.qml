@@ -15,6 +15,8 @@ Item {
     property bool stairsAnnounce: false
     property bool leftActive: false
     property bool rightActive: false
+    property bool savePost: false
+    property bool saveEnding: false
     readonly property var plunger: entryLane.plunger
 
     readonly property var theme: Theme.floors[Math.max(1, Math.min(10, floorIndex))]

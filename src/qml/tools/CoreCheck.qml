@@ -281,7 +281,13 @@ Window {
         { wait: 1100, run: function() {
             expect(flow.phase === "play", "tap launches the ball")
             expect(flow.mainBall.position.y > -300, "tap launch leaves the lane")
-            expect(!flow.saveActive(), "launch grants no ball save")
+            expect(flow.saveActive() && flow.savePost && stage.floorItem.frame.savePost, "launch raises the save post")
+            flow.drain(flow.mainBall)
+            expect(flow.ballsLeft === 3 && flow.phase === "launch" && flow.ballInLane && !flow.saveActive(),
+                   "drain during the launch save returns the ball to the lane")
+            flow.launched()
+            expect(!flow.saveActive(), "a returned ball gets no second save")
+            stage.balls.place(flow.mainBall, Qt.vector2d(0, 100), Qt.vector2d(0, 0))
             const yarn = stage.balls.spawn(Qt.vector2d(0, 100), Qt.vector2d(0, 0), "yarn")
             expect(stage.balls.count === 2 && stage.balls.regular.length === 1, "yarn ball is not a regular ball")
             expect(flow.mainBall.kind === "main", "main ball is not the yarn")

@@ -173,6 +173,7 @@ qt_add_qml_module(box2d_app
         qml/kit/EntryLane.qml
         qml/kit/LowerPlayfield.qml
         qml/kit/RubberPost.qml
+        qml/kit/SavePost.qml
         qml/kit/Objective.qml
         qml/kit/CaptiveBall.qml
         qml/kit/Kickback.qml

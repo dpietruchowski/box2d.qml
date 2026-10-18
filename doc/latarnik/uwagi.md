@@ -46,6 +46,7 @@ z hashem commita.
   i można ją złapać (f7d329c).
 - Cały stół mieści się na jednym ekranie, kamera nie jeździ za piłką (dae505c).
 - Gra nie startuje z zapamiętanym postępem: każda wachta zaczyna od pustego
-  stołu, zostaje tylko rekord. Nie ma automatycznego ratowania piłki po
-  wystrzale i po przybyciu na piętro (piłka „wyskakująca z dołu”); zostały
-  czajnik i multiball.
+  stołu, zostaje tylko rekord (6b484d8).
+- Ratowanie piłki nie wygląda jak błąd: zamiast wyrzutu z dołu niewidzialną
+  siłą jest widoczny bolec między flipperami, a piłka z outlane'u na parterze
+  wraca do wyrzutni.

@@ -63,9 +63,15 @@ jest oznaczona **[zmiana]** i ma uzasadnienie w sekcji „Zmiany względem orygi
   10 s po przybyciu kulka spadająca między flipperami wraca na stół z dołu
   („Czajnik gwiżdże!”), zamiast spaść piętro niżej. Ładunek jest jeden; czajnik
   można odnowić ponownym trafieniem.
-- **[zmiana właścicielki 2026-10-19]** Bez automatycznej ochrony po wystrzale i
-  po przybyciu na piętro: kulka wyrzucana z dołu wyglądała jak błąd. Ochronę
-  dają tylko czajnik i multiball; trudność ustawia geometria stołu.
+- **[zmiana właścicielki 2026-10-19] Ochrona musi być widoczna.** Kulka
+  wyrzucana z dołu niewidzialną siłą wyglądała jak błąd. Ochrona to teraz
+  bolec ratunkowy: podświetlony słupek wysuwa się między flipperami i fizycznie
+  zamyka środkowy odpływ; 2 s przed końcem mruga. Wysuwa się na 10 s po
+  pierwszym wystrzale kulki, po wejściu na piętro z ładunkiem czajnika i w
+  multiballu. Kulka, która w tym czasie spadnie outlane'em na parterze, wraca
+  do wyrzutni („Spokojnie, kulka wraca.”) i gracz wystrzeliwuje ją sam, już bez
+  drugiej ochrony. W multiballu i epilogu kulka wraca z lampy, skąd wylatują
+  dodatkowe kulki.
 
 ### Punkty
 

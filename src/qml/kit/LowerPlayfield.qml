@@ -80,6 +80,13 @@ Item {
         }
     }
 
+    Loader {
+        active: lower.frame.savePost
+        sourceComponent: SavePost {
+            ending: lower.frame.saveEnding
+        }
+    }
+
     Flipper {
         side: lower.frame.flippers[0].side
         pivotPosition: lower.frame.flippers[0].pivot
