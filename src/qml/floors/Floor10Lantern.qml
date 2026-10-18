@@ -49,7 +49,7 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(-70, 255)
     readonly property vector2d tankSpot: Qt.vector2d(68, 150)
     readonly property vector2d wickSpot: Qt.vector2d(-135, 105)
-    readonly property vector2d shipPath: Qt.vector2d(-112, 401)
+    readonly property vector2d shipPath: Qt.vector2d(-92, 401)
     readonly property bool shipLit: lit && !sailingAway && shipLoader.item !== null
                                     && beam.covers(shipLoader.item.position)
     readonly property bool finaleReady: lit && !calmNight && !sailingAway && shipHits < shipNeeded
@@ -310,7 +310,7 @@ Floor {
     }
 
     Repeater {
-        model: [Qt.vector2d(-172, 426), Qt.vector2d(-52, 426), Qt.vector2d(-172, 376), Qt.vector2d(-52, 376)]
+        model: [Qt.vector2d(-152, 426), Qt.vector2d(-32, 426), Qt.vector2d(-152, 376), Qt.vector2d(-32, 376)]
 
         Body {
             required property vector2d modelData
@@ -356,7 +356,7 @@ Floor {
         n: lantern.shipNeeded
         count: lantern.shipHits
         color: Theme.amber
-        x: -112 - width / 2
+        x: -92 - width / 2
         y: 468 - height / 2
     }
 
@@ -364,8 +364,8 @@ Floor {
         id: shipLoader
         active: !lantern.sailingAway
         sourceComponent: Mover {
-            from: Qt.vector2d(-132, 401)
-            to: Qt.vector2d(-92, 401)
+            from: Qt.vector2d(-112, 401)
+            to: Qt.vector2d(-72, 401)
             speed: lantern.lit ? 70 : 35
             bodyWidth: 34
             bodyHeight: 16

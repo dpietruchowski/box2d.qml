@@ -21,7 +21,7 @@ Window {
     property int fallFrom: 0
     property int scoreBeforeMultiball: 0
     property int scoreBeforeBonus: 0
-    readonly property real rockAngle: Math.atan2(376 - 255, -52 + 70)
+    readonly property real rockAngle: Math.atan2(376 - 255, -32 + 70)
     readonly property var flow: game.flowItem
     readonly property var stage: game.stageItem
 
@@ -52,8 +52,8 @@ Window {
         const beam = findBeam(stage.floorItem)
         beam.rotating = false
         beam.angle = angle
-        const from = stage.worldPoint(-52, 336)
-        const to = stage.worldPoint(-52, 376)
+        const from = stage.worldPoint(-32, 336)
+        const to = stage.worldPoint(-32, 376)
         stage.balls.place(flow.mainBall, from, Qt.vector2d((to.x - from.x) * 8, (to.y - from.y) * 8))
     }
 

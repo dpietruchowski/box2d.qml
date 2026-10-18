@@ -232,7 +232,7 @@ Item {
             watching: physics.running
             plunger: stage.plunger
             lowY: stage.floorIndex <= 1 ? -520 : stage.offsetOf(stage.floorIndex - 1) - 520
-            highY: stage.offsetOf(Math.min(stage.floorCount, stage.floorIndex + 1)) + 470
+            highY: stage.offsetOf(Math.min(stage.floorCount, stage.floorIndex + 1)) + (stage.floorIndex >= stage.floorCount ? 520 : 470)
         }
     }
 
