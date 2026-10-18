@@ -10,9 +10,9 @@ Window {
     readonly property var args: Tools.parseArgs(harnessArgs)
     readonly property string skillName: String(args.skill || "average")
     readonly property var skills: ({
-        weak: { reaction: 0.12, jitter: 0.12, miss: 0.25, hold: 0.12, aim: [0.15, 0.9], pull: [0.1, 0.45] },
-        average: { reaction: 0.06, jitter: 0.06, miss: 0.1, hold: 0.15, aim: [0.25, 0.8], pull: [0.2, 0.45] },
-        good: { reaction: 0.02, jitter: 0.02, miss: 0.03, hold: 0.18, aim: [0.35, 0.7], pull: [0.3, 0.45] }
+        weak: { reaction: 0.12, jitter: 0.12, miss: 0.25, hold: 0.12, aim: [0.15, 0.9], pull: [0.1, 0.45], catchSpeed: 0, catchChance: 0 },
+        average: { reaction: 0.06, jitter: 0.06, miss: 0.1, hold: 0.15, aim: [0.25, 0.8], pull: [0.2, 0.45], catchSpeed: 600, catchChance: 0.5 },
+        good: { reaction: 0.02, jitter: 0.02, miss: 0.03, hold: 0.18, aim: [0.35, 0.7], pull: [0.3, 0.45], catchSpeed: 900, catchChance: 1 }
     })
     readonly property var skill: skills[skillName] || skills.average
     readonly property int gameCount: parseInt(args.games || "1")
@@ -26,7 +26,21 @@ Window {
     readonly property bool aimOn: String(args.aim || "0") === "1"
     readonly property bool kickbackOff: String(args.kickback || "on") === "off"
     readonly property string shotmapPath: String(args.shotmap || "")
+    readonly property bool cradleOn: String(args.cradle || "0") === "1"
     readonly property real deadSpeed: 60
+    readonly property real settleSpeed: 30
+    readonly property real settleSeconds: 0.3
+    readonly property real catchLostSeconds: 1.2
+    readonly property real catchTimeout: 4
+    readonly property real releaseTimeout: 2
+    readonly property real releaseGrace: 0.7
+    readonly property real gravityPx: 1200
+    readonly property real catchHorizon: 0.5
+    readonly property real catchStep: 0.01
+    readonly property real catchLead: 0.3
+    readonly property real catchGap: 5
+    readonly property real catchLow: 0.45
+    readonly property real catchHigh: 0.9
     readonly property real traceInterval: 1 / 30
     readonly property int contactDepth: 3
     readonly property var plainTypes: ["Body", "Item", "Rectangle", "Floor", "FloorFrame", "FrameChain", "Wall", "QQuickItem"]
@@ -195,20 +209,35 @@ Window {
     }
 
     function newSide() {
-        return { zone: false, struck: false, missed: false, noise: 0, reactAt: 0, aim: 0, stall: 0, holdUntil: 0, active: false, wasIncoming: false }
+        return {
+            zone: false, struck: false, missed: false, noise: 0, reactAt: 0, aim: 0, stall: 0, holdUntil: 0, active: false, wasIncoming: false,
+            phase: "idle", phaseAt: 0, catchSeen: false, settled: 0, lostFor: 0, chosen: -1, via: "paddle", press: null
+        }
+    }
+
+    function flipRecord(side, on, info) {
+        const record = { k: "f", t: traceTime(), side: side, on: on }
+        if (on && info)
+            for (const key of Object.keys(info))
+                record[key] = info[key]
+        return record
     }
 
     function setFlippers(left, right) {
         game.inputItem.keyLeft = left
         game.inputItem.keyRight = right
         if (left !== lastKeys.left)
-            emit({ k: "f", t: traceTime(), side: "L", on: left })
+            emit(flipRecord("L", left, sides.left && sides.left.press))
         if (right !== lastKeys.right)
-            emit({ k: "f", t: traceTime(), side: "R", on: right })
+            emit(flipRecord("R", right, sides.right && sides.right.press))
         lastKeys = { left: left, right: right }
     }
 
     function releaseFlippers() {
+        for (const key of Object.keys(sides)) {
+            sides[key].phase = "idle"
+            sides[key].active = false
+        }
         setFlippers(false, false)
     }
 
@@ -218,6 +247,10 @@ Window {
 
     function round1(value) {
         return Math.round(value * 10) / 10
+    }
+
+    function round2(value) {
+        return Math.round(value * 100) / 100
     }
 
     function emit(record) {
@@ -448,6 +481,97 @@ Window {
         prevYs = next
     }
 
+    function raisedContact(fl, offset, balls) {
+        const raise = Math.abs(fl.upper)
+        const cosine = Math.cos(raise)
+        const sine = Math.sin(raise)
+        const dirX = fl.side * cosine
+        const normalX = -fl.side * sine
+        let best = null
+        for (const ball of balls) {
+            if (ball.held)
+                continue
+            const x = ball.position.x - fl.pivot.x
+            const y = ball.position.y - offset - fl.pivot.y
+            const vx = ball.velocity.x
+            const vy = ball.velocity.y
+            if (x * normalX + y * cosine <= contactDistance + catchGap)
+                continue
+            for (let t = 0; t <= catchHorizon; t += catchStep) {
+                const rx = x + vx * t
+                const ry = y + vy * t - gravityPx * t * t / 2
+                if (rx * normalX + ry * cosine > contactDistance)
+                    continue
+                const a = rx * dirX + ry * sine
+                if (a >= 0 && a <= fl.length && (best === null || t < best.t))
+                    best = { t: t, a: a, speed: Math.hypot(vx, vy - gravityPx * t) }
+                break
+            }
+        }
+        return best
+    }
+
+    function hint(what, name, extra) {
+        const record = { k: "h", t: traceTime(), what: what, side: name === "left" ? "L" : "R" }
+        for (const key of Object.keys(extra || {}))
+            record[key] = extra[key]
+        emit(record)
+    }
+
+    function endCatch(name, st, what) {
+        hint(what, name, { after: round2(simTime - st.phaseAt) })
+        st.phase = "idle"
+        st.active = false
+        st.struck = false
+        st.zone = false
+        st.stall = 0
+    }
+
+    function steerCatch(name, st, fl, incoming, onPaddle, ballSpeed, dt) {
+        st.active = true
+        st.settled = onPaddle && ballSpeed < settleSpeed ? st.settled + dt : 0
+        st.lostFor = onPaddle || incoming ? 0 : st.lostFor + dt
+        if (st.settled >= settleSeconds) {
+            hint("settled", name, { after: round2(simTime - st.phaseAt) })
+            st.active = false
+            st.chosen = pickAim(name, "roll")
+            st.aim = fl.length * st.chosen
+            st.phase = "release"
+            st.phaseAt = simTime
+            st.struck = false
+            st.stall = 0
+        } else if (st.lostFor >= catchLostSeconds)
+            endCatch(name, st, "bounce")
+        else if (simTime - st.phaseAt >= catchTimeout)
+            endCatch(name, st, "timeout")
+    }
+
+    function steerRelease(name, st, fl, onPaddle, along) {
+        if (st.struck) {
+            if (simTime >= st.holdUntil) {
+                st.active = false
+                st.phase = "idle"
+                st.zone = onPaddle
+            }
+            return
+        }
+        const elapsed = simTime - st.phaseAt
+        if ((!onPaddle && elapsed >= releaseGrace) || elapsed >= releaseTimeout) {
+            st.phase = "idle"
+            st.active = false
+            st.zone = false
+            hint("dropped", name, { after: round2(simTime - st.phaseAt) })
+            return
+        }
+        if (along >= st.aim) {
+            st.struck = true
+            st.active = true
+            st.press = { cf: round2(along / fl.length), chosen: round2(st.chosen), via: "cradle" }
+            current.flips += 1
+            st.holdUntil = simTime + skill.hold
+        }
+    }
+
     function steerFlippers() {
         const flow = game.flowItem
         const stage = game.stageItem
@@ -478,6 +602,8 @@ Window {
             let onPaddle = false
             let incoming = false
             let contactIn = 0
+            let inSpeed = 0
+            let inLanding = 0
             for (const ball of balls) {
                 if (ball.held)
                     continue
@@ -501,6 +627,8 @@ Window {
                     if (t > 0 && t <= incomingHorizon && xAt >= lo && xAt <= hi && (!incoming || t < contactIn)) {
                         incoming = true
                         contactIn = t
+                        inSpeed = Math.hypot(ball.velocity.x, ball.velocity.y)
+                        inLanding = (xAt - fl.pivot.x) * dx
                     }
                 }
                 const approach = (ball.velocity.x * -dy + ball.velocity.y * dx) * sign
@@ -511,42 +639,73 @@ Window {
                 if (reach <= incomingHorizon && landing >= -10 && landing <= fl.length + tipMargin && (!incoming || reach < contactIn)) {
                     incoming = true
                     contactIn = reach
+                    inSpeed = Math.hypot(ball.velocity.x, ball.velocity.y)
+                    inLanding = landing
                 }
             }
             const tracking = onPaddle || incoming
             const fresh = incoming && !st.wasIncoming && !st.active
             st.wasIncoming = incoming
-            if (tracking && (!st.zone || fresh)) {
-                st.zone = true
-                st.aim = fl.length * pickAim(name, onPaddle ? (ballSpeed < deadSpeed ? "dead" : "roll") : "fall")
-                st.missed = random() < skill.miss
-                st.noise = (random() - 0.5) * 2 * skill.jitter
-                st.reactAt = simTime + skill.reaction
-                st.struck = false
-            } else if (!tracking)
-                st.zone = false
-            if (incoming && !onPaddle && !st.missed && !st.struck && !st.active && contactIn <= flipLead + st.noise) {
-                st.struck = true
-                st.active = true
-                current.flips += 1
-                st.holdUntil = simTime + skill.hold
+            const drop = cradleOn && st.phase === "idle" && !st.active && !onPaddle ? raisedContact(fl, offset, balls) : null
+            const catchable = drop !== null && drop.t <= catchLead && drop.a >= catchLow * fl.length && drop.a <= catchHigh * fl.length
+            const catchFresh = catchable && !st.catchSeen
+            st.catchSeen = catchable
+            if (catchFresh) {
+                const wants = random() < skill.catchChance
+                inSpeed = drop.speed
+                inLanding = drop.a
+                if (wants && inSpeed < skill.catchSpeed) {
+                    hint("catch", name, { speed: Math.round(inSpeed) })
+                    st.phase = "catch"
+                    st.phaseAt = simTime
+                    st.settled = 0
+                    st.lostFor = 0
+                    st.zone = true
+                    st.struck = true
+                    st.active = true
+                    st.press = { cf: round2(inLanding / fl.length), chosen: -1, via: "catch" }
+                } else
+                    hint("miss", name, { speed: Math.round(inSpeed), why: wants ? "fast" : "declined" })
             }
-            const stalled = onPaddle && ballSpeed < stalledSpeed
-            st.stall = stalled ? st.stall + dt : 0
-            if (stalled && st.active && st.stall >= skill.hold) {
-                st.active = false
-                st.struck = false
-                st.reactAt = simTime + skill.reaction
-                st.stall = 0
-            }
-            if (onPaddle && !st.missed && !st.struck && !st.active && simTime >= st.reactAt && (along >= st.aim || stalled)) {
-                st.struck = true
-                st.active = true
-                current.flips += 1
-                st.holdUntil = simTime + skill.hold
-            }
-            if (st.active && !stalled && simTime >= st.holdUntil)
-                st.active = false
+            if (st.phase === "idle") {
+                if (tracking && (!st.zone || fresh)) {
+                    st.zone = true
+                    st.chosen = pickAim(name, onPaddle ? (ballSpeed < deadSpeed ? "dead" : "roll") : "fall")
+                    st.aim = fl.length * st.chosen
+                    st.missed = random() < skill.miss
+                    st.noise = (random() - 0.5) * 2 * skill.jitter
+                    st.reactAt = simTime + skill.reaction
+                    st.struck = false
+                } else if (!tracking)
+                    st.zone = false
+                if (incoming && !onPaddle && !st.missed && !st.struck && !st.active && contactIn <= flipLead + st.noise) {
+                    st.struck = true
+                    st.active = true
+                    st.press = { cf: round2(inLanding / fl.length), chosen: round2(st.chosen), via: "fall" }
+                    current.flips += 1
+                    st.holdUntil = simTime + skill.hold
+                }
+                const stalled = onPaddle && ballSpeed < stalledSpeed
+                st.stall = stalled ? st.stall + dt : 0
+                if (stalled && st.active && st.stall >= skill.hold) {
+                    st.active = false
+                    st.struck = false
+                    st.reactAt = simTime + skill.reaction
+                    st.stall = 0
+                }
+                if (onPaddle && !st.missed && !st.struck && !st.active && simTime >= st.reactAt && (along >= st.aim || stalled)) {
+                    st.struck = true
+                    st.active = true
+                    st.press = { cf: round2(along / fl.length), chosen: round2(st.chosen), via: "paddle" }
+                    current.flips += 1
+                    st.holdUntil = simTime + skill.hold
+                }
+                if (st.active && !stalled && simTime >= st.holdUntil)
+                    st.active = false
+            } else if (st.phase === "catch")
+                steerCatch(name, st, fl, incoming, onPaddle, ballSpeed, dt)
+            else
+                steerRelease(name, st, fl, onPaddle, along)
         }
         setFlippers(sides.left.active, sides.right.active)
     }
@@ -1192,7 +1351,7 @@ Window {
             "- Lane entry line crossings: downward crossings of y=" + feedLineY + " by zone. Origin is kickback return or lamp eject when that ball was kicked or ejected less than " + originWindow + " s earlier, otherwise field. Mean vx is the horizontal speed at the crossing.",
             "- Lamp: balls that came within " + lampNearRadius + " px of the lamp hole, split by whether the matches were in hand, then entries into the hole by the same split, then ejects.",
             "- Game sections: floors with the time of each floor change, flips, plunger pulls, nudges and the longest time the ball lay still, kickback fires, the lamp line, the quest at the end, milestones with their times, the drain tally, a drain list (t, floor, outcome, where, x, vx, vy at the flipper line crossing, kickback state) and a kickback log (t, side, ball velocity at the fire, peak y and x, outcome).",
-            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact).",
+            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch).",
             "- Trace files: one JSON object per line, t is seconds from the start of the game, x and y are floor-local (y up). k=t: ball sample every 1/30 s (floor, id, x, y, vx, vy). k=c: ball contact (id, what = questId or element type with L/R side, wall for anything plain, Ball for another ball, x, y, speed). k=f: flipper key change (side L/R, on). k=d: drain (id, x, side = L-out, L-flip, centre, R-flip or R-out, lastContacts = the last 3 different contacts, lastFlipperTouch = seconds since the ball last touched a flipper or null, outcome, floor). k=g: goal events (what = setup with the flipper pivots and lengths, goal for a new step with its element and target position, jackpot, floor, ballLost, end). k=s: score change (score, delta). k=a: aim choice (side, f = hit point as a fraction of the flipper length, target element and position, mode = dead, roll or fall, src = table or model).",
             ""
         ]
@@ -1204,7 +1363,7 @@ Window {
         lines.push("")
         lines.push(results.length + " of " + gameCount + " games, seed " + seedBase + ", max " + maxGame + " s per game (simulation time), speed x" + speed + ".")
         lines.push("")
-        lines.push("Options: aim " + (aimOn ? "on" : "off") + ", trace " + (traceOn ? "on" : "off") + ", kickbacks " + (kickbackOff ? "forced uncharged" : "normal") + ".")
+        lines.push("Options: aim " + (aimOn ? "on" : "off") + ", cradle " + (cradleOn ? "on" : "off") + ", trace " + (traceOn ? "on" : "off") + ", kickbacks " + (kickbackOff ? "forced uncharged" : "normal") + ".")
         lines.push("")
         lines.push("Quest state is reset before every game (Quest.resetNight()), so floor 1 progress starts from zero in each game"
                    + (cheat === "stairs" ? "; cheat=stairs then grants stairs.1 to stairs." + stairsFloors + "." : "."))
