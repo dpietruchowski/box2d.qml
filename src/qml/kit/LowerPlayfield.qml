@@ -19,8 +19,8 @@ Item {
 
     FrameChain { points: [[-178, -484], [-50, -510]] }
     FrameChain { points: [[178, -484], [50, -510]] }
-    FrameChain { points: [[-92.6, -400.6], [-144, -372.5], [-144, -225]]; category: 2 }
-    FrameChain { points: [[92.6, -400.6], [144, -372.5], [144, -225]]; category: 2 }
+    FrameChain { points: [[-85.6, -400.6], [-144, -372.5], [-144, -225]]; category: 2 }
+    FrameChain { points: [[85.6, -400.6], [144, -372.5], [144, -225]]; category: 2 }
 
     RubberPost { position: Qt.vector2d(-144, -225) }
     RubberPost { position: Qt.vector2d(144, -225) }
