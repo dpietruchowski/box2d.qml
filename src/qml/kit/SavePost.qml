@@ -21,11 +21,11 @@ Item {
     Rectangle {
         x: root.position.x - width / 2
         y: root.position.y - height / 2
-        width: root.radius * 5 * root.rise
+        width: root.radius * 7 * root.rise
         height: width
         radius: width / 2
         color: Theme.amber
-        opacity: root.glow * 0.35
+        opacity: root.glow * 0.55
     }
 
     Body {

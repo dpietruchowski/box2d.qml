@@ -92,6 +92,13 @@ Item {
     Component.onCompleted: rememberDone()
 
     onHeldItemsChanged: refreshStatus()
+
+    onBallInLaneChanged: {
+        if (!ballInLane && launchSaveReady && phase === "play" && mainBall !== null) {
+            launchSaveReady = false
+            grantSave(launchSaveMs)
+        }
+    }
     onGoalTextChanged: refreshStatus()
 
     onMultiplierChanged: {
@@ -266,10 +273,6 @@ Item {
     function launched() {
         if (phase === "launch") {
             phase = "play"
-            if (launchSaveReady) {
-                launchSaveReady = false
-                grantSave(launchSaveMs)
-            }
         }
         GameSound.play("launch")
         GameHaptics.play("launch")

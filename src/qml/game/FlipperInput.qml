@@ -49,9 +49,10 @@ Item {
     }
 
     function press() {
+        const wasPlaying = playing
         skipBeat()
         pressed()
-        if (playing && ballInLane)
+        if (wasPlaying && ballInLane)
             plungerPull()
     }
 
