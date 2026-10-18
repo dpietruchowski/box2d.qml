@@ -47,6 +47,7 @@ Floor {
     readonly property color toolsColor: Theme.brass
     readonly property vector2d lampSpot: Qt.vector2d(122, 40)
     readonly property vector2d spoolCentre: Qt.vector2d(-85, 335)
+    readonly property real spoolRadius: 58
     readonly property vector2d shearsSpot: Qt.vector2d(78, 215)
     readonly property vector2d viseSpot: Qt.vector2d(30, 262)
     readonly property vector2d toolsSpot: Qt.vector2d(-123, 110)
@@ -213,8 +214,8 @@ Floor {
     LoopLane {
         id: spool
 
-        entry: workshop.ringPoint(36, 170)
-        exit: workshop.ringPoint(36, 180)
+        entry: workshop.ringPoint(workshop.spoolRadius - 22, 170)
+        exit: workshop.ringPoint(workshop.spoolRadius - 22, 180)
         sensorRadius: 16
         windowMs: 0
         needed: 3
@@ -239,8 +240,8 @@ Floor {
 
         Wall {
             required property int index
-            positionA: workshop.ringPoint(58, -15 + index * 280 / 24)
-            positionB: workshop.ringPoint(58, -15 + (index + 1) * 280 / 24)
+            positionA: workshop.ringPoint(workshop.spoolRadius, -15 + index * 280 / 24)
+            positionB: workshop.ringPoint(workshop.spoolRadius, -15 + (index + 1) * 280 / 24)
             fillColor: workshop.spoolColor
         }
     }
@@ -250,7 +251,7 @@ Floor {
         count: workshop.spoolDone ? spool.needed : Math.min(spool.passes, spool.needed)
         color: workshop.spoolColor
         x: workshop.spoolCentre.x - width / 2
-        y: 411 - height / 2
+        y: workshop.spoolCentre.y + workshop.spoolRadius + 18 - height / 2
     }
 
     Objective {
@@ -269,7 +270,7 @@ Floor {
         radius: 18
         score: 0
         questId: "f6.shears"
-        ejectVelocity: Qt.vector2d(190, -240)
+        ejectVelocity: Qt.vector2d(-160, -260)
     }
 
     Objective {
