@@ -15,7 +15,7 @@ Item {
     }
 
     readonly property real slingLift: 12
-    readonly property var slingShape: [[-18, -40], [18, -40], [14, 28], [-18, 40]]
+    readonly property var slingShape: [[-18, -40], [8, -40], [-18, 40]]
 
     FrameChain { points: [[-178, -484], [-50, -510]] }
     FrameChain { points: [[178, -484], [50, -510]] }
