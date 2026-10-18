@@ -38,16 +38,20 @@ Item {
         onFired: (score) => lower.frame.slingFired(score, position)
     }
 
+    readonly property int kickbackRechargeMs: 15000
+
     Kickback {
         id: leftKickback
         position: Qt.vector2d(-163, -318)
         angle: -Math.PI / 3
+        rechargeMs: lower.kickbackRechargeMs
     }
 
     Kickback {
         id: rightKickback
         position: Qt.vector2d(163, -318)
         angle: Math.PI / 3
+        rechargeMs: lower.kickbackRechargeMs
     }
 
     Body {

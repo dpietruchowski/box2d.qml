@@ -27,7 +27,7 @@ Item {
     readonly property var stairsUpTexts: ({ 6: "f6.stairs.up", 7: "f7.stairs.up", 8: "f8.stairs.up", 9: "f9.stairs.up" })
     readonly property int ballsPerShift: 3
     readonly property int saveMs: 10000
-    readonly property int launchSaveMs: 8000
+    readonly property int launchSaveMs: 12000
     readonly property int arrivalSaveMs: 4000
     property int saveSpan: saveMs
     readonly property int finaleBalls: 2
