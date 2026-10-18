@@ -141,12 +141,13 @@ Item {
             physics.step()
     }
 
-    function popup(score, pos) {
-        popupComponent.createObject(popupLayer, {
-            text: "+" + score,
-            x: pos.x + tableWidth / 2 - 16,
+    function popup(label, pos, big) {
+        const item = popupComponent.createObject(popupLayer, {
+            text: label,
+            big: big === true,
             y: viewHeight / 2 + pan - pos.y - 20
         })
+        item.x = pos.x + tableWidth / 2 - item.width / 2
     }
 
     World {

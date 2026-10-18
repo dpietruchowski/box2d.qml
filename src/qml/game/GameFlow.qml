@@ -64,8 +64,39 @@ Item {
         return step.hint ? Quest.text(step.hint).goal || "" : ""
     }
 
+    readonly property string goalStep: {
+        Quest.revision
+        return phase === "attract" ? "" : Quest.nextStep(floor).id || ""
+    }
+    property string lastGoalStep: ""
+    property int lastGoalFloor: 0
+
+    property int comboHits: 0
+    readonly property int comboWindowMs: 1800
+    readonly property int comboStep: 6
+    readonly property int maxMultiplier: 4
+    readonly property int multiplier: Math.min(maxMultiplier, 1 + Math.floor(comboHits / comboStep))
+    readonly property int jackpotPoints: 2500
+
     onHeldItemsChanged: refreshStatus()
     onGoalTextChanged: refreshStatus()
+
+    onMultiplierChanged: {
+        if (multiplier < 2)
+            return
+        GameSound.play("level_up")
+        if (!Narrator.active)
+            Narrator.flash("COMBO x" + multiplier)
+    }
+
+    onGoalStepChanged: {
+        const previous = lastGoalStep
+        const sameFloor = lastGoalFloor === floor
+        lastGoalStep = goalStep
+        lastGoalFloor = floor
+        if (previous !== "" && sameFloor && phase === "play" && Quest.step(previous).done === true)
+            jackpot()
+    }
 
     signal shiftStarted()
     signal shiftEnded(int score)
@@ -92,16 +123,37 @@ Item {
     }
 
     function addScore(points, pos) {
-        score += points
+        comboHits = comboTimer.running ? comboHits + 1 : 1
+        comboTimer.restart()
+        const earned = points * multiplier
+        score += earned
         if (stage && pos)
-            stage.popup(points, pos)
+            stage.popup(multiplier > 1 ? "+" + earned + " x" + multiplier : "+" + earned, pos, false)
         refreshStatus()
+    }
+
+    function jackpot() {
+        const points = jackpotPoints * floor * multiplier
+        score += points
+        if (stage)
+            stage.popup("JACKPOT +" + points, Qt.vector2d(0, 0), true)
+        GameSound.play("reward")
+        GameHaptics.play("item_get")
+        if (!Narrator.active)
+            Narrator.flash("JACKPOT")
+        refreshStatus()
+    }
+
+    function resetCombo() {
+        comboTimer.stop()
+        comboHits = 0
     }
 
     function startShift() {
         Narrator.reset()
         shiftEndText.stop()
         score = 0
+        resetCombo()
         ballsLeft = ballsPerShift
         kettleCharge = false
         ballSaveUntil = 0
@@ -150,6 +202,7 @@ Item {
         GameSound.play("ball_lost")
         GameHaptics.play("ball_lost")
         ballLost()
+        resetCombo()
         ballsLeft -= 1
         balls.clear()
         Narrator.say("ball.lost")
@@ -217,6 +270,7 @@ Item {
     }
 
     function dropThroughHatch(ball) {
+        resetCombo()
         grantSave(arrivalSaveMs)
         balls.place(ball, stage.worldPoint(Math.random() * 40 - 20, 410, floor - 1), Qt.vector2d(0, -150))
     }
@@ -427,6 +481,12 @@ Item {
     Timer {
         id: startGuard
         interval: flow.startGuardMs
+    }
+
+    Timer {
+        id: comboTimer
+        interval: flow.comboWindowMs
+        onTriggered: flow.comboHits = 0
     }
 
     Timer {
