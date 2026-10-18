@@ -24,6 +24,8 @@ Window {
     readonly property int startFloor: Math.max(1, Math.min(10, parseInt(args.floor || "1")))
     readonly property string outDir: String(args.out || "tmp/gamebot")
     readonly property bool traceOn: String(args.trace || "0") === "1"
+    readonly property bool eventsOn: String(args.events || "0") === "1"
+    readonly property bool phoneSize: String(args.phone || "0") === "1"
     readonly property bool aimOn: String(args.aim || "0") === "1"
     readonly property bool kickbackOff: String(args.kickback || "on") === "off"
     readonly property string shotmapPath: String(args.shotmap || "")
@@ -31,6 +33,7 @@ Window {
     readonly property real deadSpeed: 60
     readonly property real settleSpeed: 30
     readonly property real settleSeconds: 0.3
+    readonly property real stuckSeconds: 3
     readonly property real catchLostSeconds: 1.2
     readonly property real catchTimeout: 4
     readonly property real releaseTimeout: 2
@@ -131,9 +134,15 @@ Window {
     property var shotTable: ({})
     property bool shotTableLoading: false
     property bool shotTableTried: false
+    property var eventLines: []
+    property var eventPos: ({ x: 0, y: 0 })
+    property string eventPhase: ""
+    property var eventSeen: new Map()
+    property real stillSince: -1
+    property bool stuckLogged: false
 
-    width: 436
-    height: 1180
+    width: phoneSize ? 420 : 436
+    height: phoneSize ? 840 : 1180
     visible: true
     color: Theme.backdrop
     title: "GameBot"
@@ -350,6 +359,82 @@ Window {
         for (const key of Object.keys(extra || {}))
             record[key] = extra[key]
         emit(record)
+    }
+
+    function logEvent(type, detail) {
+        if (!eventsOn || !current)
+            return
+        eventLines.push({ t: traceTime(), type: type, floor: game.flowItem.floor, x: eventPos.x, y: eventPos.y, detail: detail })
+    }
+
+    function noteEventPosition(offset) {
+        const ball = game.flowItem.mainBall
+        if (ball)
+            eventPos = { x: round1(ball.position.x), y: round1(ball.position.y - offset) }
+    }
+
+    function viewMap() {
+        const stage = game.stageItem
+        const origin = stage.mapToItem(root.contentItem, 0, 0)
+        const right = stage.mapToItem(root.contentItem, 100, 0)
+        const up = stage.mapToItem(root.contentItem, 0, 100)
+        return {
+            origin: [round1(origin.x), round1(origin.y)],
+            right: [round1(right.x - origin.x), round1(right.y - origin.y)],
+            up: [round1(up.x - origin.x), round1(up.y - origin.y)],
+            floorHeight: stage.floorHeight
+        }
+    }
+
+    function watchPhase() {
+        const phase = game.flowItem.phase
+        if (phase === eventPhase)
+            return
+        if (eventPhase === "launch" && phase === "play")
+            logEvent("launch", "")
+        eventPhase = phase
+    }
+
+    function watchStuck() {
+        const flow = game.flowItem
+        const ball = flow.mainBall
+        const still = ball && !ball.held && !flow.ballInLane && !game.stageItem.balls.carried && !lampTrack.holding &&
+                      Math.hypot(ball.velocity.x, ball.velocity.y) < stillSpeed
+        if (!still) {
+            stillSince = -1
+            stuckLogged = false
+            return
+        }
+        if (stillSince < 0)
+            stillSince = simTime
+        if (!stuckLogged && simTime - stillSince >= stuckSeconds) {
+            stuckLogged = true
+            logEvent("stuck", round1(simTime - stillSince) + " s")
+        }
+    }
+
+    function watchFloorLights() {
+        for (let n = 1; n <= 10; ++n) {
+            if (!eventSeen.has("lit " + n) && Quest.lightOn(n)) {
+                eventSeen.set("lit " + n, true)
+                logEvent("lit", "f" + n)
+            }
+            if (!eventSeen.has("stairs " + n) && Quest.stairsOpen(n)) {
+                eventSeen.set("stairs " + n, true)
+                logEvent("stairs", "f" + n)
+            }
+        }
+    }
+
+    function writeEvents() {
+        const name = "events-g" + pad(current.index + 1, 2) + ".jsonl"
+        const text = eventLines.map(record => JSON.stringify(record)).join("\n") + "\n"
+        pendingFiles += 1
+        Tools.writeFile(outUrl(name), text, function(saved) {
+            if (!saved)
+                console.log("events not written: " + name)
+            pendingFiles -= 1
+        })
     }
 
     function goalTarget() {
@@ -776,15 +861,16 @@ Window {
         current.longestStill = Math.max(current.longestStill, stillFor)
         if (stillFor >= stillNudgeSeconds && stage.balls.nudge((random() - 0.5) * 2, 1)) {
             current.nudges += 1
+            logEvent("nudge", round1(stillFor) + " s still")
             stillFor = 0
         }
     }
 
     function takeShot() {
         shotCount += 1
-        const name = "shot-" + pad(shotCount, 3) + "-g" + (current.index + 1) + "-t" + Math.round(simTime - current.startSim)
-                   + "s-f" + game.flowItem.floor + ".png"
+        const name = "shots/g" + pad(current.index + 1, 2) + "-" + pad(shotCount, 5) + ".png"
         current.shots.push(name)
+        logEvent("shot", name)
         pendingFiles += 1
         root.contentItem.grabToImage(function(result) {
             if (!result.saveToFile(outUrl(name)))
@@ -849,6 +935,12 @@ Window {
         lampTrack = { frame: null, hole: null, holding: false, matchesHeld: false, near: new Map() }
         feedPrevYs = new Map()
         ballTags = new Map()
+        eventLines = []
+        eventSeen = new Map()
+        eventPhase = ""
+        eventPos = ({ x: 0, y: 0 })
+        stillSince = -1
+        stuckLogged = false
         traceLines = []
         drainRecord = null
         traceInfo = new Map()
@@ -880,6 +972,11 @@ Window {
         lastScore = game.flowItem.score
         traceSetup()
         noteGoal(true)
+        if (eventsOn) {
+            noteEventPosition(game.stageItem.offsetOf(game.stageItem.floorIndex))
+            logEvent("view", viewMap())
+            logEvent("start", "floor " + lastFloor)
+        }
     }
 
     function traceSetup() {
@@ -948,8 +1045,11 @@ Window {
         current.score = score
         current.time = simTime - current.startSim
         traceGoal("end", { reason: current.reason, score: score })
+        logEvent("end", current.reason + " " + score)
         if (traceOn)
             writeTrace()
+        if (eventsOn)
+            writeEvents()
         results = results.concat([current])
         console.log("game " + (current.index + 1) + " done: " + current.reason + ", " + current.time.toFixed(0) + " s, score " + score
                     + ", highest floor " + current.maxFloor + ", floors " + floorSequence(current))
@@ -968,9 +1068,12 @@ Window {
         if (floor < lastFloor) {
             if (resetPending)
                 resetPending = false
-            else
+            else {
                 current.falls += 1
-        }
+                logEvent("fall", lastFloor + " to " + floor)
+            }
+        } else
+            logEvent("climb", lastFloor + " to " + floor)
         current.maxFloor = Math.max(current.maxFloor, floor)
         current.floors.push({ floor: floor, t: simTime - current.startSim })
         traceGoal("floor", { from: lastFloor })
@@ -1001,21 +1104,25 @@ Window {
         const state = questState()
         const elapsed = simTime - current.startSim
         const marks = current.milestones
-        const check = function(label, done) {
-            if (done && marks[label] === undefined)
+        const check = function(label, done, type, questId) {
+            if (done && marks[label] === undefined) {
                 marks[label] = elapsed
+                if (type)
+                    logEvent(type, questId)
+            }
         }
         for (let n = 1; n <= crateNeeded; ++n)
-            check("crate hit " + n, state.crate >= n)
-        check("matches", state.matches)
+            check("crate hit " + n, state.crate >= n, "item", "f1.crate " + n)
+        check("matches", state.matches, "item", "item.matches")
         check("lamp lit", state.lamp)
         check("stairs open", state.stairs)
-        check("barrels started", state.started)
+        check("barrels started", state.started, "item", "f1.barrels.started")
         for (const letter of barrelLetters)
-            check("barrel " + letter, state.barrels[letter])
-        check("key drop", state.keyOpen)
-        check("key taken", state.key)
+            check("barrel " + letter, state.barrels[letter], "item", "f1.barrels." + letter)
+        check("key drop", state.keyOpen, "item", "f1.key.open")
+        check("key taken", state.key, "item", "item.key")
         current.quest = state
+        watchFloorLights()
     }
 
     function refreshKickbacks(frame) {
@@ -1088,6 +1195,7 @@ Window {
                 const ball = nearestBall(balls, item.position.x, item.position.y + offset)
                 current.kickbacks += 1
                 kickFiredAt[side] = simTime
+                logEvent("kickback", side)
                 tagBall(ball, "kick")
                 current.kickLog.push({
                     side: side, t: simTime - current.startSim, simTime: simTime,
@@ -1193,6 +1301,9 @@ Window {
         refreshLamp(frame)
         const offset = stage.offsetOf(stage.floorIndex)
         const balls = stage.balls.regular
+        noteEventPosition(offset)
+        watchPhase()
+        watchStuck()
         if (kickbackOff)
             holdKickbacksOff(kickCache.items)
         watchKickbacks(offset, balls)
@@ -1230,6 +1341,7 @@ Window {
             x: cross ? cross.x : 0, vx: cross ? cross.vx : 0, vy: cross ? cross.vy : 0, crossed: cross !== null
         }
         current.drains.push(event)
+        logEvent("drain", event.cls + (outcome === "saved" ? ", saved" : ""))
         pendingDrain = event
         lastCross = null
         if (traceOn)
@@ -1260,11 +1372,13 @@ Window {
         if (!current || starting || botState !== "playing")
             return
         lostAt = simTime
+        const zone = pendingDrain && pendingDrain.simTime === simTime ? pendingDrain.cls : "unknown"
         if (pendingDrain && pendingDrain.simTime === simTime) {
             pendingDrain.outcome = "lost"
             markDrainLost()
         }
         current.lost += 1
+        logEvent("lost", "ball " + current.lost + ", " + zone)
         traceGoal("ballLost", { lost: current.lost })
         if (game.flowItem.floor > 1)
             resetPending = true
@@ -1364,7 +1478,7 @@ Window {
             "- Lane entry line crossings: downward crossings of y=" + feedLineY + " by zone. Origin is kickback return or lamp eject when that ball was kicked or ejected less than " + originWindow + " s earlier, otherwise field. Mean vx is the horizontal speed at the crossing.",
             "- Lamp: balls that came within " + lampNearRadius + " px of the lamp hole, split by whether the matches were in hand, then entries into the hole by the same split, then ejects.",
             "- Game sections: floors with the time of each floor change, flips, plunger pulls, nudges and the longest time the ball lay still, kickback fires, the lamp line, the quest at the end, milestones with their times, the drain tally, a drain list (t, floor, outcome, where, x, vx, vy at the flipper line crossing, kickback state) and a kickback log (t, side, ball velocity at the fire, peak y and x, outcome).",
-            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch). floor=N (default 1) starts each game on floor N, with floors 1 to N-1 done and their stairs open, and the ball enters from the stairs as after a climb.",
+            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch). floor=N (default 1) starts each game on floor N, with floors 1 to N-1 done and their stairs open, and the ball enters from the stairs as after a climb. shots=<s> saves the window every s seconds to shots/gNN-NNNNN.png. events=1 writes events-gNN.jsonl with one line per event (t in seconds from the game start, type, floor, x, y, detail); the view event maps stage coordinates to window pixels. phone=1 makes the window 420x840 (the phone size) instead of 436x1180.",
             "- Trace files: one JSON object per line, t is seconds from the start of the game, x and y are floor-local (y up). k=t: ball sample every 1/30 s (floor, id, x, y, vx, vy). k=c: ball contact (id, what = questId or element type with L/R side, wall for anything plain, Ball for another ball, x, y, speed). k=f: flipper key change (side L/R, on). k=d: drain (id, x, side = L-out, L-flip, centre, R-flip or R-out, lastContacts = the last 3 different contacts, lastFlipperTouch = seconds since the ball last touched a flipper or null, outcome, floor). k=g: goal events (what = setup with the flipper pivots and lengths, goal for a new step with its element and target position, jackpot, floor, ballLost, end). k=s: score change (score, delta). k=a: aim choice (side, f = hit point as a fraction of the flipper length, target element and position, mode = dead, roll or fall, src = table or model).",
             ""
         ]
