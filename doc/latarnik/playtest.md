@@ -14,11 +14,33 @@ Exit code 0 is PASS, 1 is FAIL, 2 is a load failure.
 Checks:
 
 1. Shot lines: from several launch points on both flippers to each questId element, a 12 px ball must reach it without hitting another body. No clear line is FAIL.
-2. Symbols (Decal, Insert, Mission): FAIL on overlap, on a gap smaller than half the smaller width, or on a symbol covering another group's element.
+2. Symbols (Decal, Insert, Mission): FAIL on overlap, on a gap smaller than half the smaller width, or on a symbol covering another group's element. Any body or wall inside a symbol's drawn box (size x symbolScale x 0.8, minus 3 px) is FAIL `covered by`, except the bodies the insert lights (`targets`). Chevrons and arrows are exempt.
 3. Narrow gaps between bodies (not guide walls) below the ball diameter are WARN.
 4. Counts: fewer than 6 interactive elements or more than 4 major symbols (stairs not counted) is only WARN, because the approved floor designs set the counts. FAIL stays for shot lines and symbol overlap.
 
 Overlay colours: green is a clear sightline, red marks a failing element or symbol.
+
+## ShotMap
+
+Where each flipper sends the ball, from every point on the paddle. Floor
+elements are frozen (`active` false), one trial per timer tick.
+
+    env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME=tmp/xdg QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/ShotMap.qml LIGHTHOUSE_ARGS=floor=1 timeout 300 build-desktop/src/box2d_app
+
+Args: `floor`, `state` (dark by default), `side=L|R`, `mode=dead|roll|fall`,
+`out` (directory, default `tmp/shotmap`, must exist), `draw` (path samples
+drawn per shot, default 30).
+
+Modes, for f from 0.15 to 0.95 of the paddle length:
+- dead: ball at rest on the lowered flipper at f, flip at once;
+- roll: ball rolling down the paddle from 0.12 at 260 px/s, flip when it reaches f (a feed from the inlane);
+- fall: ball dropping on the paddle at f at 420 px/s, flip just before contact.
+
+Output: `fN.md` (table per shot: launch angle, peak height, goal hits,
+contacts, outcome; goal reach per element), `fN.json` (with paths) and `fN.png`
+(green hit a goal, red drained, blue left, yellow right).
+`python3 tmp/shot_fan.py tmp/shotmap/f1.json` prints where each shot crosses
+fixed heights.
 
 ## PlayBot
 
