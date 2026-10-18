@@ -23,10 +23,29 @@ z hashem commita.
 3. Testujemy to, co widzi gracz, a nie same statystyki bota. Nagranie
    prawdziwej gry od pierwszego uruchomienia, cztery niezależne oceny (czujki,
    Haiku ogląda nagranie i pisze swoją ocenę, Sonnet analizuje zdarzenia i tor
-   piłki, Opus łączy), ocena właścicielki waży najwięcej. Proces ma posłużyć
+   piłki, Opus łączy), ocena właściciela waży najwięcej. Proces ma posłużyć
    też następnej grze: doc/proces-testowania.md.
 4. Pierwsze piętro zrobić porządnie, tak żeby było widać postęp.
 5. Skróty deweloperskie do testów są w porządku (skok na piętro itd.).
+6. Sprawdzić, czy bot nie jest po prostu za słaby. Właściciel kilka razy
+   zapalił lampę na parterze, a bot w nagraniach często nie. Analiza tego,
+   jak bot traktuje piłki: drenaże, celowanie, łapanie — haiku-wren.
+7. Fizyka piłki jak w prawdziwym automacie: stalowa kulka 27 mm, 80 g,
+   stół pochylony o 6,5°. Przełożyć te parametry na Box2D (masa, grawitacja
+   wzdłuż stołu, sprężystość ścian, gumek i flipperów, tarcie). Właściciel
+   czuje, że piłka za bardzo się odbija, trudno ją opanować i raz mocno
+   przyspiesza, a raz nie. Flippery działają zero-jedynkowo, zawsze z tą samą
+   prędkością — sprawdzić, jak to jest w prawdziwym automacie, i zrobić tak samo.
+8. Na koniec: stół wypełnia cały ekran każdego telefonu (stół i wyświetlacz),
+   bez pasków i bez kamery jadącej za piłką. Proporcje mogą się trochę różnić,
+   wtedy zmieniają się odległości między elementami i ścianami. Przeanalizować
+   wpływ na grę (trudność, strzały, LayoutCheck, nagrania).
+9. W innych pinballach na Androida coś zasłania drogę piłki spadającej na
+   flippery — do wyjaśnienia z właścicielem, co dokładnie i czy u nas też.
+10. Outlane'y są zbyt odsłonięte: wystarczy odbicie od ściany obok i piłka
+   przepada. W prawdziwych stołach wejście do outlane'u jest bardziej ukryte
+   (wąskie wejście, słupek między inlane'em a outlane'em, gumka nad nim).
+   Zmniejszyć szansę wpadnięcia geometrią, po zmianie fizyki piłki.
 
 ## Zrobione
 

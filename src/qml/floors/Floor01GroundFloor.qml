@@ -10,7 +10,7 @@ Floor {
     id: ground
 
     index: 1
-    lampPosition: Qt.point(90, 300)
+    lampPosition: Qt.point(84, 262)
 
     readonly property int crateNeeded: 3
     readonly property int crateHits: {
@@ -37,7 +37,7 @@ Floor {
     readonly property vector2d crateCentre: Qt.vector2d(122, -60)
     readonly property vector2d crateFace: Qt.vector2d(103, -60)
     readonly property vector2d crateIcon: Qt.vector2d(136, 2)
-    readonly property vector2d lampCentre: Qt.vector2d(90, 300)
+    readonly property vector2d lampCentre: Qt.vector2d(84, 262)
     readonly property vector2d lampIcon: Qt.vector2d(140, 350)
     readonly property vector2d keyCentre: Qt.vector2d(-58.2, 171.3)
     readonly property vector2d keyIcon: Qt.vector2d(-60, 232)
@@ -47,7 +47,7 @@ Floor {
         { letter: "B", x: -102.3, y: 95.1 },
         { letter: "E", x: -96.4, y: 129.5 },
         { letter: "C", x: -90.4, y: 163.8 },
-        { letter: "A", x: 13.1, y: 119.6 },
+        { letter: "A", x: 4, y: 119.6 },
         { letter: "K", x: -6.4, y: 148.6 },
         { letter: "Z", x: -25.8, y: 177.6 }
     ]
@@ -291,6 +291,12 @@ Floor {
     Wall {
         positionA: Qt.vector2d(-103.9, 184.1)
         positionB: Qt.vector2d(-21.7, 201.5)
+        thickness: 4
+    }
+
+    Wall {
+        positionA: Qt.vector2d(-146, -75)
+        positionB: Qt.vector2d(-114, -107)
         thickness: 4
     }
 
