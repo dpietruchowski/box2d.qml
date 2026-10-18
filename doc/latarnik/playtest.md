@@ -93,6 +93,7 @@ Pliki w `tmp/review/<run>/`:
 - `sheet.png`: 12 kadrów z podpisami (plansza dla oceny B).
 - `timeline.md`: zdarzenia z czasem i pozycją oraz statystyki (czas gry, nagrody na minutę, najdłuższa przerwa bez zdarzenia i bez nagrody, drenaże wg strefy, drenaże zwrócone przez ochronę kulki).
 - `path.png`: tor kulki na pierwszym kadrze. Niebieski do czerwonego to czas, zielony start, biały koniec, czerwony X drenaż, magenta pierścień utrata, żółty nagroda.
+- `sentinels.md`: sześć czujek (pusty stół, teleport kulki, utknięcie, start bez launch, crash, rytm WARN). Kod wyjścia 1 przy FAIL. `make_review.py` wywołuje je na końcu.
 - `events-g01.jsonl`, `trace-g01.jsonl`, `shots/`: surowe dane.
 - `run.log`, `timing.txt`. Przy niezerowym kodzie wyjścia także `crash.log`, którego nic nie nadpisuje.
 

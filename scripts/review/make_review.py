@@ -267,6 +267,8 @@ def main():
         print("%-12s %10d bytes" % (name, (out / name).stat().st_size))
     print("frames %d, gif frames %d, sheet cells %d" % (len(frames), gif_frames, len(picks)))
     print("path samples on floor 1 %d, skipped other floors %d" % (drawn, skipped))
+    result = subprocess.run([sys.executable, str(Path(__file__).with_name("sentinels.py")), str(out)], check=False)
+    print("sentinels exit code %d" % result.returncode)
 
 
 main()
