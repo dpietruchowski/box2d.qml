@@ -12,6 +12,7 @@ Item {
     property real power: 900
     property bool charged: true
     property int rechargeMs: 0
+    property bool centreBall: false
     property real sensorWidth: 26
     property real sensorHeight: 10
     property string questId
@@ -33,6 +34,8 @@ Item {
         root.charged = false
         if (root.rechargeMs > 0)
             rechargeTimer.restart()
+        if (ball && root.centreBall)
+            ball.position = Qt.vector2d(root.position.x, ball.position.y)
         if (ball)
             ball.velocity = Kit.rotate(0, root.power, root.angle)
         piston.restart()

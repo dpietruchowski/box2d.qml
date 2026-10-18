@@ -368,9 +368,11 @@ Floor {
 
     KickoutHole {
         position: ground.lampCentre
-        radius: 22
+        radius: 28
         questId: "f1.lamp"
+        locked: !lampGoal.ready
         holdWhile: Narrator.beatActive
+        onLockedTouched: lampGoal.sayLock()
         ejectVelocity: Qt.vector2d(-370, -815)
     }
 
