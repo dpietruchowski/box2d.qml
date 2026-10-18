@@ -12,6 +12,32 @@ zbiorczy co 3 zatwierdzone piętra.
 | sonnet-wren (wcześniej sonnet-quill) | przegląd, test, poprawki i decyzje dla każdego piętra, commit |
 | opus-beacon (wcześniej opus-keeper) | koordynacja, przegląd co 3 piętra, APK |
 
+## Etap szlifu (od 2026-10-18)
+
+Wszystkie piętra są zbudowane. Teraz chodzi o to, żeby gra dawała frajdę
+i żeby dało się przejść wieżę piętro po piętrze.
+
+| Kto | Rola |
+|---|---|
+| opus-beacon | koordynacja, `game/*`, parter, commity |
+| opus-tide | piętra 2–10, `kit/*`, progi w `floors.json`, układ na telefonie |
+| sonnet-sedge | GameBot: pomiary rund, raporty w `tmp/gamebot-*/report.md` |
+| haiku-wren | tanie przeglądy zrzutów i drobne sprawdzenia |
+
+- Cel piętra pokazuje komponent `kit/Objective.qml` (ikona, podpowiedź,
+  strzałka), a DMD przeplata wynik z bieżącym celem (pole `goal`
+  w `texts_pl.json`).
+- Combo mnoży punkty do x4, a za każdy ukończony cel jest jackpot
+  (`GameFlow.qml`). Otwarte schody i rozświetlone piętro mają osobne
+  celebracje (`kit/FloorCelebration.qml`).
+- Kickbacki centrują piłkę i wybijają ją prawie pionowo, ładują się 10 s.
+- Kontrola przed commitem: build, `ctest`, `bash tmp/run_corecheck.sh`
+  (ALL OK), `bash tmp/entry_all.sh` (27 PASS). Każdy agent ma własny
+  `XDG_CONFIG_HOME` (`tmp/xdg-<imię>`), bo wspólny psuje równoległe testy.
+- Miarą grywalności jest GameBot (`src/qml/tools/GameBot.qml`, seed 7,
+  6 gier average + 6 good). Cel dla parteru: zamknięty w 30–40 s, a piętro 2
+  osiągane w większości gier.
+
 ## Źródła dla piętra NN
 
 - Projekt: `doc/latarnik/projekt/fNN.md` (elementy, strzały, warunek Schodów,
