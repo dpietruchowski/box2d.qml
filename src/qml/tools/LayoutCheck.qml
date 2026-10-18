@@ -16,6 +16,8 @@ Window {
     readonly property int minElements: 6
     readonly property int maxSymbols: 4
     readonly property real majorSymbolSize: 30
+    readonly property real iconMargin: 3
+    readonly property real artFill: 0.8
     readonly property var flippers: (host.frame ? host.frame.flippers : []).concat(host.floor && host.floor.launchFlippers ? host.floor.launchFlippers : [])
 
     property var bodies: []
@@ -123,6 +125,15 @@ Window {
         return item.mapToItem(host.world, w / 2, w / 2)
     }
 
+    function bodyName(item) {
+        let p = item
+        for (let i = 0; i < 3 && p; ++i, p = p.parent)
+            if (typeof p.questId === "string" && p.questId !== "")
+                return p.questId
+        const text = String(item.parent ? item.parent : item)
+        return text.replace(/_QML.*|\(.*/, "")
+    }
+
     function insideSymbol(item) {
         let p = item.parent
         while (p) {
@@ -161,12 +172,25 @@ Window {
                     if (!shape)
                         continue
                     let pts = null
-                    if (shape.width !== undefined && shape.height !== undefined)
-                        pts = boxPoints(item.position, item.angle, shape.width / 2, shape.height / 2)
-                    else if (shape.radius !== undefined)
-                        pts = circlePoints(item.position, shape.radius)
+                    let contains = null
+                    if (shape.width !== undefined && shape.height !== undefined) {
+                        const c = item.position
+                        const angle = item.angle
+                        const hw = shape.width / 2
+                        const hh = shape.height / 2
+                        pts = boxPoints(c, angle, hw, hh)
+                        contains = function(p) {
+                            const q = rotate(p.x - c.x, p.y - c.y, -angle)
+                            return Math.abs(q.x) <= hw && Math.abs(q.y) <= hh
+                        }
+                    } else if (shape.radius !== undefined) {
+                        const c = item.position
+                        const r = shape.radius
+                        pts = circlePoints(c, r)
+                        contains = function(p) { return Math.hypot(p.x - c.x, p.y - c.y) <= r }
+                    }
                     if (pts)
-                        bodyList.push({ item: item, wall: false, pts: pts })
+                        bodyList.push({ item: item, wall: false, pts: pts, contains: contains })
                 }
             }
             if (item.positionA !== undefined && item.positionB !== undefined)
@@ -273,6 +297,30 @@ Window {
                 }
             }
 
+        for (const s of symbols) {
+            if (/^(chevron|arrow)/.test(s.symbol))
+                continue
+            const half = s.size * Theme.symbolScale * artFill / 2 - iconMargin
+            const grid = []
+            for (let gx = -3; gx <= 3; ++gx)
+                for (let gy = -3; gy <= 3; ++gy)
+                    grid.push({ x: s.x + gx * half / 3, y: s.y + gy * half / 3 })
+            for (const body of bodies) {
+                if (s.members.indexOf(body.item) >= 0)
+                    continue
+                let inside = body.pts.filter(p => Math.abs(p.x - s.x) < half && Math.abs(p.y - s.y) < half)
+                if (inside.length === 0 && body.contains)
+                    inside = grid.filter(p => body.contains(p))
+                if (inside.length === 0)
+                    continue
+                s.fail = true
+                blocking.push(body)
+                issues.push("FAIL symbol " + s.symbol + " at " + Math.round(s.x) + "," + Math.round(s.y)
+                            + " is covered by " + (body.wall ? "a wall" : bodyName(body.item)) + " near "
+                            + Math.round(inside[0].x) + "," + Math.round(inside[0].y))
+            }
+        }
+
         for (let i = 0; i < bodies.length; ++i)
             for (let j = i + 1; j < bodies.length; ++j) {
                 const a = bodies[i]
@@ -319,6 +367,14 @@ Window {
             lines.push("- " + w)
         if (problems.length === 0 && warnings.length === 0)
             lines.push("- no problems")
+        lines.push("")
+        lines.push("Symbols:")
+        for (const s of symbols)
+            lines.push("- " + s.symbol + " at " + Math.round(s.x) + "," + Math.round(s.y) + " size " + s.size)
+        lines.push("")
+        lines.push("Elements:")
+        for (const el of elements)
+            lines.push("- " + el.id + " at " + Math.round(el.pos.x) + "," + Math.round(el.pos.y))
         lines.push("")
         lines.push("Verdict: " + (pass ? "PASS" : "FAIL"))
         return lines.join("\n") + "\n"

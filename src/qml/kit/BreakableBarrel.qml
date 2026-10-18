@@ -9,6 +9,7 @@ Body {
 
     property real radius: 14
     property string letter
+    property vector2d letterOffset: Qt.vector2d(0, 0)
     property string questId
     property string persistId
     property real minHitSpeed: 60
@@ -68,10 +69,11 @@ Body {
     ]
 
     Insert {
+        parent: barrel.parent
         symbol: "letter_" + barrel.letter
         size: barrel.radius * 1.4
-        cx: 0
-        cy: 0
+        cx: barrel.position.x + barrel.letterOffset.x
+        cy: barrel.position.y + barrel.letterOffset.y
         insertState: barrel.stage === 0 ? "off" : (barrel.stage === 1 ? "ready" : "lit")
         lightColor: barrel.lightColor
     }

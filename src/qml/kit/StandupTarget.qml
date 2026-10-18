@@ -19,6 +19,7 @@ Item {
     property string insertState: "off"
     property real insertSize: 44
     property color lightColor: Theme.amber
+    property color bodyColor: Theme.brass
     property bool latchLight: false
     property bool lit: false
     property string soundName: "wood_knock"
@@ -148,7 +149,7 @@ Item {
                 shape: BoxShape {
                     width: root.targetWidth
                     height: root.targetHeight
-                    fillColor: Theme.brass
+                    fillColor: root.bodyColor
                     strokeColor: Theme.backdrop
                     strokeWidth: 3
                 }

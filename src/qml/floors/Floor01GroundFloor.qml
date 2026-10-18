@@ -35,8 +35,13 @@ Floor {
     readonly property var crateScores: [10, 20, 100, 5]
     readonly property int crateScore: crateScores[Math.min(crateHits, crateNeeded)]
     readonly property vector2d crateCentre: Qt.vector2d(122, -60)
+    readonly property vector2d crateFace: Qt.vector2d(103, -60)
+    readonly property vector2d crateIcon: Qt.vector2d(136, 2)
     readonly property vector2d lampCentre: Qt.vector2d(90, 300)
+    readonly property vector2d lampIcon: Qt.vector2d(140, 350)
     readonly property vector2d keyCentre: Qt.vector2d(-58.2, 171.3)
+    readonly property vector2d keyIcon: Qt.vector2d(-60, 232)
+    readonly property real letterGap: 28
     readonly property var barrelLetters: ["B", "E", "C", "A", "K", "Z"]
     readonly property var barrelSpecs: [
         { letter: "B", x: -102.3, y: 95.1 },
@@ -275,6 +280,7 @@ Floor {
 
             position: Qt.vector2d(modelData.x, modelData.y)
             letter: modelData.letter
+            letterOffset: Qt.vector2d(modelData.x < -50 ? -ground.letterGap : ground.letterGap, 0)
             questId: "f1.barrel." + modelData.letter
             persistId: "f1.barrels." + modelData.letter
             onHit: (stage, at) => ground.barrelHit(letter, stage, at)
@@ -293,7 +299,7 @@ Floor {
         symbol: "barrel"
         size: 48
         cx: -49.9
-        cy: 132.2
+        cy: 126
         insertState: ground.keyOpen ? "lit" : "off"
         lightColor: ground.barrelColor
     }
@@ -310,7 +316,7 @@ Floor {
         step: "f1.key"
         symbol: "key"
         size: 34
-        at: ground.keyCentre
+        at: ground.keyIcon
         color: ground.barrelColor
     }
 
@@ -325,11 +331,12 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(103, -60)
+        position: ground.crateFace
         angle: Math.PI / 2
         targetWidth: 42
         targetHeight: 10
         lightColor: ground.crateColor
+        bodyColor: ground.crateColor
         latchLight: true
         soundName: "wood_knock"
         questId: "f1.crate"
@@ -342,7 +349,8 @@ Floor {
         step: "f1.crate"
         symbol: "crate"
         size: 62
-        at: ground.crateCentre
+        at: ground.crateIcon
+        aim: ground.crateFace
         color: ground.crateColor
         arrowSide: 1
         along: 0.73
@@ -352,8 +360,8 @@ Floor {
         visible: ground.crateHits >= ground.crateNeeded
         symbol: "matches"
         size: 22
-        cx: ground.crateCentre.x
-        cy: ground.crateCentre.y - 14
+        cx: ground.crateIcon.x
+        cy: ground.crateIcon.y - 14
         insertState: "lit"
         lightColor: ground.lampColor
     }
@@ -362,8 +370,8 @@ Floor {
         n: ground.crateNeeded
         count: Math.min(ground.crateHits, ground.crateNeeded)
         color: ground.crateColor
-        x: ground.crateCentre.x - width / 2
-        y: -18 - height / 2
+        x: ground.crateIcon.x - width / 2
+        y: ground.crateIcon.y + 42 - height / 2
     }
 
     KickoutHole {
@@ -381,7 +389,8 @@ Floor {
         step: "f1.lamp"
         symbol: "lamp"
         size: 53
-        at: ground.lampCentre
+        at: ground.lampIcon
+        aim: ground.lampCentre
         color: ground.lampColor
         arrowSide: 1
         along: 0.85
@@ -399,8 +408,8 @@ Floor {
         id: doorInsert
         symbol: "door"
         size: 76
-        cx: 138
-        cy: 230
+        cx: 133
+        cy: 118
         insertState: "off"
         lightColor: ground.lampColor
     }
