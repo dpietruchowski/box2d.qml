@@ -13,7 +13,7 @@ Item {
     readonly property var plunger: plungerLoader.item
 
     readonly property var outerWall: [[204.9, 459.0], [210.5, 447.5], [214.7, 435.4], [217.2, 422.8], [218, 410], [218, -512], [178, -512], [178, -484]]
-    readonly property var innerWall: [[178, -484], [178, 310]]
+    readonly property var innerWall: [[178, -484], [178, -185], [146, -160], [178, 0], [178, 310]]
 
     FrameChain { mirror: lane.m; points: lane.outerWall }
     FrameChain { mirror: lane.m; points: lane.innerWall }

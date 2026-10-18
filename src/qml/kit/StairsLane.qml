@@ -13,10 +13,10 @@ Item {
     readonly property vector2d mouth: Qt.vector2d(-193 * m, -30)
     readonly property vector2d iconSpot: Qt.vector2d(-193 * m, 40)
 
-    readonly property var outerWall: [[-218, -200], [-218, 410], [-217.2, 422.8], [-214.7, 435.4], [-210.5, 447.5], [-204.9, 459.0]]
+    readonly property var outerWall: [[-218, -60], [-218, 410], [-217.2, 422.8], [-214.7, 435.4], [-210.5, 447.5], [-204.9, 459.0]]
     readonly property var arcWall: [[-204.9, 459.0], [-197.7, 469.7], [-189.3, 479.3], [-179.7, 487.7], [-169.0, 494.9]]
     readonly property var innerWall: [[-168, -30], [-168, 410], [-167.6, 416.3], [-166.4, 422.4], [-164.3, 428.4], [-161.6, 434.0], [-158.1, 439.2], [-153.9, 443.9], [-149.2, 448.1], [-144.0, 451.6], [-138.4, 454.3], [-132.4, 456.4], [-126.3, 457.6], [-120.0, 458.0], [-60.0, 458.0]]
-    readonly property var shoulder: [[-218, -200], [-178, -240], [-178, -484]]
+    readonly property var shoulder: [[-218, -60], [-170, -135], [-178, -150], [-178, -484]]
 
     FrameChain { mirror: lane.m; points: lane.outerWall }
     FrameChain { mirror: lane.m; points: lane.innerWall }
