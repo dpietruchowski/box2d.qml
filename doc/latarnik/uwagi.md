@@ -20,17 +20,6 @@ z hashem commita.
    leczenia objawów. Wyższe piętra mogą być trudniejsze, ale bez przesady.
    Ktoś osobno ocenia przyjemność z gry: rytm nagród, straty
    niesprawiedliwe i zasłużone, kontrola, różnorodność.
-3. Piłka za często grzęźnie przy skrzyni na parterze (2 minuty gry,
-   kilka razy). To, że stół ją potem wybija, niczego nie załatwia: nie
-   powinna tam tak często trafiać. Do sprawdzenia przy przeglądzie
-   geometrii parteru. Próba z płaską deską pod skrzynią zrobiła z niej półkę
-   i została cofnięta. Możliwa druga przyczyna: luźny spinner nad skrzynią
-   po przeładowaniu piętra (błąd tworzenia przegubów, naprawiony w 68b61bf).
-   Pomiar opus-tide po tej poprawce: spinner już nie łapie piłki. Piłka
-   za to balansuje na płaskim końcu tarczy skrzyni (104,−27) i stacza się
-   dopiero po kilku sekundach. To samo dzieje się na tarczy lampy na 2.
-   piętrze. Poprawka w samej tarczy (końce, z których piłka spada), dla
-   wszystkich pięter — opus-tide.
 
 ## Zrobione
 
@@ -42,3 +31,9 @@ z hashem commita.
   (`covered by`). Parter cc39975, piętra 2–10 85c426d.
 - Kickback nie ładuje się sam i nie świeci na starcie. Zapala go ukończony
   cel piętra (z jackpotem), tor iskier na parterze i czajnik.
+- Piłka nie grzęźnie przy skrzyni. Spinner nad skrzynią już jej nie łapie
+  (68b61bf). Górne końce tarcz są ostre, więc piłka z nich spada: skrzynia,
+  lampy, imadło, hamulec. Rzędy tarcz na 5. i 9. piętrze leżą na jednej
+  pochyłej linii, bez schodków (8aa88de).
+- Proce stoją wyżej. Piłka na podniesionym flipperze stacza się do nasady
+  i można ją złapać (f7d329c).
