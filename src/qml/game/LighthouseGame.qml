@@ -15,7 +15,6 @@ Rectangle {
     readonly property var inputItem: input
     readonly property real tableWidth: 436
     readonly property real tableHeight: 1020
-    readonly property real minViewHeight: 600
     readonly property real dmdAspect: 32 / 128
     property real safeTop: safeMargin("top")
     property real safeBottom: safeMargin("bottom")
@@ -24,7 +23,7 @@ Rectangle {
     readonly property real safeWidth: width - safeLeft - safeRight
     readonly property real availableHeight: height - safeTop - safeBottom - strip.height
     readonly property real tableScale: Math.max(0.01, Math.min(safeWidth / tableWidth,
-                                                               availableHeight / (tableWidth * dmdAspect + minViewHeight)))
+                                                               availableHeight / (tableWidth * dmdAspect + tableHeight)))
     readonly property real viewHeight: Math.min(tableHeight, availableHeight / tableScale - tableWidth * dmdAspect)
 
     function safeMargin(side) {
