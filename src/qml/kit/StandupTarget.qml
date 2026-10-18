@@ -28,6 +28,44 @@ Item {
     property int score: 100
     property var floor: null
     readonly property bool complete: hits >= hitsNeeded
+    property bool ridged: true
+    readonly property real ridgeSlope: 0.7
+    readonly property var outline: {
+        const hw = targetWidth / 2
+        const hh = targetHeight / 2
+        const corners = [Qt.point(-hw, -hh), Qt.point(hw, -hh), Qt.point(hw, hh), Qt.point(-hw, hh)]
+        if (!ridged)
+            return corners
+        const normals = [Qt.point(0, -1), Qt.point(1, 0), Qt.point(0, 1), Qt.point(-1, 0)]
+        const c = Math.cos(angle)
+        const s = Math.sin(angle)
+        let up = -1
+        let best = 0.8
+        for (let i = 0; i < 4; ++i) {
+            const lift = normals[i].x * s + normals[i].y * c
+            if (lift > best) {
+                best = lift
+                up = i
+            }
+        }
+        if (up < 0)
+            return corners
+        const a = corners[up]
+        const b = corners[(up + 1) % 4]
+        const n = normals[up]
+        const half = Math.hypot(b.x - a.x, b.y - a.y) / 2
+        const across = up % 2 === 0 ? hh : hw
+        const d = Math.min(half * ridgeSlope, across)
+        const points = []
+        for (let i = 0; i < 4; ++i) {
+            const p = corners[i]
+            const onTop = i === up || i === (up + 1) % 4
+            points.push(onTop ? Qt.point(p.x - n.x * d, p.y - n.y * d) : p)
+            if (i === up)
+                points.push(Qt.point((a.x + b.x) / 2, (a.y + b.y) / 2))
+        }
+        return points
+    }
 
     signal struck()
 
@@ -146,9 +184,8 @@ Item {
             Fixture {
                 friction: 0.2
                 restitution: 0.45
-                shape: BoxShape {
-                    width: root.targetWidth
-                    height: root.targetHeight
+                shape: PolygonShape {
+                    vertices: root.outline
                     fillColor: root.bodyColor
                     strokeColor: Theme.backdrop
                     strokeWidth: 3

@@ -27,6 +27,7 @@ Floor {
     readonly property vector2d knobSpot: Qt.vector2d(40, 170)
     readonly property vector2d phonesSpot: Qt.vector2d(86, 60)
     readonly property vector2d telegraphSpot: Qt.vector2d(-86, 230)
+    readonly property real telegraphTilt: -0.15
     readonly property vector2d cableCentre: Qt.vector2d(-6, 335)
     readonly property var cableSpecs: [Qt.vector2d(-90, 372), Qt.vector2d(50, 376), Qt.vector2d(84, 318)]
     readonly property int shipMin: 60
@@ -266,9 +267,12 @@ Floor {
 
         StandupTarget {
             required property int index
-            position: Qt.vector2d(-116 + 30 * index, 230)
+            position: Qt.vector2d(radio.telegraphSpot.x + 30 * (index - 1),
+                                  radio.telegraphSpot.y + 30 * (index - 1) * Math.tan(radio.telegraphTilt))
+            angle: radio.telegraphTilt
             targetWidth: 24
             targetHeight: 12
+            ridged: false
             questId: "f5.tg" + (index + 1)
             score: 0
             lit: radio.telegraphDone || radio.telegraphStep > index

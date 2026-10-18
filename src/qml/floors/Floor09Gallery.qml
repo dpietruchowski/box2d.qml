@@ -30,8 +30,8 @@ Floor {
     readonly property vector2d ropeSpot: Qt.vector2d(-75, 70)
     readonly property vector2d lampSpot: Qt.vector2d(126, 255)
     readonly property var paneSpots: [
-        Qt.vector2d(-33, 160), Qt.vector2d(10, 160), Qt.vector2d(53, 160),
-        Qt.vector2d(-73, 335), Qt.vector2d(-30, 335), Qt.vector2d(13, 335)
+        paneRow(-33, 10, 160), paneRow(10, 10, 160), paneRow(53, 10, 160),
+        paneRow(-73, -30, 335), paneRow(-30, -30, 335), paneRow(13, -30, 335)
     ]
     readonly property var railSpots: [Qt.vector2d(-20, 400), Qt.vector2d(45, 395), Qt.vector2d(-90, 405)]
     readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-159, 135), length: 52, lower: -0.384, upper: 0.489 })
@@ -41,9 +41,13 @@ Floor {
         smallFlipper.pivot.y + smallFlipper.side * smallFlipper.length * Math.sin(smallFlipper.upper))
     readonly property real paneAngle: -0.12
     readonly property var paneFillers: [
-        Qt.vector2d(-11.5, 160), Qt.vector2d(31.5, 160),
-        Qt.vector2d(-51.5, 335), Qt.vector2d(-8.5, 335)
+        paneRow(-11.5, 10, 160), paneRow(31.5, 10, 160),
+        paneRow(-51.5, -30, 335), paneRow(-8.5, -30, 335)
     ]
+
+    function paneRow(x, middleX, middleY) {
+        return Qt.vector2d(x, middleY + (x - middleX) * Math.tan(paneAngle))
+    }
     readonly property color highArrowColor: "#B57EDC"
 
     function paneClean(number) {
@@ -186,6 +190,7 @@ Floor {
             position: gallery.paneSpots[index]
             targetWidth: 34
             targetHeight: 10
+            ridged: false
             questId: "f9.pane" + (index + 1)
             angle: gallery.paneAngle
             score: 0

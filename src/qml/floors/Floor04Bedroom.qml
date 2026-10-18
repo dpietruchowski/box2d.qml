@@ -162,6 +162,7 @@ Floor {
             angle: bedroom.photoTilt
             targetWidth: 32
             targetHeight: 12
+            ridged: false
             questId: "f4.photo" + (index + 1)
             lightColor: bedroom.photoColor
             latchLight: true
