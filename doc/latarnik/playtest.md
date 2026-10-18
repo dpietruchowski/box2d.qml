@@ -72,3 +72,30 @@ Run one floor at 1° steps, for example floor 2:
     env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME=tmp/xdg QML_XHR_ALLOW_FILE_READ=1 QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/ShotTest.qml LIGHTHOUSE_ARGS=floor=2,state=lit,step=1 timeout 900 build-desktop/src/box2d_app
 
 Arguments: `speeds=a/b/c` overrides the kick speeds, `out=<path>` sets the report file, `stairs=0` closes the stairs.
+
+## Nagranie gry do oceny
+
+Jedna gra prawdziwą aplikacją (`GameBot` jako korzeń okna, bot steruje tylko wejściem gracza), z której powstaje pakiet do oceny B (plansza) i C (oś czasu, tor), oraz mp4/GIF dla właścicielki.
+
+Komenda, z katalogu repozytorium po zbudowaniu `build-desktop`:
+
+    bash scripts/review/record.sh <run> [phone]
+
+- `run`: nazwa przebiegu. Wyniki idą do `tmp/review/<run>/` (katalog powstaje sam).
+- `phone`: `0` (domyślnie) to okno 436x1180. `1` to okno telefonu 420x840, ale tam GameBot pada (SIGSEGV w `QPainter::drawPixmap`, renderer programowy Qt), więc do czasu naprawy używaj `0`.
+
+Skrypt uruchamia `skill=average,games=1,seed=7,floor=1,speed=1,shots=0.25,trace=1,events=1` z pustymi ustawieniami w `tmp/review/<run>/xdg`, a potem `scripts/review/make_review.py`.
+
+Pliki w `tmp/review/<run>/`:
+
+- `review.mp4`: cała gra, 4 kl/s, dla właścicielki.
+- `review.gif`: pierwsze 40 s, 360 px, 4 kl/s.
+- `sheet.png`: 12 kadrów z podpisami (plansza dla oceny B).
+- `timeline.md`: zdarzenia z czasem i pozycją oraz statystyki (czas gry, nagrody na minutę, najdłuższa przerwa bez zdarzenia i bez nagrody, drenaże wg strefy, drenaże zwrócone przez ochronę kulki).
+- `path.png`: tor kulki na pierwszym kadrze. Niebieski do czerwonego to czas, zielony start, biały koniec, czerwony X drenaż, magenta pierścień utrata, żółty nagroda.
+- `events-g01.jsonl`, `trace-g01.jsonl`, `shots/`: surowe dane.
+- `run.log`, `timing.txt`. Przy niezerowym kodzie wyjścia także `crash.log`, którego nic nie nadpisuje.
+
+`t` w osi czasu i w zdarzeniach to sekundy od startu gry, ten sam zegar co `trace-g01.jsonl`.
+
+Ścieżka na `path.png` zakłada geometrię `FloorStage` (stała `WORLD_CENTER` w `scripts/review/make_review.py`). Po zmianie tej geometrii stałą trzeba zaktualizować.
