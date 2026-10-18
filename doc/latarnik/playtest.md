@@ -79,12 +79,17 @@ Jedna gra prawdziwą aplikacją (`GameBot` jako korzeń okna, bot steruje tylko 
 
 Komenda, z katalogu repozytorium po zbudowaniu `build-desktop`:
 
-    bash scripts/review/record.sh <run> [phone]
+    bash scripts/review/record.sh <run> [phone] [seed] [skill] [aim] [cradle]
 
 - `run`: nazwa przebiegu. Wyniki idą do `tmp/review/<run>/` (katalog powstaje sam).
 - `phone`: `0` (domyślnie) to okno 436x1180. `1` to okno telefonu 420x840, ale tam GameBot pada (SIGSEGV w `QPainter::drawPixmap`, renderer programowy Qt), więc do czasu naprawy używaj `0`.
 
-Skrypt uruchamia `skill=average,games=1,seed=7,floor=1,speed=1,shots=0.25,trace=1,events=1` z pustymi ustawieniami w `tmp/review/<run>/xdg`, a potem `scripts/review/make_review.py`.
+- `seed`: ziarno gry, domyślnie 7. `skill`: poziom bota, domyślnie `average`.
+- `aim`: `1` każe botowi celować w bieżący cel (tabela z `shotmap` albo model), domyślnie `0` (kąt losowy). `cradle`: `1` włącza łapanie kulki spadającej na uniesioną klapkę, domyślnie `0`.
+
+Skrypt uruchamia `skill=<skill>,games=1,seed=<seed>,floor=1,speed=1,shots=0.25,trace=1,events=1,aim=<aim>,cradle=<cradle>` z pustymi ustawieniami w `tmp/review/<run>/xdg`, a potem `scripts/review/make_review.py`.
+
+Kilka ziaren naraz: `bash scripts/review/record_many.sh <tag> <phone> <seed> <seed> ...` nagrywa po kolei `tmp/review/<tag>-s<seed>`, a na końcu `scripts/review/summary.py <tag>` pisze `tmp/review/<tag>-summary.md`: tabelę po runach (czas gry, czas życia kulek, nagrody na minutę, parter i schody, najdłuższa przerwa bez nagrody, drenaże, czujki) i mediany.
 
 Pliki w `tmp/review/<run>/`:
 

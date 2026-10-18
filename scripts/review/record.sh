@@ -1,6 +1,10 @@
 #!/bin/bash
 run="$1"
 phone="${2:-0}"
+seed="${3:-7}"
+skill="${4:-average}"
+aim="${5:-0}"
+cradle="${6:-0}"
 dir="tmp/review/$run"
 mkdir -p "$dir/xdg" "$dir/shots"
 before=0
@@ -9,7 +13,7 @@ if [ -f box2d_app.log ]; then
 fi
 start=$(date +%s)
 env XDG_CONFIG_HOME="$dir/xdg" QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/GameBot.qml QT_QPA_PLATFORM=offscreen \
-    LIGHTHOUSE_ARGS="skill=average,games=1,seed=7,floor=1,speed=1,shots=0.25,trace=1,events=1,phone=$phone,out=$dir" \
+    LIGHTHOUSE_ARGS="skill=$skill,games=1,seed=$seed,floor=1,speed=1,shots=0.25,trace=1,events=1,phone=$phone,aim=$aim,cradle=$cradle,out=$dir" \
     timeout 1200 build-desktop/src/box2d_app > "$dir/run.log" 2>&1
 code=$?
 echo "exit $code" >> "$dir/run.log"
