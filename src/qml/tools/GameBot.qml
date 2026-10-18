@@ -25,6 +25,8 @@ Window {
     readonly property bool traceOn: String(args.trace || "0") === "1"
     readonly property bool aimOn: String(args.aim || "0") === "1"
     readonly property bool kickbackOff: String(args.kickback || "on") === "off"
+    readonly property string shotmapPath: String(args.shotmap || "")
+    readonly property real deadSpeed: 60
     readonly property real traceInterval: 1 / 30
     readonly property int contactDepth: 3
     readonly property var plainTypes: ["Body", "Item", "Rectangle", "Floor", "FloorFrame", "FrameChain", "Wall", "QQuickItem"]
@@ -34,7 +36,7 @@ Window {
     readonly property real aimFirst: 0.1
     readonly property real aimLast: 0.95
     readonly property real aimStep: 0.05
-    readonly property real aimSpread: 0.5
+    readonly property real aimSpread: parseFloat(args.aimspread || "0.5")
     readonly property real stillSpeed: 8
     readonly property real stillNudgeSeconds: 2.5
     readonly property real stalledSpeed: 60
@@ -110,6 +112,10 @@ Window {
     property var lastGoal: ({ step: "", floor: 0 })
     property var drainRecord: null
     property int drainLine: 0
+    property int lastScore: 0
+    property var shotTable: ({})
+    property bool shotTableLoading: false
+    property bool shotTableTried: false
 
     width: 436
     height: 1180
@@ -133,9 +139,12 @@ Window {
         return text
     }
 
+    function projectUrl(path) {
+        return Qt.resolvedUrl(path.charAt(0) === "/" ? path : "../../../" + path)
+    }
+
     function outUrl(name) {
-        const base = outDir.charAt(0) === "/" ? outDir : "../../../" + outDir
-        return Qt.resolvedUrl(base + "/" + name)
+        return projectUrl(outDir + "/" + name)
     }
 
     function walk(item, visit) {
@@ -326,6 +335,37 @@ Window {
         return null
     }
 
+    function loadShotTable() {
+        shotTableTried = true
+        shotTableLoading = true
+        const xhr = new XMLHttpRequest()
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            const table = {}
+            try {
+                for (const shot of JSON.parse(xhr.responseText).results)
+                    for (const id of shot.hits) {
+                        const key = id + "/" + shot.side + "/" + shot.mode
+                        table[key] = (table[key] || []).concat([shot.f])
+                    }
+            } catch (error) {
+                console.log("shotmap not loaded: " + shotmapPath)
+            }
+            shotTable = table
+            shotTableLoading = false
+        }
+        xhr.open("GET", projectUrl(shotmapPath))
+        xhr.send()
+    }
+
+    function tableFraction(side, target, mode) {
+        const options = shotTable[target.id + "/" + (side === "left" ? "L" : "R") + "/" + mode]
+        if (!options)
+            return -1
+        return options[Math.floor(random() * options.length)]
+    }
+
     function aimFraction(side, target) {
         const frame = game.stageItem.frame
         const body = bodyCache[side]
@@ -355,13 +395,18 @@ Window {
         return best
     }
 
-    function pickAim(side) {
+    function pickAim(side, mode) {
         const target = aimOn ? goalTarget() : null
         if (!target)
             return between(skill.aim)
         const spread = (skill.aim[1] - skill.aim[0]) * aimSpread
-        const fraction = Math.max(aimFirst, Math.min(aimLast, aimFraction(side, target) + (random() - 0.5) * spread))
-        emit({ k: "a", t: traceTime(), side: side, f: Math.round(fraction * 100) / 100, target: target.id, tx: round1(target.x), ty: round1(target.y) })
+        const tabled = tableFraction(side, target, mode)
+        const base = tabled >= 0 ? tabled : aimFraction(side, target)
+        const fraction = Math.max(aimFirst, Math.min(aimLast, base + (random() - 0.5) * spread))
+        emit({
+            k: "a", t: traceTime(), side: side, f: Math.round(fraction * 100) / 100, target: target.id, tx: round1(target.x), ty: round1(target.y),
+            mode: mode, src: tabled >= 0 ? "table" : "model"
+        })
         return fraction
     }
 
@@ -473,7 +518,7 @@ Window {
             st.wasIncoming = incoming
             if (tracking && (!st.zone || fresh)) {
                 st.zone = true
-                st.aim = fl.length * pickAim(name)
+                st.aim = fl.length * pickAim(name, onPaddle ? (ballSpeed < deadSpeed ? "dead" : "roll") : "fall")
                 st.missed = random() < skill.miss
                 st.noise = (random() - 0.5) * 2 * skill.jitter
                 st.reactAt = simTime + skill.reaction
@@ -660,7 +705,37 @@ Window {
         current.maxFloor = lastFloor
         botState = "playing"
         lastGoal = { step: game.flowItem.goalStep, floor: lastFloor }
+        lastScore = game.flowItem.score
+        traceSetup()
         noteGoal(true)
+    }
+
+    function traceSetup() {
+        const frame = game.stageItem.frame
+        if (!traceOn || !frame)
+            return
+        refreshBodies(frame)
+        const flippers = []
+        const names = ["left", "right"]
+        for (let s = 0; s < 2; ++s) {
+            const fl = frame.flippers[s]
+            const theta = bodyCache.rest[names[s]] * Math.PI / 180
+            flippers.push({
+                side: fl.side, px: round1(fl.pivot.x), py: round1(fl.pivot.y), length: round1(fl.length),
+                tipx: round1(fl.pivot.x + fl.side * fl.length * Math.cos(theta)),
+                tipy: round1(fl.pivot.y + fl.side * fl.length * Math.sin(theta))
+            })
+        }
+        traceGoal("setup", { flippers: flippers })
+    }
+
+    function noteScore() {
+        if (!current || starting || botState !== "playing")
+            return
+        const score = game.flowItem.score
+        if (score !== lastScore)
+            emit({ k: "s", t: traceTime(), score: score, delta: score - lastScore })
+        lastScore = score
     }
 
     function writeTrace() {
@@ -1117,8 +1192,8 @@ Window {
             "- Lane entry line crossings: downward crossings of y=" + feedLineY + " by zone. Origin is kickback return or lamp eject when that ball was kicked or ejected less than " + originWindow + " s earlier, otherwise field. Mean vx is the horizontal speed at the crossing.",
             "- Lamp: balls that came within " + lampNearRadius + " px of the lamp hole, split by whether the matches were in hand, then entries into the hole by the same split, then ejects.",
             "- Game sections: floors with the time of each floor change, flips, plunger pulls, nudges and the longest time the ball lay still, kickback fires, the lamp line, the quest at the end, milestones with their times, the drain tally, a drain list (t, floor, outcome, where, x, vx, vy at the flipper line crossing, kickback state) and a kickback log (t, side, ball velocity at the fire, peak y and x, outcome).",
-            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report.",
-            "- Trace files: one JSON object per line, t is seconds from the start of the game, x and y are floor-local (y up). k=t: ball sample every 1/30 s (floor, id, x, y, vx, vy). k=c: ball contact (id, what = questId or element type with L/R side, wall for anything plain, Ball for another ball, x, y, speed). k=f: flipper key change (side L/R, on). k=d: drain (id, x, side = L-out, L-flip, centre, R-flip or R-out, lastContacts = the last 3 different contacts, lastFlipperTouch = seconds since the ball last touched a flipper or null, outcome, floor). k=g: goal events (what = goal for a new step with its element and target position, jackpot, floor, ballLost, end). k=a: aim choice (side, f = hit point as a fraction of the flipper length, target element and position).",
+            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact).",
+            "- Trace files: one JSON object per line, t is seconds from the start of the game, x and y are floor-local (y up). k=t: ball sample every 1/30 s (floor, id, x, y, vx, vy). k=c: ball contact (id, what = questId or element type with L/R side, wall for anything plain, Ball for another ball, x, y, speed). k=f: flipper key change (side L/R, on). k=d: drain (id, x, side = L-out, L-flip, centre, R-flip or R-out, lastContacts = the last 3 different contacts, lastFlipperTouch = seconds since the ball last touched a flipper or null, outcome, floor). k=g: goal events (what = setup with the flipper pivots and lengths, goal for a new step with its element and target position, jackpot, floor, ballLost, end). k=s: score change (score, delta). k=a: aim choice (side, f = hit point as a fraction of the flipper length, target element and position, mode = dead, roll or fall, src = table or model).",
             ""
         ]
     }
@@ -1243,6 +1318,12 @@ Window {
         if (botState === "boot") {
             if (flow.phase !== "attract" || !game.stageItem.frame)
                 return
+            if (shotmapPath !== "" && aimOn) {
+                if (!shotTableTried)
+                    loadShotTable()
+                if (shotTableLoading)
+                    return
+            }
             world = findWorld()
             if (!world) {
                 console.log("FAIL world not found")
@@ -1296,6 +1377,10 @@ Window {
 
         function onGoalStepChanged() {
             root.noteGoal(false)
+        }
+
+        function onScoreChanged() {
+            root.noteScore()
         }
     }
 
