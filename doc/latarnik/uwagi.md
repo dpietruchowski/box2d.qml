@@ -8,8 +8,12 @@ z hashem commita.
 
 1. Trudność rozwiązuje geometria, a nie sztuczne ratowanie piłki. Pierwszy
    krok zrobiony: skosy nad outlane'ami (61c7648), bo outlane'y brały
-   większość strat. Dalej: tor spod spinnera na parterze, odbicia od
-   procy w środek, piętra 2 i 4 (sonda ścian haiku-wren).
+   większość strat. Teraz najwięcej piłek ginie środkiem: spadają obok
+   gumki na procę, a jej skos i kopnięcie kierują je w szczelinę między
+   flipperami. Dłuższe flippery (88 zamiast 84) nie pomogły i psuły strzały
+   na szpulę (6. piętro), więc zostały cofnięte. Proca i kieszeń pod
+   podniesionym flipperem (żeby dało się złapać piłkę) — sonnet-sedge.
+   Trudność pięter 1–10 bot mierzy osobno (haiku-wren).
 2. Bot gra jak człowiek: widzi piłkę, macha flipperami i celuje. Każdy tor
    piłki jest zapisany. Na podstawie analizy torów przestawiamy elementy tak,
    żeby gra była jak najprzyjemniejsza. Myślimy jak projektant gry, bez
