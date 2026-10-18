@@ -12,6 +12,7 @@ Item {
     property real radius: 26
     property bool present: Quest.revision >= 0 && Quest.has("f3.cat")
     property string symbol: "cat_sit"
+    property vector2d iconOffset: Qt.vector2d(0, 0)
     property int yarnCooldownMs: 120000
     property var floor: null
 
@@ -35,8 +36,8 @@ Item {
     Component.onCompleted: Kit.enroll(root)
 
     Item {
-        x: root.position.x
-        y: root.position.y
+        x: root.position.x + root.iconOffset.x
+        y: root.position.y + root.iconOffset.y
 
         Insert {
             symbol: root.symbol

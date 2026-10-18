@@ -254,6 +254,8 @@ Floor {
         width: 0.45
         angle: 1.85
         angularSpeed: 0.6
+        sweepFrom: 1.45
+        sweepTo: 2.0
         rotating: lantern.lit
         visible: lantern.lit && !lantern.igniting
     }
@@ -314,6 +316,14 @@ Floor {
                     flash.restart()
             }
         }
+    }
+
+    ShotArrow {
+        origin: Qt.vector2d(-128, 214)
+        to: lantern.shipPath
+        along: 0.5
+        tint: Theme.amber
+        wanted: lantern.shipLit
     }
 
     ProgressDots {

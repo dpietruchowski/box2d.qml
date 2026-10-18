@@ -46,7 +46,7 @@ Floor {
     readonly property color viseColor: Theme.sea
     readonly property color toolsColor: Theme.brass
     readonly property vector2d lampSpot: Qt.vector2d(122, 40)
-    readonly property vector2d spoolCentre: Qt.vector2d(-110, 335)
+    readonly property vector2d spoolCentre: Qt.vector2d(-85, 335)
     readonly property vector2d shearsSpot: Qt.vector2d(78, 215)
     readonly property vector2d viseSpot: Qt.vector2d(30, 262)
     readonly property vector2d toolsSpot: Qt.vector2d(-123, 110)
@@ -97,7 +97,7 @@ Floor {
         }
         if (wickDone)
             return
-        if (!forced && viseIndex !== 2) {
+        if (!forced && Math.abs(viseIndex - 2) > 1) {
             sayLock("f6.vise.miss")
             return
         }
@@ -216,7 +216,7 @@ Floor {
         entry: workshop.ringPoint(36, 170)
         exit: workshop.ringPoint(36, 180)
         sensorRadius: 16
-        windowMs: 6000
+        windowMs: 0
         needed: 3
         score: 10
         questId: "f6.spool"
@@ -257,10 +257,10 @@ Floor {
         step: "f6.spool"
         symbol: "spool"
         size: 42
-        at: Qt.vector2d(-24, 352)
+        at: Qt.vector2d(1, 352)
         color: workshop.spoolColor
         arrowSide: -1
-        aim: Qt.vector2d(-76.7, 287.5)
+        aim: Qt.vector2d(-51.7, 287.5)
         along: 0.59
     }
 
@@ -389,5 +389,6 @@ Floor {
     CatSpot {
         id: cat
         position: Qt.vector2d(-146, 222)
+        iconOffset: Qt.vector2d(64, -16)
     }
 }

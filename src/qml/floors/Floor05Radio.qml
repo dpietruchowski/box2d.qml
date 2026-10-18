@@ -55,6 +55,8 @@ Floor {
     }
 
     function turnKnob() {
+        if (waveOn)
+            return
         needle = Math.min(100, needle + needleStep)
         Narrator.meter(qsTr("STROJENIE"), Math.round(needle), 100)
         updateWave()
@@ -147,7 +149,7 @@ Floor {
         id: needleTimer
         interval: 250
         repeat: true
-        running: radio.needle > 0
+        running: radio.needle > 0 && !radio.waveOn
         onTriggered: {
             radio.needle = Math.max(0, radio.needle - 1.5)
             radio.updateWave()

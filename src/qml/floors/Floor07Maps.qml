@@ -25,6 +25,7 @@ Floor {
     readonly property color pageColor: Theme.warn
     readonly property vector2d lampSpot: Qt.vector2d(-142, 90)
     readonly property vector2d compassCentre: Qt.vector2d(50, 300)
+    readonly property vector2d compassIcon: Qt.vector2d(-46, 192)
     readonly property vector2d pageSpot: Qt.vector2d(82, 185)
     readonly property vector2d telescopeSpot: Qt.vector2d(88, 40)
     readonly property vector2d globeSpot: Qt.vector2d(-106, 245)
@@ -113,7 +114,7 @@ Floor {
         step: "f7.lamp"
         symbol: "pendant_lamp"
         size: 44
-        at: Qt.vector2d(-138, 135)
+        at: Qt.vector2d(-132, 140)
         color: maps.lampColor
         arrowSide: -1
         aim: Qt.vector2d(-156, 90)
@@ -155,7 +156,7 @@ Floor {
         step: "f7.compass"
         symbol: "compass"
         size: 84
-        at: maps.compassCentre
+        at: maps.compassIcon
         color: maps.compassColor
         arrowSide: 1
         aim: maps.trackSpots[0]
@@ -182,8 +183,8 @@ Floor {
         id: needleInsert
         symbol: "compass_needle"
         size: 30
-        cx: maps.compassCentre.x
-        cy: maps.compassCentre.y
+        cx: maps.compassIcon.x
+        cy: maps.compassIcon.y
         insertState: maps.compassDone ? "done" : (maps.lit ? "ready" : "off")
         paintColor: maps.compassColor
         lightColor: maps.compassColor
@@ -204,7 +205,7 @@ Floor {
         step: "f7.page"
         symbol: "torn_page"
         size: 46
-        at: Qt.vector2d(maps.pageSpot.x - 48, maps.pageSpot.y)
+        at: Qt.vector2d(maps.pageSpot.x - 44, maps.pageSpot.y)
         color: maps.pageColor
         arrowSide: 1
         aim: maps.pageSpot

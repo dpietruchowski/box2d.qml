@@ -170,7 +170,7 @@ Floor {
         step: "f8.lamp"
         symbol: "lamp"
         size: 44
-        at: Qt.vector2d(-142, 285)
+        at: Qt.vector2d(-134, 293)
         color: clock.lampColor
         arrowSide: -1
         aim: Qt.vector2d(clock.lampSpot.x + 6, clock.lampSpot.y)
@@ -248,7 +248,7 @@ Floor {
         step: "f8.brake"
         symbol: "lever"
         size: 40
-        at: Qt.vector2d(-152, 95)
+        at: Qt.vector2d(-115, 128)
         color: clock.leverColor
         arrowSide: 1
         aim: Qt.vector2d(-115, 89)
@@ -317,5 +317,6 @@ Floor {
     CatSpot {
         id: cat
         position: Qt.vector2d(-100, 345)
+        iconOffset: Qt.vector2d(0, 70)
     }
 }

@@ -210,8 +210,8 @@ Floor {
     Decal {
         symbol: "bed"
         size: 52
-        cx: -6
-        cy: 340
+        cx: -8
+        cy: 347
         color: Theme.imprint
         opacity: 0.6
     }

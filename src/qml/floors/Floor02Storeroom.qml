@@ -111,9 +111,10 @@ Floor {
         step: "f2.lamp"
         symbol: "hook_lamp"
         size: 58
-        at: storeroom.lampSpot
+        at: Qt.vector2d(76, 182)
         color: storeroom.lampColor
         arrowSide: 1
+        aim: Qt.vector2d(115, 177)
         along: 0.76
         lockText: "f2.lamp.dark"
     }
@@ -159,7 +160,7 @@ Floor {
         step: "f2.shelf"
         symbol: "shelf"
         size: 70
-        at: Qt.vector2d(-6, 362)
+        at: Qt.vector2d(-6, 354)
         color: storeroom.shelfColor
         arrowSide: -1
         aim: Qt.vector2d(-6, 392)
@@ -174,7 +175,7 @@ Floor {
             symbol: "letter_" + storeroom.letters[index]
             size: 14
             cx: -6 + (index - 2) * 15
-            cy: 320
+            cy: 300
             paintColor: storeroom.shelfColor
             lightColor: storeroom.shelfColor
             insertState: index < storeroom.letterCount ? "done" : "off"
@@ -207,8 +208,8 @@ Floor {
     }
 
     Wall {
-        positionA: Qt.vector2d(-172, -20)
-        positionB: Qt.vector2d(-139, -8)
+        positionA: Qt.vector2d(-178, 26)
+        positionB: Qt.vector2d(-104, -2)
         fillColor: storeroom.ringColor
     }
 
@@ -217,7 +218,7 @@ Floor {
         entry: storeroom.ringPoint(36, 170)
         exit: storeroom.ringPoint(36, 180)
         sensorRadius: 16
-        windowMs: 6000
+        windowMs: 0
         needed: 3
         active: storeroom.lit && !storeroom.hasRope
         questId: "f2.loop"
@@ -241,7 +242,7 @@ Floor {
         count: storeroom.hasRope ? ropeLoop.needed : Math.min(ropeLoop.passes, ropeLoop.needed)
         color: storeroom.ringColor
         x: storeroom.ringCentre.x - width / 2
-        y: 16 - height / 2
+        y: 22 - height / 2
     }
 
     Mover {

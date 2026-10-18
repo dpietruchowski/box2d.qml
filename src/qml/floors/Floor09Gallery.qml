@@ -288,7 +288,7 @@ Floor {
         minMs: 8000
         maxMs: 14000
         strength: gallery.roped ? 750 : 1300
-        indicator: Qt.vector2d(-126, 215)
+        indicator: Qt.vector2d(-126, 255)
         indicatorSize: 44
         onWarning: gallery.sayLock("f9.gust")
     }

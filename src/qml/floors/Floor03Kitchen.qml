@@ -153,9 +153,10 @@ Floor {
         step: "f3.stove"
         symbol: "stove"
         size: 64
-        at: kitchen.stoveCentre
+        at: Qt.vector2d(-122, 114)
         color: kitchen.stoveColor
         arrowSide: -1
+        aim: kitchen.stoveCentre
         along: 0.722
         lockText: kitchen.woodFull ? "f3.stove.dark" : "f3.hint.pots"
     }
@@ -182,7 +183,7 @@ Floor {
         step: "f3.mug"
         symbol: "mug"
         size: 40
-        at: kitchen.mugCentre
+        at: Qt.vector2d(-140, 262)
         color: kitchen.mugColor
         arrowSide: -1
         aim: Qt.vector2d(-156, 205)
@@ -203,7 +204,7 @@ Floor {
         id: kettleInsert
         symbol: "kettle"
         size: 42
-        cx: kitchen.kettleCentre.x
+        cx: kitchen.kettleCentre.x + 42
         cy: kitchen.kettleCentre.y
         insertState: kitchen.kettleBlown ? "lit" : (kitchen.lit ? "ready" : "off")
         paintColor: kitchen.kettleColor
@@ -233,9 +234,10 @@ Floor {
         step: "f3.cat"
         symbol: "cat"
         size: 44
-        at: kitchen.catCentre
+        at: Qt.vector2d(22, 190)
         color: kitchen.catColor
         arrowSide: -1
+        aim: kitchen.catCentre
         along: 0.929
     }
 }
