@@ -1,7 +1,6 @@
 #include "qb2joint.h"
 #include "../qb2body.h"
 #include "../qb2world.h"
-#include <QTimer>
 
 QB2Joint::QB2Joint(QObject *parent)
     : QObject(parent), m_jointId(b2_nullJointId)
@@ -91,17 +90,15 @@ void QB2Joint::componentComplete()
         return;
     }
 
+    for (QB2Body *body : {m_bodyA, m_bodyB})
+        connect(body, &QB2Body::bodyReady, this, &QB2Joint::tryCreateJoint);
+    tryCreateJoint();
+}
+
+void QB2Joint::tryCreateJoint()
+{
+    if (b2Joint_IsValid(m_jointId) || !m_bodyA || !m_bodyB)
+        return;
     if (b2Body_IsValid(m_bodyA->bodyId()) && b2Body_IsValid(m_bodyB->bodyId()))
-    {
         createJoint();
-    }
-    else
-    {
-        QTimer::singleShot(0, this, [this]()
-                           {
-            if (b2Body_IsValid(m_bodyA->bodyId()) && b2Body_IsValid(m_bodyB->bodyId()))
-            {
-                createJoint();
-            } });
-    }
 }

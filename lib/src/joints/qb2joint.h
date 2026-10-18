@@ -45,6 +45,7 @@ signals:
 
 protected:
     virtual void createJoint() = 0;
+    void tryCreateJoint();
 
     b2JointId m_jointId;
     QB2World *m_world = nullptr;
