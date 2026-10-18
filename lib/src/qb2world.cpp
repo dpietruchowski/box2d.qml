@@ -171,15 +171,26 @@ QB2Fixture *QB2World::fixtureFromShape(b2ShapeId shapeId)
     return static_cast<QB2Fixture *>(b2Shape_GetUserData(shapeId));
 }
 
+template <typename Event>
+static QList<Event> copyEvents(const Event *events, int count)
+{
+    return QList<Event>(events, events + count);
+}
+
 void QB2World::dispatchEvents()
 {
     const qreal ppm = m_pixelsPerMeter;
 
-    b2ContactEvents contactEvents = b2World_GetContactEvents(m_worldId);
+    const b2ContactEvents contactEvents = b2World_GetContactEvents(m_worldId);
+    const b2SensorEvents sensorEvents = b2World_GetSensorEvents(m_worldId);
+    const auto contactBegins = copyEvents(contactEvents.beginEvents, contactEvents.beginCount);
+    const auto contactEnds = copyEvents(contactEvents.endEvents, contactEvents.endCount);
+    const auto contactHits = copyEvents(contactEvents.hitEvents, contactEvents.hitCount);
+    const auto sensorBegins = copyEvents(sensorEvents.beginEvents, sensorEvents.beginCount);
+    const auto sensorEnds = copyEvents(sensorEvents.endEvents, sensorEvents.endCount);
 
-    for (int i = 0; i < contactEvents.beginCount; ++i)
+    for (const b2ContactBeginTouchEvent &e : contactBegins)
     {
-        const b2ContactBeginTouchEvent &e = contactEvents.beginEvents[i];
         QB2Fixture *a = fixtureFromShape(e.shapeIdA);
         QB2Fixture *b = fixtureFromShape(e.shapeIdB);
         if (!a || !b)
@@ -188,9 +199,8 @@ void QB2World::dispatchEvents()
         b->notifyBeginContact(a);
     }
 
-    for (int i = 0; i < contactEvents.endCount; ++i)
+    for (const b2ContactEndTouchEvent &e : contactEnds)
     {
-        const b2ContactEndTouchEvent &e = contactEvents.endEvents[i];
         QB2Fixture *a = fixtureFromShape(e.shapeIdA);
         QB2Fixture *b = fixtureFromShape(e.shapeIdB);
         if (!a || !b)
@@ -199,9 +209,8 @@ void QB2World::dispatchEvents()
         b->notifyEndContact(a);
     }
 
-    for (int i = 0; i < contactEvents.hitCount; ++i)
+    for (const b2ContactHitEvent &e : contactHits)
     {
-        const b2ContactHitEvent &e = contactEvents.hitEvents[i];
         QB2Fixture *a = fixtureFromShape(e.shapeIdA);
         QB2Fixture *b = fixtureFromShape(e.shapeIdB);
         if (!a || !b)
@@ -213,11 +222,8 @@ void QB2World::dispatchEvents()
         b->notifyHit(a, point, -normal, speed);
     }
 
-    b2SensorEvents sensorEvents = b2World_GetSensorEvents(m_worldId);
-
-    for (int i = 0; i < sensorEvents.beginCount; ++i)
+    for (const b2SensorBeginTouchEvent &e : sensorBegins)
     {
-        const b2SensorBeginTouchEvent &e = sensorEvents.beginEvents[i];
         QB2Fixture *sensor = fixtureFromShape(e.sensorShapeId);
         QB2Fixture *visitor = fixtureFromShape(e.visitorShapeId);
         if (!sensor || !visitor)
@@ -226,9 +232,8 @@ void QB2World::dispatchEvents()
         visitor->notifyBeginContact(sensor);
     }
 
-    for (int i = 0; i < sensorEvents.endCount; ++i)
+    for (const b2SensorEndTouchEvent &e : sensorEnds)
     {
-        const b2SensorEndTouchEvent &e = sensorEvents.endEvents[i];
         QB2Fixture *sensor = fixtureFromShape(e.sensorShapeId);
         QB2Fixture *visitor = fixtureFromShape(e.visitorShapeId);
         if (!sensor || !visitor)

@@ -305,6 +305,13 @@ if(NOT ANDROID AND TARGET Qt6::Test)
     target_include_directories(tst_tapsensor PRIVATE src)
     target_link_libraries(tst_tapsensor PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME tst_tapsensor COMMAND tst_tapsensor)
+
+    qt_add_executable(tst_worldevents
+        tests/tst_worldevents.cpp
+    )
+    target_link_libraries(tst_worldevents PRIVATE box2d_qml_lib Qt6::Qml Qt6::Quick Qt6::Test)
+    add_test(NAME tst_worldevents COMMAND tst_worldevents)
+    set_tests_properties(tst_worldevents PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
 install(TARGETS box2d_app
