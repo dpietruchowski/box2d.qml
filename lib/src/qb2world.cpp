@@ -1,10 +1,22 @@
 #include "qb2world.h"
 #include "qb2body.h"
 #include "qb2fixture.h"
+#include <QtGlobal>
+
+namespace {
+
+int logBox2DAssert(const char *condition, const char *fileName, int lineNumber)
+{
+    qCritical("BOX2D ASSERTION: %s, %s, line %d", condition, fileName, lineNumber);
+    return 1;
+}
+
+}
 
 QB2World::QB2World(QQuickItem *parent)
     : QQuickItem(parent)
 {
+    b2SetAssertFcn(logBox2DAssert);
     b2WorldDef worldDef = b2DefaultWorldDef();
     worldDef.gravity = {m_gravity.x(), m_gravity.y()};
     m_worldId = b2CreateWorld(&worldDef);

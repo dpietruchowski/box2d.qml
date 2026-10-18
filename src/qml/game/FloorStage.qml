@@ -51,6 +51,9 @@ Item {
     width: tableWidth
     height: viewHeight
     clip: true
+    layer.enabled: GraphicsInfo.api === GraphicsInfo.Software
+    layer.smooth: true
+    layer.textureSize: Qt.size(width, height)
 
     Binding {
         target: Theme

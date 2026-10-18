@@ -78,6 +78,9 @@ public:
     void classBegin() override;
     void componentComplete() override;
 
+protected:
+    QSGNode *updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *data) override;
+
 signals:
     void positionChanged();
     void angleChanged();

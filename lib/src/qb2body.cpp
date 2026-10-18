@@ -2,11 +2,25 @@
 #include "qb2world.h"
 #include "qb2fixture.h"
 #include "shapes/qb2shape.h"
+#include <QImage>
 #include <QPainter>
 #include <QPen>
+#include <QQmlInfo>
+#include <QQuickWindow>
+#include <QSGImageNode>
+#include <QSGRendererInterface>
 #include <QtMath>
 #include <QTimer>
 #include <limits>
+
+namespace {
+
+bool isFinite(const QVector2D &v)
+{
+    return qIsFinite(v.x()) && qIsFinite(v.y());
+}
+
+}
 
 QB2Body::QB2Body(QQuickItem *parent)
     : QQuickPaintedItem(parent), m_bodyId(b2_nullBodyId)
@@ -94,6 +108,12 @@ void QB2Body::createBody()
 
     const qreal ppm = m_world->pixelsPerMeter();
     const QVector2D origin = m_position + physicsOffset();
+    if (!isFinite(origin) || !qIsFinite(m_angle))
+    {
+        qmlWarning(this) << "Body not created, non-finite position" << m_position
+                         << "offset" << physicsOffset() << "angle" << m_angle;
+        return;
+    }
     b2BodyDef bodyDef = b2DefaultBodyDef();
     bodyDef.type = static_cast<b2BodyType>(m_type);
     bodyDef.position = {static_cast<float>(origin.x() / ppm),
@@ -128,8 +148,15 @@ void QB2Body::setPosition(const QVector2D &position)
 {
     if (m_position == position)
         return;
+    if (!isFinite(position))
+    {
+        qmlWarning(this) << "Body position ignored, not finite:" << position;
+        return;
+    }
     m_position = position;
-    if (b2Body_IsValid(m_bodyId) && m_world)
+    if (!b2Body_IsValid(m_bodyId))
+        createBody();
+    else if (m_world)
     {
         const qreal ppm = m_world->pixelsPerMeter();
         b2Rot rotation = b2Body_GetRotation(m_bodyId);
@@ -154,6 +181,11 @@ qreal QB2Body::angle() const
 
 void QB2Body::setAngle(qreal angle)
 {
+    if (!qIsFinite(angle))
+    {
+        qmlWarning(this) << "Body angle ignored, not finite:" << angle;
+        return;
+    }
     m_angle = angle;
     if (!b2Body_IsValid(m_bodyId))
     {
@@ -371,6 +403,8 @@ void QB2Body::onXYChanged()
                          : localPosPx;
     QVector2D centroidPosPx(worldPosPx.x(), worldPosPx.y());
     const QVector2D localPos = centroidPosPx - physicsOffset();
+    if (!isFinite(centroidPosPx) || !isFinite(localPos))
+        return;
     if (localPos != m_position)
     {
         m_position = localPos;
@@ -502,6 +536,34 @@ void QB2Body::setBullet(bool bullet)
     if (b2Body_IsValid(m_bodyId))
         b2Body_SetBullet(m_bodyId, bullet);
     emit bulletChanged();
+}
+
+QSGNode *QB2Body::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *data)
+{
+    QQuickWindow *win = window();
+    if (!win || win->rendererInterface()->graphicsApi() != QSGRendererInterface::Software)
+        return QQuickPaintedItem::updatePaintNode(oldNode, data);
+
+    delete oldNode;
+    const qreal dpr = win->effectiveDevicePixelRatio();
+    const QSize pixels(qCeil(width() * dpr), qCeil(height() * dpr));
+    if (pixels.isEmpty())
+        return nullptr;
+
+    QImage image(pixels, QImage::Format_ARGB32_Premultiplied);
+    image.setDevicePixelRatio(dpr);
+    image.fill(Qt::transparent);
+    {
+        QPainter painter(&image);
+        paint(&painter);
+    }
+
+    QSGImageNode *node = win->createImageNode();
+    node->setTexture(win->createTextureFromImage(image));
+    node->setOwnsTexture(true);
+    node->setRect(QRectF(0, 0, width(), height()));
+    node->setFiltering(QSGTexture::Linear);
+    return node;
 }
 
 void QB2Body::paint(QPainter *painter)
