@@ -28,9 +28,13 @@ Item {
     readonly property bool rightEntry: entrySide === 1
     readonly property vector2d launchPoint: Qt.vector2d(200, -438)
     readonly property vector2d entryPoint: entrySide === 0 ? launchPoint : Qt.vector2d(entrySide * 200, -70)
+    readonly property vector2d stairsExit: leftEntry ? Qt.vector2d(176, 500) : Qt.vector2d(stairsSide * 198, 500)
+    readonly property int stairsLaneSide: leftEntry || stairsSide > 0 ? 1 : -1
+    readonly property real stairsGateAngle: stairsLaneSide > 0 ? 0.2618 : Math.PI - 0.2618
 
     readonly property rect field: Qt.rect(-218, -510, 436, 1020)
     readonly property real wallThickness: 4
+    readonly property real entryKick: 1500
     readonly property real ballRadius: 12
     readonly property var flippers: [
         { name: "left", side: 1, pivot: Qt.vector2d(-95, -405), length: 78, lower: -0.5, upper: 0.5 },
@@ -157,7 +161,7 @@ Item {
     Chain { points: frame.laneInnerEven; solid: frame.leftEntry }
     Chain { points: frame.plungerWallEven; solid: frame.leftEntry }
     Chain { points: frame.rightLowerEven; solid: frame.leftEntry }
-    Chain { points: frame.plungerFloor; solid: frame.plungerLane }
+    Chain { points: frame.plungerFloor; solid: frame.plungerLane || frame.rightEntry }
     Chain { points: frame.guideLeft; category: 2 }
     Chain { points: frame.guideRight; category: 2 }
     Chain { points: frame.returnFloorLeft; solid: frame.leftEntry }
@@ -186,14 +190,14 @@ Item {
         active: frame.stairsPassage
         sourceComponent: Body {
             type: Body.Static
-            position: frame.leftEntry ? frame.p(152.6, 470.9) : frame.p(frame.stairsSide * 186.95, 476.95)
-            angle: frame.leftEntry ? -0.8727 : frame.stairsSide * -Math.PI / 4
+            position: frame.leftEntry ? frame.p(150.5, 428.9) : frame.p(frame.stairsSide * 190.5, 429.2)
+            angle: frame.stairsGateAngle
             fixtures: [
                 Fixture {
                     sensor: true
                     shape: BoxShape {
-                        width: 50
-                        height: 14
+                        width: 56
+                        height: 10
                         fillColor: Theme.clear
                         strokeColor: Theme.clear
                     }
@@ -203,9 +207,7 @@ Item {
                 const b = other.body
                 if (!Kit.isBall(b))
                     return
-                const outward = frame.leftEntry ? b.velocity.x * 0.766 + b.velocity.y * 0.643
-                                                : b.velocity.x * frame.stairsSide * 0.7071 + b.velocity.y * 0.7071
-                if (outward > 0)
+                if (b.velocity.y * 0.966 - b.velocity.x * frame.stairsLaneSide * 0.259 > 0)
                     frame.climbed(b)
             }
         }
@@ -327,6 +329,29 @@ Item {
             length: 73.8
             restAngle: Math.atan2(62, 40)
             closeTorque: 0.2
+        }
+    }
+
+    Loader {
+        active: frame.rightEntry
+        sourceComponent: Body {
+            type: Body.Static
+            position: frame.p(198, -470)
+            fixtures: [
+                Fixture {
+                    sensor: true
+                    shape: BoxShape {
+                        width: 36
+                        height: 20
+                        fillColor: Theme.clear
+                        strokeColor: Theme.clear
+                    }
+                }
+            ]
+            onBeginContact: (own, other) => {
+                if (Kit.isBall(other.body))
+                    other.body.velocity = Qt.vector2d(0, frame.entryKick)
+            }
         }
     }
 

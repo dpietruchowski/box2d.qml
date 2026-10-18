@@ -19,6 +19,8 @@ Item {
     property bool arrivalPending: false
     property real lastFallAt: 0
     property bool finaleSuspended: false
+    property int climbTarget: 0
+    readonly property real entryBoost: 1400
 
     readonly property int fallMs: 20000
     readonly property var stairsUpTexts: ({ 6: "f6.stairs.up", 7: "f7.stairs.up", 8: "f8.stairs.up", 9: "f9.stairs.up" })
@@ -180,6 +182,12 @@ Item {
         }
         if (floor === 1)
             lose()
+        else
+            dropThroughHatch(ball)
+    }
+
+    function dropThroughHatch(ball) {
+        balls.place(ball, stage.worldPoint(Math.random() * 40 - 20, 410, floor - 1), Qt.vector2d(0, -150))
     }
 
     function ballEscaped(ball) {
@@ -198,12 +206,27 @@ Item {
         }
     }
 
-    function carryPath(index) {
-        const info = Quest.floorInfo(index)
-        const base = stage.offsetOf(index)
-        return [Qt.vector2d(info.entrySide * 200, base + 400),
-                Qt.vector2d(info.stairsSide * 200, base + 405),
-                Qt.vector2d(info.stairsSide * 200, base + 470)]
+    function entryPath(from, to) {
+        const exit = stage.frame.stairsExit
+        const side = Quest.floorInfo(to).entrySide
+        const top = stage.offsetOf(from)
+        const base = stage.offsetOf(to)
+        return [Qt.vector2d(exit.x, top + exit.y),
+                Qt.vector2d(side * 198, base - 500),
+                Qt.vector2d(side * 198, base - 70)]
+    }
+
+    function climb(ball, index) {
+        if (phase !== "play" || ball !== mainBall || index !== floor || balls.carried)
+            return
+        const target = Math.min(10, index + 1)
+        climbTarget = target
+        balls.carry(ball, entryPath(index, target))
+    }
+
+    function enterFloor(ball) {
+        climbTarget = 0
+        ball.velocity = Qt.vector2d(0, entryBoost)
     }
 
     function changeFloor(next) {
@@ -242,16 +265,6 @@ Item {
             GameSound.play("wood_creak")
             Narrator.say(stairsUpTexts[previous])
         }
-        const target = Quest.nextStopUp(previous)
-        if (target > next) {
-            Narrator.flash(floorName(next))
-            stage.ensureLoaded(target)
-            balls.carry(mainBall, carryPath(next))
-            arrivalPending = false
-            return
-        }
-        if (balls.carried)
-            balls.endCarry(true)
         if (kettleCharge) {
             saveSpan = saveMs
             ballSaveUntil = Date.now() + saveMs
@@ -322,6 +335,7 @@ Item {
         GameHaptics.play("hit")
         Narrator.say("f10.multiball.fall")
         phase = "play"
+        dropThroughHatch(ball)
     }
 
     function finishFinale() {
@@ -406,6 +420,7 @@ Item {
         target: flow.stage
 
         function onDrained(ball, index) { flow.drain(ball, index) }
+        function onClimbed(ball, index) { flow.climb(ball, index) }
         function onScored(points, pos) { flow.addScore(points, pos) }
     }
 
@@ -413,6 +428,10 @@ Item {
         target: flow.stage ? flow.stage.balls : null
 
         function onEscaped(ball) { flow.ballEscaped(ball) }
+        function onCarryFinished(ball) {
+            if (flow.climbTarget > 0)
+                flow.enterFloor(ball)
+        }
     }
 
     Connections {

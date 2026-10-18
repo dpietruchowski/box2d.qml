@@ -13,7 +13,6 @@ Item {
     property bool leftActive: false
     property bool rightActive: false
     property int floorIndex: 1
-    property int preloadTo: 0
     property bool syncLoad: true
     property bool cameraAnimated: true
     property bool reloading: false
@@ -43,6 +42,7 @@ Item {
     property real cameraY: offsetOf(floorIndex)
 
     signal drained(var ball, int floorNumber)
+    signal climbed(var ball, int floorNumber)
     signal scored(int score, vector2d pos)
 
     width: tableWidth
@@ -61,11 +61,6 @@ Item {
     }
 
     Component.onCompleted: syncLoad = false
-
-    onFloorIndexChanged: {
-        if (floorIndex >= preloadTo)
-            preloadTo = 0
-    }
 
     onPanLimitChanged: followBall(true)
 
@@ -135,14 +130,6 @@ Item {
         floorIndex = index
     }
 
-    function ensureLoaded(index) {
-        if (index <= floorIndex + 1)
-            return
-        syncLoad = true
-        preloadTo = Math.max(preloadTo, Math.min(floorCount, index))
-        syncLoad = false
-    }
-
     function reload() {
         reloading = true
         reloading = false
@@ -186,9 +173,7 @@ Item {
                 property vector2d physicsOffset: Qt.vector2d(0, stage.offsetOf(floorNumber))
 
                 y: stage.offsetOf(floorNumber)
-                active: !stage.reloading
-                        && (Math.abs(floorNumber - stage.floorIndex) <= 1
-                            || (floorNumber > stage.floorIndex && floorNumber <= stage.preloadTo))
+                active: !stage.reloading && Math.abs(floorNumber - stage.floorIndex) <= 1
                 asynchronous: !stage.syncLoad && !current
                 source: stage.floorUrl(floorNumber)
 
@@ -231,6 +216,10 @@ Item {
 
                     function onDrained(ball) {
                         stage.drained(ball, slot.floorNumber)
+                    }
+
+                    function onClimbed(ball) {
+                        stage.climbed(ball, slot.floorNumber)
                     }
                 }
             }

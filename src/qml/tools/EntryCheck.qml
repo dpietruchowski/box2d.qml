@@ -16,11 +16,14 @@ Window {
     readonly property int fromFloor: Math.max(1, Math.min(9, parseInt(args.from || "1")))
     readonly property int toFloor: fromFloor + 1
     readonly property real speed: parseFloat(args.speed || "2000")
+    readonly property int settleMs: parseInt(args.settle || "4000")
     readonly property string outPath: String(args.out || "tmp/entrycheck/entry-" + fromFloor + "-" + speed + ".md")
 
     property var ball: null
     property real startedAt: 0
     property real crossedAt: -1
+    property real releasedAt: -1
+    property int highest: 0
     property real lastRecord: -1000
     property var gate: null
     property var contact: null
@@ -62,18 +65,21 @@ Window {
 
     function begin() {
         const info = Quest.floorInfo(fromFloor)
-        for (const flag of info.stairs || [])
-            Quest.set(flag)
+        Quest.resetNight()
+        Quest.devGrant("stairs." + fromFloor)
         stage.reload()
         flow.phase = "play"
         flow.floor = fromFloor
         stage.jumpTo(fromFloor)
         const frame = stage.frame
-        const spot = frame.leftEntry ? frame.p(152.6, 470.9) : frame.p(frame.stairsSide * 186.95, 476.95)
+        const custom = args.x !== undefined
+        const spot = custom ? frame.p(parseFloat(args.x), parseFloat(args.y))
+                            : frame.leftEntry ? frame.p(152.6, 470.9) : frame.p(frame.stairsSide * 186.95, 476.95)
         const outward = args.dir === "outward"
-        const dx = outward ? (frame.leftEntry ? 0.766 : frame.stairsSide * 0.7071)
-                           : (frame.leftEntry || frame.stairsSide < 0 ? 0.766 : -0.766)
-        const dy = outward && !frame.leftEntry ? 0.7071 : 0.643
+        const dx = custom ? parseFloat(args.vx || "0") / speed
+                          : outward ? (frame.leftEntry ? 0.766 : frame.stairsSide * 0.7071)
+                                    : (frame.leftEntry || frame.stairsSide < 0 ? 0.766 : -0.766)
+        const dy = custom ? parseFloat(args.vy || "0") / speed : outward && !frame.leftEntry ? 0.7071 : 0.643
         header = "Floor " + fromFloor + " to " + toFloor + ", entrySide " + info.entrySide
             + ", stairsSide " + info.stairsSide + ", stairsOpen " + Quest.stairsOpen(fromFloor)
             + ", frame.stairsOpen " + frame.stairsOpen + ", frame.stairsPassage " + frame.stairsPassage
@@ -101,6 +107,9 @@ Window {
         const local = stage.localY(ball, toFloor)
         if (crossedAt < 0 && floorNow === toFloor)
             crossedAt = now
+        highest = Math.max(highest, floorNow)
+        if (releasedAt < 0 && floorNow === toFloor && !flow.balls.carried && local > -60)
+            releasedAt = now
         if (!gate && floorNow === toFloor && Math.abs(p.x) <= 218 && local >= -97 && local <= -40)
             gate = { t: now, x: p.x, y: local, vx: v.x, vy: v.y }
         if (!contact && now > 0 && lastVelocity
@@ -112,7 +121,7 @@ Window {
             lastRecord = now
             trace.push({ t: now, floor: floorNow, x: p.x, y: stage.localY(ball, floorNow), vx: v.x, vy: v.y })
         }
-        if ((crossedAt >= 0 && now - crossedAt > 2500) || now > 12000)
+        if ((crossedAt >= 0 && now - crossedAt > settleMs) || now > 12000)
             finish()
     }
 
@@ -131,6 +140,15 @@ Window {
         else
             lines.push("Gate: not reached")
         lines.push("Floor change to " + toFloor + ": " + (crossedAt >= 0 ? "t " + crossedAt + " ms" : "not reached"))
+        const passed = releasedAt >= 0 && highest === toFloor
+        lines.push("Released on floor " + toFloor + ": " + (releasedAt >= 0 ? "t " + releasedAt + " ms" : "no")
+                   + ", highest floor " + highest)
+        if (ball && flow.balls.balls.indexOf(ball) >= 0)
+            lines.push("RESULT " + (passed ? "PASS" : "FAIL") + ": floor " + flow.floor + ", x "
+                       + ball.position.x.toFixed(1) + ", local y " + stage.localY(ball, flow.floor).toFixed(1)
+                       + ", carried " + (flow.balls.carried !== null))
+        else
+            lines.push("RESULT FAIL: ball removed")
         lines.push("")
         lines.push("| t (ms) | floor | x | local y | vx | vy |")
         lines.push("|---|---|---|---|---|---|")
