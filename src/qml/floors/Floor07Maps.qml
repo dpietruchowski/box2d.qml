@@ -36,27 +36,9 @@ Floor {
     readonly property vector2d pageSpot: Qt.vector2d(82, 185)
     readonly property vector2d telescopeSpot: Qt.vector2d(88, 40)
     readonly property vector2d globeSpot: Qt.vector2d(-106, 245)
-    readonly property vector2d stairsCentre: Qt.vector2d(-135, 425)
     readonly property var trackSpots: [Qt.vector2d(50, 258), Qt.vector2d(8, 300), Qt.vector2d(50, 342), Qt.vector2d(92, 300)]
     readonly property var stepTexts: ["f7.step.south", "f7.step.west", "f7.step.north"]
     readonly property var releaseAngles: [-Math.PI / 2, Math.PI, Math.PI / 2, 0]
-    readonly property int lockRepeatMs: 20000
-    property var lockSaid: ({})
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
-
-    function arrowEnds(x, y, angleDeg, length) {
-        const a = angleDeg * Math.PI / 180
-        const dx = Math.cos(a) * length / 2
-        const dy = Math.sin(a) * length / 2
-        return { start: Qt.vector2d(x - dx, y - dy), end: Qt.vector2d(x + dx, y + dy) }
-    }
 
     function lampHit() {
         if (lit)
@@ -122,17 +104,6 @@ Floor {
             sayLock("f7.telescope")
     }
 
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === maps.index) {
-                maps.points(150, maps.stairsCentre)
-                maps.say("f7.stairs.open")
-            }
-        }
-    }
-
     StandupTarget {
         position: Qt.vector2d(-162, 90)
         targetWidth: 12
@@ -167,7 +138,7 @@ Floor {
         id: lampWave
         origin: maps.lampSpot
         durationMs: 900
-        targets: [lampInsert, compassInsert, needleInsert, stairsInsert]
+        targets: [lampInsert, compassInsert, needleInsert]
     }
 
     Repeater {
@@ -290,43 +261,5 @@ Floor {
         score: 0
         color: Theme.iron
         soundName: "page_turn"
-    }
-
-    Insert {
-        id: stairsInsert
-        symbol: "stairs"
-        size: 42
-        cx: maps.stairsCentre.x
-        cy: maps.stairsCentre.y
-        insertState: maps.stairsOpen ? "lit" : "off"
-        lightColor: Theme.stairs
-    }
-
-    ChaseLights {
-        readonly property var ends: maps.arrowEnds(-155.3, -113.3, 118.9, 24)
-
-        start: ends.start
-        end: ends.end
-        count: 3
-        color: Theme.stairs
-        running: maps.lit && !maps.stairsOpen
-        opacity: running ? 1 : 0.25
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-161, -103)
-        along: 0.97
-        tint: Theme.stairs
-        wanted: maps.lit && !maps.stairsOpen
-    }
-
-    Decal {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        color: Theme.imprint
-        opacity: 0.5
     }
 }

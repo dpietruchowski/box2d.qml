@@ -145,6 +145,7 @@ qt_add_qml_module(box2d_app
         qml/kit/Insert.qml
         qml/kit/LightPool.qml
         qml/kit/kit.js
+        qml/game/dmdicons.js
         qml/kit/StandupTarget.qml
         qml/kit/TargetBank.qml
         qml/kit/CatSpot.qml
@@ -163,6 +164,12 @@ qt_add_qml_module(box2d_app
         qml/kit/BallGlow.qml
         qml/kit/Floor.qml
         qml/kit/FloorFrame.qml
+        qml/kit/FrameChain.qml
+        qml/kit/FrameGate.qml
+        qml/kit/StairsLane.qml
+        qml/kit/EntryLane.qml
+        qml/kit/LowerPlayfield.qml
+        qml/kit/RubberPost.qml
         qml/kit/CaptiveBall.qml
         qml/kit/Kickback.qml
         qml/kit/BreakableBarrel.qml

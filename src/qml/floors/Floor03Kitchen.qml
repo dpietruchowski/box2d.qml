@@ -41,25 +41,7 @@ Floor {
     readonly property vector2d mugCentre: Qt.vector2d(-146, 250)
     readonly property vector2d catCentre: Qt.vector2d(-24, 190)
     readonly property vector2d kettleCentre: Qt.vector2d(92, 30)
-    readonly property vector2d stairsCentre: Qt.vector2d(-135, 425)
-    readonly property int lockRepeatMs: 20000
-    property var lockSaid: ({})
     property bool kettleBlown: false
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
-
-    function arrowEnds(x, y, angleDeg, length) {
-        const a = angleDeg * Math.PI / 180
-        const dx = Math.cos(a) * length / 2
-        const dy = Math.sin(a) * length / 2
-        return { start: Qt.vector2d(x - dx, y - dy), end: Qt.vector2d(x + dx, y + dy) }
-    }
 
     function addWood() {
         if (woodFull)
@@ -132,17 +114,6 @@ Floor {
             catHit()
     }
 
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === kitchen.index) {
-                kitchen.points(150, kitchen.stairsCentre)
-                kitchen.say("f3.stairs.open")
-            }
-        }
-    }
-
     Repeater {
         model: kitchen.potSpecs
 
@@ -201,7 +172,7 @@ Floor {
         id: stoveWave
         origin: kitchen.stoveCentre
         durationMs: 900
-        targets: [stoveInsert, kettleInsert, catInsert, stairsInsert]
+        targets: [stoveInsert, kettleInsert, catInsert]
     }
 
     StandupTarget {
@@ -289,42 +260,5 @@ Floor {
         along: 0.929
         tint: kitchen.catColor
         wanted: kitchen.lit && !kitchen.catFound
-    }
-
-    Insert {
-        id: stairsInsert
-        symbol: "stairs"
-        size: 42
-        cx: kitchen.stairsCentre.x
-        cy: kitchen.stairsCentre.y
-        insertState: kitchen.stairsOpen ? "lit" : "off"
-        lightColor: Theme.stairs
-    }
-
-    ChaseLights {
-        readonly property var ends: kitchen.arrowEnds(-155.3, -113.3, 118.9, 24)
-
-        start: ends.start
-        end: ends.end
-        count: 3
-        color: Theme.stairs
-        running: kitchen.lit && !kitchen.stairsOpen
-        opacity: running ? 1 : 0.25
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-161, -103)
-        along: 0.97
-        tint: Theme.stairs
-        wanted: kitchen.lit && !kitchen.stairsOpen
-    }
-
-    Insert {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        insertState: "off"
     }
 }

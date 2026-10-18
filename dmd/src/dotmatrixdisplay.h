@@ -30,7 +30,7 @@ class DotMatrixDisplay : public QQuickItem
     Q_PROPERTY(bool smoothScale READ smoothScale WRITE setSmoothScale NOTIFY smoothScaleChanged)
     Q_PROPERTY(FillMode fillMode READ fillMode WRITE setFillMode NOTIFY fillModeChanged)
     Q_PROPERTY(QUrl source READ source WRITE setSource NOTIFY sourceChanged)
-    Q_PROPERTY(QUrl background READ background WRITE setBackground NOTIFY backgroundChanged)
+    Q_PROPERTY(QString background READ background WRITE setBackground NOTIFY backgroundChanged)
     Q_PROPERTY(bool playing READ playing WRITE setPlaying NOTIFY playingChanged)
     Q_PROPERTY(QVariantMap variables READ variables WRITE setVariables NOTIFY variablesChanged)
     Q_PROPERTY(QString sceneName READ sceneName NOTIFY sceneNameChanged)
@@ -70,8 +70,8 @@ public:
     void setFillMode(FillMode value);
     QUrl source() const { return m_source; }
     void setSource(const QUrl &value);
-    QUrl background() const { return m_background; }
-    void setBackground(const QUrl &value);
+    QString background() const { return m_background; }
+    void setBackground(const QString &value);
     bool playing() const { return m_playing; }
     void setPlaying(bool value);
     QVariantMap variables() const { return m_variables; }
@@ -141,7 +141,7 @@ private:
     bool m_smoothScale = false;
     FillMode m_fillMode = Center;
     QUrl m_source;
-    QUrl m_background;
+    QString m_background;
     bool m_playing = true;
     QVariantMap m_variables;
 

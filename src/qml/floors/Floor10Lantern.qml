@@ -55,29 +55,19 @@ Floor {
     readonly property bool finaleReady: lit && !calmNight && !sailingAway && shipHits < shipNeeded
     readonly property vector2d multiballPoint: lampSpot
     readonly property int multiballSaveMs: telegraph ? 40000 : 20000
-    readonly property int lockRepeatMs: 20000
     readonly property int bonusCooldownMs: 300
     readonly property int contactSpeed: 60
     property real bonusAt: 0
-    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-208, 200), length: 52,
+    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-166, 200), length: 52,
                                            lower: -0.384, upper: 0.489 })
     readonly property var extraFlippers: [smallFlipper]
     property bool igniting: false
     property bool sailingAway: false
     property bool shipForced: false
     property vector2d sailFrom: shipPath
-    property var lockSaid: ({})
 
     signal finaleRequested()
     signal rescued()
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
 
     function ignite() {
         Quest.lightFloor(10)

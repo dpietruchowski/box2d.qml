@@ -40,9 +40,7 @@ Floor {
     readonly property int crateScore: crateScores[Math.min(crateHits, crateNeeded)]
     readonly property vector2d crateCentre: Qt.vector2d(122, -60)
     readonly property vector2d lampCentre: Qt.vector2d(90, 300)
-    readonly property vector2d stairsCentre: Qt.vector2d(-135, 425)
     readonly property vector2d keyCentre: Qt.vector2d(-58.2, 171.3)
-    readonly property int lockRepeatMs: 20000
     readonly property var barrelLetters: ["B", "E", "C", "A", "K", "Z"]
     readonly property var barrelSpecs: [
         { letter: "B", x: -102.3, y: 95.1 },
@@ -58,19 +56,10 @@ Floor {
         Qt.vector2d(50, 344)
     ]
     readonly property var sparkDividers: [-60, -24, 12, 48]
-    property var lockSaid: ({})
     property var sparkLit: [false, false, false]
     property int blinkLane: -1
     property bool blinkOn: false
     property int burst: 0
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
 
     function arrowEnds(x, y, angleDeg, length) {
         const a = angleDeg * Math.PI / 180
@@ -232,21 +221,6 @@ Floor {
         refreshSparks()
     }
 
-    component RubberPost: Body {
-        type: Body.Static
-        fixtures: [
-            Fixture {
-                restitution: 0.6
-                shape: CircleShape {
-                    radius: 5
-                    fillColor: Theme.iron
-                    strokeColor: Theme.paint
-                    strokeWidth: 1
-                }
-            }
-        ]
-    }
-
     onQuestHit: function(questId) {
         if (questId !== "f1.lamp" || lit)
             return
@@ -254,15 +228,6 @@ Floor {
             lightLamp()
         else
             sayLock("f1.lamp.dark")
-    }
-
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === ground.index)
-                ground.points(150, ground.stairsCentre)
-        }
     }
 
     Connections {
@@ -425,7 +390,7 @@ Floor {
         radius: 22
         questId: "f1.lamp"
         holdWhile: Narrator.beatActive
-        ejectVelocity: Qt.vector2d(-170, -880)
+        ejectVelocity: Qt.vector2d(-370, -815)
     }
 
     Insert {
@@ -454,7 +419,7 @@ Floor {
         id: lampWave
         origin: ground.lampCentre
         durationMs: 900
-        targets: [lampInsert, crateInsert, doorInsert, barrelInsert, stairsInsert]
+        targets: [lampInsert, crateInsert, doorInsert, barrelInsert]
     }
 
     Insert {
@@ -465,24 +430,6 @@ Floor {
         cy: 230
         insertState: "off"
         lightColor: ground.lampColor
-    }
-
-    Insert {
-        id: stairsInsert
-        symbol: "stairs"
-        size: 42
-        cx: ground.stairsCentre.x
-        cy: ground.stairsCentre.y
-        insertState: ground.stairsOpen ? "lit" : "off"
-        lightColor: Theme.stairs
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-193, -45)
-        along: 0.83
-        tint: Theme.stairs
-        wanted: ground.stairsOpen
     }
 
     Body {
@@ -507,14 +454,6 @@ Floor {
             ground.sound("chime_up")
             ground.sayLock("f1.orbit.closed")
         }
-    }
-
-    Insert {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        insertState: "off"
     }
 
     Repeater {

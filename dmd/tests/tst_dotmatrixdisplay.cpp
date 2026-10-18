@@ -212,7 +212,7 @@ void TstDotMatrixDisplay::eventsReturnToBackground()
     display.setPlaying(false);
     QSignalSpy started(&display, &DotMatrixDisplay::sceneStarted);
     QSignalSpy finished(&display, &DotMatrixDisplay::sceneFinished);
-    display.setBackground(QUrl::fromLocalFile(bg));
+    display.setBackground(QUrl::fromLocalFile(bg).toString());
     QCOMPARE(display.sceneName(), QString("score"));
     QCOMPARE(started.count(), 0);
 

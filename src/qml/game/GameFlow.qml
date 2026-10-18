@@ -1,6 +1,7 @@
 import QtQuick
 import Pinball 1.0
 import "."
+import "dmdicons.js" as DmdIcons
 
 Item {
     id: flow
@@ -26,6 +27,8 @@ Item {
     readonly property var stairsUpTexts: ({ 6: "f6.stairs.up", 7: "f7.stairs.up", 8: "f8.stairs.up", 9: "f9.stairs.up" })
     readonly property int ballsPerShift: 3
     readonly property int saveMs: 10000
+    readonly property int launchSaveMs: 8000
+    readonly property int arrivalSaveMs: 4000
     property int saveSpan: saveMs
     readonly property int finaleBalls: 2
     readonly property int startGuardMs: 800
@@ -48,6 +51,12 @@ Item {
         return ids
     }
     property int epilogStep: 0
+    readonly property var heldItems: {
+        Quest.revision
+        return DmdIcons.order.filter(name => Quest.itemState(name) === "held")
+    }
+
+    onHeldItemsChanged: refreshStatus()
 
     signal shiftStarted()
     signal shiftEnded(int score)
@@ -57,12 +66,20 @@ Item {
         return Date.now() < ballSaveUntil
     }
 
+    function grantSave(ms) {
+        const until = Date.now() + ms
+        if (until > ballSaveUntil) {
+            saveSpan = ms
+            ballSaveUntil = until
+        }
+    }
+
     function floorName(index) {
         return Quest.floorInfo(index).name
     }
 
     function refreshStatus() {
-        Narrator.setStatus(floorName(floor), score)
+        Narrator.setStatus(floorName(floor), score, heldItems)
     }
 
     function addScore(points, pos) {
@@ -87,6 +104,7 @@ Item {
     function newBall() {
         balls.clear()
         arrivalPending = false
+        ballSaveUntil = 0
         floor = 1
         stage.show(1)
         stage.settle()
@@ -98,8 +116,11 @@ Item {
     }
 
     function launched() {
-        if (phase === "launch")
+        if (phase === "launch") {
             phase = "play"
+            grantSave(launchSaveMs)
+            stage.frame.chargeKickback()
+        }
         GameSound.play("launch")
         GameHaptics.play("launch")
     }
@@ -187,6 +208,7 @@ Item {
     }
 
     function dropThroughHatch(ball) {
+        grantSave(arrivalSaveMs)
         balls.place(ball, stage.worldPoint(Math.random() * 40 - 20, 410, floor - 1), Qt.vector2d(0, -150))
     }
 
@@ -226,6 +248,7 @@ Item {
 
     function enterFloor(ball) {
         climbTarget = 0
+        grantSave(arrivalSaveMs)
         ball.velocity = Qt.vector2d(0, entryBoost)
     }
 

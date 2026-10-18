@@ -9,7 +9,6 @@ Item {
     property var flow: null
     property real now: Date.now()
 
-    readonly property var itemNames: ["matches", "key", "kerosene", "rope", "logbook", "oilcan", "wick"]
     readonly property int revision: Quest.revision
     readonly property real saveFraction: flow && flow.ballSaveUntil > now
         ? Math.min(1, (flow.ballSaveUntil - now) / flow.saveSpan) : 0
@@ -59,27 +58,6 @@ Item {
                 border.width: here ? 2 : 0
                 border.color: Theme.paint
                 opacity: lit || here ? 1 : 0.6
-            }
-        }
-    }
-
-    Row {
-        anchors.centerIn: parent
-        spacing: 4
-
-        Repeater {
-            model: root.itemNames
-
-            Decal {
-                required property string modelData
-                readonly property bool held: root.revision >= 0 && Quest.itemState(modelData) === "held"
-                symbol: modelData
-                size: 20
-                scaleFactor: 1
-                tableScale: 1
-                inWorld: false
-                color: Theme.amber
-                visible: held
             }
         }
     }

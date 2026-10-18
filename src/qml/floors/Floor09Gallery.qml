@@ -37,7 +37,6 @@ Floor {
     readonly property color highPaneColor: Theme.spark
     readonly property vector2d ropeSpot: Qt.vector2d(-75, 70)
     readonly property vector2d lampSpot: Qt.vector2d(126, 255)
-    readonly property vector2d stairsCentre: Qt.vector2d(-135, 425)
     readonly property var paneSpots: [
         Qt.vector2d(-33, 160), Qt.vector2d(10, 160), Qt.vector2d(53, 160),
         Qt.vector2d(-73, 335), Qt.vector2d(-30, 335), Qt.vector2d(13, 335)
@@ -54,23 +53,6 @@ Floor {
         Qt.vector2d(-51.5, 335), Qt.vector2d(-8.5, 335)
     ]
     readonly property color highArrowColor: "#B57EDC"
-    readonly property int lockRepeatMs: 20000
-    property var lockSaid: ({})
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
-
-    function arrowEnds(x, y, angleDeg, length) {
-        const a = angleDeg * Math.PI / 180
-        const dx = Math.cos(a) * length / 2
-        const dy = Math.sin(a) * length / 2
-        return { start: Qt.vector2d(x - dx, y - dy), end: Qt.vector2d(x + dx, y + dy) }
-    }
 
     function paneClean(number) {
         Quest.revision
@@ -150,17 +132,6 @@ Floor {
             paneHit(Number(questId.slice(-1)))
     }
 
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === gallery.index) {
-                gallery.points(150, gallery.stairsCentre)
-                gallery.say("f9.stairs.open")
-            }
-        }
-    }
-
     StandupTarget {
         position: Qt.vector2d(126, 255)
         targetWidth: 12
@@ -196,7 +167,7 @@ Floor {
         id: lampWave
         origin: Qt.vector2d(106, 255)
         durationMs: 900
-        targets: [lampInsert, lowInsert, highInsert, stairsInsert]
+        targets: [lampInsert, lowInsert, highInsert]
     }
 
     KickoutHole {
@@ -342,43 +313,5 @@ Floor {
         lit: gallery.roped
         lamp: Qt.point(-75, 70)
         fullRadius: 700
-    }
-
-    Insert {
-        id: stairsInsert
-        symbol: "stairs"
-        size: 42
-        cx: gallery.stairsCentre.x
-        cy: gallery.stairsCentre.y
-        insertState: gallery.stairsOpen ? "lit" : "off"
-        lightColor: Theme.stairs
-    }
-
-    ChaseLights {
-        readonly property var ends: gallery.arrowEnds(-155.3, -113.3, 118.9, 24)
-
-        start: ends.start
-        end: ends.end
-        count: 3
-        color: Theme.stairs
-        running: gallery.lit && !gallery.stairsOpen
-        opacity: running ? 1 : 0.25
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-161, -103)
-        along: 0.97
-        tint: Theme.stairs
-        wanted: gallery.lit && !gallery.stairsOpen
-    }
-
-    Decal {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        color: Theme.imprint
-        opacity: 0.5
     }
 }

@@ -34,31 +34,6 @@ Floor {
     readonly property color ringColor: Theme.sea
     readonly property vector2d ringCentre: Qt.vector2d(-110, -60)
     readonly property vector2d lampSpot: Qt.vector2d(84, 182)
-    readonly property int lockRepeatMs: 20000
-    property var lockSaid: ({})
-
-    component RubberPost: Body {
-        type: Body.Static
-        fixtures: [
-            Fixture {
-                restitution: 0.6
-                shape: CircleShape {
-                    radius: 5
-                    fillColor: Theme.iron
-                    strokeColor: Theme.paint
-                    strokeWidth: 1
-                }
-            }
-        ]
-    }
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
 
     function ringPoint(radius, degrees) {
         const a = degrees * Math.PI / 180
@@ -124,17 +99,6 @@ Floor {
             mouseHit()
     }
 
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === storeroom.index) {
-                storeroom.points(150, Qt.vector2d(80, 410))
-                storeroom.say("f2.stairs.open")
-            }
-        }
-    }
-
     StandupTarget {
         position: Qt.vector2d(121, 177)
         angle: Math.PI / 2
@@ -164,38 +128,11 @@ Floor {
         wanted: storeroom.hasMatches && !storeroom.lit
     }
 
-    ShotArrow {
-        id: stairsArrow
-        flipperSide: 1
-        to: Qt.vector2d(153, -45)
-        along: 0.82
-        tint: Theme.stairs
-        wanted: storeroom.lit && storeroom.hasKerosene && !storeroom.stairsOpen
-    }
-
-    ChaseLights {
-        start: Qt.vector2d(112.7, -134.3)
-        end: Qt.vector2d(129.1, -97.9)
-        count: 3
-        color: Theme.stairs
-        running: storeroom.lit && storeroom.hasKerosene && !storeroom.stairsOpen
-        opacity: running ? 1 : 0.25
-    }
-
     LightWave {
         id: lampWave
         origin: storeroom.lampSpot
         durationMs: 900
-        targets: [lampInsert, stairsArrow]
-    }
-
-    Decal {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        color: Theme.imprint
-        opacity: 0.5
+        targets: [lampInsert]
     }
 
     Repeater {

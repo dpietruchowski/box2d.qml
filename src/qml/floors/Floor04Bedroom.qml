@@ -9,7 +9,7 @@ Floor {
     id: bedroom
 
     index: 4
-    lampPosition: Qt.point(-175, 100)
+    lampPosition: Qt.point(-140, 100)
 
     readonly property bool hasMatches: {
         Quest.revision
@@ -30,25 +30,15 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color chestColor: Theme.brass
     readonly property color photoColor: Theme.sea
-    readonly property vector2d lampSpot: Qt.vector2d(-175, 100)
+    readonly property vector2d lampSpot: Qt.vector2d(-140, 100)
     readonly property vector2d chestSpot: Qt.vector2d(92, 160)
-    readonly property vector2d stairsSpot: Qt.vector2d(150, 470)
     readonly property real photoTilt: -0.2
     readonly property real alarmFastSpeed: 30
     readonly property real alarmRearmSpeed: 10
     property bool alarmArmed: true
-    readonly property var photoSpots: [-167, -135, -103, -71].map(
-        x => Qt.vector2d(x, 205 + (x + 119) * Math.tan(photoTilt)))
-    readonly property int lockRepeatMs: 20000
-    property var lockSaid: ({})
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
+    readonly property real photoRow: -107
+    readonly property var photoSpots: [-155, -123, -91, -59].map(
+        x => Qt.vector2d(x, 205 + (x - photoRow) * Math.tan(photoTilt)))
 
     function photosCount() {
         let n = 0
@@ -115,17 +105,6 @@ Floor {
             chestHit()
         else if (questId.startsWith("f4.photo"))
             photoHit(questId)
-    }
-
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === bedroom.index) {
-                bedroom.points(150, bedroom.stairsSpot)
-                bedroom.say("f4.stairs.open")
-            }
-        }
     }
 
     KickoutHole {
@@ -198,7 +177,7 @@ Floor {
         id: frameInsert
         symbol: "frame"
         size: 46
-        cx: -119
+        cx: bedroom.photoRow
         cy: 245
         paintColor: bedroom.photoColor
         lightColor: bedroom.photoColor
@@ -277,31 +256,5 @@ Floor {
         cy: 290
         color: Theme.imprint
         opacity: 0.6
-    }
-
-    Decal {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        color: Theme.imprint
-        opacity: 0.5
-    }
-
-    ChaseLights {
-        start: Qt.vector2d(112.5, -125)
-        end: Qt.vector2d(129, -89)
-        count: 3
-        color: Theme.stairs
-        running: bedroom.lit && !bedroom.stairsOpen
-        opacity: running ? 1 : 0.25
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(129, -89)
-        along: 0.95
-        tint: Theme.stairs
-        wanted: bedroom.lit && !bedroom.stairsOpen
     }
 }

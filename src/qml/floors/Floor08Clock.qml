@@ -9,7 +9,7 @@ Floor {
     id: clock
 
     index: 8
-    lampPosition: Qt.point(-200, 240)
+    lampPosition: Qt.point(-160, 240)
 
     readonly property int weightsNeeded: 10
     readonly property int weights: {
@@ -37,23 +37,12 @@ Floor {
     readonly property color oilColor: Theme.spark
     readonly property color crankColor: Theme.ochre
     readonly property color leverColor: Theme.warn
-    readonly property vector2d lampSpot: Qt.vector2d(-212, 240)
+    readonly property vector2d lampSpot: Qt.vector2d(-164, 240)
     readonly property vector2d oilSpot: Qt.vector2d(-83, 195)
     readonly property vector2d crankSpot: Qt.vector2d(-11, 145)
     readonly property vector2d leverSpot: Qt.vector2d(-115, 95)
-    readonly property vector2d stairsSpot: Qt.vector2d(153, -45)
-    readonly property int lockRepeatMs: 20000
     readonly property alias catSpot: cat
-    property var lockSaid: ({})
     property double bellSaid: 0
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
 
     function addWeight(pos, score) {
         if (!oiled || weightsFull)
@@ -164,26 +153,6 @@ Floor {
             bellHit()
     }
 
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === clock.index) {
-                clock.points(150, clock.stairsSpot)
-                clock.say("f8.stairs.open")
-            }
-        }
-    }
-
-    Decal {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        color: Theme.imprint
-        opacity: 0.5
-    }
-
     StandupTarget {
         id: lampTarget
         position: clock.lampSpot
@@ -208,7 +177,7 @@ Floor {
         id: lampInsert
         symbol: "lamp"
         size: 44
-        cx: -184
+        cx: -142
         cy: 285
         lightColor: clock.lampColor
         insertState: clock.lit ? "lit" : (clock.hasMatches ? "ready" : "off")
@@ -217,7 +186,7 @@ Floor {
     ShotArrow {
         id: lampArrow
         flipperSide: -1
-        to: Qt.vector2d(-206, 240)
+        to: Qt.vector2d(clock.lampSpot.x + 6, clock.lampSpot.y)
         along: 0.39
         tint: clock.lampColor
         wanted: clock.hasMatches && !clock.lit
@@ -294,7 +263,7 @@ Floor {
     Insert {
         symbol: "lever"
         size: 40
-        cx: -160
+        cx: -152
         cy: 95
         paintColor: clock.leverColor
         lightColor: clock.leverColor
@@ -319,7 +288,7 @@ Floor {
     }
 
     Gear {
-        position: Qt.vector2d(176, -112)
+        position: Qt.vector2d(74, -44)
         radius: 18
         toothDepth: 4
         angularSpeed: -1.1
@@ -363,24 +332,6 @@ Floor {
         score: 0
         color: Theme.paint
         soundName: "metal_ding"
-    }
-
-    ShotArrow {
-        id: stairsArrow
-        flipperSide: 1
-        to: clock.stairsSpot
-        along: 0.82
-        tint: Theme.stairs
-        wanted: clock.lit && clock.running && !clock.stairsOpen
-    }
-
-    ChaseLights {
-        start: Qt.vector2d(112.5, -125)
-        end: Qt.vector2d(129, -89)
-        count: 3
-        color: Theme.stairs
-        running: clock.lit && !clock.stairsOpen
-        opacity: running ? 1 : 0.25
     }
 
     CatSpot {

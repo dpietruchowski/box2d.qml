@@ -31,34 +31,16 @@ Floor {
     readonly property vector2d knobSpot: Qt.vector2d(40, 170)
     readonly property vector2d phonesSpot: Qt.vector2d(86, 60)
     readonly property vector2d telegraphSpot: Qt.vector2d(-86, 230)
-    readonly property vector2d stairsCentre: Qt.vector2d(-135, 425)
     readonly property vector2d cableCentre: Qt.vector2d(-6, 335)
     readonly property var cableSpecs: [Qt.vector2d(-90, 372), Qt.vector2d(50, 376), Qt.vector2d(84, 318)]
-    readonly property int lockRepeatMs: 20000
     readonly property int shipMin: 60
     readonly property int shipMax: 80
     readonly property int needleStep: 20
     readonly property bool inShipRange: needle >= shipMin && needle <= shipMax
-    property var lockSaid: ({})
     property real needle: 0
     property bool waveOn: false
     property bool waveReady: true
     property int telegraphStep: 0
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
-    }
-
-    function arrowEnds(x, y, angleDeg, length) {
-        const a = angleDeg * Math.PI / 180
-        const dx = Math.cos(a) * length / 2
-        const dy = Math.sin(a) * length / 2
-        return { start: Qt.vector2d(x - dx, y - dy), end: Qt.vector2d(x + dx, y + dy) }
-    }
 
     function lampHit() {
         if (lit)
@@ -158,17 +140,6 @@ Floor {
             telegraphHit(Number(questId.slice(-1)) - 1)
     }
 
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === radio.index) {
-                radio.points(150, radio.stairsCentre)
-                radio.say("f5.stairs.open")
-            }
-        }
-    }
-
     Timer {
         id: needleTimer
         interval: 250
@@ -220,7 +191,7 @@ Floor {
         id: lampWave
         origin: radio.lampSpot
         durationMs: 900
-        targets: [lampInsert, knobInsert, telegraphInsert, stairsInsert]
+        targets: [lampInsert, knobInsert, telegraphInsert]
     }
 
     Spinner {
@@ -353,43 +324,5 @@ Floor {
         cy: radio.cableCentre.y
         color: Theme.imprint
         opacity: 0.6
-    }
-
-    Insert {
-        id: stairsInsert
-        symbol: "stairs"
-        size: 42
-        cx: radio.stairsCentre.x
-        cy: radio.stairsCentre.y
-        insertState: radio.stairsOpen ? "lit" : "off"
-        lightColor: Theme.stairs
-    }
-
-    ChaseLights {
-        readonly property var ends: radio.arrowEnds(-155.3, -113.3, 118.9, 24)
-
-        start: ends.start
-        end: ends.end
-        count: 3
-        color: Theme.stairs
-        running: radio.lit && !radio.stairsOpen
-        opacity: running ? 1 : 0.25
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-161, -103)
-        along: 0.97
-        tint: Theme.stairs
-        wanted: radio.lit && !radio.stairsOpen
-    }
-
-    Decal {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        color: Theme.imprint
-        opacity: 0.5
     }
 }

@@ -354,10 +354,8 @@ Window {
             expect(!flow.saveActive() && Quest.seen("f10.multiball.end"), "save end says its line when the timer fires")
         } },
         { wait: 300, run: function() {
-            if (flow.floor !== 10) {
-                flow.devJump(10)
-                flow.phase = "finale"
-            }
+            flow.devJump(10)
+            flow.phase = "finale"
         } },
         { wait: 300, run: function() {
             skipNarrator()

@@ -53,25 +53,14 @@ Floor {
     readonly property vector2d spoolCentre: Qt.vector2d(-110, 335)
     readonly property vector2d shearsSpot: Qt.vector2d(78, 215)
     readonly property vector2d viseSpot: Qt.vector2d(30, 262)
-    readonly property vector2d toolsSpot: Qt.vector2d(-135, 110)
-    readonly property vector2d stairsSpot: Qt.vector2d(150, 470)
+    readonly property vector2d toolsSpot: Qt.vector2d(-123, 110)
     readonly property real toolsTilt: -0.2
-    readonly property int lockRepeatMs: 20000
     readonly property alias catSpot: cat
     property int viseIndex: 0
-    property var lockSaid: ({})
 
     function ringPoint(radius, degrees) {
         const a = degrees * Math.PI / 180
         return Qt.vector2d(spoolCentre.x + radius * Math.cos(a), spoolCentre.y + radius * Math.sin(a))
-    }
-
-    function sayLock(textId) {
-        const now = Date.now()
-        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
-            return
-        lockSaid[textId] = now
-        say(textId)
     }
 
     function lampHit() {
@@ -152,17 +141,6 @@ Floor {
             toolHit(questId)
     }
 
-    Connections {
-        target: Quest
-
-        function onStairsOpened(floor) {
-            if (floor === workshop.index) {
-                workshop.points(150, workshop.stairsSpot)
-                workshop.say("f6.stairs.open")
-            }
-        }
-    }
-
     Component.onCompleted: {
         register("f6.spool", spoolProxy)
         register("f6.vise", viseProxy)
@@ -202,15 +180,6 @@ Floor {
         id: screwdriverProxy
 
         function simulateHit() { workshop.toolHit("f6.screwdriver") }
-    }
-
-    Decal {
-        symbol: "hatch"
-        size: 38
-        cx: -6
-        cy: 462
-        color: Theme.imprint
-        opacity: 0.5
     }
 
     StandupTarget {
@@ -401,7 +370,7 @@ Floor {
     Insert {
         symbol: "hammer"
         size: 44
-        cx: -135
+        cx: workshop.toolsSpot.x
         cy: 155
         paintColor: workshop.toolsColor
         lightColor: workshop.toolsColor
@@ -425,26 +394,8 @@ Floor {
         soundName: "metal_ding"
     }
 
-    ShotArrow {
-        id: stairsArrow
-        flipperSide: 1
-        to: Qt.vector2d(153, -45)
-        along: 0.82
-        tint: Theme.stairs
-        wanted: workshop.lit && workshop.wickDone && !workshop.stairsOpen
-    }
-
-    ChaseLights {
-        start: Qt.vector2d(112.5, -125)
-        end: Qt.vector2d(129, -89)
-        count: 3
-        color: Theme.stairs
-        running: workshop.lit && !workshop.stairsOpen
-        opacity: running ? 1 : 0.25
-    }
-
     CatSpot {
         id: cat
-        position: Qt.vector2d(-186, 262)
+        position: Qt.vector2d(-146, 222)
     }
 }

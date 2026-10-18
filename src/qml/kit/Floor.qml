@@ -21,12 +21,23 @@ Item {
         return Quest.stairsOpen(index)
     }
     property alias frame: frameItem
+    property string stairsLine: index > 1 ? "f" + index + ".stairs.open" : ""
+    property int stairsScore: 150
+    property int lockRepeatMs: 20000
+    property var lockSaid: ({})
     default property alias content: contentLayer.data
 
     signal scored(int score, vector2d pos)
     signal questHit(string questId)
 
     function say(textId) { Narrator.say(textId) }
+    function sayLock(textId) {
+        const now = Date.now()
+        if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
+            return
+        lockSaid[textId] = now
+        say(textId)
+    }
     function beat(textId) { Narrator.beat(textId) }
     function points(score, pos) { if (score !== 0) scored(score, pos) }
     function sound(name, volume) { GameSound.play(name, volume === undefined ? 1 : volume) }
@@ -103,6 +114,9 @@ Item {
             if (floor === root.index) {
                 frameItem.stairsAnnounce = true
                 announceTimer.restart()
+                root.points(root.stairsScore, frameItem.stairsIcon)
+                if (root.stairsLine !== "")
+                    root.say(root.stairsLine)
             }
         }
     }

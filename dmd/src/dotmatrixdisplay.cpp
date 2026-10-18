@@ -200,7 +200,7 @@ void DotMatrixDisplay::setSource(const QUrl &value)
     afterChange();
 }
 
-void DotMatrixDisplay::setBackground(const QUrl &value)
+void DotMatrixDisplay::setBackground(const QString &value)
 {
     if (m_background == value)
         return;
@@ -210,7 +210,7 @@ void DotMatrixDisplay::setBackground(const QUrl &value)
         m_player.clearBackground(m_clock, renderOptions());
     } else {
         DmdPlayer::Request request;
-        if (makeRequest(value.toString(), QVariantMap(), &request))
+        if (makeRequest(value, QVariantMap(), &request))
             m_player.setBackground(request, m_clock, renderOptions());
     }
     emit backgroundChanged();

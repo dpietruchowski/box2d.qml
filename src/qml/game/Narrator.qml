@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Pinball 1.0
+import "dmdicons.js" as DmdIcons
 
 QtObject {
     id: root
@@ -260,14 +261,29 @@ QtObject {
             panel.clear()
     }
 
-    function setStatus(floorName, score) {
-        if (panel)
-            panel.variables = { floorName: floorName, score: String(score) }
+    function statusScript(items) {
+        const grid = DmdIcons.blank(panelWidth, panelHeight)
+        DmdIcons.paint(grid, ["-".repeat(panelWidth - 28)], 12, 16)
+        const step = DmdIcons.size + 2
+        const left = panelWidth - 12 - items.length * step + 2
+        for (let i = 0; i < items.length; ++i)
+            DmdIcons.paint(grid, DmdIcons.rows[items[i]], left + i * step, 21)
+        return "dmd 1\nname status\nsize " + panelWidth + "x" + panelHeight + "\n"
+            + "frame\n" + grid.join("\n") + "\nend\n"
+            + "text \"{floorName}\" font=" + font + " color=# x=center y=5\n"
+            + "text \"{score}\" font=3x5 color=+ x=12 y=22\n"
+    }
+
+    function setStatus(floorName, score, items) {
+        if (!panel)
+            return
+        panel.variables = { floorName: floorName, score: String(score) }
+        panel.background = statusScript(items || [])
     }
 
     onPanelChanged: {
         if (panel)
-            panel.background = storyRoot + "status.dmd"
+            panel.background = statusScript([])
     }
 
     property Timer pageTimer: Timer {
