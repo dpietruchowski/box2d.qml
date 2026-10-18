@@ -166,9 +166,10 @@ ruchomy cel = `Mover`, magnes = `Magnet`, uwięziona kulka = `CaptiveBall`,
 mały flipper = `Flipper` z krótszym ramieniem, koło ratunkowe = `Kickback`.
 
 **[nowe]** Koło ratunkowe: `Kickback` w lewym bocznym torze (outlane) na
-każdym piętrze. Czajnik (3) ładuje je razem z ochroną kulki; od tej chwili
-na każdym piętrze jest jeden ładunek, który odnawia się po zapaleniu światła
-piętra. Naładowane: wkładka z kołem ratunkowym świeci. Kulka w torze zostaje
+każdym piętrze. Koło jest nagrodą, nie ładuje się samo: zapala je każdy
+ukończony cel piętra (razem z jackpotem), na parterze trafienie migającego
+toru iskier, a na piętrze 3 czajnik razem z ochroną kulki. Naładowane:
+wkładka z kołem ratunkowym świeci. Kulka w torze zostaje
 wystrzelona z powrotem w górę, dźwięk `rope_creak`, haptyka `hit`.
 
 Każde piętro ma: flippery i procę na dole, właz u góry pośrodku (tędy wpada

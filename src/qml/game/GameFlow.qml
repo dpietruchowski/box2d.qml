@@ -145,8 +145,11 @@ Item {
     function jackpot() {
         const points = jackpotPoints * floor * multiplier
         score += points
-        if (stage)
+        if (stage) {
             stage.popup("JACKPOT +" + points, Qt.vector2d(0, 0), true)
+            if (stage.frame)
+                stage.frame.chargeKickback()
+        }
         GameSound.play("reward")
         GameHaptics.play("item_get")
         if (!Narrator.active)
@@ -248,7 +251,6 @@ Item {
         if (phase === "launch") {
             phase = "play"
             grantSave(launchSaveMs)
-            stage.frame.chargeKickback()
         }
         GameSound.play("launch")
         GameHaptics.play("launch")

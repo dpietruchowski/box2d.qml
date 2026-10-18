@@ -30,7 +30,12 @@ i żeby dało się przejść wieżę piętro po piętrze.
 - Combo mnoży punkty do x4, a za każdy ukończony cel jest jackpot
   (`GameFlow.qml`). Otwarte schody i rozświetlone piętro mają osobne
   celebracje (`kit/FloorCelebration.qml`).
-- Kickbacki centrują piłkę i wybijają ją prawie pionowo, ładują się 10 s.
+- Kickbacki centrują piłkę i wybijają ją prawie pionowo. Same się nie
+  ładują i na starcie są zgaszone: zapala je ukończony cel piętra (razem
+  z jackpotem), tor iskier na parterze i czajnik.
+- Dolne ściany boczne mają skosy nad outlane'ami (`StairsLane` shoulder,
+  `EntryLane` klin): piłka zjeżdżająca po ścianie trafia na inlane, a nie
+  prosto w outlane.
 - Kontrola przed commitem: build, `ctest`, `bash tmp/run_corecheck.sh`
   (ALL OK), `bash tmp/entry_all.sh` (27 PASS). Każdy agent ma własny
   `XDG_CONFIG_HOME` (`tmp/xdg-<imię>`), bo wspólny psuje równoległe testy.

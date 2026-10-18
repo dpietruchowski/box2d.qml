@@ -38,7 +38,6 @@ Item {
         onFired: (score) => lower.frame.slingFired(score, position)
     }
 
-    readonly property int kickbackRechargeMs: 10000
     readonly property real kickbackPower: 1000
     readonly property real kickbackDrift: 0.025
 
@@ -48,7 +47,7 @@ Item {
         angle: -lower.kickbackDrift
         power: lower.kickbackPower
         centreBall: true
-        rechargeMs: lower.kickbackRechargeMs
+        charged: false
     }
 
     Kickback {
@@ -57,7 +56,7 @@ Item {
         angle: lower.kickbackDrift
         power: lower.kickbackPower
         centreBall: true
-        rechargeMs: lower.kickbackRechargeMs
+        charged: false
     }
 
     Body {

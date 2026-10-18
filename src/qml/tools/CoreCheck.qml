@@ -51,6 +51,14 @@ Window {
         return null
     }
 
+    function litKickbacks(item) {
+        let count = item.charged === true && item.centreBall !== undefined ? 1 : 0
+        const kids = item.children
+        for (let i = 0; i < kids.length; ++i)
+            count += litKickbacks(kids[i])
+        return count
+    }
+
     function shootRock(angle) {
         const beam = findBeam(stage.floorItem)
         beam.rotating = false
@@ -136,6 +144,7 @@ Window {
             console.log("ball at " + flow.mainBall.position.x + "," + flow.mainBall.position.y)
             expect(flow.mainBall.position.x < 170, "ball left the lane")
             expect(Narrator.beatActive, "story text is still on the display while the ball moves")
+            expect(litKickbacks(stage.floorItem) === 0, "kickbacks start unlit")
         } },
         { wait: 100, run: function() {
             game.inputItem.tap(0)
@@ -148,6 +157,8 @@ Window {
             shot("t14_dark")
         } },
         { wait: 300, run: function() {
+            flow.jackpot()
+            expect(litKickbacks(stage.floorItem) === 2, "a jackpot lights both kickbacks: " + litKickbacks(stage.floorItem))
             Quest.lightFloor(1)
         } },
         { wait: 2200, run: function() {

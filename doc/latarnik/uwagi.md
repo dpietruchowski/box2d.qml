@@ -6,8 +6,10 @@ z hashem commita.
 
 ## Do zrobienia
 
-1. Trudność rozwiązuje geometria, a nie sztuczne ratowanie piłki. Kickback
-   nie ładuje się sam co 10 s, tylko jest nagrodą zapalaną strzałem.
+1. Trudność rozwiązuje geometria, a nie sztuczne ratowanie piłki. Pierwszy
+   krok zrobiony: skosy nad outlane'ami (61c7648), bo outlane'y brały
+   większość strat. Dalej: tor spod spinnera na parterze, odbicia od
+   procy w środek, piętra 2 i 4 (sonda ścian haiku-wren).
 2. Bot gra jak człowiek: widzi piłkę, macha flipperami i celuje. Każdy tor
    piłki jest zapisany. Na podstawie analizy torów przestawiamy elementy tak,
    żeby gra była jak najprzyjemniejsza. Myślimy jak projektant gry, bez
@@ -30,3 +32,5 @@ z hashem commita.
 - Ikony celów nie są zasłaniane przez elementy: stoją obok, w tym samym
   rozmiarze i kolorze swojego elementu. Pilnuje tego LayoutCheck
   (`covered by`). Parter cc39975, piętra 2–10 85c426d.
+- Kickback nie ładuje się sam i nie świeci na starcie. Zapala go ukończony
+  cel piętra (z jackpotem), tor iskier na parterze i czajnik.
