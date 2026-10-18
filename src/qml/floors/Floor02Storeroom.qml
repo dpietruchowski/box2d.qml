@@ -12,10 +12,6 @@ Floor {
     index: 2
     lampPosition: Qt.point(84, 182)
 
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool hasKerosene: {
         Quest.revision
         return Quest.has("item.kerosene")
@@ -43,8 +39,8 @@ Floor {
     function lampHit() {
         if (lit)
             return
-        if (!hasMatches) {
-            sayLock("f2.lamp.dark")
+        if (!lampGoal.ready) {
+            lampGoal.sayLock()
             return
         }
         Quest.lightFloor(2)
@@ -78,6 +74,7 @@ Floor {
     function ropeDone() {
         if (hasRope)
             return
+        Quest.add("f2.ropes", ropeLoop.needed, ropeLoop.needed)
         Quest.give("rope")
         sound("item_get")
         haptic("item_get")
@@ -109,30 +106,23 @@ Floor {
         soundName: "wood_knock"
     }
 
-    Insert {
-        id: lampInsert
+    Objective {
+        id: lampGoal
+        step: "f2.lamp"
         symbol: "hook_lamp"
         size: 58
-        cx: 84
-        cy: 182
-        paintColor: storeroom.lampColor
-        lightColor: storeroom.lampColor
-        insertState: storeroom.lit ? "lit" : (storeroom.hasMatches ? "ready" : "off")
-    }
-
-    ShotArrow {
-        flipperSide: 1
-        to: storeroom.lampSpot
+        at: storeroom.lampSpot
+        color: storeroom.lampColor
+        arrowSide: 1
         along: 0.76
-        tint: storeroom.lampColor
-        wanted: storeroom.hasMatches && !storeroom.lit
+        lockText: "f2.lamp.dark"
     }
 
     LightWave {
         id: lampWave
         origin: storeroom.lampSpot
         durationMs: 900
-        targets: [lampInsert]
+        targets: [lampGoal.insert]
     }
 
     Repeater {
@@ -165,14 +155,15 @@ Floor {
         }
     }
 
-    Insert {
+    Objective {
+        step: "f2.shelf"
         symbol: "shelf"
         size: 70
-        cx: -6
-        cy: 370
-        paintColor: storeroom.shelfColor
-        lightColor: storeroom.shelfColor
-        insertState: storeroom.letterCount >= storeroom.letters.length ? "done" : (storeroom.lit ? "ready" : "off")
+        at: Qt.vector2d(-6, 362)
+        color: storeroom.shelfColor
+        arrowSide: -1
+        aim: Qt.vector2d(-6, 392)
+        along: 0.6
     }
 
     Repeater {
@@ -181,21 +172,13 @@ Floor {
         Insert {
             required property int index
             symbol: "letter_" + storeroom.letters[index]
-            size: 12
-            cx: -6 + (index - 2) * 12
-            cy: 370
+            size: 14
+            cx: -6 + (index - 2) * 15
+            cy: 320
             paintColor: storeroom.shelfColor
             lightColor: storeroom.shelfColor
             insertState: index < storeroom.letterCount ? "done" : "off"
         }
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-6, 392)
-        along: 0.6
-        tint: storeroom.shelfColor
-        wanted: storeroom.lit && storeroom.letterCount < storeroom.letters.length
     }
 
     Repeater {
@@ -238,12 +221,19 @@ Floor {
         needed: 3
         active: storeroom.lit && !storeroom.hasRope
         questId: "f2.loop"
-        symbol: "rope"
-        symbolPosition: storeroom.ringCentre
-        symbolSize: 42
-        insertState: storeroom.hasRope ? "done" : (storeroom.lit ? "ready" : "off")
         score: 10
         onCompleted: storeroom.ropeDone()
+    }
+
+    Objective {
+        step: "f2.loop"
+        symbol: "rope"
+        size: 42
+        at: Qt.vector2d(storeroom.ringCentre.x, 46)
+        color: storeroom.ringColor
+        arrowSide: -1
+        aim: storeroom.ringPoint(58, -60)
+        along: 0.7
     }
 
     ProgressDots {
@@ -252,14 +242,6 @@ Floor {
         color: storeroom.ringColor
         x: storeroom.ringCentre.x - width / 2
         y: 16 - height / 2
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: storeroom.ringPoint(58, -60)
-        along: 0.7
-        tint: storeroom.ringColor
-        wanted: storeroom.lit && !storeroom.hasRope
     }
 
     Mover {

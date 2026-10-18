@@ -20,14 +20,6 @@ Floor {
         Quest.revision
         return Quest.has("f8.oiled")
     }
-    readonly property bool hasOilcan: {
-        Quest.revision
-        return Quest.has("item.oilcan")
-    }
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool running: {
         Quest.revision
         return Quest.has("f8.mechanism")
@@ -63,10 +55,10 @@ Floor {
     function lampHit() {
         if (lit)
             return
-        if (!hasMatches) {
+        if (!lampGoal.ready) {
             sound("hit")
             haptic("hit")
-            sayLock("f8.lamp.dark")
+            lampGoal.sayLock()
             return
         }
         Quest.lightFloor(8)
@@ -82,10 +74,10 @@ Floor {
     function oilHit() {
         if (oiled)
             return
-        if (!hasOilcan) {
+        if (!oilGoal.ready) {
             sound("gear_grind")
             haptic("hit")
-            sayLock("f8.lock.oil")
+            oilGoal.sayLock()
             return
         }
         Quest.set("f8.oiled")
@@ -97,10 +89,10 @@ Floor {
     }
 
     function crankHit() {
-        if (!oiled) {
+        if (!crankGoal.ready) {
             sound("gear_grind")
             haptic("hit")
-            sayLock("f8.crank.lock")
+            crankGoal.sayLock()
             return
         }
         addWeight(crankSpot, 5)
@@ -109,10 +101,10 @@ Floor {
     function brakeHit() {
         if (running)
             return
-        if (!weightsFull) {
+        if (!brakeGoal.ready) {
             sound("hit")
             haptic("hit")
-            sayLock("f8.brake.lock")
+            brakeGoal.sayLock()
             return
         }
         Quest.set("f8.mechanism")
@@ -170,26 +162,20 @@ Floor {
         id: lampWave
         origin: clock.lampSpot
         durationMs: 900
-        targets: [lampInsert, lampArrow]
+        targets: [lampGoal.insert, oilGoal.insert, crankGoal.insert, brakeGoal.insert]
     }
 
-    Insert {
-        id: lampInsert
+    Objective {
+        id: lampGoal
+        step: "f8.lamp"
         symbol: "lamp"
         size: 44
-        cx: -142
-        cy: 285
-        lightColor: clock.lampColor
-        insertState: clock.lit ? "lit" : (clock.hasMatches ? "ready" : "off")
-    }
-
-    ShotArrow {
-        id: lampArrow
-        flipperSide: -1
-        to: Qt.vector2d(clock.lampSpot.x + 6, clock.lampSpot.y)
+        at: Qt.vector2d(-142, 285)
+        color: clock.lampColor
+        arrowSide: -1
+        aim: Qt.vector2d(clock.lampSpot.x + 6, clock.lampSpot.y)
         along: 0.39
-        tint: clock.lampColor
-        wanted: clock.hasMatches && !clock.lit
+        lockText: "f8.lamp.dark"
     }
 
     KickoutHole {
@@ -197,18 +183,20 @@ Floor {
         radius: 18
         score: 0
         questId: "f8.oil"
-        symbol: "oil_drop"
-        insertSize: 52
-        insertState: clock.oiled ? "done" : (clock.hasOilcan ? "ready" : "off")
         ejectVelocity: Qt.vector2d(220, -260)
     }
 
-    ShotArrow {
-        flipperSide: -1
-        to: clock.oilSpot
+    Objective {
+        id: oilGoal
+        step: "f8.oiled"
+        symbol: "oil_drop"
+        size: 44
+        at: Qt.vector2d(clock.oilSpot.x - 50, clock.oilSpot.y)
+        color: clock.oilColor
+        arrowSide: -1
+        aim: clock.oilSpot
         along: 0.68
-        tint: clock.oilColor
-        wanted: !clock.oiled
+        lockText: "f8.lock.oil"
     }
 
     Spinner {
@@ -221,22 +209,17 @@ Floor {
         soundName: "gear_tick"
     }
 
-    ShotArrow {
-        flipperSide: 1
-        to: Qt.vector2d(-11, 115)
-        along: 0.66
-        tint: clock.crankColor
-        wanted: clock.oiled && !clock.weightsFull
-    }
-
-    Insert {
+    Objective {
+        id: crankGoal
+        step: "f8.crank"
         symbol: "crank"
         size: 40
-        cx: 90
-        cy: 145
-        paintColor: clock.crankColor
-        lightColor: clock.crankColor
-        insertState: clock.weightsFull ? "done" : (clock.oiled ? "ready" : "off")
+        at: Qt.vector2d(clock.crankSpot.x, clock.crankSpot.y - 46)
+        color: clock.crankColor
+        arrowSide: 1
+        aim: Qt.vector2d(-11, 115)
+        along: 0.66
+        lockText: "f8.crank.lock"
     }
 
     ProgressDots {
@@ -260,22 +243,17 @@ Floor {
         lightColor: clock.leverColor
     }
 
-    Insert {
+    Objective {
+        id: brakeGoal
+        step: "f8.brake"
         symbol: "lever"
         size: 40
-        cx: -152
-        cy: 95
-        paintColor: clock.leverColor
-        lightColor: clock.leverColor
-        insertState: clock.running ? "done" : (clock.weightsFull ? "ready" : "off")
-    }
-
-    ShotArrow {
-        flipperSide: 1
-        to: Qt.vector2d(-115, 89)
+        at: Qt.vector2d(-152, 95)
+        color: clock.leverColor
+        arrowSide: 1
+        aim: Qt.vector2d(-115, 89)
         along: 0.93
-        tint: clock.leverColor
-        wanted: clock.weightsFull && !clock.running
+        lockText: "f8.brake.lock"
     }
 
     Gear {
@@ -320,9 +298,11 @@ Floor {
     Insert {
         symbol: "pendulum"
         size: 36
-        cx: 103
-        cy: 335
-        insertState: "off"
+        cx: 18
+        cy: 318
+        paintColor: clock.crankColor
+        lightColor: clock.crankColor
+        insertState: crankGoal.insertState
     }
 
     Bumper {

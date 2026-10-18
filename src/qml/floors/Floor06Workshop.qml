@@ -11,10 +11,6 @@ Floor {
     index: 6
     lampPosition: Qt.point(122, 40)
 
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool spoolDone: {
         Quest.revision
         return Quest.has("f6.spool")
@@ -66,8 +62,8 @@ Floor {
     function lampHit() {
         if (lit)
             return
-        if (!hasMatches) {
-            sayLock("f6.lamp.dark")
+        if (!lampGoal.ready) {
+            lampGoal.sayLock()
             return
         }
         Quest.lightFloor(6)
@@ -83,8 +79,8 @@ Floor {
     function shearsHit() {
         if (shearsDone)
             return
-        if (!spoolDone) {
-            sayLock("f6.shears.lock")
+        if (!shearsGoal.ready) {
+            shearsGoal.sayLock()
             return
         }
         Quest.set("f6.shears")
@@ -95,8 +91,8 @@ Floor {
     }
 
     function strikeVise(forced) {
-        if (!shearsDone) {
-            sayLock("f6.vise.lock")
+        if (!viseGoal.ready) {
+            viseGoal.sayLock()
             return
         }
         if (wickDone)
@@ -198,26 +194,20 @@ Floor {
         id: lampWave
         origin: workshop.lampSpot
         durationMs: 900
-        targets: [lampInsert, lampArrow]
+        targets: [lampGoal.insert, shearsGoal.insert, viseGoal.insert]
     }
 
-    Insert {
-        id: lampInsert
+    Objective {
+        id: lampGoal
+        step: "f6.lamp"
         symbol: "lamp"
         size: 44
-        cx: 88
-        cy: 85
-        lightColor: workshop.lampColor
-        insertState: workshop.lit ? "lit" : (workshop.hasMatches ? "ready" : "off")
-    }
-
-    ShotArrow {
-        id: lampArrow
-        flipperSide: 1
-        to: workshop.lampSpot
+        at: Qt.vector2d(88, 85)
+        color: workshop.lampColor
+        arrowSide: 1
+        aim: workshop.lampSpot
         along: 0.56
-        tint: workshop.lampColor
-        wanted: workshop.hasMatches && !workshop.lit
+        lockText: "f6.lamp.dark"
     }
 
     LoopLane {
@@ -230,11 +220,7 @@ Floor {
         needed: 3
         score: 10
         questId: "f6.spool"
-        symbol: "spool"
-        symbolPosition: workshop.spoolCentre
-        symbolSize: 42
         active: workshop.lit && !workshop.spoolDone
-        insertState: workshop.spoolDone ? "done" : (workshop.lit ? "ready" : "off")
 
         onLooped: function(count) {
             if (count < spool.needed)
@@ -267,12 +253,15 @@ Floor {
         y: 411 - height / 2
     }
 
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-76.7, 287.5)
+    Objective {
+        step: "f6.spool"
+        symbol: "spool"
+        size: 42
+        at: Qt.vector2d(-24, 352)
+        color: workshop.spoolColor
+        arrowSide: -1
+        aim: Qt.vector2d(-76.7, 287.5)
         along: 0.59
-        tint: workshop.spoolColor
-        wanted: workshop.lit && !workshop.spoolDone
     }
 
     KickoutHole {
@@ -280,18 +269,20 @@ Floor {
         radius: 18
         score: 0
         questId: "f6.shears"
-        symbol: "shears"
-        insertSize: 56
-        insertState: workshop.shearsDone ? "done" : (workshop.spoolDone ? "ready" : "off")
         ejectVelocity: Qt.vector2d(190, -240)
     }
 
-    ShotArrow {
-        flipperSide: 1
-        to: workshop.shearsSpot
+    Objective {
+        id: shearsGoal
+        step: "f6.shears"
+        symbol: "shears"
+        size: 50
+        at: Qt.vector2d(workshop.shearsSpot.x, workshop.shearsSpot.y - 50)
+        color: workshop.shearsColor
+        arrowSide: 1
+        aim: workshop.shearsSpot
         along: 0.76
-        tint: workshop.shearsColor
-        wanted: workshop.spoolDone && !workshop.shearsDone
+        lockText: "f6.shears.lock"
     }
 
     Timer {
@@ -325,22 +316,17 @@ Floor {
         lightColor: workshop.viseColor
     }
 
-    Insert {
+    Objective {
+        id: viseGoal
+        step: "f6.vise"
         symbol: "vise"
         size: 34
-        cx: 104
-        cy: 285
-        paintColor: workshop.viseColor
-        lightColor: workshop.viseColor
-        insertState: workshop.wickDone ? "done" : (workshop.shearsDone ? "ready" : "off")
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: workshop.viseSpot
+        at: Qt.vector2d(workshop.viseSpot.x - 46, workshop.viseSpot.y)
+        color: workshop.viseColor
+        arrowSide: -1
+        aim: workshop.viseSpot
         along: 0.85
-        tint: workshop.viseColor
-        wanted: workshop.shearsDone && !workshop.wickDone
+        lockText: "f6.vise.lock"
     }
 
     Repeater {
@@ -367,14 +353,20 @@ Floor {
         }
     }
 
-    Insert {
-        symbol: "hammer"
-        size: 44
-        cx: workshop.toolsSpot.x
-        cy: 155
-        paintColor: workshop.toolsColor
-        lightColor: workshop.toolsColor
-        insertState: workshop.toolsReady ? "done" : (workshop.lit ? "ready" : "off")
+    Repeater {
+        model: ["hammer", "pliers", "screwdriver"]
+
+        Objective {
+            required property int index
+            required property string modelData
+
+            step: "f6." + modelData
+            symbol: modelData
+            size: 30
+            at: Qt.vector2d(workshop.toolsSpot.x + (index - 1) * 32,
+                            workshop.toolsSpot.y + (index - 1) * 32 * Math.tan(workshop.toolsTilt) + 34)
+            color: workshop.toolsColor
+        }
     }
 
     ShotArrow {

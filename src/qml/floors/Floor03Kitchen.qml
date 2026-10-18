@@ -17,10 +17,6 @@ Floor {
         return Quest.count("f3.firewood")
     }
     readonly property bool woodFull: wood >= woodNeeded
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool mugSeen: {
         Quest.revision
         return Quest.has("f3.mug")
@@ -59,12 +55,8 @@ Floor {
     function stoveHit() {
         if (lit)
             return
-        if (!woodFull) {
-            sayLock("f3.hint.pots")
-            return
-        }
-        if (!hasMatches) {
-            sayLock("f3.stove.dark")
+        if (!stoveGoal.ready) {
+            stoveGoal.sayLock()
             return
         }
         Quest.lightFloor(3)
@@ -125,20 +117,27 @@ Floor {
             soft: true
             score: 10
             color: Theme.iron
-            symbol: "pot"
-            insertSize: 40
-            insertState: kitchen.woodFull ? "done" : "ready"
             questId: "f3.pots"
             soundName: "bump"
         }
     }
 
-    ShotArrow {
-        flipperSide: 1
-        to: Qt.vector2d(34, 354)
-        along: 0.897
-        tint: kitchen.potColor
-        wanted: !kitchen.woodFull
+    Repeater {
+        model: kitchen.potSpecs
+
+        Objective {
+            required property vector2d modelData
+            required property int index
+
+            step: "f3.pots"
+            symbol: "pot"
+            size: 36
+            at: Qt.vector2d(modelData.x, modelData.y - 36)
+            color: kitchen.potColor
+            arrowSide: index === 1 ? 1 : 0
+            aim: modelData
+            along: 0.897
+        }
     }
 
     KickoutHole {
@@ -149,30 +148,23 @@ Floor {
         ejectVelocity: Qt.vector2d(-220, -280)
     }
 
-    Insert {
-        id: stoveInsert
+    Objective {
+        id: stoveGoal
+        step: "f3.stove"
         symbol: "stove"
         size: 64
-        cx: kitchen.stoveCentre.x
-        cy: kitchen.stoveCentre.y
-        insertState: kitchen.lit ? "lit" : (kitchen.woodFull ? "ready" : "off")
-        paintColor: kitchen.stoveColor
-        lightColor: kitchen.stoveColor
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: kitchen.stoveCentre
+        at: kitchen.stoveCentre
+        color: kitchen.stoveColor
+        arrowSide: -1
         along: 0.722
-        tint: kitchen.stoveColor
-        wanted: kitchen.woodFull && !kitchen.lit
+        lockText: kitchen.woodFull ? "f3.stove.dark" : "f3.hint.pots"
     }
 
     LightWave {
         id: stoveWave
         origin: kitchen.stoveCentre
         durationMs: 900
-        targets: [stoveInsert, kettleInsert, catInsert]
+        targets: [stoveGoal.insert, kettleInsert, catGoal.insert]
     }
 
     StandupTarget {
@@ -186,22 +178,15 @@ Floor {
         soundName: "wood_knock"
     }
 
-    Insert {
+    Objective {
+        step: "f3.mug"
         symbol: "mug"
         size: 40
-        cx: kitchen.mugCentre.x
-        cy: kitchen.mugCentre.y
-        insertState: kitchen.mugSeen ? "lit" : "off"
-        paintColor: kitchen.mugColor
-        lightColor: kitchen.mugColor
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-156, 205)
+        at: kitchen.mugCentre
+        color: kitchen.mugColor
+        arrowSide: -1
+        aim: Qt.vector2d(-156, 205)
         along: 0.658
-        tint: kitchen.mugColor
-        wanted: !kitchen.mugSeen
     }
 
     KickoutHole {
@@ -243,22 +228,14 @@ Floor {
         ejectVelocity: Qt.vector2d(160, -300)
     }
 
-    Insert {
-        id: catInsert
+    Objective {
+        id: catGoal
+        step: "f3.cat"
         symbol: "cat"
         size: 44
-        cx: kitchen.catCentre.x
-        cy: kitchen.catCentre.y
-        insertState: kitchen.catFound ? "done" : (kitchen.lit ? "ready" : "off")
-        paintColor: kitchen.catColor
-        lightColor: kitchen.catColor
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: kitchen.catCentre
+        at: kitchen.catCentre
+        color: kitchen.catColor
+        arrowSide: -1
         along: 0.929
-        tint: kitchen.catColor
-        wanted: kitchen.lit && !kitchen.catFound
     }
 }

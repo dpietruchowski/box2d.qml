@@ -11,10 +11,6 @@ Floor {
     index: 4
     lampPosition: Qt.point(-140, 100)
 
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool hasKey: {
         Quest.revision
         return Quest.has("item.key")
@@ -51,8 +47,8 @@ Floor {
     function lampHit() {
         if (lit)
             return
-        if (!hasMatches) {
-            sayLock("f4.lamp.dark")
+        if (!lampGoal.ready) {
+            lampGoal.sayLock()
             return
         }
         Quest.lightFloor(4)
@@ -68,12 +64,10 @@ Floor {
     function chestHit() {
         if (boxOpen)
             return
-        if (!hasKey) {
-            sayLock("f4.lock.key")
+        if (!chestGoal.ready) {
+            chestGoal.sayLock()
             return
         }
-        if (!lit)
-            return
         Quest.use("key")
         Quest.give("logbook")
         Quest.set("f4.box")
@@ -113,25 +107,27 @@ Floor {
         radius: 18
         score: 0
         questId: "f4.lamp"
-        symbol: "bedside_lamp"
-        insertSize: 58
-        insertState: bedroom.lit ? "lit" : (bedroom.hasMatches ? "ready" : "off")
         ejectVelocity: Qt.vector2d(200, -240)
     }
 
-    ShotArrow {
-        flipperSide: -1
-        to: bedroom.lampSpot
+    Objective {
+        id: lampGoal
+        step: "f4.lamp"
+        symbol: "bedside_lamp"
+        size: 52
+        at: Qt.vector2d(bedroom.lampSpot.x, bedroom.lampSpot.y + 52)
+        color: bedroom.lampColor
+        arrowSide: -1
+        aim: bedroom.lampSpot
         along: 0.7
-        tint: bedroom.lampColor
-        wanted: bedroom.hasMatches && !bedroom.lit
+        lockText: "f4.lamp.dark"
     }
 
     LightWave {
         id: lampWave
         origin: bedroom.lampSpot
         durationMs: 900
-        targets: [frameInsert, chestArrow]
+        targets: [lampGoal.insert, frameInsert, chestGoal.insert]
     }
 
     KickoutHole {
@@ -140,19 +136,20 @@ Floor {
         radius: 18
         score: 0
         questId: "f4.box"
-        symbol: "lockbox"
-        insertSize: 56
-        insertState: bedroom.boxOpen ? "done" : (bedroom.hasKey ? "ready" : "off")
         ejectVelocity: Qt.vector2d(-200, -260)
     }
 
-    ShotArrow {
-        id: chestArrow
-        flipperSide: 1
-        to: bedroom.chestSpot
+    Objective {
+        id: chestGoal
+        step: "f4.box"
+        symbol: "lockbox"
+        size: 52
+        at: Qt.vector2d(bedroom.chestSpot.x, bedroom.chestSpot.y + 50)
+        color: bedroom.chestColor
+        arrowSide: 1
+        aim: bedroom.chestSpot
         along: 0.9
-        tint: bedroom.chestColor
-        wanted: bedroom.lit && !bedroom.boxOpen
+        lockText: bedroom.hasKey ? "" : "f4.lock.key"
     }
 
     Repeater {

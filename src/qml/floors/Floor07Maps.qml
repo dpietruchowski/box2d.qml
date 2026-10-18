@@ -11,14 +11,6 @@ Floor {
     index: 7
     lampPosition: Qt.point(-142, 90)
 
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
-    readonly property bool hasLogbook: {
-        Quest.revision
-        return Quest.has("item.logbook")
-    }
     readonly property bool pageDone: {
         Quest.revision
         return Quest.has("f7.page")
@@ -37,14 +29,15 @@ Floor {
     readonly property vector2d telescopeSpot: Qt.vector2d(88, 40)
     readonly property vector2d globeSpot: Qt.vector2d(-106, 245)
     readonly property var trackSpots: [Qt.vector2d(50, 258), Qt.vector2d(8, 300), Qt.vector2d(50, 342), Qt.vector2d(92, 300)]
+    readonly property var trackLetters: ["S", "W", "N", "E"]
     readonly property var stepTexts: ["f7.step.south", "f7.step.west", "f7.step.north"]
     readonly property var releaseAngles: [-Math.PI / 2, Math.PI, Math.PI / 2, 0]
 
     function lampHit() {
         if (lit)
             return
-        if (!hasMatches) {
-            sayLock("f7.lock.lamp")
+        if (!lampGoal.ready) {
+            lampGoal.sayLock()
             return
         }
         Quest.lightFloor(7)
@@ -81,8 +74,8 @@ Floor {
     function pageHit() {
         if (pageDone)
             return
-        if (!hasLogbook) {
-            sayLock("f7.lock.page")
+        if (!pageGoal.ready) {
+            pageGoal.sayLock()
             return
         }
         Quest.set("f7.page")
@@ -115,30 +108,24 @@ Floor {
         soundName: "wood_knock"
     }
 
-    Insert {
-        id: lampInsert
+    Objective {
+        id: lampGoal
+        step: "f7.lamp"
         symbol: "pendant_lamp"
         size: 44
-        cx: -138
-        cy: 135
-        insertState: maps.lit ? "lit" : (maps.hasMatches ? "ready" : "off")
-        paintColor: maps.lampColor
-        lightColor: maps.lampColor
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-156, 90)
+        at: Qt.vector2d(-138, 135)
+        color: maps.lampColor
+        arrowSide: -1
+        aim: Qt.vector2d(-156, 90)
         along: 0.502
-        tint: maps.lampColor
-        wanted: maps.hasMatches && !maps.lit
+        lockText: "f7.lock.lamp"
     }
 
     LightWave {
         id: lampWave
         origin: maps.lampSpot
         durationMs: 900
-        targets: [lampInsert, compassInsert, needleInsert]
+        targets: [lampGoal.insert, compassGoal.insert, needleInsert]
     }
 
     Repeater {
@@ -163,15 +150,32 @@ Floor {
         releaseAngle: maps.releaseAngles[Math.min(maps.trackCount, 3)]
     }
 
-    Insert {
-        id: compassInsert
+    Objective {
+        id: compassGoal
+        step: "f7.compass"
         symbol: "compass"
         size: 84
-        cx: maps.compassCentre.x
-        cy: maps.compassCentre.y
-        insertState: maps.compassDone ? "lit" : (maps.lit ? "ready" : "off")
-        paintColor: maps.compassColor
-        lightColor: maps.compassColor
+        at: maps.compassCentre
+        color: maps.compassColor
+        arrowSide: 1
+        aim: maps.trackSpots[0]
+        along: 0.532
+    }
+
+    Repeater {
+        model: 4
+
+        Insert {
+            required property int index
+            readonly property vector2d spot: maps.trackSpots[index]
+            symbol: "letter_" + maps.trackLetters[index]
+            size: 14
+            cx: maps.compassCentre.x + (spot.x - maps.compassCentre.x) * 1.65
+            cy: maps.compassCentre.y + (spot.y - maps.compassCentre.y) * 1.65
+            paintColor: maps.compassColor
+            lightColor: maps.compassColor
+            insertState: index < maps.trackCount ? "done" : (index === maps.trackCount && maps.lit ? "ready" : "off")
+        }
     }
 
     Insert {
@@ -185,33 +189,27 @@ Floor {
         lightColor: maps.compassColor
     }
 
-    ShotArrow {
-        flipperSide: 1
-        to: Qt.vector2d(50, 258)
-        along: 0.532
-        tint: maps.compassColor
-        wanted: maps.lit && !maps.compassDone
-    }
-
     KickoutHole {
         position: maps.pageSpot
         radius: 18
         questId: "f7.page"
-        symbol: "torn_page"
-        insertSize: 52
         active: !maps.pageDone
-        insertState: maps.pageDone ? "done" : (maps.hasLogbook ? "ready" : "off")
         soundName: "page_turn"
         score: 0
         ejectVelocity: Qt.vector2d(-190, -240)
     }
 
-    ShotArrow {
-        flipperSide: 1
-        to: maps.pageSpot
+    Objective {
+        id: pageGoal
+        step: "f7.page"
+        symbol: "torn_page"
+        size: 46
+        at: Qt.vector2d(maps.pageSpot.x - 48, maps.pageSpot.y)
+        color: maps.pageColor
+        arrowSide: 1
+        aim: maps.pageSpot
         along: 0.689
-        tint: maps.pageColor
-        wanted: maps.hasLogbook && !maps.pageDone
+        lockText: "f7.lock.page"
     }
 
     Spinner {
@@ -226,8 +224,8 @@ Floor {
     Insert {
         symbol: "globe"
         size: 34
-        cx: -56
-        cy: 245
+        cx: maps.globeSpot.x
+        cy: maps.globeSpot.y + 32
         insertState: "off"
         paintColor: Theme.imprint
         lightColor: Theme.imprint
@@ -237,12 +235,17 @@ Floor {
         position: maps.telescopeSpot
         radius: 12
         questId: "f7.telescope"
-        symbol: "spyglass"
-        insertSize: 44
-        insertState: "ready"
         soundName: "wood_knock"
         score: 0
         ejectVelocity: Qt.vector2d(-120, -200)
+    }
+
+    Insert {
+        symbol: "spyglass"
+        size: 40
+        cx: maps.telescopeSpot.x
+        cy: maps.telescopeSpot.y + 38
+        insertState: "ready"
     }
 
     Bumper {

@@ -11,10 +11,6 @@ Floor {
     index: 5
     lampPosition: Qt.point(-142, 120)
 
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool phonesDone: {
         Quest.revision
         return Quest.has("f5.headphones")
@@ -45,8 +41,8 @@ Floor {
     function lampHit() {
         if (lit)
             return
-        if (!hasMatches) {
-            sayLock("f5.lock.lamp")
+        if (!lampGoal.ready) {
+            lampGoal.sayLock()
             return
         }
         Quest.lightFloor(5)
@@ -88,6 +84,8 @@ Floor {
     function loseWave() {
         waveOn = false
         waveTimer.stop()
+        if (!phonesDone)
+            Quest.clear("f5.wave")
         sound("wood_creak")
         say("f5.wave.lost")
     }
@@ -126,6 +124,11 @@ Floor {
 
     function testArm() {
         waveOn = true
+    }
+
+    Component.onCompleted: {
+        if (!phonesDone)
+            Quest.clear("f5.wave")
     }
 
     onQuestHit: function(questId) {
@@ -168,30 +171,24 @@ Floor {
         soundName: "wood_knock"
     }
 
-    Insert {
-        id: lampInsert
+    Objective {
+        id: lampGoal
+        step: "f5.lamp"
         symbol: "desk_lamp"
         size: 44
-        cx: -142
-        cy: 165
-        insertState: radio.lit ? "lit" : (radio.hasMatches ? "ready" : "off")
-        paintColor: radio.lampColor
-        lightColor: radio.lampColor
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(-156, 120)
+        at: Qt.vector2d(-132, 140)
+        color: radio.lampColor
+        arrowSide: -1
+        aim: radio.lampSpot
         along: 0.751
-        tint: radio.lampColor
-        wanted: radio.hasMatches && !radio.lit
+        lockText: "f5.lock.lamp"
     }
 
     LightWave {
         id: lampWave
         origin: radio.lampSpot
         durationMs: 900
-        targets: [lampInsert, knobInsert, telegraphInsert]
+        targets: [lampGoal.insert, knobGoal.insert, telegraphGoal.insert]
     }
 
     Spinner {
@@ -225,23 +222,16 @@ Floor {
         positionB: Qt.vector2d(68, 198)
     }
 
-    Insert {
-        id: knobInsert
+    Objective {
+        id: knobGoal
+        step: "f5.knob"
         symbol: "tuning_knob"
         size: 34
-        cx: 92
-        cy: 210
-        insertState: radio.waveOn ? "lit" : (radio.lit ? "ready" : "off")
-        paintColor: radio.knobColor
-        lightColor: radio.knobColor
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: Qt.vector2d(40, 142)
+        at: Qt.vector2d(92, 210)
+        color: radio.knobColor
+        arrowSide: -1
+        aim: Qt.vector2d(40, 142)
         along: 0.928
-        tint: radio.knobColor
-        wanted: radio.lit
     }
 
     KickoutHole {
@@ -252,19 +242,21 @@ Floor {
         locked: !radio.waveOn
         soundName: "radio_beep"
         score: 0
-        symbol: "headphones"
-        insertSize: 56
-        insertState: radio.phonesDone ? "done" : (radio.waveOn ? "lit" : (radio.lit ? "ready" : "off"))
         ejectVelocity: Qt.vector2d(-180, -260)
-        onLockedTouched: radio.sayLock("f5.phones.miss")
+        onLockedTouched: phonesGoal.sayLock()
     }
 
-    ShotArrow {
-        flipperSide: 1
-        to: radio.phonesSpot
+    Objective {
+        id: phonesGoal
+        step: "f5.headphones"
+        symbol: "headphones"
+        size: 50
+        at: Qt.vector2d(radio.phonesSpot.x, radio.phonesSpot.y + 50)
+        color: radio.phonesColor
+        arrowSide: 1
+        aim: radio.phonesSpot
         along: 0.761
-        tint: radio.phonesColor
-        wanted: radio.waveOn && !radio.phonesDone
+        lockText: "f5.phones.miss"
     }
 
     Repeater {
@@ -283,23 +275,16 @@ Floor {
         }
     }
 
-    Insert {
-        id: telegraphInsert
+    Objective {
+        id: telegraphGoal
+        step: "f5.telegraph"
         symbol: "telegraph_key"
         size: 40
-        cx: -86
-        cy: 270
-        insertState: radio.telegraphDone ? "done" : (radio.lit ? "ready" : "off")
-        paintColor: radio.telegraphColor
-        lightColor: radio.telegraphColor
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: radio.telegraphSpot
+        at: Qt.vector2d(-86, 270)
+        color: radio.telegraphColor
+        arrowSide: -1
+        aim: radio.telegraphSpot
         along: 0.723
-        tint: radio.telegraphColor
-        wanted: radio.lit && !radio.telegraphDone
     }
 
     Repeater {

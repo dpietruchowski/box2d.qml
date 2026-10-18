@@ -33,18 +33,6 @@ Floor {
         Quest.revision
         return Quest.has("f10.wick")
     }
-    readonly property bool hasTankItem: {
-        Quest.revision
-        return Quest.has("item.kerosene")
-    }
-    readonly property bool hasWickItem: {
-        Quest.revision
-        return Quest.has("item.wick")
-    }
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool lampArmed: hasKerosene && hasWick
     readonly property vector2d lampSpot: Qt.vector2d(-70, 255)
     readonly property vector2d tankSpot: Qt.vector2d(68, 150)
@@ -130,7 +118,7 @@ Floor {
         if (questId === "f10.tank") {
             if (hasKerosene)
                 return
-            if (hasTankItem) {
+            if (tankGoal.ready) {
                 Quest.set("f10.kerosene")
                 Quest.use("kerosene")
                 sound("chime")
@@ -140,12 +128,12 @@ Floor {
             } else {
                 sound("hit")
                 haptic("hit")
-                sayLock("f10.lock.tank")
+                tankGoal.sayLock()
             }
         } else if (questId === "f10.wick") {
             if (hasWick)
                 return
-            if (hasWickItem) {
+            if (wickGoal.ready) {
                 Quest.set("f10.wick")
                 Quest.use("wick")
                 sound("chime_up")
@@ -155,21 +143,15 @@ Floor {
             } else {
                 sound("hit")
                 haptic("hit")
-                sayLock("f10.lock.wick")
+                wickGoal.sayLock()
             }
         } else if (questId === "f10.lamp") {
             if (lit)
                 return
-            if (!lampArmed) {
+            if (!lampGoal.ready) {
                 sound("hit")
                 haptic("hit")
-                sayLock("f10.lamp.cold")
-                return
-            }
-            if (!hasMatches) {
-                sound("hit")
-                haptic("hit")
-                sayLock("f10.lock.lamp")
+                lampGoal.sayLock()
                 return
             }
             ignite()
@@ -201,61 +183,43 @@ Floor {
         function simulateHit() { lantern.shipStruck(true) }
     }
 
-    Insert {
-        id: tankInsert
+    Objective {
+        id: tankGoal
+        step: "f10.kerosene"
         symbol: "kerosene"
-        size: 52
-        cx: lantern.tankSpot.x
-        cy: lantern.tankSpot.y
-        insertState: lantern.hasKerosene ? "done" : (lantern.hasTankItem ? "ready" : "off")
-        paintColor: Theme.sea
-        lightColor: Theme.sea
-    }
-
-    Insert {
-        id: wickInsert
-        symbol: "wick"
-        size: 52
-        cx: lantern.wickSpot.x
-        cy: lantern.wickSpot.y
-        insertState: lantern.hasWick ? "done" : (lantern.hasWickItem ? "ready" : "off")
-        paintColor: Theme.warn
-        lightColor: Theme.warn
-    }
-
-    Insert {
-        id: lampInsert
-        symbol: "great_lamp"
-        size: 62
-        cx: lantern.lampSpot.x
-        cy: lantern.lampSpot.y
-        insertState: lantern.lit ? "lit" : (lantern.lampArmed ? "ready" : "off")
-        paintColor: Theme.amber
-        lightColor: Theme.amber
-    }
-
-    ShotArrow {
-        flipperSide: -1
-        to: lantern.tankSpot
+        size: 46
+        at: Qt.vector2d(lantern.tankSpot.x, lantern.tankSpot.y + 50)
+        color: Theme.sea
+        arrowSide: -1
+        aim: lantern.tankSpot
         along: 0.62
-        tint: Theme.sea
-        wanted: !lantern.hasKerosene
+        lockText: "f10.lock.tank"
     }
 
-    ShotArrow {
-        flipperSide: 1
-        to: lantern.wickSpot
+    Objective {
+        id: wickGoal
+        step: "f10.wick"
+        symbol: "wick"
+        size: 46
+        at: Qt.vector2d(lantern.wickSpot.x + 48, lantern.wickSpot.y)
+        color: Theme.warn
+        arrowSide: 1
+        aim: lantern.wickSpot
         along: 0.863
-        tint: Theme.warn
-        wanted: !lantern.hasWick
+        lockText: "f10.lock.wick"
     }
 
-    ShotArrow {
-        flipperSide: -1
-        to: lantern.lampSpot
+    Objective {
+        id: lampGoal
+        step: "f10.lamp"
+        symbol: "great_lamp"
+        size: 56
+        at: Qt.vector2d(lantern.lampSpot.x + 56, lantern.lampSpot.y)
+        color: Theme.amber
+        arrowSide: -1
+        aim: lantern.lampSpot
         along: 0.606
-        tint: Theme.amber
-        wanted: lantern.lampArmed && !lantern.lit
+        lockText: lantern.lampArmed ? "f10.lock.lamp" : "f10.lamp.cold"
     }
 
     KickoutHole {
@@ -422,7 +386,7 @@ Floor {
     LightWave {
         id: wave
         origin: lantern.lampSpot
-        targets: [lampInsert, tankInsert, wickInsert]
+        targets: [lampGoal.insert, tankGoal.insert, wickGoal.insert]
     }
 
     Rectangle {

@@ -15,14 +15,6 @@ Floor {
         Quest.revision
         return Quest.has("f9.rope")
     }
-    readonly property bool hasRope: {
-        Quest.revision
-        return Quest.has("item.rope")
-    }
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool lowDone: {
         Quest.revision
         return paneRangeDone(1, 3)
@@ -77,8 +69,8 @@ Floor {
     function ropeHit() {
         if (roped)
             return
-        if (!hasRope) {
-            sayLock("f9.lock.rope")
+        if (!ropeGoal.ready) {
+            ropeGoal.sayLock()
             return
         }
         Quest.set("f9.rope")
@@ -92,8 +84,8 @@ Floor {
     function lampHit() {
         if (!roped || lit)
             return
-        if (!hasMatches) {
-            sayLock("f9.lock.lamp")
+        if (!lampGoal.ready) {
+            lampGoal.sayLock()
             return
         }
         Quest.lightFloor(9)
@@ -144,50 +136,46 @@ Floor {
         soundName: "wood_knock"
     }
 
-    Insert {
-        id: lampInsert
+    Objective {
+        id: lampGoal
+        step: "f9.lamp"
         symbol: "storm_lantern"
         size: 44
-        cx: 80
-        cy: 345
-        insertState: gallery.lit ? "lit" : (gallery.roped && gallery.hasMatches ? "ready" : "off")
-        paintColor: gallery.lampColor
-        lightColor: gallery.lampColor
-    }
-
-    ShotArrow {
-        flipperSide: 1
-        to: Qt.vector2d(120, 255)
+        at: Qt.vector2d(gallery.lampSpot.x - 48, gallery.lampSpot.y)
+        color: gallery.lampColor
+        arrowSide: 1
+        aim: Qt.vector2d(120, 255)
         along: 0.85
-        tint: gallery.lampColor
-        wanted: gallery.roped && !gallery.lit
+        lockText: "f9.lock.lamp"
     }
 
     LightWave {
         id: lampWave
         origin: Qt.vector2d(106, 255)
         durationMs: 900
-        targets: [lampInsert, lowInsert, highInsert]
+        targets: [lampGoal.insert, lowInsert, highInsert]
     }
 
     KickoutHole {
         position: gallery.ropeSpot
         radius: 18
         questId: "f9.rope"
-        symbol: "carabiner"
-        insertSize: 52
         active: !gallery.roped
-        insertState: gallery.roped ? "done" : (gallery.hasRope ? "ready" : "off")
         score: 0
         ejectVelocity: Qt.vector2d(150, -240)
     }
 
-    ShotArrow {
-        flipperSide: -1
-        to: gallery.ropeSpot
+    Objective {
+        id: ropeGoal
+        step: "f9.rope"
+        symbol: "carabiner"
+        size: 46
+        at: Qt.vector2d(gallery.ropeSpot.x + 50, gallery.ropeSpot.y)
+        color: gallery.ropeColor
+        arrowSide: -1
+        aim: gallery.ropeSpot
         along: 0.902
-        tint: gallery.ropeColor
-        wanted: !gallery.roped
+        lockText: "f9.lock.rope"
     }
 
     Repeater {
@@ -237,8 +225,8 @@ Floor {
         id: lowInsert
         symbol: "pane"
         size: 40
-        cx: -45
-        cy: 125
+        cx: gallery.paneSpots[0].x - 46
+        cy: gallery.paneSpots[0].y
         insertState: gallery.lowDone ? "done" : (gallery.roped ? "ready" : "off")
         paintColor: gallery.paneColor
         lightColor: gallery.paneColor
@@ -255,9 +243,9 @@ Floor {
     Insert {
         id: highInsert
         symbol: "pane"
-        size: 28
-        cx: -135
-        cy: 285
+        size: 34
+        cx: gallery.paneSpots[3].x - 46
+        cy: gallery.paneSpots[3].y
         insertState: gallery.highDone ? "done" : (gallery.roped ? "ready" : "off")
         paintColor: gallery.highPaneColor
         lightColor: gallery.highPaneColor
