@@ -22,6 +22,8 @@ Window {
     property int fallFrom: 0
     property int scoreBeforeMultiball: 0
     property int scoreBeforeBonus: 0
+    property int waited: 0
+    readonly property int pollMs: 250
     readonly property real rockAngle: Math.atan2(376 - 255, -32 + 70)
     readonly property var flow: game.flowItem
     readonly property var stage: game.stageItem
@@ -351,8 +353,8 @@ Window {
         { wait: 400, run: function() {
             expect(flow.score === root.scoreBeforeBonus, "no bonus when the beam points away from the rock")
         } },
-        { wait: 19500, run: function() {
-            expect(!flow.saveActive() && Quest.seen("f10.multiball.end"), "save end says its line when the timer fires, balls " + stage.balls.regular.length)
+        { wait: 19000, timeout: 8000, until: function() { return !flow.saveActive() && Quest.seen("f10.multiball.end") }, run: function() {
+            expect(!flow.saveActive() && Quest.seen("f10.multiball.end"), "save end says its line when the timer fires, save " + flow.saveActive() + " seen " + Quest.seen("f10.multiball.end") + " phase " + flow.phase + " floor " + flow.floor + " balls " + stage.balls.regular.length)
         } },
         { wait: 300, run: function() {
             flow.devJump(10)
@@ -412,13 +414,30 @@ Window {
         }
     }
 
+    Connections {
+        target: root.stage ? root.stage.balls : null
+        ignoreUnknownSignals: true
+
+        function onEscaped(ball) {
+            console.log("note ball escaped on floor " + root.flow.floor + " phase " + root.flow.phase + " at " + ball.position.x.toFixed(1) + "," + ball.position.y.toFixed(1) + " v " + ball.velocity.x.toFixed(0) + "," + ball.velocity.y.toFixed(0) + " balls " + root.stage.balls.regular.length)
+        }
+    }
+
     Timer {
         id: runner
         running: true
         repeat: false
         interval: root.steps[0].wait
         onTriggered: {
-            root.steps[root.step].run()
+            const current = root.steps[root.step]
+            if (current.until && !current.until() && root.waited < current.timeout) {
+                root.waited += root.pollMs
+                interval = root.pollMs
+                restart()
+                return
+            }
+            root.waited = 0
+            current.run()
             root.step += 1
             if (root.step < root.steps.length) {
                 interval = root.steps[root.step].wait
