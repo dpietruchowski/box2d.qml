@@ -26,7 +26,11 @@ z hashem commita.
    geometrii parteru. Próba z płaską deską pod skrzynią zrobiła z niej półkę
    i została cofnięta. Możliwa druga przyczyna: luźny spinner nad skrzynią
    po przeładowaniu piętra (błąd tworzenia przegubów, naprawiony w 68b61bf).
-   Pomiar po tej poprawce robi opus-tide.
+   Pomiar opus-tide po tej poprawce: spinner już nie łapie piłki. Piłka
+   za to balansuje na płaskim końcu tarczy skrzyni (104,−27) i stacza się
+   dopiero po kilku sekundach. To samo dzieje się na tarczy lampy na 2.
+   piętrze. Poprawka w samej tarczy (końce, z których piłka spada), dla
+   wszystkich pięter — opus-tide.
 
 ## Zrobione
 
