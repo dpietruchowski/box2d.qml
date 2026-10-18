@@ -21,9 +21,12 @@ Item {
     property real pan: 0
 
     readonly property real panLimit: Math.max(0, (floorHeight - viewHeight) / 2)
-    readonly property real panRiseFrom: 0
-    readonly property real panRiseTo: 380
-    readonly property real panCatchUp: 0.3
+    readonly property real panRiseFrom: 40
+    readonly property real panRiseRate: 1.4
+    readonly property real panRiseTo: panRiseFrom + 2 * panLimit / panRiseRate
+    readonly property real panRiseMs: 70
+    readonly property real panFallMs: 35
+    readonly property real panMaxFrame: 0.05
     readonly property real tableWidth: 436
     readonly property real tableHeight: 1020
     readonly property real floorHeight: 1020
@@ -72,10 +75,15 @@ Item {
         return -panLimit + 2 * panLimit * Math.max(0, Math.min(1, t))
     }
 
-    function followBall(snap) {
+    function followBall(snap, seconds) {
         const target = panTarget()
         const gap = target - pan
-        pan = snap || Math.abs(gap) < 0.1 ? target : pan + gap * panCatchUp
+        if (snap || Math.abs(gap) < 0.1) {
+            pan = target
+            return
+        }
+        const lag = (gap < 0 ? panFallMs : panRiseMs) / 1000
+        pan += gap * (1 - Math.exp(-Math.min(seconds, panMaxFrame) / lag))
     }
 
     function floorUrl(index) {
@@ -236,11 +244,9 @@ Item {
         }
     }
 
-    Timer {
-        interval: 16
-        repeat: true
+    FrameAnimation {
         running: stage.panLimit > 0
-        onTriggered: stage.followBall(false)
+        onTriggered: stage.followBall(false, frameTime)
     }
 
     Item {

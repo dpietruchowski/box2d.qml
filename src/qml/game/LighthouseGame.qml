@@ -16,10 +16,24 @@ Rectangle {
     readonly property real tableWidth: 436
     readonly property real tableHeight: 1020
     readonly property real minViewHeight: 600
-    readonly property real availableHeight: height - dmd.height - strip.height
-    readonly property real viewHeight: Math.max(minViewHeight,
-                                                Math.min(tableHeight, availableHeight * tableWidth / width))
-    readonly property real tableScale: Math.min(width / tableWidth, availableHeight / viewHeight)
+    readonly property real dmdAspect: 32 / 128
+    property real safeTop: safeMargin("top")
+    property real safeBottom: safeMargin("bottom")
+    property real safeLeft: safeMargin("left")
+    property real safeRight: safeMargin("right")
+    readonly property real safeWidth: width - safeLeft - safeRight
+    readonly property real availableHeight: height - safeTop - safeBottom - strip.height
+    readonly property real tableScale: Math.max(0.01, Math.min(safeWidth / tableWidth,
+                                                               availableHeight / (tableWidth * dmdAspect + minViewHeight)))
+    readonly property real viewHeight: Math.min(tableHeight, availableHeight / tableScale - tableWidth * dmdAspect)
+
+    function safeMargin(side) {
+        try {
+            return SafeArea.margins[side]
+        } catch (error) {
+            return 0
+        }
+    }
 
     function formatNumber(value) {
         return value.toLocaleString(Qt.locale("en_US"), "f", 0)
@@ -34,8 +48,10 @@ Rectangle {
     DotMatrixDisplay {
         id: dmd
         z: 1
-        width: root.width
-        height: width * 32 / 128
+        x: root.safeLeft + (root.safeWidth - width) / 2
+        y: root.safeTop
+        width: root.tableWidth * root.tableScale
+        height: width * root.dmdAspect
         columns: 128
         rows: 32
         tint: Theme.amber
@@ -45,8 +61,8 @@ Rectangle {
     FloorStage {
         id: stage
         flow: flow
-        x: (root.width - tableWidth) / 2
-        y: dmd.height
+        x: root.safeLeft + (root.safeWidth - root.tableWidth) / 2
+        y: dmd.y + dmd.height
         viewHeight: root.viewHeight
         transformOrigin: Item.Top
         scale: root.tableScale
@@ -57,8 +73,9 @@ Rectangle {
     StatusStrip {
         id: strip
         flow: flow
-        width: root.width
-        anchors.bottom: parent.bottom
+        x: dmd.x
+        width: dmd.width
+        anchors { bottom: parent.bottom; bottomMargin: root.safeBottom }
     }
 
     GameFlow {
@@ -78,7 +95,9 @@ Rectangle {
     }
 
     Rectangle {
-        anchors.fill: stage
+        x: dmd.x
+        width: dmd.width
+        anchors { top: dmd.bottom; bottom: strip.top }
         visible: flow.phase === "attract"
         color: Theme.night
         opacity: 0.75

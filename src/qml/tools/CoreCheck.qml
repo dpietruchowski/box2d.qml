@@ -17,6 +17,7 @@ Window {
     property real maxCameraStep: 0
     property real lastCameraY: 0
     property real lastCameraTime: 0
+    readonly property int cameraWindowMs: 150
     property int maxFloor: 0
     property int fallFrom: 0
     property int scoreBeforeMultiball: 0
@@ -401,11 +402,13 @@ Window {
         running: true
         onTriggered: {
             const now = Date.now()
+            root.maxFloor = Math.max(root.maxFloor, root.flow.floor)
+            if (root.lastCameraTime > 0 && now - root.lastCameraTime < root.cameraWindowMs)
+                return
             if (root.lastCameraTime > 0)
-                root.maxCameraStep = Math.max(root.maxCameraStep, Math.abs(root.stage.cameraY - root.lastCameraY) / Math.max(16, now - root.lastCameraTime))
+                root.maxCameraStep = Math.max(root.maxCameraStep, Math.abs(root.stage.cameraY - root.lastCameraY) / (now - root.lastCameraTime))
             root.lastCameraY = root.stage.cameraY
             root.lastCameraTime = now
-            root.maxFloor = Math.max(root.maxFloor, root.flow.floor)
         }
     }
 
