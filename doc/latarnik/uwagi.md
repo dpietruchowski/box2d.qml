@@ -24,7 +24,9 @@ z hashem commita.
    kilka razy). To, że stół ją potem wybija, niczego nie załatwia: nie
    powinna tam tak często trafiać. Do sprawdzenia przy przeglądzie
    geometrii parteru. Próba z płaską deską pod skrzynią zrobiła z niej półkę
-   i została cofnięta.
+   i została cofnięta. Możliwa druga przyczyna: luźny spinner nad skrzynią
+   po przeładowaniu piętra (błąd tworzenia przegubów, naprawiony w 68b61bf).
+   Sprawdzić jeszcze raz po tej poprawce.
 
 ## Zrobione
 
