@@ -352,7 +352,7 @@ Window {
             expect(flow.score === root.scoreBeforeBonus, "no bonus when the beam points away from the rock")
         } },
         { wait: 19500, run: function() {
-            expect(!flow.saveActive() && Quest.seen("f10.multiball.end"), "save end says its line when the timer fires")
+            expect(!flow.saveActive() && Quest.seen("f10.multiball.end"), "save end says its line when the timer fires, balls " + stage.balls.regular.length)
         } },
         { wait: 300, run: function() {
             flow.devJump(10)

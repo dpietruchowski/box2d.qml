@@ -56,6 +56,41 @@ Item {
         }
     }
 
+    Item {
+        id: chase
+
+        readonly property bool calling: lane.passage && lane.frame.stairsAnnounce
+        readonly property int count: 6
+        property real phase: 0
+
+        z: Theme.zArt
+        visible: calling
+
+        Repeater {
+            model: chase.count
+
+            LightPool {
+                required property int index
+                readonly property real gap: ((chase.phase * chase.count - index) % chase.count + chase.count) % chase.count
+
+                radius: 30
+                x: lane.mouth.x - radius
+                y: -10 + index * 78 - radius
+                color: Theme.stairs
+                strength: 0.55
+                opacity: Math.max(0.2, 1 - gap / 2)
+            }
+        }
+
+        NumberAnimation on phase {
+            running: chase.calling
+            loops: Animation.Infinite
+            from: 0
+            to: 1
+            duration: 900
+        }
+    }
+
     Insert {
         symbol: "stairs"
         size: 40
@@ -64,6 +99,16 @@ Item {
         insertState: lane.passage ? (lane.frame.stairsAnnounce ? "ready" : "lit") : "off"
         paintColor: Theme.stairs
         lightColor: Theme.stairs
+    }
+
+    LightPool {
+        radius: 46
+        x: lane.iconSpot.x - radius
+        y: lane.iconSpot.y - radius
+        color: Theme.stairs
+        strength: 0.5
+        visible: chase.calling
+        opacity: chase.phase < 0.5 ? 0.4 + chase.phase : 1.4 - chase.phase
     }
 
     ShotArrow {

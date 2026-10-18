@@ -76,7 +76,30 @@ QtObject {
     }
 
     function ephemeralItem(script, ms) {
-        return { id: "", scenes: [script], durations: [ms], beat: false, ephemeral: true, cutscene: "", index: 0, stage: "idle" }
+        return { id: "", scenes: [script], durations: [ms], beat: false, ephemeral: true, sticky: false, cutscene: "", index: 0, stage: "idle" }
+    }
+
+    function celebrationScene(animation, pages) {
+        let script = "dmd 1\nsize " + panelWidth + "x" + panelHeight + "\nloop 0\ninclude " + storyRoot + animation + ".dmd\n"
+        let start = 0
+        for (const page of pages) {
+            const span = " from=" + start + " to=" + (start + page.ms)
+            script += "text " + quote(page.top.toUpperCase()) + " font=" + font + " color=# x=center y=6" + span + "\n"
+            script += "text " + quote(page.bottom.toUpperCase()) + " font=" + font + " color=" + (page.dim ? "+" : "#")
+                + " x=center y=19" + span + (page.blink ? " blink=" + page.blink : "") + "\n"
+            start += page.ms
+        }
+        return script
+    }
+
+    function celebrate(parts) {
+        if (!panel)
+            return
+        const item = ephemeralItem("", 0)
+        item.scenes = parts.map(part => celebrationScene(part.animation, part.pages))
+        item.durations = parts.map(part => part.pages.reduce((sum, page) => sum + page.ms, 0))
+        item.sticky = true
+        submit(item)
     }
 
     function lookup(textId) {
@@ -92,16 +115,26 @@ QtObject {
         if (!panel)
             return
         if (item.ephemeral && active && active.ephemeral) {
+            if (active.sticky && !item.sticky)
+                return
             begin(item)
             return
         }
         if (active) {
             let next = queue.slice()
-            if (item.ephemeral)
-                next = next.filter(entry => !entry.ephemeral)
-            next.push(item)
+            if (item.ephemeral) {
+                if (!item.sticky && next.some(entry => entry.sticky))
+                    return
+                next = next.filter(entry => !entry.ephemeral || entry.sticky)
+            }
+            if (item.sticky) {
+                const at = next.findIndex(entry => !entry.sticky)
+                next.splice(at < 0 ? next.length : at, 0, item)
+            } else {
+                next.push(item)
+            }
             while (next.length > maxQueued) {
-                const drop = next.findIndex(entry => !entry.beat)
+                const drop = next.findIndex(entry => !entry.beat && !entry.sticky)
                 if (drop < 0)
                     break
                 next.splice(drop, 1)

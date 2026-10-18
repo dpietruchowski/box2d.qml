@@ -77,6 +77,16 @@ Item {
     readonly property int maxMultiplier: 4
     readonly property int multiplier: Math.min(maxMultiplier, 1 + Math.floor(comboHits / comboStep))
     readonly property int jackpotPoints: 2500
+    readonly property int floorBonus: 10000
+    readonly property int stairsSceneMs: 1800
+    readonly property int floorTitleMs: 1400
+    readonly property int floorBonusMs: 1600
+    readonly property int bonusPopupMs: 900
+    property var doneFloors: []
+    property int stairsRevision: -1
+    property int pendingBonus: 0
+
+    Component.onCompleted: rememberDone()
 
     onHeldItemsChanged: refreshStatus()
     onGoalTextChanged: refreshStatus()
@@ -142,6 +152,64 @@ Item {
         if (!Narrator.active)
             Narrator.flash("JACKPOT")
         refreshStatus()
+    }
+
+    function celebrating() {
+        return phase === "play" || phase === "finale"
+    }
+
+    function celebrationLines(textId) {
+        const text = Quest.text(textId).text || ""
+        const space = text.indexOf(" ")
+        return space < 0 ? [text, ""] : [text.slice(0, space), text.slice(space + 1)]
+    }
+
+    function stairsCelebration() {
+        const lines = celebrationLines("celebrate.stairs")
+        return { animation: "stairs_open", pages: [{ top: lines[0], bottom: lines[1], ms: stairsSceneMs }] }
+    }
+
+    function celebrateStairs() {
+        stairsRevision = Quest.revision
+        GameSound.play("stairs_open")
+        GameHaptics.play("stairs")
+        Narrator.celebrate([stairsCelebration()])
+    }
+
+    function rememberDone() {
+        const done = []
+        for (let i = 0; i <= Quest.floorCount; ++i)
+            done.push(i > 0 && Quest.floorDone(i))
+        doneFloors = done
+    }
+
+    function checkFloorsDone() {
+        const previous = doneFloors
+        rememberDone()
+        if (celebrating() && doneFloors[floor] && !previous[floor])
+            celebrateFloor(floor)
+    }
+
+    function celebrateFloor(index) {
+        const bonus = floorBonus * index
+        score += bonus
+        refreshStatus()
+        GameSound.play("level_up")
+        GameSound.play("chime_chord")
+        GameHaptics.play("item_get")
+        if (stage && stage.floorItem && stage.floorItem.celebrateDone)
+            stage.floorItem.celebrateDone()
+        pendingBonus = bonus
+        bonusPopup.restart()
+        const title = celebrationLines("celebrate.floor")
+        const label = Quest.text("celebrate.bonus").text || ""
+        const parts = [{ animation: "floor_lit", pages: [
+            { top: title[0], bottom: title[1], ms: floorTitleMs, blink: 350 },
+            { top: floorName(index), bottom: label + " " + bonus, ms: floorBonusMs, dim: true }
+        ] }]
+        if (stairsRevision === Quest.revision)
+            parts.push(stairsCelebration())
+        Narrator.celebrate(parts)
     }
 
     function resetCombo() {
@@ -490,6 +558,16 @@ Item {
     }
 
     Timer {
+        id: bonusPopup
+        interval: flow.bonusPopupMs
+        onTriggered: {
+            if (flow.stage)
+                flow.stage.popup((Quest.text("celebrate.bonus").text || "").toUpperCase() + " +" + flow.pendingBonus,
+                                 Qt.vector2d(0, flow.stage.pan - 130), true)
+        }
+    }
+
+    Timer {
         id: shiftEndText
         interval: flow.shiftEndTextMs
         onTriggered: {
@@ -503,7 +581,7 @@ Item {
         onTriggered: {
             const item = flow.stage ? flow.stage.floorItem : null
             const inPlay = flow.phase === "finale" || flow.phase === "play"
-            if (inPlay && flow.balls.regular.length > 1 && item && item.multiballSaveEnded)
+            if (inPlay && item && item.multiballSaveEnded)
                 item.multiballSaveEnded()
         }
     }
@@ -538,10 +616,15 @@ Item {
         target: Quest
 
         function onStairsOpened(index) {
-            GameSound.play("wood_creak")
+            if (flow.celebrating() && index === flow.floor)
+                flow.celebrateStairs()
+            else
+                GameSound.play("wood_creak")
             if (flow.phase === "play" && index === 1)
                 Narrator.sayOnce("f1.stairs.open")
         }
+
+        function onChanged() { flow.checkFloorsDone() }
     }
 
     Connections {

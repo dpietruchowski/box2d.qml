@@ -8,6 +8,9 @@ Item {
     property var targets: []
     property int durationMs: 600
     property int flashMs: 320
+    property int stepMs: 0
+    property real speed: 0
+    property real flareScale: 0.9
     property var wave: []
 
     signal finished()
@@ -26,11 +29,22 @@ Item {
             entries.push({ x: p.x, y: p.y, distance: distance, size: target.size,
                            symbol: target.symbol, color: target.lightColor })
         }
-        for (const entry of entries)
-            entry.delay = Math.round(entry.distance / farthest * Math.max(0, durationMs - flashMs / 2))
+        if (stepMs > 0)
+            entries.sort((a, b) => a.distance - b.distance)
+        let last = 0
+        for (let i = 0; i < entries.length; ++i) {
+            const entry = entries[i]
+            if (stepMs > 0)
+                entry.delay = i * stepMs
+            else if (speed > 0)
+                entry.delay = Math.round(entry.distance / speed)
+            else
+                entry.delay = Math.round(entry.distance / farthest * Math.max(0, durationMs - flashMs / 2))
+            last = Math.max(last, entry.delay)
+        }
         wave = []
         wave = entries
-        done.interval = durationMs + flashMs
+        done.interval = Math.max(durationMs, last) + flashMs
         done.restart()
     }
 
@@ -49,7 +63,7 @@ Item {
             LightPool {
                 x: -radius
                 y: -radius
-                radius: flare.modelData.size * 0.9
+                radius: flare.modelData.size * root.flareScale
                 color: flare.modelData.color
             }
 

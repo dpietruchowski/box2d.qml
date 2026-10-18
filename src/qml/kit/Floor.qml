@@ -42,6 +42,7 @@ Item {
     function points(score, pos) { if (score !== 0) scored(score, pos) }
     function sound(name, volume) { GameSound.play(name, volume === undefined ? 1 : volume) }
     function haptic(name) { GameHaptics.play(name) }
+    function celebrateDone() { celebration.done(Qt.vector2d(lampPosition.x, lampPosition.y)) }
 
     function reportHit(questId) {
         if (recordHits)
@@ -93,6 +94,12 @@ Item {
         lamp: root.lampPosition
     }
 
+    FloorCelebration {
+        id: celebration
+        scope: root
+        field: frameItem.field
+    }
+
     Timer {
         id: hintTimer
         interval: 45000
@@ -113,17 +120,17 @@ Item {
         function onStairsOpened(floor) {
             if (floor === root.index) {
                 frameItem.stairsAnnounce = true
-                announceTimer.restart()
+                celebration.stairs(frameItem.stairsIcon)
                 root.points(root.stairsScore, frameItem.stairsIcon)
                 if (root.stairsLine !== "")
-                    root.say(root.stairsLine)
+                    Qt.callLater(root.say, root.stairsLine)
             }
         }
     }
 
-    Timer {
-        id: announceTimer
-        interval: 3000
-        onTriggered: frameItem.stairsAnnounce = false
+    Connections {
+        target: frameItem
+
+        function onClimbed() { frameItem.stairsAnnounce = false }
     }
 }

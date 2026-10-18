@@ -111,6 +111,8 @@ qt_add_resources(box2d_app dmd_story
         dmd/story/finale_ship.dmd
         dmd/story/dawn.dmd
         dmd/story/cat_sleep.dmd
+        dmd/story/stairs_open.dmd
+        dmd/story/floor_lit.dmd
         ${story_icon_files}
 )
 
@@ -160,6 +162,7 @@ qt_add_qml_module(box2d_app
         qml/kit/LightningFlash.qml
         qml/kit/Beam.qml
         qml/kit/LightWave.qml
+        qml/kit/FloorCelebration.qml
         qml/kit/Darkness.qml
         qml/kit/BallGlow.qml
         qml/kit/Floor.qml

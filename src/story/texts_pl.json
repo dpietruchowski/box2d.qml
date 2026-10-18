@@ -197,5 +197,8 @@
   "ball.lost": { "text": "Latarnik przysiada na chwilę..." },
   "ball.save": { "text": "Spokojnie, kulka wraca." },
   "shift.end": { "text": "Dotknij, by zacząć nową wachtę." },
-  "climb.pass": { "text": "Schody prowadzą wyżej." }
+  "climb.pass": { "text": "Schody prowadzą wyżej." },
+  "celebrate.stairs": { "text": "Schody otwarte" },
+  "celebrate.floor": { "text": "Piętro rozświetlone" },
+  "celebrate.bonus": { "text": "Premia" }
 }
