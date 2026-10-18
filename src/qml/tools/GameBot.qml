@@ -819,17 +819,16 @@ Window {
         }
     }
 
+    function startOnFloor(index) {
+        const flow = game.flowItem
+        flow.devJump(index)
+        flow.ballSaveUntil = 0
+        flow.balls.place(flow.mainBall, game.stageItem.worldPoint(Quest.floorInfo(index).entrySide * 198, -70))
+        flow.enterFloor(flow.mainBall)
+    }
+
     function beginGame() {
         rngState = (seedBase + gameIndex * 7919) % 4294967296
-        Quest.resetNight()
-        if (cheat === "stairs")
-            for (let n = 1; n <= stairsFloors; ++n)
-                Quest.devGrant("stairs." + n)
-        for (let n = 1; n < startFloor; ++n) {
-            Quest.devGrant("done." + n)
-            Quest.devGrant("stairs." + n)
-        }
-        game.stageItem.reload()
         sides = { left: newSide(), right: newSide() }
         plungerState = "idle"
         laneSince = -1
@@ -863,8 +862,15 @@ Window {
         starting = true
         game.inputItem.press()
         game.inputItem.release()
+        if (cheat === "stairs")
+            for (let n = 1; n <= stairsFloors; ++n)
+                Quest.devGrant("stairs." + n)
+        for (let n = 1; n < startFloor; ++n) {
+            Quest.devGrant("done." + n)
+            Quest.devGrant("stairs." + n)
+        }
         if (startFloor > 1)
-            game.flowItem.devJump(startFloor)
+            startOnFloor(startFloor)
         starting = false
         lastFloor = game.flowItem.floor
         current.floors.push({ floor: lastFloor, t: 0 })
@@ -1358,7 +1364,7 @@ Window {
             "- Lane entry line crossings: downward crossings of y=" + feedLineY + " by zone. Origin is kickback return or lamp eject when that ball was kicked or ejected less than " + originWindow + " s earlier, otherwise field. Mean vx is the horizontal speed at the crossing.",
             "- Lamp: balls that came within " + lampNearRadius + " px of the lamp hole, split by whether the matches were in hand, then entries into the hole by the same split, then ejects.",
             "- Game sections: floors with the time of each floor change, flips, plunger pulls, nudges and the longest time the ball lay still, kickback fires, the lamp line, the quest at the end, milestones with their times, the drain tally, a drain list (t, floor, outcome, where, x, vx, vy at the flipper line crossing, kickback state) and a kickback log (t, side, ball velocity at the fire, peak y and x, outcome).",
-            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch). floor=N (default 1) starts each game on floor N, with floors 1 to N-1 done and their stairs open.",
+            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch). floor=N (default 1) starts each game on floor N, with floors 1 to N-1 done and their stairs open, and the ball enters from the stairs as after a climb.",
             "- Trace files: one JSON object per line, t is seconds from the start of the game, x and y are floor-local (y up). k=t: ball sample every 1/30 s (floor, id, x, y, vx, vy). k=c: ball contact (id, what = questId or element type with L/R side, wall for anything plain, Ball for another ball, x, y, speed). k=f: flipper key change (side L/R, on). k=d: drain (id, x, side = L-out, L-flip, centre, R-flip or R-out, lastContacts = the last 3 different contacts, lastFlipperTouch = seconds since the ball last touched a flipper or null, outcome, floor). k=g: goal events (what = setup with the flipper pivots and lengths, goal for a new step with its element and target position, jackpot, floor, ballLost, end). k=s: score change (score, delta). k=a: aim choice (side, f = hit point as a fraction of the flipper length, target element and position, mode = dead, roll or fall, src = table or model).",
             ""
         ]

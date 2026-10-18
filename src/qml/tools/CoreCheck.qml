@@ -258,6 +258,7 @@ Window {
             flow.startShift()
             skipNarrator()
             expect(flow.floor === 1 && flow.ballsLeft === 3, "new shift on floor 1")
+            expect(!Quest.stairsOpen(2) && !Quest.floorDone(2) && flow.heldItems.length === 0, "new shift starts from an empty night")
             flow.phase = "play"
             flow.drain(flow.mainBall)
             expect(flow.ballsLeft === 2 && flow.phase === "launch", "ball lost, next ball")
@@ -280,7 +281,7 @@ Window {
         { wait: 1100, run: function() {
             expect(flow.phase === "play", "tap launches the ball")
             expect(flow.mainBall.position.y > -300, "tap launch leaves the lane")
-            flow.ballSaveUntil = 0
+            expect(!flow.saveActive(), "launch grants no ball save")
             const yarn = stage.balls.spawn(Qt.vector2d(0, 100), Qt.vector2d(0, 0), "yarn")
             expect(stage.balls.count === 2 && stage.balls.regular.length === 1, "yarn ball is not a regular ball")
             expect(flow.mainBall.kind === "main", "main ball is not the yarn")

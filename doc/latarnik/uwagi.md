@@ -20,6 +20,13 @@ z hashem commita.
    leczenia objawów. Wyższe piętra mogą być trudniejsze, ale bez przesady.
    Ktoś osobno ocenia przyjemność z gry: rytm nagród, straty
    niesprawiedliwe i zasłużone, kontrola, różnorodność.
+3. Testujemy to, co widzi gracz, a nie same statystyki bota. Nagranie
+   prawdziwej gry od pierwszego uruchomienia, cztery niezależne oceny (czujki,
+   Haiku ogląda nagranie i pisze swoją ocenę, Sonnet analizuje zdarzenia i tor
+   piłki, Opus łączy), ocena właścicielki waży najwięcej. Proces ma posłużyć
+   też następnej grze: doc/proces-testowania.md.
+4. Pierwsze piętro zrobić porządnie, tak żeby było widać postęp.
+5. Skróty deweloperskie do testów są w porządku (skok na piętro itd.).
 
 ## Zrobione
 
@@ -37,3 +44,8 @@ z hashem commita.
   pochyłej linii, bez schodków (8aa88de).
 - Proce stoją wyżej. Piłka na podniesionym flipperze stacza się do nasady
   i można ją złapać (f7d329c).
+- Cały stół mieści się na jednym ekranie, kamera nie jeździ za piłką (dae505c).
+- Gra nie startuje z zapamiętanym postępem: każda wachta zaczyna od pustego
+  stołu, zostaje tylko rekord. Nie ma automatycznego ratowania piłki po
+  wystrzale i po przybyciu na piętro (piłka „wyskakująca z dołu”); zostały
+  czajnik i multiball.

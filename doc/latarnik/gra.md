@@ -28,12 +28,12 @@ jest oznaczona **[zmiana]** i ma uzasadnienie w sekcji „Zmiany względem orygi
 
 ### Kulki i zapis
 
-- **[zmiana] Cozy zapis.** Cały postęp (światła, przedmioty, flagi, liczniki,
-  przeczytane zdania) zapisuje się na bieżąco i przetrwa zamknięcie aplikacji.
+- **[zmiana właścicielki 2026-10-19] Każda wachta od zera.** Jak w klasycznym
+  pinballu: nowa wachta (i każde uruchomienie aplikacji) zaczyna noc od pustego
+  stołu, bez świateł, przedmiotów i otwartych schodów. Zapisuje się tylko rekord.
 - 3 kulki na jedno posiedzenie („wachtę”). Kulkę traci się tylko w piwnicy, pod
   parterem. Po stracie trzeciej DMD mówi „Latarnik przysiada na chwilę…”, a
-  dotknięcie zaczyna nową wachtę z trzema kulkami. Postęp zostaje. Nie ma ekranu
-  „GAME OVER”.
+  dotknięcie zaczyna nową wachtę z trzema kulkami. Nie ma ekranu „GAME OVER”.
 - Nowa kulka startuje z wyrzutni na parterze.
 
 ### Wspinanie i spadanie
@@ -63,8 +63,9 @@ jest oznaczona **[zmiana]** i ma uzasadnienie w sekcji „Zmiany względem orygi
   10 s po przybyciu kulka spadająca między flipperami wraca na stół z dołu
   („Czajnik gwiżdże!”), zamiast spaść piętro niżej. Ładunek jest jeden; czajnik
   można odnowić ponownym trafieniem.
-- **[zmiana]** Na starcie każdej kulki z wyrzutni 8 s ochrony, żeby nowa kulka
-  nie przepadła od razu w piwnicy.
+- **[zmiana właścicielki 2026-10-19]** Bez automatycznej ochrony po wystrzale i
+  po przybyciu na piętro: kulka wyrzucana z dołu wyglądała jak błąd. Ochronę
+  dają tylko czajnik i multiball; trudność ustawia geometria stołu.
 
 ### Punkty
 
@@ -345,7 +346,7 @@ Finał:
    Na końcu krótkie napisy (przewijany tekst na DMD).
 
 Po epilogu gra zostaje na stole w trybie „spokojna noc”: wszystko świeci,
-można grać dalej. Reset postępu („Nowa noc”) wchodzi z menu, które powstanie później.
+można grać dalej do końca wachty. Następna wachta zaczyna noc od nowa.
 
 Nagrody za smaczki:
 

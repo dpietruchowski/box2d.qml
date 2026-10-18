@@ -40,6 +40,8 @@ Rectangle {
 
     Component.onCompleted: {
         Narrator.panel = dmd
+        Quest.resetNight()
+        flow.rememberDone()
         stage.show(1)
         flow.refreshStatus()
     }

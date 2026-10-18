@@ -27,8 +27,6 @@ Item {
     readonly property var stairsUpTexts: ({ 6: "f6.stairs.up", 7: "f7.stairs.up", 8: "f8.stairs.up", 9: "f9.stairs.up" })
     readonly property int ballsPerShift: 3
     readonly property int saveMs: 10000
-    readonly property int launchSaveMs: 12000
-    readonly property int arrivalSaveMs: 4000
     property int saveSpan: saveMs
     readonly property int finaleBalls: 2
     readonly property int startGuardMs: 800
@@ -229,6 +227,12 @@ Item {
         kettleCharge = false
         ballSaveUntil = 0
         newRecord = false
+        finaleSuspended = false
+        nightMode = false
+        Quest.resetNight()
+        stage.reload()
+        rememberDone()
+        stairsRevision = -1
         shiftStarted()
         newBall()
     }
@@ -250,7 +254,6 @@ Item {
     function launched() {
         if (phase === "launch") {
             phase = "play"
-            grantSave(launchSaveMs)
         }
         GameSound.play("launch")
         GameHaptics.play("launch")
@@ -341,7 +344,6 @@ Item {
 
     function dropThroughHatch(ball) {
         resetCombo()
-        grantSave(arrivalSaveMs)
         balls.place(ball, stage.worldPoint(Math.random() * 40 - 20, 410, floor - 1), Qt.vector2d(0, -150))
     }
 
@@ -381,7 +383,6 @@ Item {
 
     function enterFloor(ball) {
         climbTarget = 0
-        grantSave(arrivalSaveMs)
         ball.velocity = Qt.vector2d(0, entryBoost)
     }
 
