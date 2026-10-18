@@ -24,8 +24,14 @@ QtObject {
     readonly property int maxQueued: 4
     readonly property string storyRoot: "qrc:/dmd/story/"
 
+    readonly property int goalSwapMs: 3500
+
     property var active: null
     property var queue: []
+    property string statusFloor: ""
+    property string statusScore: "0"
+    property string statusGoal: ""
+    property bool goalShown: false
 
     signal finished(string textId)
 
@@ -274,12 +280,24 @@ QtObject {
             + "text \"{score}\" font=3x5 color=+ x=12 y=22\n"
     }
 
-    function setStatus(floorName, score, items) {
+    function setStatus(floorName, score, items, goal) {
+        statusFloor = floorName
+        statusScore = String(score)
+        statusGoal = goal || ""
+        if (statusGoal === "")
+            goalShown = false
         if (!panel)
             return
-        panel.variables = { floorName: floorName, score: String(score) }
+        applyStatus()
         panel.background = statusScript(items || [])
     }
+
+    function applyStatus() {
+        if (panel)
+            panel.variables = { floorName: goalShown ? statusGoal : statusFloor, score: statusScore }
+    }
+
+    onGoalShownChanged: applyStatus()
 
     onPanelChanged: {
         if (panel)
@@ -288,6 +306,13 @@ QtObject {
 
     property Timer pageTimer: Timer {
         onTriggered: root.nextPage()
+    }
+
+    property Timer goalTimer: Timer {
+        interval: root.goalSwapMs
+        repeat: true
+        running: root.statusGoal !== ""
+        onTriggered: root.goalShown = !root.goalShown
     }
 
     property Timer guardTimer: Timer {

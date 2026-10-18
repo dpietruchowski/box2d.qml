@@ -56,7 +56,16 @@ Item {
         return DmdIcons.order.filter(name => Quest.itemState(name) === "held")
     }
 
+    readonly property string goalText: {
+        Quest.revision
+        if (phase === "attract")
+            return ""
+        const step = Quest.nextStep(floor)
+        return step.hint ? Quest.text(step.hint).goal || "" : ""
+    }
+
     onHeldItemsChanged: refreshStatus()
+    onGoalTextChanged: refreshStatus()
 
     signal shiftStarted()
     signal shiftEnded(int score)
@@ -79,7 +88,7 @@ Item {
     }
 
     function refreshStatus() {
-        Narrator.setStatus(floorName(floor), score, heldItems)
+        Narrator.setStatus(floorName(floor), score, heldItems, goalText)
     }
 
     function addScore(points, pos) {

@@ -89,6 +89,7 @@ public:
     Q_INVOKABLE bool floorDone(int floor) const;
     Q_INVOKABLE int nextStopUp(int floor) const;
     Q_INVOKABLE QVariantMap nextStep(int floor) const;
+    Q_INVOKABLE QVariantMap step(const QString &id) const;
     Q_INVOKABLE QVariantMap floorInfo(int floor) const;
 
     Q_INVOKABLE bool seen(const QString &textId) const;

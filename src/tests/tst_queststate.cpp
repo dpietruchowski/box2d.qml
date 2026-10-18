@@ -18,6 +18,7 @@ private slots:
     void stairsAndDone();
     void nextStopUp();
     void nextStep();
+    void stepState();
     void stairsOpenedOnce();
     void addNeverLowers();
     void finalFloorCompletes();
@@ -188,6 +189,27 @@ void TstQuestState::nextStep()
     QCOMPARE(quest->nextStep(2).value("id").toString(), QStringLiteral("f2.shelf"));
     quest->add("f2.kerosene", 5);
     QCOMPARE(quest->nextStep(2).value("id").toString(), QStringLiteral("f2.kerosene"));
+}
+
+void TstQuestState::stepState()
+{
+    auto quest = create();
+    QVERIFY(quest);
+    QVERIFY(quest->step("nope").isEmpty());
+    QVariantMap lamp = quest->step("f1.lamp");
+    QCOMPARE(lamp.value("floor").toInt(), 1);
+    QCOMPARE(lamp.value("hint").toString(), QStringLiteral("f1.hint.lamp"));
+    QVERIFY(!lamp.value("ready").toBool());
+    QVERIFY(!lamp.value("done").toBool());
+    quest->give("matches");
+    QVERIFY(quest->step("f1.lamp").value("ready").toBool());
+    quest->lightFloor(1);
+    QVERIFY(quest->step("f1.lamp").value("done").toBool());
+    QVERIFY(quest->step("f1.crate").value("ready").toBool());
+    quest->add("f1.crate", 2);
+    QVERIFY(!quest->step("f1.crate").value("done").toBool());
+    quest->add("f1.crate");
+    QVERIFY(quest->step("f1.crate").value("done").toBool());
 }
 
 void TstQuestState::stairsOpenedOnce()

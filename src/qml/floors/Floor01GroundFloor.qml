@@ -17,10 +17,6 @@ Floor {
         Quest.revision
         return Quest.count("f1.crate")
     }
-    readonly property bool hasMatches: {
-        Quest.revision
-        return Quest.has("item.matches")
-    }
     readonly property bool hasKey: {
         Quest.revision
         return Quest.has("item.key")
@@ -60,13 +56,6 @@ Floor {
     property int blinkLane: -1
     property bool blinkOn: false
     property int burst: 0
-
-    function arrowEnds(x, y, angleDeg, length) {
-        const a = angleDeg * Math.PI / 180
-        const dx = Math.cos(a) * length / 2
-        const dy = Math.sin(a) * length / 2
-        return { start: Qt.vector2d(x - dx, y - dy), end: Qt.vector2d(x + dx, y + dy) }
-    }
 
     function brokenTotal() {
         let n = 0
@@ -224,10 +213,10 @@ Floor {
     onQuestHit: function(questId) {
         if (questId !== "f1.lamp" || lit)
             return
-        if (hasMatches)
+        if (lampGoal.ready)
             lightLamp()
         else
-            sayLock("f1.lamp.dark")
+            lampGoal.sayLock()
     }
 
     Connections {
@@ -317,13 +306,12 @@ Floor {
         wanted: ground.barrelsStarted && !ground.hasKey
     }
 
-    Insert {
+    Objective {
+        step: "f1.key"
         symbol: "key"
         size: 34
-        cx: ground.keyCentre.x
-        cy: ground.keyCentre.y
-        insertState: ground.hasKey ? "done" : (ground.keyOpen ? "lit" : "off")
-        lightColor: ground.barrelColor
+        at: ground.keyCentre
+        color: ground.barrelColor
     }
 
     Rollover {
@@ -349,14 +337,15 @@ Floor {
         onStruck: ground.crateHit()
     }
 
-    Insert {
-        id: crateInsert
+    Objective {
+        id: crateGoal
+        step: "f1.crate"
         symbol: "crate"
         size: 62
-        cx: ground.crateCentre.x
-        cy: ground.crateCentre.y
-        insertState: ground.crateHits >= ground.crateNeeded ? "done" : "lit"
-        lightColor: ground.crateColor
+        at: ground.crateCentre
+        color: ground.crateColor
+        arrowSide: 1
+        along: 0.73
     }
 
     Insert {
@@ -377,14 +366,6 @@ Floor {
         y: -18 - height / 2
     }
 
-    ShotArrow {
-        flipperSide: 1
-        to: ground.crateCentre
-        along: 0.73
-        tint: ground.crateColor
-        wanted: ground.crateHits < ground.crateNeeded
-    }
-
     KickoutHole {
         position: ground.lampCentre
         radius: 22
@@ -393,33 +374,23 @@ Floor {
         ejectVelocity: Qt.vector2d(-370, -815)
     }
 
-    Insert {
-        id: lampInsert
+    Objective {
+        id: lampGoal
+        step: "f1.lamp"
         symbol: "lamp"
         size: 53
-        cx: ground.lampCentre.x
-        cy: ground.lampCentre.y
-        insertState: ground.lit ? "lit" : (ground.hasMatches ? "ready" : "off")
-        paintColor: ground.lampColor
-        lightColor: ground.lampColor
-    }
-
-    ChaseLights {
-        readonly property var ends: ground.arrowEnds(79.8, 180.4, 85.1, 24)
-
-        start: ends.start
-        end: ends.end
-        count: 3
+        at: ground.lampCentre
         color: ground.lampColor
-        running: ground.hasMatches && !ground.lit
-        opacity: running ? 1 : 0.25
+        arrowSide: 1
+        along: 0.85
+        lockText: "f1.lamp.dark"
     }
 
     LightWave {
         id: lampWave
         origin: ground.lampCentre
         durationMs: 900
-        targets: [lampInsert, crateInsert, doorInsert, barrelInsert]
+        targets: [lampGoal.insert, crateGoal.insert, doorInsert, barrelInsert]
     }
 
     Insert {

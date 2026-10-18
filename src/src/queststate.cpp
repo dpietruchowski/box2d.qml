@@ -336,6 +336,16 @@ QVariantMap QuestState::nextStep(int floor) const
     return { { "id", chosen->id }, { "produces", chosen->produces }, { "hint", chosen->hint }, { "element", chosen->element } };
 }
 
+QVariantMap QuestState::step(const QString &id) const
+{
+    for (const Floor &floor : m_floors)
+        for (const Step &step : floor.steps)
+            if (step.id == id)
+                return { { "id", step.id }, { "produces", step.produces }, { "hint", step.hint }, { "element", step.element },
+                         { "floor", floor.index }, { "ready", allMet(step.needs) }, { "done", stepComplete(step) } };
+    return {};
+}
+
 QVariantMap QuestState::floorInfo(int floor) const
 {
     const Floor *info = floorAt(floor);

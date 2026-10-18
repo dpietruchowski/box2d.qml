@@ -115,14 +115,16 @@ void TstStoryData::textsExist()
     const QStringList ids = m_state->textIds();
     for (const QuestState::Floor &floor : *m_floors) {
         QVERIFY2(ids.contains(floor.intro), qPrintable(floor.intro));
-        for (const QuestState::Step &step : floor.steps)
+        for (const QuestState::Step &step : floor.steps) {
             QVERIFY2(ids.contains(step.hint), qPrintable(step.id + " -> " + step.hint));
+            QVERIFY2(!m_state->text(step.hint).value("goal").toString().isEmpty(), qPrintable(step.hint + ": goal"));
+        }
     }
     for (const QString &id : ids) {
         const QVariantMap entry = m_state->text(id);
         QVERIFY2(!entry.value("text").toString().isEmpty(), qPrintable(id));
         for (const QString &key : entry.keys())
-            QVERIFY2(QStringList({ "text", "short", "icon", "cutscene", "draft" }).contains(key), qPrintable(id + ": " + key));
+            QVERIFY2(QStringList({ "text", "short", "goal", "icon", "cutscene", "draft" }).contains(key), qPrintable(id + ": " + key));
     }
 }
 
@@ -138,6 +140,10 @@ void TstStoryData::textLimits()
         if (entry.contains("short")) {
             const int shortPages = int(font->paginate(entry.value("short").toString(), width, linesPerPage).size());
             QVERIFY2(shortPages <= maxShortPages, qPrintable(QStringLiteral("%1 short needs %2 pages").arg(id).arg(shortPages)));
+        }
+        if (entry.contains("goal")) {
+            const int goalLines = int(font->paginate(entry.value("goal").toString(), panelWidth - 2 * textMargin, 1).size());
+            QVERIFY2(goalLines == 1, qPrintable(QStringLiteral("%1 goal needs %2 lines").arg(id).arg(goalLines)));
         }
     }
 }
