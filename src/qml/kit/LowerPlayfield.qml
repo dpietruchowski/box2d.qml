@@ -14,6 +14,9 @@ Item {
         rightKickback.recharge()
     }
 
+    readonly property real slingLift: 12
+    readonly property var slingShape: [[-18, -40], [18, -40], [14, 28], [-18, 40]]
+
     FrameChain { points: [[-178, -484], [-50, -510]] }
     FrameChain { points: [[178, -484], [50, -510]] }
     FrameChain { points: [[-92.6, -400.6], [-144, -372.5], [-144, -225]]; category: 2 }
@@ -24,17 +27,15 @@ Item {
 
     Slingshot {
         side: 1
-        position: Qt.vector2d(-90, -322.2)
-        baseWidth: 36
-        legHeight: 80
+        position: Qt.vector2d(-90, -322.2 + lower.slingLift)
+        shape: lower.slingShape
         onFired: (score) => lower.frame.slingFired(score, position)
     }
 
     Slingshot {
         side: -1
-        position: Qt.vector2d(90, -322.2)
-        baseWidth: 36
-        legHeight: 80
+        position: Qt.vector2d(90, -322.2 + lower.slingLift)
+        shape: lower.slingShape
         onFired: (score) => lower.frame.slingFired(score, position)
     }
 

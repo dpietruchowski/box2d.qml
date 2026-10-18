@@ -10,6 +10,8 @@ Body {
     property real legHeight: 70
     property real kick: 1.4
     property int score: 10
+    property var shape: [[-baseWidth / 2, -legHeight / 2], [baseWidth / 2, -legHeight / 2], [-baseWidth / 2, legHeight / 2]]
+    property var outline: shape.map(v => Qt.point(side * v[0], v[1]))
 
     signal fired(int score)
 
@@ -20,11 +22,7 @@ Body {
             friction: 0.1
             restitution: sling.kick
             shape: PolygonShape {
-                vertices: [
-                    Qt.point(-sling.side * sling.baseWidth / 2, -sling.legHeight / 2),
-                    Qt.point( sling.side * sling.baseWidth / 2, -sling.legHeight / 2),
-                    Qt.point(-sling.side * sling.baseWidth / 2,  sling.legHeight / 2)
-                ]
+                vertices: sling.outline
                 fillColor: Theme.wood
                 strokeColor: Theme.amber
                 strokeWidth: 2
