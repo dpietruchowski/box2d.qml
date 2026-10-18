@@ -22,6 +22,19 @@ Window {
     readonly property int speed: Math.max(1, parseInt(args.speed || "1"))
     readonly property string cheat: String(args.cheat || "none")
     readonly property string outDir: String(args.out || "tmp/gamebot")
+    readonly property bool traceOn: String(args.trace || "0") === "1"
+    readonly property bool aimOn: String(args.aim || "0") === "1"
+    readonly property bool kickbackOff: String(args.kickback || "on") === "off"
+    readonly property real traceInterval: 1 / 30
+    readonly property int contactDepth: 3
+    readonly property var plainTypes: ["Body", "Item", "Rectangle", "Floor", "FloorFrame", "FrameChain", "Wall", "QQuickItem"]
+    readonly property var sidedTypes: ["Slingshot", "Kickback"]
+    readonly property real aimSwing: 0.3
+    readonly property real aimRoll: 150
+    readonly property real aimFirst: 0.1
+    readonly property real aimLast: 0.95
+    readonly property real aimStep: 0.05
+    readonly property real aimSpread: 0.5
     readonly property real stillSpeed: 8
     readonly property real stillNudgeSeconds: 2.5
     readonly property real stalledSpeed: 60
@@ -50,6 +63,10 @@ Window {
     readonly property var feedOrigins: ["lamp eject", "kickback return", "field"]
     readonly property var drainClasses: ["left outlane", "left flipper", "centre", "right flipper", "right outlane", "unknown"]
     readonly property var drainOutcomes: ["lost", "saved", "other"]
+    readonly property var drainSides: ({
+        "left outlane": "L-out", "left flipper": "L-flip", "centre": "centre",
+        "right flipper": "R-flip", "right outlane": "R-out"
+    })
 
     property var world: null
     property string botState: "boot"
@@ -73,7 +90,7 @@ Window {
     property real stillFor: 0
     property real nextShotAt: 0
     property int shotCount: 0
-    property int pendingShots: 0
+    property int pendingFiles: 0
     property var prevYs: new Map()
     property var lastCross: null
     property var pendingDrain: null
@@ -84,6 +101,15 @@ Window {
     property var lampTrack: ({ frame: null, hole: null, holding: false, matchesHeld: false, near: new Map() })
     property var feedPrevYs: new Map()
     property var ballTags: new Map()
+    property var traceLines: []
+    property var traceInfo: new Map()
+    property var traceHooked: new Set()
+    property int traceBalls: 0
+    property real nextSampleAt: 0
+    property var lastKeys: ({ left: false, right: false })
+    property var lastGoal: ({ step: "", floor: 0 })
+    property var drainRecord: null
+    property int drainLine: 0
 
     width: 436
     height: 1180
@@ -151,16 +177,192 @@ Window {
     function refreshBodies(frame) {
         if (bodyCache.frame === frame)
             return
-        bodyCache = { frame: frame, left: flipperBody(frame, 1), right: flipperBody(frame, -1) }
+        const left = flipperBody(frame, 1)
+        const right = flipperBody(frame, -1)
+        bodyCache = {
+            frame: frame, left: left, right: right,
+            rest: { left: left ? left.rotation : 0, right: right ? right.rotation : 0 }
+        }
     }
 
     function newSide() {
         return { zone: false, struck: false, missed: false, noise: 0, reactAt: 0, aim: 0, stall: 0, holdUntil: 0, active: false, wasIncoming: false }
     }
 
+    function setFlippers(left, right) {
+        game.inputItem.keyLeft = left
+        game.inputItem.keyRight = right
+        if (left !== lastKeys.left)
+            emit({ k: "f", t: traceTime(), side: "L", on: left })
+        if (right !== lastKeys.right)
+            emit({ k: "f", t: traceTime(), side: "R", on: right })
+        lastKeys = { left: left, right: right }
+    }
+
     function releaseFlippers() {
-        game.inputItem.keyLeft = false
-        game.inputItem.keyRight = false
+        setFlippers(false, false)
+    }
+
+    function traceTime() {
+        return current ? Math.round((simTime - current.startSim) * 1000) / 1000 : 0
+    }
+
+    function round1(value) {
+        return Math.round(value * 10) / 10
+    }
+
+    function emit(record) {
+        if (traceOn && current)
+            traceLines.push(JSON.stringify(record))
+    }
+
+    function typeName(item) {
+        const match = /^(?:QB2)?([A-Za-z0-9]+?)(?:_QMLTYPE_\d+|_QML_\d+)?\(/.exec(String(item))
+        return match ? match[1] : ""
+    }
+
+    function bodyName(body) {
+        if (!body)
+            return "wall"
+        if (body.isBall === true)
+            return "Ball"
+        let item = body
+        for (let depth = 0; item && depth < contactDepth; ++depth) {
+            if (item.questId)
+                return String(item.questId)
+            const name = typeName(item)
+            if (name !== "" && !plainTypes.includes(name)) {
+                if (item.pivotPosition !== undefined)
+                    return name + " " + (item.side > 0 ? "L" : "R")
+                if (sidedTypes.includes(name))
+                    return name + " " + (item.position.x < 0 ? "L" : "R")
+                return name
+            }
+            item = item.parent
+        }
+        return "wall"
+    }
+
+    function infoOf(ball) {
+        let info = traceInfo.get(ball)
+        if (!info) {
+            traceBalls += 1
+            info = { id: traceBalls, last: [], flipperAt: null, x: 0, y: 0 }
+            traceInfo.set(ball, info)
+        }
+        return info
+    }
+
+    function noteContact(ball, other) {
+        if (!traceOn || !current || botState !== "playing")
+            return
+        const stage = game.stageItem
+        const info = infoOf(ball)
+        const what = bodyName(other ? other.body : null)
+        const offset = stage.offsetOf(stage.floorIndex)
+        emit({
+            k: "c", t: traceTime(), id: info.id, what: what,
+            x: round1(ball.position.x), y: round1(ball.position.y - offset),
+            speed: Math.round(Math.hypot(ball.velocity.x, ball.velocity.y))
+        })
+        if (info.last[info.last.length - 1] !== what)
+            info.last.push(what)
+        if (info.last.length > 3)
+            info.last.shift()
+        if (what.startsWith("Flipper"))
+            info.flipperAt = simTime
+    }
+
+    function hookBall(ball) {
+        if (traceHooked.has(ball))
+            return
+        traceHooked.add(ball)
+        const hook = Qt.createQmlObject("import QtQuick\nConnections {\n ignoreUnknownSignals: true\n function onBeginContact(own, other) { root.noteContact(target, other) }\n}", root, "ContactHook")
+        hook.target = ball
+    }
+
+    function traceStep(offset, balls) {
+        if (!traceOn)
+            return
+        const due = simTime >= nextSampleAt
+        for (const ball of balls) {
+            hookBall(ball)
+            if (!due || ball.held)
+                continue
+            const info = infoOf(ball)
+            info.x = ball.position.x
+            info.y = ball.position.y - offset
+            emit({
+                k: "t", t: traceTime(), floor: game.stageItem.floorIndex, id: info.id,
+                x: round1(info.x), y: round1(info.y),
+                vx: round1(ball.velocity.x), vy: round1(ball.velocity.y)
+            })
+        }
+        if (due)
+            nextSampleAt = simTime + traceInterval
+    }
+
+    function traceGoal(what, extra) {
+        const record = { k: "g", t: traceTime(), what: what, floor: game.flowItem.floor }
+        for (const key of Object.keys(extra || {}))
+            record[key] = extra[key]
+        emit(record)
+    }
+
+    function goalTarget() {
+        const stage = game.stageItem
+        const floorItem = stage.floorItem
+        const step = Quest.nextStep(stage.floorIndex)
+        if (!floorItem || !step.element)
+            return null
+        const item = floorItem.elements[step.element]
+        if (!item)
+            return null
+        const offset = stage.offsetOf(stage.floorIndex)
+        if (item.worldPosition !== undefined)
+            return { id: step.element, x: item.worldPosition.x, y: item.worldPosition.y - offset }
+        if (item.position !== undefined)
+            return { id: step.element, x: item.position.x, y: item.position.y }
+        return null
+    }
+
+    function aimFraction(side, target) {
+        const frame = game.stageItem.frame
+        const body = bodyCache[side]
+        const fl = frame.flippers[side === "left" ? 0 : 1]
+        const rest = bodyCache.rest[side] * Math.PI / 180
+        const dirX = fl.side * Math.cos(rest)
+        const dirY = fl.side * Math.sin(rest)
+        const swung = Math.atan2(dirY, dirX) + fl.side * Math.abs(body.upperAngle - body.lowerAngle) * aimSwing
+        const normalX = -fl.side * Math.sin(swung)
+        const normalY = fl.side * Math.cos(swung)
+        let best = 0.5
+        let bestError = Infinity
+        for (let f = aimFirst; f <= aimLast + 1e-9; f += aimStep) {
+            const reach = f * fl.length
+            const speedNormal = body.motorSpeed * reach
+            const outX = normalX * speedNormal + dirX * aimRoll
+            const outY = normalY * speedNormal + dirY * aimRoll
+            const wantX = target.x - (fl.pivot.x + reach * dirX)
+            const wantY = target.y - (fl.pivot.y + reach * dirY)
+            let error = Math.atan2(outY, outX) - Math.atan2(wantY, wantX)
+            error = Math.abs(Math.atan2(Math.sin(error), Math.cos(error)))
+            if (error < bestError) {
+                bestError = error
+                best = f
+            }
+        }
+        return best
+    }
+
+    function pickAim(side) {
+        const target = aimOn ? goalTarget() : null
+        if (!target)
+            return between(skill.aim)
+        const spread = (skill.aim[1] - skill.aim[0]) * aimSpread
+        const fraction = Math.max(aimFirst, Math.min(aimLast, aimFraction(side, target) + (random() - 0.5) * spread))
+        emit({ k: "a", t: traceTime(), side: side, f: Math.round(fraction * 100) / 100, target: target.id, tx: round1(target.x), ty: round1(target.y) })
+        return fraction
     }
 
     function tipsOf(frame) {
@@ -204,7 +406,6 @@ Window {
     function steerFlippers() {
         const flow = game.flowItem
         const stage = game.stageItem
-        const input = game.inputItem
         const frame = stage.frame
         const live = flow.phase === "play" || flow.phase === "launch" || flow.phase === "finale" || flow.phase === "epilog"
         if (!frame || !live || stage.balls.carried) {
@@ -272,7 +473,7 @@ Window {
             st.wasIncoming = incoming
             if (tracking && (!st.zone || fresh)) {
                 st.zone = true
-                st.aim = fl.length * between(skill.aim)
+                st.aim = fl.length * pickAim(name)
                 st.missed = random() < skill.miss
                 st.noise = (random() - 0.5) * 2 * skill.jitter
                 st.reactAt = simTime + skill.reaction
@@ -302,8 +503,7 @@ Window {
             if (st.active && !stalled && simTime >= st.holdUntil)
                 st.active = false
         }
-        input.keyLeft = sides.left.active
-        input.keyRight = sides.right.active
+        setFlippers(sides.left.active, sides.right.active)
     }
 
     function onWorldStepped() {
@@ -380,11 +580,11 @@ Window {
         const name = "shot-" + pad(shotCount, 3) + "-g" + (current.index + 1) + "-t" + Math.round(simTime - current.startSim)
                    + "s-f" + game.flowItem.floor + ".png"
         current.shots.push(name)
-        pendingShots += 1
+        pendingFiles += 1
         root.contentItem.grabToImage(function(result) {
             if (!result.saveToFile(outUrl(name)))
                 console.log("shot not saved: " + name)
-            pendingShots -= 1
+            pendingFiles -= 1
         })
     }
 
@@ -441,6 +641,12 @@ Window {
         lampTrack = { frame: null, hole: null, holding: false, matchesHeld: false, near: new Map() }
         feedPrevYs = new Map()
         ballTags = new Map()
+        traceLines = []
+        drainRecord = null
+        traceInfo = new Map()
+        traceBalls = 0
+        nextSampleAt = simTime
+        lastKeys = { left: false, right: false }
         lastCross = null
         pendingDrain = null
         lostAt = -1
@@ -453,6 +659,33 @@ Window {
         current.floors.push({ floor: lastFloor, t: 0 })
         current.maxFloor = lastFloor
         botState = "playing"
+        lastGoal = { step: game.flowItem.goalStep, floor: lastFloor }
+        noteGoal(true)
+    }
+
+    function writeTrace() {
+        const name = "trace-g" + pad(current.index + 1, 2) + ".jsonl"
+        pendingFiles += 1
+        Tools.writeFile(outUrl(name), traceLines.join("\n") + "\n", function(saved) {
+            if (!saved)
+                console.log("trace not written: " + name)
+            pendingFiles -= 1
+        })
+    }
+
+    function noteGoal(initial) {
+        if (!current || (starting && !initial) || botState !== "playing")
+            return
+        const flow = game.flowItem
+        const step = flow.goalStep
+        const previous = lastGoal
+        if (!initial && step === previous.step && flow.floor === previous.floor)
+            return
+        lastGoal = { step: step, floor: flow.floor }
+        if (!initial && previous.step !== "" && previous.floor === flow.floor && flow.phase === "play" && Quest.step(previous.step).done === true)
+            traceGoal("jackpot", { step: previous.step, points: flow.jackpotPoints * flow.floor * flow.multiplier })
+        const target = goalTarget()
+        traceGoal("goal", { step: step, element: target ? target.id : "", tx: target ? round1(target.x) : null, ty: target ? round1(target.y) : null })
     }
 
     function endGame(score) {
@@ -467,6 +700,9 @@ Window {
             }
         current.score = score
         current.time = simTime - current.startSim
+        traceGoal("end", { reason: current.reason, score: score })
+        if (traceOn)
+            writeTrace()
         results = results.concat([current])
         console.log("game " + (current.index + 1) + " done: " + current.reason + ", " + current.time.toFixed(0) + " s, score " + score
                     + ", highest floor " + current.maxFloor + ", floors " + floorSequence(current))
@@ -490,6 +726,7 @@ Window {
         }
         current.maxFloor = Math.max(current.maxFloor, floor)
         current.floors.push({ floor: floor, t: simTime - current.startSim })
+        traceGoal("floor", { from: lastFloor })
         lastFloor = floor
     }
 
@@ -543,7 +780,15 @@ Window {
                 items.push(item)
             return false
         })
+        if (kickbackOff)
+            holdKickbacksOff(items)
         kickCache = { frame: frame, items: items, was: items.map(item => item.charged) }
+    }
+
+    function holdKickbacksOff(items) {
+        for (const item of items)
+            if (item.charged)
+                item.charged = false
     }
 
     function sideOf(item) {
@@ -701,9 +946,12 @@ Window {
         refreshLamp(frame)
         const offset = stage.offsetOf(stage.floorIndex)
         const balls = stage.balls.regular
+        if (kickbackOff)
+            holdKickbacksOff(kickCache.items)
         watchKickbacks(offset, balls)
         watchLamp(balls)
         watchFeed(offset, balls)
+        traceStep(offset, balls)
     }
 
     function noteDrain(ball, floorNumber) {
@@ -737,15 +985,40 @@ Window {
         current.drains.push(event)
         pendingDrain = event
         lastCross = null
+        if (traceOn)
+            traceDrain(ball, event)
+    }
+
+    function traceDrain(ball, event) {
+        const info = infoOf(ball)
+        const x = event.crossed ? event.x : info.x
+        const where = event.crossed ? event.cls : classifyDrain(x, tipsOf(game.stageItem.frame))
+        drainRecord = {
+            k: "d", t: traceTime(), id: info.id, x: round1(x), side: drainSides[where],
+            lastContacts: info.last.slice(), lastFlipperTouch: info.flipperAt === null ? null : Math.round((simTime - info.flipperAt) * 10) / 10,
+            outcome: event.outcome, floor: event.floor
+        }
+        drainLine = traceLines.length
+        emit(drainRecord)
+    }
+
+    function markDrainLost() {
+        if (!traceOn || !drainRecord || drainRecord.t !== traceTime())
+            return
+        drainRecord.outcome = "lost"
+        traceLines[drainLine] = JSON.stringify(drainRecord)
     }
 
     function noteBallLost() {
         if (!current || starting || botState !== "playing")
             return
         lostAt = simTime
-        if (pendingDrain && pendingDrain.simTime === simTime)
+        if (pendingDrain && pendingDrain.simTime === simTime) {
             pendingDrain.outcome = "lost"
+            markDrainLost()
+        }
         current.lost += 1
+        traceGoal("ballLost", { lost: current.lost })
         if (game.flowItem.floor > 1)
             resetPending = true
     }
@@ -844,6 +1117,8 @@ Window {
             "- Lane entry line crossings: downward crossings of y=" + feedLineY + " by zone. Origin is kickback return or lamp eject when that ball was kicked or ejected less than " + originWindow + " s earlier, otherwise field. Mean vx is the horizontal speed at the crossing.",
             "- Lamp: balls that came within " + lampNearRadius + " px of the lamp hole, split by whether the matches were in hand, then entries into the hole by the same split, then ejects.",
             "- Game sections: floors with the time of each floor change, flips, plunger pulls, nudges and the longest time the ball lay still, kickback fires, the lamp line, the quest at the end, milestones with their times, the drain tally, a drain list (t, floor, outcome, where, x, vx, vy at the flipper line crossing, kickback state) and a kickback log (t, side, ball velocity at the fire, peak y and x, outcome).",
+            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report.",
+            "- Trace files: one JSON object per line, t is seconds from the start of the game, x and y are floor-local (y up). k=t: ball sample every 1/30 s (floor, id, x, y, vx, vy). k=c: ball contact (id, what = questId or element type with L/R side, wall for anything plain, Ball for another ball, x, y, speed). k=f: flipper key change (side L/R, on). k=d: drain (id, x, side = L-out, L-flip, centre, R-flip or R-out, lastContacts = the last 3 different contacts, lastFlipperTouch = seconds since the ball last touched a flipper or null, outcome, floor). k=g: goal events (what = goal for a new step with its element and target position, jackpot, floor, ballLost, end). k=a: aim choice (side, f = hit point as a fraction of the flipper length, target element and position).",
             ""
         ]
     }
@@ -853,6 +1128,8 @@ Window {
         lines.push("# GameBot: skill `" + skillName + "`, cheat `" + cheat + "`")
         lines.push("")
         lines.push(results.length + " of " + gameCount + " games, seed " + seedBase + ", max " + maxGame + " s per game (simulation time), speed x" + speed + ".")
+        lines.push("")
+        lines.push("Options: aim " + (aimOn ? "on" : "off") + ", trace " + (traceOn ? "on" : "off") + ", kickbacks " + (kickbackOff ? "forced uncharged" : "normal") + ".")
         lines.push("")
         lines.push("Quest state is reset before every game (Quest.resetNight()), so floor 1 progress starts from zero in each game"
                    + (cheat === "stairs" ? "; cheat=stairs then grants stairs.1 to stairs." + stairsFloors + "." : "."))
@@ -1016,6 +1293,10 @@ Window {
         function onClimbTargetChanged() {
             root.noteClimbTarget()
         }
+
+        function onGoalStepChanged() {
+            root.noteGoal(false)
+        }
     }
 
     Connections {
@@ -1038,7 +1319,7 @@ Window {
         interval: 300
         repeat: true
         onTriggered: {
-            if (root.pendingShots > 0)
+            if (root.pendingFiles > 0)
                 return
             stop()
             root.writeReport(true)
