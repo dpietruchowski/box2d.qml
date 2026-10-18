@@ -46,6 +46,9 @@ z hashem commita.
    przepada. W prawdziwych stołach wejście do outlane'u jest bardziej ukryte
    (wąskie wejście, słupek między inlane'em a outlane'em, gumka nad nim).
    Zmniejszyć szansę wpadnięcia geometrią, po zmianie fizyki piłki.
+11. Flipper nie jest prostokątem: prawdziwy ma grubą, okrągłą nasadę, zwęża się
+   ku zaokrąglonemu czubkowi i jest otoczony gumką. Zrobić taki kształt
+   (wygląd i kształt fizyczny), razem z fizyką piłki — opus-tide.
 
 ## Zrobione
 
