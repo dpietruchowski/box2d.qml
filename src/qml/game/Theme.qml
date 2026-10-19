@@ -10,6 +10,7 @@ QtObject {
     readonly property color iron: "#5A6270"
     readonly property color wood: "#6B4A2E"
     readonly property color sea: "#2F6F73"
+    readonly property color olive: "#A9A23E"
     readonly property color stairs: "#6FBF73"
     readonly property color spark: "#9FD7FF"
     readonly property color clear: "transparent"

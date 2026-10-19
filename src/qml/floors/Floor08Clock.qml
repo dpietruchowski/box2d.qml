@@ -26,23 +26,44 @@ Floor {
     }
     readonly property bool weightsFull: weights >= weightsNeeded
     readonly property color lampColor: Theme.amber
-    readonly property color oilColor: Theme.spark
+    readonly property color oilColor: Theme.olive
     readonly property color crankColor: Theme.ochre
     readonly property color leverColor: Theme.warn
+    readonly property color leverTint: brakeGoal.ready || running ? leverColor : Theme.iron
     readonly property vector2d lampSpot: Qt.vector2d(115, 60)
     readonly property vector2d oilSpot: Qt.vector2d(-83, 95)
     readonly property vector2d crankSpot: Qt.vector2d(-11, 60)
     readonly property vector2d leverSpot: Qt.vector2d(-120, -20)
+    readonly property vector2d leverFoot: Qt.vector2d(leverSpot.x - 20 * Math.cos(leverAngle), leverSpot.y - 20 * Math.sin(leverAngle))
+    readonly property vector2d tubeEnd: Qt.vector2d(62, 171)
+    readonly property vector2d drumSide: Qt.vector2d(crankSpot.x + drumRadius, crankSpot.y)
+    readonly property vector2d shaftEnd: Qt.vector2d(-215, 345)
     readonly property real gearSpread: 32
     readonly property real lampTilt: -0.3
     readonly property real drumRadius: 13
     readonly property real leverAngle: 1.1
     readonly property alias catSpot: cat
     property double bellSaid: 0
+    property real sink: 0
+    property real shaftShown: 0
+
+    NumberAnimation on sink {
+        running: clock.running
+        from: 0
+        to: 1
+        duration: 40000
+    }
+
+    NumberAnimation on shaftShown {
+        running: clock.running
+        from: 0
+        to: 1
+        duration: 1800
+    }
 
     function addWeight(pos, score) {
         if (!oiled || weightsFull)
-            return
+            return false
         const now = Quest.add("f8.weights", 1, weightsNeeded)
         Narrator.meter(qsTr("CIĘŻAREK"), now, weightsNeeded)
         points(score, pos)
@@ -54,6 +75,7 @@ Floor {
         } else if (now === weightsNeeded - 1) {
             say("f8.weights.last")
         }
+        return true
     }
 
     function lampHit() {
@@ -119,13 +141,20 @@ Floor {
     }
 
     function bellHit() {
+        haptic("hit")
+        bellRing.restart()
         const now = SimClock.now
-        if (now - bellSaid > 4000) {
+        if (!oiled) {
+            if (now - bellSaid > 4000) {
+                bellSaid = now
+                say("f8.lock.oil")
+            }
+            return
+        }
+        if (addWeight(pendulumBall.position, 10) && weights < weightsNeeded - 1 && now - bellSaid > 4000) {
             bellSaid = now
             say("f8.bell")
         }
-        haptic("hit")
-        addWeight(pendulumBall.position, 10)
     }
 
     function gearTouched(pos) {
@@ -182,6 +211,51 @@ Floor {
         latchLight: true
     }
 
+    Item {
+        x: clock.lampSpot.x
+        y: clock.lampSpot.y
+        z: Theme.zElements + 1
+        rotation: clock.lampTilt * 180 / Math.PI
+
+        Rectangle {
+            x: -8
+            y: 10
+            width: 16
+            height: 4
+            radius: 2
+            color: Theme.brass
+        }
+
+        Rectangle {
+            x: -4
+            y: 14
+            width: 8
+            height: 7
+            radius: 3.5
+            color: Theme.clear
+            border.width: 2
+            border.color: Theme.brass
+        }
+
+        Rectangle {
+            x: -8
+            y: -14
+            width: 16
+            height: 4
+            radius: 2
+            color: Theme.brass
+        }
+
+        Rectangle {
+            x: -3
+            y: -6
+            width: 6
+            height: 12
+            radius: 3
+            color: clock.lit ? Theme.paint : Theme.night
+        }
+    }
+
     LightWave {
         id: lampWave
         origin: clock.lampSpot
@@ -212,6 +286,38 @@ Floor {
         ejectVelocity: Qt.vector2d(150, -260)
     }
 
+    Canvas {
+        id: funnel
+        x: clock.oilSpot.x - width / 2
+        y: clock.oilSpot.y - height
+        z: Theme.zArt + 1
+        width: 58
+        height: 44
+        antialiasing: true
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            ctx.fillStyle = clock.oilColor
+            ctx.beginPath()
+            ctx.moveTo(1, 44)
+            ctx.lineTo(57, 44)
+            ctx.lineTo(33, 12)
+            ctx.lineTo(25, 12)
+            ctx.closePath()
+            ctx.fill()
+            ctx.fillRect(26, 0, 6, 13)
+            ctx.fillStyle = Theme.night
+            ctx.globalAlpha = 0.35
+            ctx.beginPath()
+            ctx.moveTo(38, 42)
+            ctx.lineTo(48, 42)
+            ctx.lineTo(31, 14)
+            ctx.lineTo(29, 14)
+            ctx.closePath()
+            ctx.fill()
+        }
+    }
+
     Objective {
         id: oilGoal
         step: "f8.oiled"
@@ -233,6 +339,18 @@ Floor {
         score: 0
         questId: "f8.crank"
         soundName: "gear_tick"
+        color: weightShaft.tint
+
+        Rectangle {
+            x: crank.length / 2 + 9
+            y: crank.thickness / 2 - 4
+            width: 8
+            height: 8
+            radius: 4
+            color: weightShaft.tint
+            border.width: 2
+            border.color: Theme.paint
+        }
     }
 
     Objective {
@@ -256,9 +374,20 @@ Floor {
         readonly property real cordX: clock.crankSpot.x - clock.drumRadius
         readonly property real highY: clock.crankSpot.y - clock.drumRadius - 14
         readonly property real lowY: clock.crankSpot.y - 75
-        readonly property real weightY: lowY + (highY - lowY) * Math.min(clock.weights, clock.weightsNeeded) / clock.weightsNeeded
+        readonly property real weightY: clock.running ? highY - (highY - lowY) * 0.8 * clock.sink : lowY + (highY - lowY) * Math.min(clock.weights, clock.weightsNeeded) / clock.weightsNeeded
 
         z: Theme.zArt + 1
+
+        Rectangle {
+            readonly property vector2d span: clock.drumSide.minus(clock.tubeEnd)
+            x: clock.tubeEnd.x
+            y: clock.tubeEnd.y - 1
+            width: span.length()
+            height: 2
+            transformOrigin: Item.Left
+            rotation: Math.atan2(span.y, span.x) * 180 / Math.PI
+            color: weightShaft.tint
+        }
 
         Rectangle {
             x: clock.crankSpot.x - width / 2
@@ -279,14 +408,33 @@ Floor {
             color: weightShaft.tint
         }
 
+        LightPool {
+            visible: clock.weightsFull && !clock.running
+            x: weightShaft.cordX - radius
+            y: weightShaft.highY + 12 - radius
+            radius: 14
+            color: clock.leverColor
+            strength: 0.8
+        }
+
+        Rectangle {
+            readonly property vector2d span: Qt.vector2d(weightShaft.cordX - 9, weightShaft.highY + 12).minus(clock.leverFoot)
+            x: clock.leverFoot.x
+            y: clock.leverFoot.y - 1
+            width: span.length()
+            height: 2
+            transformOrigin: Item.Left
+            rotation: Math.atan2(span.y, span.x) * 180 / Math.PI
+            color: clock.leverTint
+        }
+
         Rectangle {
             x: weightShaft.cordX - 9
             y: weightShaft.highY + 10
             width: 18
-            height: 3
-            radius: 1.5
-            color: weightShaft.tint
-            opacity: clock.weightsFull ? 1 : 0.5
+            height: 4
+            radius: 2
+            color: clock.weightsFull && !clock.running ? Qt.lighter(clock.leverColor, 1.3) : clock.leverColor
         }
 
         Rectangle {
@@ -300,6 +448,7 @@ Floor {
             border.color: Theme.night
 
             Behavior on y {
+                enabled: !clock.running
                 NumberAnimation { duration: 400; easing.type: Easing.OutBack }
             }
 
@@ -323,7 +472,7 @@ Floor {
         ridged: false
         score: 0
         questId: "f8.brake"
-        bodyColor: clock.leverColor
+        bodyColor: clock.leverTint
         lit: clock.running
         lightColor: clock.leverColor
     }
@@ -336,15 +485,14 @@ Floor {
         width: 12
         height: 12
         radius: 6
-        color: clock.leverColor
+        color: clock.leverTint
         border.width: 2
         border.color: Theme.paint
     }
 
     Rectangle {
-        readonly property vector2d foot: Qt.vector2d(clock.leverSpot.x - 20 * Math.cos(clock.leverAngle), clock.leverSpot.y - 20 * Math.sin(clock.leverAngle))
-        x: foot.x - width / 2
-        y: foot.y - height / 2
+        x: clock.leverFoot.x - width / 2
+        y: clock.leverFoot.y - height / 2
         z: Theme.zElements + 1
         width: 10
         height: 10
@@ -401,8 +549,51 @@ Floor {
         soundName: "bong"
     }
 
+    Canvas {
+        id: bell
+        property real glow: 0
+        x: bellBumper.position.x - width / 2
+        y: bellBumper.position.y - 16
+        z: Theme.zElements + 1
+        width: 32
+        height: 32
+        antialiasing: true
+        onGlowChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            ctx.beginPath()
+            ctx.moveTo(1, 4)
+            ctx.lineTo(31, 4)
+            ctx.quadraticCurveTo(25, 8, 24, 17)
+            ctx.quadraticCurveTo(23, 28, 16, 28)
+            ctx.quadraticCurveTo(9, 28, 8, 17)
+            ctx.quadraticCurveTo(7, 8, 1, 4)
+            ctx.closePath()
+            ctx.fillStyle = Theme.brass
+            ctx.fill()
+            ctx.globalAlpha = glow
+            ctx.fillStyle = Theme.amber
+            ctx.fill()
+            ctx.globalAlpha = 1
+            ctx.lineWidth = 1.5
+            ctx.strokeStyle = Theme.paint
+            ctx.stroke()
+            ctx.fillStyle = Theme.brass
+            ctx.fillRect(13, 28, 6, 4)
+        }
+
+        NumberAnimation on glow {
+            id: bellRing
+            running: false
+            from: 1
+            to: 0
+            duration: 350
+        }
+    }
+
     Insert {
-        symbol: "pendulum"
+        symbol: "bell"
         size: 48
         cx: 62
         cy: 282
@@ -410,6 +601,29 @@ Floor {
         paintColor: clock.crankColor
         lightColor: clock.crankColor
         insertState: crankGoal.insertState
+    }
+
+    Repeater {
+        id: shaft
+
+        readonly property vector2d span: clock.shaftEnd.minus(gearLeft.position)
+        readonly property real angle: Math.atan2(span.y, span.x)
+
+        model: clock.running ? Math.floor((span.length() - 30) / 15) : 0
+
+        Rectangle {
+            required property int index
+            readonly property real reach: 30 + index * 15
+            x: gearLeft.position.x + reach * Math.cos(shaft.angle) - width / 2
+            y: gearLeft.position.y + reach * Math.sin(shaft.angle) - height / 2
+            z: Theme.zArt + 1
+            width: 8
+            height: 3
+            radius: 1.5
+            rotation: shaft.angle * 180 / Math.PI
+            color: clock.crankColor
+            opacity: index < clock.shaftShown * shaft.count ? 0.9 : 0
+        }
     }
 
     CatSpot {

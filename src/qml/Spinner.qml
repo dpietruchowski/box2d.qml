@@ -14,6 +14,7 @@ Body {
     property int rotations: 0
     property int score: 50
     property string soundName: "tick"
+    property color color: Theme.sea
     property string questId
     property var floor: null
 
@@ -50,7 +51,7 @@ Body {
             shape: BoxShape {
                 width: plate.length
                 height: plate.thickness
-                fillColor: Theme.sea
+                fillColor: plate.color
                 strokeColor: Theme.paint
                 strokeWidth: 2
             }
