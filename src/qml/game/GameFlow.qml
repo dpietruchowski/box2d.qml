@@ -163,6 +163,7 @@ Item {
     }
 
     function jackpot() {
+        FrameMeter.mark("jackpot")
         const points = jackpotPoints * floor * multiplier
         score += points
         if (stage) {

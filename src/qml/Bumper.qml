@@ -28,6 +28,7 @@ Body {
     signal hit(int score)
 
     function strike() {
+        FrameMeter.mark("bumper")
         pulse.restart()
         cooldown.restart()
         GameSound.play(soundName)

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import Box2D 1.0
+import Pinball 1.0
 import "../kit"
 import ".."
 import "."
@@ -154,6 +155,7 @@ Item {
     }
 
     function popup(label, pos, big) {
+        FrameMeter.mark("popup")
         const item = popupComponent.createObject(popupLayer, {
             text: label,
             big: big === true,

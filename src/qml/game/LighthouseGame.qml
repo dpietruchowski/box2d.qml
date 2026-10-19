@@ -193,6 +193,18 @@ Rectangle {
         stage: stage
     }
 
+    Text {
+        z: 4
+        visible: devBuild
+        x: root.safeLeft + 4
+        y: root.safeTop + 2
+        text: FrameMeter.fps + " fps  " + FrameMeter.worstMs.toFixed(0) + " ms"
+        color: FrameMeter.fps >= 55 ? Theme.text : Theme.warn
+        font.pixelSize: 11
+        style: Text.Outline
+        styleColor: Theme.night
+    }
+
     Item {
         z: 3
         width: 80

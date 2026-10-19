@@ -32,6 +32,38 @@ Item {
         Quest.devGrant(kind)
     }
 
+    function collectBumpers(item, out) {
+        const kids = item.children || []
+        for (let i = 0; i < kids.length; ++i) {
+            const child = kids[i]
+            if (child.kickSpeed !== undefined && typeof child.simulateHit === "function")
+                out.push(child)
+            collectBumpers(child, out)
+        }
+        return out
+    }
+
+    function hitBumpers() {
+        if (!stage || !stage.floorItem)
+            return
+        for (const bumper of collectBumpers(stage.floorItem, []))
+            bumper.simulateHit()
+    }
+
+    function hitRandomBumper() {
+        if (!stage || !stage.floorItem)
+            return
+        const bumpers = collectBumpers(stage.floorItem, [])
+        if (bumpers.length > 0)
+            bumpers[Math.floor(Math.random() * bumpers.length)].simulateHit()
+    }
+
+    function toggleStress() {
+        stress.ticks = 0
+        stress.running = !stress.running
+        console.info("PERF stress " + (stress.running ? "start" : "stop") + " floor " + (flow ? flow.floor : 0))
+    }
+
     function button(action) {
         switch (action) {
         case "rec": TapSensor.recording = !TapSensor.recording; break
@@ -67,11 +99,29 @@ Item {
         case Qt.Key_P: shown = !shown; break
         case Qt.Key_T: TapSensor.recording = !TapSensor.recording; break
         case Qt.Key_N: stage.balls.nudge(0, 1); break
+        case Qt.Key_J: flow.jackpot(); break
+        case Qt.Key_H: hitBumpers(); break
+        case Qt.Key_X: toggleStress(); break
         default: event.accepted = false
         }
     }
 
     Keys.onPressed: function(event) { handleKey(event) }
+
+    Timer {
+        id: stress
+        property int ticks: 0
+        interval: 250
+        repeat: true
+        onTriggered: {
+            ticks += 1
+            root.hitRandomBumper()
+            if (ticks % 8 === 0)
+                root.flow.jackpot()
+            if (ticks >= 80)
+                root.toggleStress()
+        }
+    }
 
     FrameAnimation {
         id: frames
@@ -101,7 +151,7 @@ Item {
                   + "  sens " + TapSensor.sensitivity.toFixed(1)
                   + (TapSensor.enabled ? "" : "  OFF")
                   + (TapSensor.recording ? "  REC" : "")
-                  + "\n1-0 floor  I items  L light  S stairs  G done  F finale\nB ball  M multiball  K kettle  R reset  P panel  T record taps  N nudge"
+                  + "\n1-0 floor  I items  L light  S stairs  G done  F finale\nB ball  M multiball  K kettle  R reset  P panel  T record taps  N nudge\nJ jackpot  H hit bumpers  X stress 20 s"
         }
 
         Flow {

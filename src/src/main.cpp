@@ -12,6 +12,7 @@
 #include <qb2qmlmodule.h>
 #include <QtQml/qqml.h>
 #include <dmdqmlmodule.h>
+#include "framemeter.h"
 #include "gamesettings.h"
 #include "gamehaptics.h"
 #include "gamesound.h"
@@ -129,8 +130,13 @@ int main(int argc, char *argv[])
         qCritical() << "story data failed to load";
     qmlRegisterSingletonInstance("Pinball", 1, 0, "Quest", &quest);
 
+    FrameMeter frameMeter;
+    qmlRegisterSingletonInstance("Pinball", 1, 0, "FrameMeter", &frameMeter);
+
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("glow"), new GlowImageProvider);
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreated, &frameMeter,
+                     [&frameMeter](QObject *object, const QUrl &) { frameMeter.attach(qobject_cast<QQuickWindow *>(object)); });
 #ifndef QT_NO_DEBUG
     engine.rootContext()->setContextProperty(QStringLiteral("devBuild"), true);
 #else

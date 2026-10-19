@@ -6,6 +6,8 @@ qt_add_executable(box2d_app
     src/gamehaptics.cpp
     src/gamesound.h
     src/gamesound.cpp
+    src/framemeter.h
+    src/framemeter.cpp
     src/glowimageprovider.h
     src/glowimageprovider.cpp
     src/queststate.h
