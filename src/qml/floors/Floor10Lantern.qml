@@ -10,7 +10,7 @@ Floor {
     id: lantern
 
     index: 10
-    lampPosition: Qt.point(-70, 88.2)
+    lampPosition: Qt.point(-70, 120)
 
     readonly property int shipNeeded: 6
     readonly property int shipHits: {
@@ -34,10 +34,10 @@ Floor {
         return Quest.has("f10.wick")
     }
     readonly property bool lampArmed: hasKerosene && hasWick
-    readonly property vector2d lampSpot: Qt.vector2d(-70, 88.2)
-    readonly property vector2d tankSpot: Qt.vector2d(68, 21.7)
+    readonly property vector2d lampSpot: Qt.vector2d(-70, 120)
+    readonly property vector2d tankSpot: Qt.vector2d(68, 45)
     readonly property vector2d wickSpot: Qt.vector2d(-135, -6.8)
-    readonly property vector2d shipPath: Qt.vector2d(-92, 181)
+    readonly property vector2d shipPath: Qt.vector2d(-92, 230)
     readonly property bool shipLit: lit && !sailingAway && shipLoader.item !== null
                                     && beam.covers(shipLoader.item.position)
     readonly property bool finaleReady: lit && !calmNight && !sailingAway && shipHits < shipNeeded
@@ -276,7 +276,7 @@ Floor {
     }
 
     Repeater {
-        model: [Qt.vector2d(-152, 206), Qt.vector2d(-32, 206), Qt.vector2d(-152, 164.8), Qt.vector2d(-32, 164.8)]
+        model: [Qt.vector2d(-152, 255), Qt.vector2d(-32, 255), Qt.vector2d(-152, 214), Qt.vector2d(-32, 214)]
 
         Body {
             required property vector2d modelData
@@ -331,15 +331,15 @@ Floor {
         count: lantern.shipHits
         color: Theme.amber
         x: -92 - width / 2
-        y: 248 - height / 2
+        y: 295 - height / 2
     }
 
     Loader {
         id: shipLoader
         active: !lantern.sailingAway
         sourceComponent: Mover {
-            from: Qt.vector2d(-112, 181)
-            to: Qt.vector2d(-72, 181)
+            from: Qt.vector2d(-112, 230)
+            to: Qt.vector2d(-72, 230)
             speed: lantern.lit ? 70 : 35
             bodyWidth: 34
             bodyHeight: 16
@@ -459,7 +459,7 @@ Floor {
             }
         }
         ParallelAnimation {
-            NumberAnimation { target: sailingLoader; property: "y"; to: 480; duration: 4000; easing.type: Easing.InQuad }
+            NumberAnimation { target: sailingLoader; property: "y"; to: 520; duration: 4000; easing.type: Easing.InQuad }
             SequentialAnimation {
                 loops: 3
                 NumberAnimation { target: flare; property: "opacity"; to: 0.5; duration: 160 }

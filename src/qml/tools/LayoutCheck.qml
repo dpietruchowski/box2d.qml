@@ -163,6 +163,13 @@ Window {
         return s.symbol === "chevron" && Math.abs(s.x) > 170 && s.y < -120
     }
 
+    function carries(body, symbolItem) {
+        for (let p = symbolItem ? symbolItem.parent : null; p; p = p.parent)
+            if (p === body)
+                return true
+        return false
+    }
+
     function isMember(s, item) {
         for (let p = item; p; p = p.parent)
             if (s.members.indexOf(p) >= 0)
@@ -332,7 +339,7 @@ Window {
                 for (let gy = -3; gy <= 3; ++gy)
                     grid.push({ x: s.x + gx * half / 3, y: s.y + gy * half / 3 })
             for (const body of bodies) {
-                if (isMember(s, body.item))
+                if (isMember(s, body.item) || carries(body.item, s.item))
                     continue
                 let inside = body.pts.filter(p => Math.abs(p.x - s.x) < half && Math.abs(p.y - s.y) < half)
                 if (inside.length === 0 && body.contains)
