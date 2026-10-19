@@ -51,6 +51,16 @@ z hashem commita.
    kontroluje. Na 5. piętrze piłka z 4. odbija się od ścian i po ok. 2 s
    spada środkiem z powrotem (10 gier na 10). Przegląd pięter 2–10 —
    haiku-wren, poprawka — opus-tide.
+19. Ocena z 2026-10-19: „jest już całkiem spoko”. Przy elementach, w które
+   trzeba wbić piłkę (lampa, kot itd.), symbol ma leżeć na dziurze, a nie
+   obok niej ani pod nią.
+20. Zebrane przedmioty nie pojawiają się na wyświetlaczu LED (po podziale
+   wyświetlacza na sekcje).
+21. Zamknięte schody: w lewym górnym rogu wystarczy zaokrąglenie ściany.
+   Kiedy schody się otwierają, zaokrąglenie znika i pojawia się wejście
+   („dziura”) do góry.
+22. Symbol schodów słabo się mieści w torze: przesunąć go trochę w dół i w
+   lewo, przy wejście do schodów.
 
 ## Zrobione
 

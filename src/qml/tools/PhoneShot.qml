@@ -89,6 +89,8 @@ Window {
         } },
         { wait: 400, run: function() {
             flow.startShift()
+            for (const flag of String(args.grant || "").split(",").filter(f => f !== ""))
+                Quest.devGrant(flag)
         } },
         { wait: 1200, run: function() {
             shot("launch")

@@ -57,9 +57,10 @@ Item {
         return ids
     }
     property int epilogStep: 0
-    readonly property var heldItems: {
+    readonly property var collectedItems: {
         Quest.revision
-        return DmdIcons.order.filter(name => Quest.itemState(name) === "held")
+        return DmdIcons.order.filter(name => Quest.itemState(name) !== "none")
+            .map(name => ({ name: name, used: Quest.itemState(name) === "used" }))
     }
 
     readonly property string goalText: {
@@ -94,7 +95,7 @@ Item {
 
     Component.onCompleted: rememberDone()
 
-    onHeldItemsChanged: refreshStatus()
+    onCollectedItemsChanged: refreshStatus()
 
     onBallInLaneChanged: {
         if (!ballInLane && launchSaveReady && phase === "play" && mainBall !== null) {
@@ -148,7 +149,7 @@ Item {
     }
 
     function refreshStatus() {
-        Narrator.setStatus(floorName(floor), score, heldItems, goalText)
+        Narrator.setStatus(floorName(floor), score, collectedItems, goalText)
     }
 
     function addScore(points, pos) {

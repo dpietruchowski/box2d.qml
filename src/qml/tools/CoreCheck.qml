@@ -258,7 +258,7 @@ Window {
             flow.startShift()
             skipNarrator()
             expect(flow.floor === 1 && flow.ballsLeft === 3, "new shift on floor 1")
-            expect(!Quest.stairsOpen(2) && !Quest.floorDone(2) && flow.heldItems.length === 0, "new shift starts from an empty night")
+            expect(!Quest.stairsOpen(2) && !Quest.floorDone(2) && flow.collectedItems.length === 0, "new shift starts from an empty night")
             flow.phase = "play"
             flow.drain(flow.mainBall)
             expect(flow.ballsLeft === 2 && flow.phase === "launch", "ball lost, next ball")

@@ -305,8 +305,10 @@ QtObject {
         DmdIcons.paint(grid, ["-".repeat(panelWidth - 28)], 12, 16)
         const step = DmdIcons.size + 2
         const left = panelWidth - 12 - items.length * step + 2
-        for (let i = 0; i < items.length; ++i)
-            DmdIcons.paint(grid, DmdIcons.rows[items[i]], left + i * step, 21)
+        for (let i = 0; i < items.length; ++i) {
+            const sprite = DmdIcons.rows[items[i].name]
+            DmdIcons.paint(grid, items[i].used ? DmdIcons.dimmed(sprite) : sprite, left + i * step, 21)
+        }
         return "dmd 1\nname status\nsize " + panelWidth + "x" + panelHeight + "\n"
             + "frame\n" + grid.join("\n") + "\nend\n"
             + "text \"{floorName}\" font=" + font + " color=# x=center y=5\n"

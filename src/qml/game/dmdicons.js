@@ -77,6 +77,10 @@ function blank(width, height) {
     return grid
 }
 
+function dimmed(sprite) {
+    return sprite.map(function(row) { return row.replace(/\+/g, ".").replace(/#/g, "+") })
+}
+
 function paint(grid, sprite, x, y) {
     if (!sprite)
         return
