@@ -16,7 +16,7 @@ Window {
     readonly property real trialSeconds: 2.5
     readonly property real holdSeconds: 0.35
     readonly property real drainY: -470
-    readonly property real outlaneX: host.frame ? Math.abs(host.frame.inlaneGuide[host.frame.inlaneGuide.length - 1][0]) + 6 : 150
+    readonly property real outlaneX: host.frame ? Math.abs(host.frame.inlaneGuide[host.frame.inlaneGuide.length - 1][0]) + 6 : 182
     readonly property int sampleEvery: 2
     readonly property int drawSamples: parseInt(args.draw || "30")
 

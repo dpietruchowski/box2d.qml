@@ -967,7 +967,8 @@ Window {
         const flow = game.flowItem
         flow.devJump(index)
         flow.ballSaveUntil = 0
-        flow.balls.place(flow.mainBall, game.stageItem.worldPoint(Quest.floorInfo(index).entrySide * 198, -70))
+        const spot = game.stageItem.frame.entryPoint
+        flow.balls.place(flow.mainBall, game.stageItem.worldPoint(spot.x, spot.y))
         flow.enterFloor(flow.mainBall)
     }
 
