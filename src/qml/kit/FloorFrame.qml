@@ -44,8 +44,8 @@ Item {
     readonly property real entryKick: 1500
     readonly property real ballRadius: 12
     readonly property var flippers: [
-        { name: "left", side: 1, pivot: Qt.vector2d(-92, -405), length: 84, lower: -0.62, upper: 0.5 },
-        { name: "right", side: -1, pivot: Qt.vector2d(92, -405), length: 84, lower: -0.5, upper: 0.62 }
+        { name: "left", side: 1, pivot: Qt.vector2d(-92, -405), length: 88, lower: -0.62, upper: 0.5 },
+        { name: "right", side: -1, pivot: Qt.vector2d(92, -405), length: 88, lower: -0.5, upper: 0.62 }
     ]
 
     readonly property var topStairsSide: Kit.liftPoints([[-201.0, 494.9], [-189.5, 500.5], [-177.4, 504.7], [-164.8, 507.2], [-152.0, 508.0], [-18, 508]], fieldTop)

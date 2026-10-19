@@ -23,9 +23,9 @@ Pomiar robi `src/qml/tools/PhysicsCheck.qml` (patrz „Jak sprawdzić”).
 | Tarcie kulki | jw. | 0,3 | 1,0 (neutralne) | |
 | Ściany i prowadnice | stal o stal e ≈ 0,40–0,44, zależne od prędkości [5][9]; kulka stalowa ogólnie do ≈0,6 [4] | ściana 0,3, ale przy mieszaniu „max” **0,5** | **e 0,4**, tarcie 0,2 | dolna granica pomiaru stal–stal; ściany boczne na stole są obite metalem |
 | Gumki (słupki, boki proc) | guma e ≈ 0,77–0,9, maleje z prędkością [6] | 0,6 | **e 0,8**, tarcie 0,8 | środek zakresu; Box2D nie umie zależności od prędkości |
-| Guma flippera | ta sama guma co pierścienie | 0,05, ale przy „max” **0,5** | **e 0,8**, tarcie 0,8 | flipper sam odskakuje, więc zmierzone odbicie wynosi 0,70 |
+| Guma flippera | ta sama guma co pierścienie, e maleje z prędkością [6] | 0,05, ale przy „max” **0,5**; potem 0,8 | **e 0,5**, tarcie 0,8 | dolna granica gumy przy szybkim uderzeniu, zamiast odbicia zależnego od prędkości (patrz „Mniej odbicia z flippera”); flipper sam odskakuje, więc zmierzone odbicie wynosi 0,43 |
 | Bumper (plastik) | aktywny kop cewki | odbicie bierne × 1,3 (miękki × 0,8) | odbicie 0,5 + **kop min. 1300 px/s** (miękki 850) od środka bumpera | cewka nadaje stałą prędkość, niezależną od prędkości wejścia |
-| Proca (slingshot) | aktywny kop cewki | odbicie bierne × 1,4 | **kop min. 1300 px/s** tylko z gumki od strony pola, w kierunku normalnej | boki proc to zwykła guma |
+| Proca (slingshot) | aktywny kop cewki | odbicie bierne × 1,4 | **kop min. 1300 px/s** tylko ze środka gumki od strony pola (bez 15% z każdego końca), w kierunku normalnej | boki proc to zwykła guma; prawdziwa cewka nie zadziała, gdy kulka muśnie róg gumki |
 | Kulka uwięziona | stal o stal | 0,4, ale przy mieszaniu „max” z kulką **0,5** | 0,9 | kulka uderza kulkę: zderzenie prawie sprężyste dwóch hartowanych kul |
 | Kształt flippera | okrągła oś, zwężony koniec, gumowy pierścień | prostokąt 84×14 | podstawa r 11,9 px, koniec r 5,95 px, zaokrąglony obrys | ta sama oś i długość |
 | Krok symulacji | ciągły czas | 1 krok na tik timera (gra zwalniała pod obciążeniem) | krok 1/60 s (4 podkroki) doganiany zegarem, max 4 kroki na tik | nadmiar długu jest porzucany: gra zwalnia, zamiast skakać |
@@ -44,18 +44,18 @@ Kolumna „Prawdziwy stół” pochodzi ze źródeł; „–” oznacza brak dan
 | czas staczania 0.861 m (góra pola → flippery) | toczenie 7°: 1.42 s, 6,5°: 1.47 s; ślizg 7°: 1.20 s | 1.42 s | zgodne (< 3%) |
 | odbicie: ściana (prowadnica stalowa) | stal o stal e ≈ 0,40–0,44 [5] | e = 0.40, h₁/h₀ = 0.155 (e² = 0.159) | h₁/h₀ = e² |
 | odbicie: gumka (słupek) | guma e ≈ 0,77–0,9, maleje z prędkością [6] | e = 0.80, h₁/h₀ = 0.634 (e² = 0.646) | h₁/h₀ = e² |
-| odbicie: guma flippera | ta sama guma co gumki; flipper odskakuje | e = 0.70 (ustawione 0.80), h₁/h₀ = 0.515 (e² = 0.493) | h₁/h₀ = e² |
-| czas ruchu flippera (dół → góra) | nie znalazłem opublikowanego pomiaru | 49 ms | brak danych do porównania |
-| prędkość końca flippera | – | 2446 px/s = 2.75 m/s | – |
-| prędkość kulki po uderzeniu z 50% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2318 px/s = 2.61 m/s | – |
-| prędkość kulki po uderzeniu z 75% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2538 px/s = 2.86 m/s | – |
-| prędkość kulki po uderzeniu z 90% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2502 px/s = 2.81 m/s | – |
-| prędkość po uderzeniu kulki nadlatującej 1,1 m/s (75% długości) | anegdotycznie do 6–7,6 m/s [7][8] | 3008 px/s = 3.38 m/s | – |
+| odbicie: guma flippera | ta sama guma co gumki; flipper odskakuje | e = 0.43 (ustawione 0.50), h₁/h₀ = 0.201 (e² = 0.187) | h₁/h₀ = e² |
+| czas ruchu flippera (dół → góra) | nie znalazłem opublikowanego pomiaru | 52 ms | brak danych do porównania |
+| prędkość końca flippera | – | 2575 px/s = 2.90 m/s | – |
+| prędkość kulki po uderzeniu z 50% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2490 px/s = 2.80 m/s | – |
+| prędkość kulki po uderzeniu z 75% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2668 px/s = 3.00 m/s | – |
+| prędkość kulki po uderzeniu z 90% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2524 px/s = 2.84 m/s | – |
+| prędkość po uderzeniu kulki nadlatującej 1,1 m/s (75% długości) | anegdotycznie do 6–7,6 m/s [7][8] | 2638 px/s = 2.97 m/s | – |
 | martwa kulka na opuszczonym flipperze | stacza się po flipperze i spada środkiem | lewy 0.82 s, prawy 0.82 s, środek 0.20 s | spada |
-| wolna szczelina między opuszczonymi końcami | 1,5–2 średnice kulki (wymaganie zadania) | 41.8 px (kulka 24 px) | kulka przechodzi |
+| wolna szczelina między opuszczonymi końcami | 1,3–1,5 średnicy kulki (wymaganie zadania J) | 35.2 px (kulka 24 px) | kulka przechodzi |
 | inlane → opuszczony flipper (oba boki, 14/18/22 px od prowadnicy) | kulka przechodzi bez podskoku, jeden styk | podskok 0,7–0,9 px, 1 styk, 0,33–0,39 m/s na złączu | gładko |
 | kulka od nasady do końca opuszczonego flippera | toczy się bez odrywania | podskok 0,4 px, 1 styk | gładko |
-| kulka spada na podniesiony flipper (50% długości), 0,23 / 0,34 / 0,51 / 0,68 m/s | patrz „Cradle” niżej | spoczynek po 1,03 / 1,50 / – / – s; najwyższe odbicie 14 / 38 / 36 / 63 px | pomiar, bez progu |
+| kulka spada na podniesiony flipper (50% długości), 0,23 / 0,34 / 0,51 / 0,68 m/s | patrz „Cradle” niżej | spoczynek po 0,67 / 0,92 / 1,50 / 1,50 s; najwyższe odbicie 5 / 15 / 40 / 76 px | pomiar, bez progu |
 
 Wnioski:
 - Grawitacja, czas staczania i odbicia zgadzają się z fizyką: stosunek wysokości odbicia h₁/h₀ to e², tak jak dla prawdziwego zderzenia.
@@ -101,11 +101,12 @@ Kontrola gracza to nie siła, tylko **czas**:
 
 Proporcje liczone w średnicach kulki (24 px):
 - pole ma 500 px = 20,8 kulki; standardowe pole w Visual Pinball ma 952 jednostki VPX = 514 mm = 19 kulek (kulka VPX ma promień 25 jednostek),
-- flipper ma 84–90 px = 3,5–3,75 kulki, osie flipperów są w ±92 px, czyli 7,7 kulki od siebie,
-- wolna szczelina między opuszczonymi końcami ma 41,8 px = 1,7 kulki.
+- flipper ma 88 px = 3,7 kulki, osie flipperów są w ±92 px, czyli 7,7 kulki od siebie,
+- wolna szczelina między opuszczonymi końcami ma 35,2 px = 1,47 kulki (przy flipperze 84 px było 41,8 px = 1,7 kulki).
 
 Flippery są już większe od typowych, więc ich nie wydłużyłem: osie przesunąłem z ±88 na ±92 i szczelina urosła z 1,4 do 1,7 kulki.
 Wartość 1,5–2 kulki pochodzi z zadania; nie znalazłem pierwotnego źródła dla szerokości szczeliny.
+Później (zadanie J, „kulka za bardzo się odbija”) flippery wydłużono z 84 do 88 px, a szczelina zmalała do 1,47 kulki – patrz „Mniej odbicia z flippera”.
 
 ### Złącze inlane → flipper
 
@@ -134,6 +135,27 @@ Sprawdzone poprawki, żadna nie spełnia wymagania:
 Fizycznie odbicie jest poprawne: kulka 0,68 m/s na gumie e ≈ 0,8 musi odskoczyć.
 Prawdziwy cradle łapie kulkę, która wjeżdża na flipper stycznie z inlane lub z odbicia, a nie spada na niego pionowo.
 Dlatego PhysicsCheck pokazuje ten pomiar w tabeli, ale nie traktuje go jako błędu.
+
+### Mniej odbicia z flippera (zadanie J)
+
+Skarga właściciela: kulka nadal za bardzo się odbija i trudno ją opanować.
+Prawdziwa guma odbija szybką kulkę słabiej niż wolną (e 0,9 → ok. 0,77 [6]; VPX: e / (1 + falloff·|v| / 18,53) [11]).
+Box2D nie daje tej zależności bez zmian w solverze, więc guma flippera ma jedną wartość z dołu zakresu: **e 0,5** zamiast 0,8.
+Do tego flippery mają 88 px zamiast 84 (szczelina 1,47 kulki zamiast 1,7), a proca kopie tylko ze środka gumki (bez 15% z każdego końca), więc kulka muskająca róg procy nie leci w poprzek stołu.
+
+Porównanie na zamrożonej kopii stołu: GameBot, 120 gier (piętra 1–10, ziarna 7–8, limit łapania 2,5 s):
+
+| | przed | szczelina + proca (e 0,8) | **szczelina + proca + e 0,5** | to samo z e 0,3 | lekki flipper (gęstość 0,9) |
+|---|---|---|---|---|---|
+| stracone kulki na minutę | 0,735 | 0,559 | **0,574** | 0,783 | 0,893 |
+| odpływy środkiem | 96 | 57 | 32 | 65 | 131 |
+| odpływy outlane'em (udział) | 41 (13,5%) | 41 (15,4%) | 21 (7,8%) | 25 (7,6%) | 39 (11,6%) |
+| wejścia na schody | 113 | 115 | 120 | 120 | 116 |
+
+Kulka z inlane'u na podniesiony flipper (piętro 1) zatrzymuje się teraz przy 0,22–0,77 m/s (199–680 px/s), wcześniej tylko do 0,41 m/s (366 px/s).
+Strzał z leżącej kulki prawie się nie zmienia, bo przy strzale decyduje ruch flippera, a nie odbicie gumy.
+e 0,3 przesadza: kulka zamiera na flipperze i więcej spada obok niego.
+Lekki flipper łapie każdą kulkę, ale przy masie ok. 3,7 kulki (cięższy ma ok. 37) traci siłę przy uderzeniu spadającej kulki, więc odrzucony.
 
 ## Powrót ze schodów i boczne tory (uwagi 10 i 15)
 
@@ -195,7 +217,7 @@ Wnioski:
 
 ## Ograniczenia
 
-- Box2D nie przekazuje prędkości do funkcji mieszania, więc **odbicie zależne od prędkości** (prawdziwa guma odbija wolną kulkę lepiej niż szybką [6], stal podobnie [5]) nie jest możliwe. Używamy jednej wartości.
+- Box2D nie przekazuje prędkości do funkcji mieszania, więc **odbicie zależne od prędkości** (prawdziwa guma odbija wolną kulkę lepiej niż szybką [6], stal podobnie [5]) nie jest możliwe bez zmiany solvera. Używamy jednej wartości; dla gumy flippera jest to dolna granica zakresu (0,5), bo o odbiciu decydują głównie szybkie uderzenia.
 - Symulacja jest płaska, widziana z góry: kulka w Box2D jest krążkiem i nie toczy się po stole.
   Dlatego toczenie wchodzi przez grawitację 5/7·g·sin θ, a obrót krążka w Box2D to tylko obrót wokół osi pionowej.
 - Opór toczenia pominięty: nie znalazłem pomiaru dla stalowej kulki na lakierowanym drewnie (norma ASTM G194 [10] opisuje metodę, nie podaje wartości dla tej pary).

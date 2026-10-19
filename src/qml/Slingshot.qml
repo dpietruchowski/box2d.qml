@@ -10,6 +10,7 @@ Body {
     property real baseWidth: 36
     property real legHeight: 70
     property real kickSpeed: Physics.slingKickSpeed
+    property real faceMargin: Physics.slingFaceMargin
     property int score: 10
     property var shape: [[-baseWidth / 2, -legHeight / 2], [baseWidth / 2, -legHeight / 2], [-baseWidth / 2, legHeight / 2]]
     property var outline: shape.map(v => Qt.point(side * v[0], v[1]))
@@ -46,6 +47,11 @@ Body {
         if (best !== 1)
             return null
         const e = edgeNormal(1)
+        const b = outline[2]
+        const span = Math.hypot(b.x - e.a.x, b.y - e.a.y)
+        const t = ((local.x - e.a.x) * (b.x - e.a.x) + (local.y - e.a.y) * (b.y - e.a.y)) / (span * span)
+        if (t < faceMargin || t > 1 - faceMargin)
+            return null
         return Kit.rotate(e.nx, e.ny, sling.angle)
     }
 

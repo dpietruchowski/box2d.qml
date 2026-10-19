@@ -20,8 +20,8 @@ Window {
     readonly property real drainY: -485
     readonly property real flipSpeed: Number(args.flip || 30)
     readonly property real flipTorque: Number(args.torque || 200)
-    readonly property var leftSpec: ({ side: 1, pivot: floorFrame.flippers[0].pivot, lower: floorFrame.flippers[0].lower, upper: floorFrame.flippers[0].upper, rest: -15, flip: flipSpeed })
-    readonly property var rightSpec: ({ side: -1, pivot: floorFrame.flippers[1].pivot, lower: floorFrame.flippers[1].lower, upper: floorFrame.flippers[1].upper, rest: 15, flip: -flipSpeed })
+    readonly property var leftSpec: ({ side: 1, pivot: floorFrame.flippers[0].pivot, length: floorFrame.flippers[0].length, lower: floorFrame.flippers[0].lower, upper: floorFrame.flippers[0].upper, rest: -15, flip: flipSpeed })
+    readonly property var rightSpec: ({ side: -1, pivot: floorFrame.flippers[1].pivot, length: floorFrame.flippers[1].length, lower: floorFrame.flippers[1].lower, upper: floorFrame.flippers[1].upper, rest: 15, flip: -flipSpeed })
     readonly property real inlaneDrop: 25
     readonly property var inlaneLanes: [14, 18, 22]
     readonly property var cradleSpeeds: [200, 300, 450, 600]
@@ -525,7 +525,7 @@ Window {
             id: leftFlipper
             side: root.leftSpec.side
             pivotPosition: root.leftSpec.pivot
-            flipperLength: 84
+            flipperLength: root.leftSpec.length
             lowerAngle: root.leftSpec.lower
             upperAngle: root.leftSpec.upper
             maxMotorTorque: root.flipTorque
@@ -534,7 +534,7 @@ Window {
             id: rightFlipper
             side: root.rightSpec.side
             pivotPosition: root.rightSpec.pivot
-            flipperLength: 84
+            flipperLength: root.rightSpec.length
             lowerAngle: root.rightSpec.lower
             upperAngle: root.rightSpec.upper
             maxMotorTorque: root.flipTorque
