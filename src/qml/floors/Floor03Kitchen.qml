@@ -324,20 +324,18 @@ Floor {
     }
 
     Repeater {
-        model: [
-            { "x": -195.5, "charged": kitchen.frame.leftKickbackCharged },
-            { "x": 195.5, "charged": kitchen.frame.rightKickbackCharged }
-        ]
+        model: 2
 
         Insert {
-            required property var modelData
+            required property int index
+            readonly property bool charged: index === 0 ? kitchen.frame.leftKickbackCharged : kitchen.frame.rightKickbackCharged
 
             visible: kitchen.kettleBlown
             symbol: "kettle"
             size: 20
-            cx: modelData.x
+            cx: index === 0 ? -195.5 : 195.5
             cy: -290
-            insertState: modelData.charged ? "lit" : "off"
+            insertState: charged ? "lit" : "off"
             paintColor: kitchen.kettleColor
             lightColor: kitchen.kettleColor
         }

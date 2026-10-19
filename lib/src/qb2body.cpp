@@ -476,8 +476,10 @@ void QB2Body::watchAncestors()
         connect(p, &QQuickItem::heightChanged, this, &QB2Body::onAncestorChanged);
         connect(p, &QQuickItem::rotationChanged, this, &QB2Body::onAncestorChanged);
         connect(p, &QQuickItem::scaleChanged, this, &QB2Body::onAncestorChanged);
-        connect(p, &QQuickItem::parentChanged, this, [this]()
+        connect(p, &QQuickItem::parentChanged, this, [this](QQuickItem *newParent)
                 {
+                    if (!newParent)
+                        return;
                     watchAncestors();
                     onAncestorChanged();
                 });

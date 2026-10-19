@@ -158,7 +158,6 @@ Item {
     }
 
     function jumpTo(index) {
-        syncLoad = true
         cameraAnimated = false
         floorIndex = index
         cameraAnimated = true
@@ -238,7 +237,6 @@ Item {
                 readonly property bool current: floorNumber === stage.floorIndex
                 readonly property bool simulated: (stage.simulatedMask & (1 << floorNumber)) !== 0
                 property vector2d physicsOffset: Qt.vector2d(0, stage.offsetOf(floorNumber))
-
                 y: stage.offsetOf(floorNumber)
                 opacity: current || stage.cameraMoving ? 1 : 0
                 active: !stage.reloading && Math.abs(floorNumber - stage.floorIndex) <= 1
