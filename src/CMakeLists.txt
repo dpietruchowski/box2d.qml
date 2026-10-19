@@ -174,6 +174,7 @@ qt_add_qml_module(box2d_app
         qml/kit/FrameGate.qml
         qml/kit/StairsLane.qml
         qml/kit/WireReturn.qml
+        qml/kit/ArrivalWire.qml
         qml/kit/EntryLane.qml
         qml/kit/LowerPlayfield.qml
         qml/kit/RubberPost.qml

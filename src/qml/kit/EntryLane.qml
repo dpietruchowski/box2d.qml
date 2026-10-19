@@ -63,4 +63,11 @@ Item {
             }
         }
     }
+
+    Loader {
+        active: !lane.plungerLane && lane.frame.entrySide !== 0
+        sourceComponent: ArrivalWire {
+            frame: lane.frame
+        }
+    }
 }
