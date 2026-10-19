@@ -135,6 +135,36 @@ Fizycznie odbicie jest poprawne: kulka 0,68 m/s na gumie e ≈ 0,8 musi odskoczy
 Prawdziwy cradle łapie kulkę, która wjeżdża na flipper stycznie z inlane lub z odbicia, a nie spada na niego pionowo.
 Dlatego PhysicsCheck pokazuje ten pomiar w tabeli, ale nie traktuje go jako błędu.
 
+## Powrót ze schodów i boczne tory (uwagi 10 i 15)
+
+**Drut powrotny.** Pas między ścianą boczną a ścianą outlane'u (x −250…−210 pod ramieniem schodów) był martwy.
+Teraz leży tam drut (`kit/WireReturn.qml`): dwie szyny od wylotu schodów do inlane'u, rysowane jako tor, a pod nimi drewniany blok.
+Kulka, która nie wjechała na schody albo trafiła na zamknięte schody, wraca w dół toru, w czujniku wejścia (prędkość w dół) przełącza się na kategorię kolizji szyn, zjeżdża po drucie nad outlane'em i wypada w inlane nad flipperem.
+Czujnik toru (`onEndContact`) i czujnik wylotu przywracają zwykłe kolizje.
+Kulka lecąca w górę przez czujnik wejścia drutu nie łapie, więc nadal wjeżdża na schody.
+Działa na obu stronach (piętra parzyste są lustrzane); próba na piętrach 1 i 2 przy 0, 500, 800, 1100 i 1400 px/s: wolne kulki jadą drutem do flippera, szybsze wchodzą na schody.
+
+**Ramię outlane'u.** Wewnętrzna ściana nad outlane'em ma teraz garb (x −188 przy y −192, przed podniesieniem pola) zamiast prostej ściany x −210.
+Kulka zsuwająca się po ścianie bocznej odbija się od niego do środka zamiast wpaść prosto w outlane.
+Pierwsza wersja z garbem skierowanym w dół (x −182) kierowała poziome strzały w outlane (ShotMap 15 → 24 kulek do outlane'u) i została odrzucona.
+
+**Czubek lejka schodów.** Pierwszy punkt wewnętrznej ściany toru schodów przesunięto z (−172, −50) na (−155,4, −38), prostopadle do toru strzału 61° w stronę pola.
+Strzały 61–62° ocierały się o czubek po stronie pola; skrócenie albo obniżenie czubka nie pomagało (83 i 68 wejść), przesunięcie w bok tak.
+
+Pomiary (przed → po):
+
+| | przed | po |
+|---|---|---|
+| wejścia na schody, ShotMap, 10 pięter | 81 | 108 |
+| ShotMap: kulki w stronę outlane'u | 16 | 15 |
+| strzały w ścianę boczną po stronie schodów, które kończą w outlane (siatka / blisko / ślizg) | 6/30, 8/36, 3/24 | 0/30, 0/36, 0/24 |
+| GameBot, ziarna 7–8, 6 gier na piętro, wszystkie piętra: odpływy outlane'em | 339 z 986 (34%) | 182 z 957 (19%) |
+| w tym z jednym odbiciem od ściany bocznej | 25 | 7 |
+| odpływy przy flipperze | 333 | 468 |
+
+Kulki, które wcześniej wpadały w outlane, trafiają teraz do flippera; bot ich nie łapie, stąd więcej odpływów przy flipperze.
+Słupek na rozwidleniu inlane/outlane (−176, −225) został bez zmian: kulka trafia go od strony outlane'u, kiedy już tam leci.
+
 ## Porównanie rozgrywki przed i po
 
 GameBot, ziarna 1–5. „Przed” to HEAD, „po” to HEAD z samą zmianą fizyki (stary stół, przed poszerzeniem do 500).

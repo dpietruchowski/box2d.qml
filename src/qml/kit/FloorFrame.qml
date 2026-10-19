@@ -140,4 +140,8 @@ Item {
         id: lowerPlayfield
         frame: frame
     }
+
+    WireReturn {
+        frame: frame
+    }
 }
