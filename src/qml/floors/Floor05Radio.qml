@@ -36,7 +36,11 @@ Floor {
     readonly property int needleStep: 20
     readonly property bool inShipRange: needle >= shipMin && needle <= shipMax
     readonly property vector2d dialSpot: Qt.vector2d(52, 135)
-    readonly property vector2d waveSpot: Qt.vector2d(104, 140)
+    readonly property vector2d phonesSymbol: Qt.vector2d(phonesGoal.insert.x + phonesGoal.insert.width / 2,
+                                                         phonesGoal.insert.y + phonesGoal.insert.height / 2)
+    readonly property real waveAngle: Math.atan2(phonesSymbol.y - dialSpot.y, phonesSymbol.x - dialSpot.x)
+    readonly property var waveRadii: [26, 37, 48]
+    readonly property var waveSizes: [22, 24, 26]
     readonly property vector2d keySpot: Qt.vector2d(-45, 176)
     readonly property var morseSymbols: ["morse_dot", "morse_dot", "morse_dash"]
     readonly property var morseOffsets: [-30, 0, 34]
@@ -217,14 +221,14 @@ Floor {
     Wall {
         positionA: Qt.vector2d(-76, -18)
         positionB: Qt.vector2d(-55, -50)
-        fillColor: Theme.iron
+        fillColor: Theme.brass
     }
 
     Objective {
         id: lampGoal
         step: "f5.lamp"
         symbol: "desk_lamp"
-        size: 44
+        size: 48
         at: radio.lampSpot
         owners: [wireRamp]
         color: radio.lampColor
@@ -251,6 +255,50 @@ Floor {
         score: 0
         soundName: "radio_static"
         questId: "f5.knob"
+    }
+
+    Item {
+        x: radio.knobSpot.x
+        y: radio.knobSpot.y
+        z: Theme.zElements + 1
+
+        Rectangle {
+            x: -11
+            y: -11
+            width: 22
+            height: 22
+            radius: 11
+            color: Theme.brass
+            border.width: 2
+            border.color: Theme.wood
+        }
+
+        Repeater {
+            model: 12
+
+            Item {
+                required property int index
+
+                rotation: index * 30
+
+                Rectangle {
+                    x: -1
+                    y: -14
+                    width: 2
+                    height: 4
+                    color: Theme.wood
+                }
+            }
+        }
+
+        Rectangle {
+            x: -4
+            y: -4
+            width: 8
+            height: 8
+            radius: 4
+            color: radio.knobColor
+        }
     }
 
     Objective {
@@ -287,11 +335,13 @@ Floor {
         Insert {
             required property int index
 
-            symbol: "radio_arc_" + (index + 1)
-            size: 28
-            cx: radio.waveSpot.x + 30 * index
-            cy: radio.waveSpot.y
-            insertState: radio.phonesDone ? "lit" : (index < radio.wavesLeft ? "ready" : "off")
+            symbol: "radio_arc_1"
+            size: radio.waveSizes[index]
+            cx: radio.dialSpot.x + radio.waveRadii[index] * Math.cos(radio.waveAngle)
+            cy: radio.dialSpot.y + radio.waveRadii[index] * Math.sin(radio.waveAngle)
+            rotation: radio.waveAngle * 180 / Math.PI
+            visible: radio.phonesDone || 2 - index < radio.wavesLeft
+            insertState: radio.phonesDone ? "lit" : "ready"
             paintColor: radio.phonesColor
             lightColor: radio.phonesColor
         }
@@ -360,7 +410,7 @@ Floor {
                 targetHeight: morse.index === 2 ? 18 : 26
                 bodyColor: Theme.clear
                 ridged: false
-                edgeColor: radio.telegraphDone || radio.telegraphStep > morse.index ? radio.telegraphColor : Theme.imprint
+                edgeColor: Theme.clear
                 questId: "f5.tg" + (morse.index + 1)
                 score: 0
                 lit: radio.telegraphDone || radio.telegraphStep > morse.index
@@ -374,7 +424,7 @@ Floor {
         id: telegraphGoal
         step: "f5.telegraph"
         symbol: "telegraph_key"
-        size: 40
+        size: 48
         at: radio.keySpot
         color: radio.telegraphColor
         arrowSide: -1
@@ -420,26 +470,4 @@ Floor {
         }
     }
 
-    Item {
-        z: Theme.zArt + 1
-
-        Repeater {
-            model: 2
-
-            Rectangle {
-                required property int index
-                readonly property vector2d from: radio.cableSpecs[index]
-                readonly property vector2d to: radio.cableSpecs[index + 1]
-
-                x: from.x
-                y: from.y - height / 2
-                width: Math.hypot(to.x - from.x, to.y - from.y)
-                height: 3
-                radius: 1.5
-                color: Theme.iron
-                transformOrigin: Item.Left
-                rotation: Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI
-            }
-        }
-    }
 }
