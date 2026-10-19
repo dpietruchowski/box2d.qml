@@ -90,6 +90,8 @@ Run one floor at 1° steps, for example floor 2:
 
 Arguments: `speeds=a/b/c` overrides the kick speeds, `out=<path>` sets the report file, `stairs=0` closes the stairs, `grant=a+b` calls `Quest.devGrant` for each name, `list=<element>` prints one `hit` line per shot that touched that element, with its shot index (use it with `trace=<index>` to follow one shot), `movers=0` freezes `Mover` bodies (they move by default; the world is stepped in a synchronous loop, so the Timer inside `Mover` never fires and ShotTest advances them itself).
 
+`reaches=a/b/c` launches every shot from several reach points instead of one. Each value is an offset in px from the default reach, flipper length − 14, so `reaches=-4/0/4` samples the launch 4 px nearer the pivot, the default, and 4 px further out. Without the option there is one launch per angle and speed, as before; with it, the report header lists the offsets. Use it when a verdict sits near its limit: lengthening a flipper (84 → 88 px) moves every default launch by 4 px, so a verdict that flips with that depends on the launch point, not only on the floor.
+
 Reading a FAIL row:
 
 - A goal that is already done reads 0% in `state=lit` with the stairs open, because `devGrant("stairs.N")` grants steps such as `f9.rope`, `f5.headphones` and `f7.page` and the element deactivates. Use `stairs=0` or `state=dark`.

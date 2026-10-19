@@ -12,6 +12,7 @@ Window {
     readonly property real stepDegrees: parseFloat(args.step || "3")
     readonly property real seconds: parseFloat(args.seconds || "4")
     readonly property var speeds: String(args.speeds || "2000/2250/2500").split("/").map(Number)
+    readonly property var reachOffsets: args.reaches !== undefined ? String(args.reaches).split("/").map(Number) : [0]
     readonly property bool openStairs: String(args.stairs || "1") !== "0"
     readonly property var grants: args.grant ? String(args.grant).split("+") : []
     readonly property bool moveMovers: String(args.movers || "1") !== "0"
@@ -50,8 +51,9 @@ Window {
         const stepRad = stepDegrees * Math.PI / 180
         for (const flipper of flippers)
             for (let angle = flipper.lower; angle <= flipper.upper + 1e-6; angle += stepRad)
-                for (const speed of speeds)
-                    list.push({ flipper: flipper, angle: angle, speed: speed })
+                for (const offset of reachOffsets)
+                    for (const speed of speeds)
+                        list.push({ flipper: flipper, angle: angle, offset: offset, speed: speed })
         return list
     }
 
@@ -61,7 +63,7 @@ Window {
         const s = Math.sin(shot.angle)
         const along = Qt.vector2d(f.side * c, f.side * s)
         const normal = Qt.vector2d(-s, c)
-        const reach = f.length - 14
+        const reach = f.length - 14 + shot.offset
         const lift = 12 + 8
         const pos = Qt.vector2d(f.pivot.x + along.x * reach + normal.x * lift,
                                 f.pivot.y + along.y * reach + normal.y * lift)
@@ -337,7 +339,8 @@ Window {
         lines.push("State `" + floorState + "`" + (grants.length > 0 ? " + " + grants.join(", ") : "")
                    + (openStairs ? "" : ", stairs closed") + (warmSteps > 0 ? ", " + warmSteps + " warm steps" : "")
                    + ", " + results.length + " shots (angle step " + stepDegrees + "°, speeds "
-                   + speeds.join("/") + " px/s, " + seconds + " s each).")
+                   + speeds.join("/") + " px/s, " + seconds + " s each"
+                   + (args.reaches !== undefined ? ", reach offsets " + reachOffsets.join("/") + " px from flipper length - 14" : "") + ").")
         lines.push("")
         lines.push("| element | required | " + flipperNames.map(name => name + " %").join(" | ")
                    + " | ideal % | needed % | verdict |")
