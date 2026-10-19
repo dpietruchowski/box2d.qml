@@ -16,6 +16,8 @@ public:
     double now() const;
     void advance(double ms);
     Q_INVOKABLE void flush();
+    void attach();
+    void detach();
 
 signals:
     void ticked();
@@ -27,6 +29,7 @@ private:
     double m_now = 0;
     qint64 m_lastWall = 0;
     bool m_tickPending = false;
+    int m_drivers = 0;
     QElapsedTimer m_wall;
     QTimer m_idle;
 };

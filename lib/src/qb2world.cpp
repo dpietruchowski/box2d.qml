@@ -42,6 +42,8 @@ QB2World::QB2World(QQuickItem *parent)
 
 QB2World::~QB2World()
 {
+    if (m_running)
+        QB2SimClock::instance()->detach();
     if (b2World_IsValid(m_worldId))
     {
         b2DestroyWorld(m_worldId);
@@ -139,9 +141,15 @@ void QB2World::setRunning(bool running)
     m_running = running;
     restartClock();
     if (running)
+    {
         m_stepTimer->start(qRound(m_timeStep * 1000));
+        QB2SimClock::instance()->attach();
+    }
     else
+    {
         m_stepTimer->stop();
+        QB2SimClock::instance()->detach();
+    }
     emit runningChanged();
 }
 
@@ -223,8 +231,8 @@ void QB2World::step()
         b2World_Step(m_worldId, dt, m_subStepCount);
         dispatchEvents();
     }
-    emit stepped();
     QB2SimClock::instance()->advance(m_timeStep * 1000.0);
+    emit stepped();
 }
 
 QB2Fixture *QB2World::fixtureFromShape(b2ShapeId shapeId)

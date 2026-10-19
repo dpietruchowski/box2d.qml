@@ -45,8 +45,21 @@ void QB2SimClock::flush()
     emit ticked();
 }
 
+void QB2SimClock::attach()
+{
+    ++m_drivers;
+}
+
+void QB2SimClock::detach()
+{
+    m_drivers = qMax(0, m_drivers - 1);
+    m_lastWall = m_wall.elapsed();
+}
+
 void QB2SimClock::onIdle()
 {
+    if (m_drivers > 0)
+        return;
     const qint64 wall = m_wall.elapsed();
     const qint64 gap = wall - m_lastWall;
     if (gap < idleGapMs)
