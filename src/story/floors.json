@@ -21,7 +21,7 @@
         "produces": "item.key",
         "requires": ["f1.barrels.B", "f1.barrels.E", "f1.barrels.C", "f1.barrels.Z", "f1.barrels.K", "f1.barrels.A"],
         "hint": "f1.hint.key",
-        "element": "f1.barrel.A"
+        "element": "f1.key"
       }
     ],
     "stairs": ["light.1"],
