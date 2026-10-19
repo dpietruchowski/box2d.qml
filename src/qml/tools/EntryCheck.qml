@@ -75,19 +75,15 @@ Window {
         stage.jumpTo(fromFloor)
         const frame = stage.frame
         const custom = args.x !== undefined
-        const spot = custom ? frame.p(parseFloat(args.x), parseFloat(args.y))
-                            : frame.leftEntry ? frame.lift(184.6, 470.9) : frame.lift(frame.stairsSide * 218.95, 476.95)
-        const outward = args.dir === "outward"
-        const dx = custom ? parseFloat(args.vx || "0") / speed
-                          : outward ? (frame.leftEntry ? 0.766 : frame.stairsSide * 0.7071)
-                                    : (frame.leftEntry || frame.stairsSide < 0 ? 0.766 : -0.766)
-        const dy = custom ? parseFloat(args.vy || "0") / speed : outward && !frame.leftEntry ? 0.7071 : 0.643
+        const spot = custom ? frame.p(parseFloat(args.x), parseFloat(args.y)) : frame.stairsIcon
+        const dx = custom ? parseFloat(args.vx || "0") / speed : 0
+        const dy = custom ? parseFloat(args.vy || "0") / speed : 1
         header = "Floor " + fromFloor + " to " + toFloor + ", entrySide " + info.entrySide
             + ", stairsSide " + info.stairsSide + ", stairsOpen " + Quest.stairsOpen(fromFloor)
             + ", frame.stairsOpen " + frame.stairsOpen + ", frame.stairsPassage " + frame.stairsPassage
-            + ", ball in passage sensor of floor " + fromFloor + " at local (" + spot.x.toFixed(1) + ", " + spot.y.toFixed(1)
-            + "), launch speed " + speed + " px/s, direction " + (outward ? "outward (opus formula)" : "arc tangent")
-            + " (" + dx.toFixed(3) + ", " + dy.toFixed(3) + ")."
+            + ", ball at local (" + spot.x.toFixed(1) + ", " + spot.y.toFixed(1)
+            + ") in the stairs lane, launch speed " + speed + " px/s, direction (" + dx.toFixed(3) + ", " + dy.toFixed(3) + ")."
+            + " Report path: " + outPath + "."
         flow.balls.clear()
         ball = flow.balls.spawn(stage.worldPoint(spot.x, spot.y, fromFloor),
                                 Qt.vector2d(dx * speed, dy * speed))

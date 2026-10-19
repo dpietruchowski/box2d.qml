@@ -72,7 +72,8 @@ Window {
     readonly property var barrelLetters: ["B", "E", "C", "Z", "K", "A"]
     readonly property int crateNeeded: 3
     readonly property real flipperLineY: -420
-    readonly property real outlaneX: 144
+    readonly property real outlaneX: game.stageItem && game.stageItem.frame
+        ? Math.abs(game.stageItem.frame.inlaneGuide[game.stageItem.frame.inlaneGuide.length - 1][0]) + 6 : 182
     readonly property real crossingMemory: 3
     readonly property real kickWindow: 3
     readonly property real kickReturnY: -200
