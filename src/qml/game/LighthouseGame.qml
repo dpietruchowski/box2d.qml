@@ -50,7 +50,7 @@ Rectangle {
     }
 
     function formatNumber(value) {
-        return value.toLocaleString(Qt.locale("en_US"), "f", 0)
+        return value.toLocaleString(Qt.locale("pl_PL"), "f", 0)
     }
 
     Component.onCompleted: {
@@ -142,7 +142,7 @@ Rectangle {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: flow.score > 0
-                text: (flow.newRecord ? qsTr("NEW RECORD  ") : qsTr("SCORE  ")) + root.formatNumber(flow.score)
+                text: (flow.newRecord ? qsTr("NOWY REKORD  ") : qsTr("WYNIK  ")) + root.formatNumber(flow.score)
                 color: flow.newRecord ? Theme.warn : Theme.text
                 font.pixelSize: 22
                 font.bold: true
@@ -150,13 +150,13 @@ Rectangle {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: Quest.highScore > 0
-                text: qsTr("BEST  ") + root.formatNumber(Quest.highScore)
+                text: qsTr("NAJLEPSZY WYNIK  ") + root.formatNumber(Quest.highScore)
                 color: Theme.ochre
                 font.pixelSize: 16
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Tap to start the watch")
+                text: qsTr("Dotknij, by zacząć wachtę")
                 color: Theme.paint
                 font.pixelSize: 18
                 opacity: flow.startLocked ? 0.3 : 1
@@ -164,7 +164,7 @@ Rectangle {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Left / right half of the screen: flippers\nBall in the lane: hold and release to launch")
+                text: qsTr("Lewa / prawa połowa ekranu: flippery\nKulka w torze: przytrzymaj i puść, by wystrzelić")
                 color: Theme.text
                 font.pixelSize: 13
                 opacity: 0.7
