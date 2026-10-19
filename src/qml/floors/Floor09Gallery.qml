@@ -34,7 +34,7 @@ Floor {
         paneRow(-125, -82, 262), paneRow(-82, -82, 262), paneRow(-39, -82, 262)
     ]
     readonly property var railSpots: [Qt.vector2d(-20, 205), Qt.vector2d(45, 203), Qt.vector2d(105, 245)]
-    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-159, 12.2), length: 52, lower: -0.384, upper: 0.489 })
+    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-159, 23), length: 52, lower: -0.384, upper: 0.489 })
     readonly property var launchFlippers: [smallFlipper]
     readonly property vector2d smallTip: Qt.vector2d(
         smallFlipper.pivot.x + smallFlipper.side * smallFlipper.length * Math.cos(smallFlipper.upper),

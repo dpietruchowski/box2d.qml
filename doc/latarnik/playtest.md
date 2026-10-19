@@ -16,7 +16,8 @@ Checks:
 1. Shot lines: from several launch points on both flippers to each questId element, a 12 px ball must reach it without hitting another body. No clear line is FAIL.
 2. Symbols (Decal, Insert, Mission): FAIL on overlap, on a gap smaller than half the smaller width, or on a symbol covering another group's element. Any body or wall inside a symbol's drawn box (size x symbolScale x 0.8, minus 3 px) is FAIL `covered by`, except the bodies the insert lights (`targets`). Chevrons and arrows are exempt.
 3. Narrow gaps between bodies (not guide walls) below the ball diameter are WARN.
-4. Counts: fewer than 6 interactive elements or more than 4 major symbols (stairs not counted) is only WARN, because the approved floor designs set the counts. FAIL stays for shot lines and symbol overlap.
+4. Stairs funnel: floor content (not the frame) keeps at least 26 px between its outline and the guide face from (-155.4,-38) to (-200,10), mirrored on even floors. Closer is FAIL `from the stairs guide face`, because a ball comes to rest in that corner at table height 1020. Polygon bodies are measured on their real outline.
+5. Counts: fewer than 6 interactive elements or more than 4 major symbols (stairs not counted) is only WARN, because the approved floor designs set the counts. FAIL stays for shot lines and symbol overlap.
 
 Overlay colours: green is a clear sightline, red marks a failing element or symbol.
 

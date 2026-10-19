@@ -23,7 +23,7 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color compassColor: Theme.sea
     readonly property color pageColor: Theme.warn
-    readonly property vector2d lampSpot: Qt.vector2d(-162, 40)
+    readonly property vector2d lampSpot: Qt.vector2d(-162, 45)
     readonly property vector2d compassCentre: Qt.vector2d(14, 150)
     readonly property real compassRadius: 96
     readonly property real compassTurn: 0.46

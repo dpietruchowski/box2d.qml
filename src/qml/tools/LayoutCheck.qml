@@ -18,6 +18,8 @@ Window {
     readonly property real majorSymbolSize: 30
     readonly property real iconMargin: 3
     readonly property real artFill: 0.8
+    readonly property real guideClearance: 26
+    readonly property var guideFace: [{ x: -155.4, y: -38 }, { x: -200, y: 10 }]
     readonly property var flippers: (host.frame ? host.frame.flippers : []).concat(host.floor && host.floor.launchFlippers ? host.floor.launchFlippers : [])
 
     property var bodies: []
@@ -231,6 +233,27 @@ Window {
         return { bodies: bodyList, elements: elementList, symbols: symbolList, extra: extra }
     }
 
+    function outlinePoints(body) {
+        const item = body.item
+        const fixtures = item.fixtures
+        if (!fixtures)
+            return body.pts
+        const pts = []
+        for (let f = 0; f < fixtures.length; ++f) {
+            const shape = fixtures[f].shape
+            if (!shape || shape.vertices === undefined || shape.vertices.length < 2)
+                continue
+            const vertices = shape.vertices
+            for (let v = 0; v < vertices.length; ++v) {
+                const a = rotate(vertices[v].x, vertices[v].y, item.angle)
+                const b = rotate(vertices[(v + 1) % vertices.length].x, vertices[(v + 1) % vertices.length].y, item.angle)
+                for (const p of segmentPoints({ x: item.position.x + a.x, y: item.position.y + a.y }, { x: item.position.x + b.x, y: item.position.y + b.y }))
+                    pts.push(p)
+            }
+        }
+        return pts.length > 0 ? pts : body.pts
+    }
+
     function launchPoints() {
         const list = []
         for (const f of flippers)
@@ -351,6 +374,20 @@ Window {
                 issues.push("FAIL symbol " + s.symbol + " at " + Math.round(s.x) + "," + Math.round(s.y)
                             + " is covered by " + (body.wall ? "a wall" : bodyName(body.item)) + " near "
                             + Math.round(inside[0].x) + "," + Math.round(inside[0].y))
+            }
+        }
+
+        const mirror = host.frame && host.frame.mirror !== undefined ? host.frame.mirror : 1
+        const faceA = { x: guideFace[0].x * mirror, y: guideFace[0].y }
+        const faceB = { x: guideFace[1].x * mirror, y: guideFace[1].y }
+        for (const body of bodies) {
+            if (body.wall || carries(host.frame, body.item))
+                continue
+            const gap = minToSegment(outlinePoints(body), faceA, faceB)
+            if (gap < guideClearance) {
+                blocking.push(body)
+                issues.push("FAIL " + bodyName(body.item) + " at " + Math.round(body.pts[0].x) + "," + Math.round(body.pts[0].y)
+                            + " is " + gap.toFixed(1) + " px from the stairs guide face, needs " + guideClearance)
             }
         }
 
