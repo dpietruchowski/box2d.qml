@@ -19,10 +19,10 @@ Item {
     readonly property var shoulder: frame.liftPoints([[-250, -60], [-202, -135], [-188, -180], [-210, -198], [-210, -484]])
     readonly property real chaseTop: frame.fieldTop - 130
 
-    FrameChain { mirror: lane.m; points: lane.outerWall }
+    FrameChain { mirror: lane.m; points: lane.outerWall; startJoined: true; endJoined: !lane.passage }
     FrameChain { mirror: lane.m; points: lane.innerWall }
     FrameChain { mirror: lane.m; points: lane.shoulder; fillColor: Theme.clear; strokeColor: Theme.clear }
-    FrameChain { mirror: lane.m; points: lane.arcWall; solid: !lane.passage }
+    FrameChain { mirror: lane.m; points: lane.arcWall; solid: !lane.passage; startJoined: true; endJoined: true }
 
     FrameGate {
         mirror: lane.m

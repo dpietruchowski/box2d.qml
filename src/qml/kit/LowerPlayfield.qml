@@ -21,8 +21,8 @@ Item {
     readonly property vector2d inlanePost: Qt.vector2d(-176, -225)
     readonly property var flipperBodies: [leftFlipper, rightFlipper]
 
-    FrameChain { points: [[-lower.outlaneWall, -484], [-50, -510]] }
-    FrameChain { points: [[lower.outlaneWall, -484], [50, -510]] }
+    FrameChain { points: [[-lower.outlaneWall, -484], [-50, -510]]; startJoined: true }
+    FrameChain { points: [[lower.outlaneWall, -484], [50, -510]]; startJoined: true }
     FrameChain { points: lower.inlaneGuide; category: 2 }
     FrameChain { points: lower.inlaneGuide; mirror: -1; category: 2 }
 

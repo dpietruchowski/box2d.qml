@@ -18,9 +18,9 @@ Item {
     readonly property vector2d gateHinge: frame.lift(210, 330)
     readonly property vector2d gateTip: frame.lift(250, 392)
 
-    FrameChain { mirror: lane.m; points: lane.outerWall }
-    FrameChain { mirror: lane.m; points: lane.innerWall }
-    FrameChain { mirror: lane.m; points: lane.shoulder }
+    FrameChain { mirror: lane.m; points: lane.outerWall; startJoined: true; endJoined: true }
+    FrameChain { mirror: lane.m; points: lane.innerWall; startJoined: true }
+    FrameChain { mirror: lane.m; points: lane.shoulder; z: -1 }
 
     FrameGate {
         mirror: lane.m

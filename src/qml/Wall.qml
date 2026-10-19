@@ -11,6 +11,7 @@ Body {
     property int category: 1
     property color fillColor: Theme.iron
     property color strokeColor: Theme.brass
+    property bool painted: true
 
     readonly property real dx: positionB.x - positionA.x
     readonly property real dy: positionB.y - positionA.y
@@ -36,6 +37,7 @@ Body {
                 fillColor: wall.fillColor
                 strokeColor: wall.strokeColor
                 strokeWidth: 1
+                renderingEnabled: wall.painted
             }
         }
     ]

@@ -92,8 +92,8 @@ Item {
         }
     }
 
-    FrameChain { mirror: frame.mirror; points: frame.topStairsSide }
-    FrameChain { mirror: frame.mirror; points: frame.topEntrySide }
+    FrameChain { mirror: frame.mirror; points: frame.topStairsSide; startJoined: !frame.stairsPassage }
+    FrameChain { mirror: frame.mirror; points: frame.topEntrySide; endJoined: true }
 
     Loader {
         active: frame.hasAbove
