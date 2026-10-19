@@ -28,18 +28,38 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(-158, 100)
     readonly property vector2d knobSpot: Qt.vector2d(40, 90)
     readonly property vector2d phonesSpot: Qt.vector2d(86, 20)
-    readonly property vector2d telegraphSpot: Qt.vector2d(-56, 125)
+    readonly property vector2d telegraphSpot: Qt.vector2d(-45, 125)
     readonly property real telegraphTilt: -0.15
-    readonly property vector2d cableCentre: Qt.vector2d(-6, 195)
     readonly property var cableSpecs: [Qt.vector2d(-90, 220), Qt.vector2d(50, 222), Qt.vector2d(84, 185)]
     readonly property int shipMin: 60
     readonly property int shipMax: 80
     readonly property int needleStep: 20
     readonly property bool inShipRange: needle >= shipMin && needle <= shipMax
+    readonly property vector2d dialSpot: Qt.vector2d(52, 135)
+    readonly property vector2d waveSpot: Qt.vector2d(104, 140)
+    readonly property vector2d keySpot: Qt.vector2d(-45, 176)
+    readonly property var morseSymbols: ["morse_dot", "morse_dot", "morse_dash"]
+    readonly property var morseOffsets: [-30, 0, 34]
+    readonly property int wavesLeft: waveOn ? Math.max(0, 3 - Math.floor(waveElapsed / 10)) : 0
     property real needle: 0
     property bool waveOn: false
     property bool waveReady: true
+    property int waveElapsed: 0
     property int telegraphStep: 0
+
+    function morseAt(index) {
+        const offset = morseOffsets[index]
+        return Qt.vector2d(telegraphSpot.x + offset * Math.cos(telegraphTilt),
+                           telegraphSpot.y + offset * Math.sin(telegraphTilt))
+    }
+
+    function morseState(index) {
+        if (telegraphDone || telegraphStep > index)
+            return "lit"
+        if (!lit)
+            return "off"
+        return index === telegraphStep ? "ready" : "off"
+    }
 
     function lampHit() {
         if (lit)
@@ -78,11 +98,13 @@ Floor {
 
     function catchWave() {
         waveOn = true
+        waveElapsed = 0
         waveTimer.restart()
         Quest.set("f5.wave")
         sound("chime_chord")
         haptic("item_get")
-        points(200, knobSpot)
+        points(200, dialSpot)
+        dialWave.play()
         say("f5.wave.caught")
     }
 
@@ -116,15 +138,16 @@ Floor {
             sound("bump")
             return
         }
+        keyTap.restart()
         if (telegraphStep === 3) {
             Quest.set("f5.telegraph")
             sound("chime_chord")
-            points(300, telegraphSpot)
+            points(300, keySpot)
             say("f5.telegraph")
             return
         }
         sound("chime_up")
-        points(20, telegraphSpot)
+        points(20, keySpot)
     }
 
     function testArm() {
@@ -157,6 +180,13 @@ Floor {
             radio.needle = Math.max(0, radio.needle - 1.5)
             radio.updateWave()
         }
+    }
+
+    SimTimer {
+        interval: 1000
+        repeat: true
+        running: radio.waveOn
+        onTriggered: radio.waveElapsed += 1
     }
 
     SimTimer {
@@ -217,14 +247,52 @@ Floor {
     Objective {
         id: knobGoal
         step: "f5.knob"
-        symbol: "tuning_knob"
-        size: 44
-        at: radio.knobSpot
-        owners: [knobSpinner]
+        symbol: "tuning_dial"
+        size: 48
+        at: radio.dialSpot
         color: radio.knobColor
         arrowSide: -1
         aim: Qt.vector2d(radio.knobSpot.x, radio.knobSpot.y - 17)
         along: 0.928
+    }
+
+    Item {
+        z: Theme.zArt + 1
+
+        Rectangle {
+            readonly property real unit: 48 * Theme.symbolScale / 64
+            x: radio.dialSpot.x
+            y: radio.dialSpot.y - 14 * unit - height / 2
+            width: 21 * unit
+            height: 2.5
+            radius: 1.25
+            color: radio.inShipRange ? radio.knobColor : Theme.imprint
+            transformOrigin: Item.Left
+            rotation: 180 - radio.needle * 1.8
+        }
+    }
+
+    Repeater {
+        model: 3
+
+        Insert {
+            required property int index
+
+            symbol: "radio_arc_" + (index + 1)
+            size: 28
+            cx: radio.waveSpot.x + 30 * index
+            cy: radio.waveSpot.y
+            insertState: radio.phonesDone ? "lit" : (index < radio.wavesLeft ? "ready" : "off")
+            paintColor: radio.phonesColor
+            lightColor: radio.phonesColor
+        }
+    }
+
+    LightWave {
+        id: dialWave
+        origin: radio.dialSpot
+        durationMs: 700
+        targets: [phonesGoal.insert]
     }
 
     KickoutHole {
@@ -244,7 +312,7 @@ Floor {
         id: phonesGoal
         step: "f5.headphones"
         symbol: "headphones"
-        size: 50
+        size: 48
         at: radio.phonesSpot
         owners: [phonesHole]
         color: radio.phonesColor
@@ -257,19 +325,39 @@ Floor {
     Repeater {
         model: 3
 
-        StandupTarget {
+        Item {
+            id: morse
+
             required property int index
-            position: Qt.vector2d(radio.telegraphSpot.x + 30 * (index - 1),
-                                  radio.telegraphSpot.y + 30 * (index - 1) * Math.tan(radio.telegraphTilt))
-            angle: radio.telegraphTilt
-            targetWidth: 24
-            targetHeight: 12
-            ridged: false
-            questId: "f5.tg" + (index + 1)
-            score: 0
-            lit: radio.telegraphDone || radio.telegraphStep > index
-            lightColor: radio.telegraphColor
-            soundName: "tick"
+
+            Insert {
+                symbol: radio.morseSymbols[morse.index]
+                size: morse.index === 2 ? 40 : 30
+                cx: plate.position.x
+                cy: plate.position.y
+                owners: [plate]
+                paintOpacity: 0.55
+                paintColor: radio.telegraphColor
+                lightColor: radio.telegraphColor
+                insertState: radio.morseState(morse.index)
+            }
+
+            StandupTarget {
+                id: plate
+
+                position: radio.morseAt(morse.index)
+                angle: radio.telegraphTilt
+                targetWidth: morse.index === 2 ? 40 : 26
+                targetHeight: morse.index === 2 ? 18 : 26
+                bodyColor: Theme.clear
+                ridged: false
+                edgeColor: radio.telegraphDone || radio.telegraphStep > morse.index ? radio.telegraphColor : Theme.imprint
+                questId: "f5.tg" + (morse.index + 1)
+                score: 0
+                lit: radio.telegraphDone || radio.telegraphStep > morse.index
+                lightColor: radio.telegraphColor
+                soundName: "tick"
+            }
         }
     }
 
@@ -278,11 +366,34 @@ Floor {
         step: "f5.telegraph"
         symbol: "telegraph_key"
         size: 40
-        at: Qt.vector2d(-56, 172)
+        at: radio.keySpot
         color: radio.telegraphColor
         arrowSide: -1
         aim: radio.telegraphSpot
         along: 0.723
+    }
+
+    Item {
+        id: keyTap
+
+        function restart() { tap.restart() }
+
+        z: Theme.zArt + 1
+        opacity: 0
+
+        LightPool {
+            radius: 46
+            x: radio.keySpot.x - radius
+            y: radio.keySpot.y - radius
+            color: radio.telegraphColor
+            strength: 0.6
+        }
+
+        SequentialAnimation {
+            id: tap
+            NumberAnimation { target: keyTap; property: "opacity"; to: 1; duration: 60 }
+            NumberAnimation { target: keyTap; property: "opacity"; to: 0; duration: 400; easing.type: Easing.OutQuad }
+        }
     }
 
     Repeater {
@@ -294,18 +405,32 @@ Floor {
             position: modelData
             radius: 17
             soft: true
-            score: 0
+            score: 10
             color: Theme.iron
             soundName: "spark"
         }
     }
 
-    Decal {
-        symbol: "spark_cable"
-        size: 48
-        cx: radio.cableCentre.x
-        cy: radio.cableCentre.y
-        color: Theme.imprint
-        opacity: 0.6
+    Item {
+        z: Theme.zArt + 1
+
+        Repeater {
+            model: 2
+
+            Rectangle {
+                required property int index
+                readonly property vector2d from: radio.cableSpecs[index]
+                readonly property vector2d to: radio.cableSpecs[index + 1]
+
+                x: from.x
+                y: from.y - height / 2
+                width: Math.hypot(to.x - from.x, to.y - from.y)
+                height: 3
+                radius: 1.5
+                color: Theme.iron
+                transformOrigin: Item.Left
+                rotation: Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI
+            }
+        }
     }
 }

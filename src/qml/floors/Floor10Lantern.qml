@@ -42,7 +42,8 @@ Floor {
                                     && beam.covers(shipLoader.item.position)
     readonly property bool finaleReady: lit && !calmNight && !sailingAway && shipHits < shipNeeded
     readonly property vector2d multiballPoint: lampSpot
-    readonly property int multiballSaveMs: telegraph ? 40000 : 20000
+    readonly property int multiballSaveMs: 20000
+    readonly property int shipScoreFactor: telegraph ? 2 : 1
     readonly property int bonusCooldownMs: 300
     readonly property int contactSpeed: 60
     property real bonusAt: 0
@@ -73,7 +74,7 @@ Floor {
         sound("chime_chord")
         haptic("item_get")
         points(500, multiballPoint)
-        say(telegraph ? "f10.multiball.40" : "f10.multiball.20")
+        say("f10.multiball.20")
     }
 
     function multiballSaveEnded() {
@@ -165,11 +166,11 @@ Floor {
             const hits = Quest.add("f10.ship", 1, shipNeeded)
             haptic("hit")
             if (hits >= shipNeeded) {
-                points(5000, shipPosition())
+                points(5000 * shipScoreFactor, shipPosition())
                 rescue()
                 return
             }
-            points(200 * hits, shipPosition())
+            points(200 * hits * shipScoreFactor, shipPosition())
             sound("chime_up")
             say("f10.ship." + hits)
         }
