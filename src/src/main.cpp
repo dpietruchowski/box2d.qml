@@ -12,6 +12,7 @@
 #include <qb2qmlmodule.h>
 #include <QtQml/qqml.h>
 #include <dmdqmlmodule.h>
+#include "devcommands.h"
 #include "framemeter.h"
 #include "gamesettings.h"
 #include "gamehaptics.h"
@@ -132,6 +133,12 @@ int main(int argc, char *argv[])
 
     FrameMeter frameMeter;
     qmlRegisterSingletonInstance("Pinball", 1, 0, "FrameMeter", &frameMeter);
+
+    DevCommands devCommands;
+#ifndef QT_NO_DEBUG
+    devCommands.start();
+#endif
+    qmlRegisterSingletonInstance("Pinball", 1, 0, "DevCommands", &devCommands);
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("glow"), new GlowImageProvider);

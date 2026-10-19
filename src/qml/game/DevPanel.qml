@@ -78,15 +78,24 @@ Item {
     function handleKey(event) {
         if (!devBuild || event.isAutoRepeat)
             return
-        const digit = digitKeys.indexOf(event.key)
+        event.accepted = perform(event.key)
+    }
+
+    function runCommand(command) {
+        if (command === "start")
+            flow.start()
+        else
+            perform(command.toUpperCase().charCodeAt(0))
+    }
+
+    function perform(key) {
+        const digit = digitKeys.indexOf(key)
         if (digit >= 0) {
             jump(digit + 1)
-            event.accepted = true
-            return
+            return true
         }
         const floor = flow.floor
-        event.accepted = true
-        switch (event.key) {
+        switch (key) {
         case Qt.Key_I: grant("items"); break
         case Qt.Key_L: grant("lit." + floor); break
         case Qt.Key_S: grant("stairs." + floor); break
@@ -102,11 +111,21 @@ Item {
         case Qt.Key_J: flow.jackpot(); break
         case Qt.Key_H: hitBumpers(); break
         case Qt.Key_X: toggleStress(); break
-        default: event.accepted = false
+        default: return false
         }
+        return true
     }
 
     Keys.onPressed: function(event) { handleKey(event) }
+
+    Connections {
+        target: DevCommands
+        enabled: devBuild
+
+        function onReceived(command) {
+            root.runCommand(command)
+        }
+    }
 
     Timer {
         id: stress
