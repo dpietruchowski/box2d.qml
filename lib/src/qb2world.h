@@ -89,6 +89,7 @@ signals:
     void realTimeChanged();
     void maxStepsPerTickChanged();
     void stepped();
+    void ticked(qreal milliseconds);
     void worldReady();
 
 private slots:

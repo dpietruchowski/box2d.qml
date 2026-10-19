@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QLoggingCategory>
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QtDebug>
@@ -34,6 +35,9 @@ void DevCommands::poll()
     const QStringList commands = text.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
     for (const QString &command : commands) {
         qInfo().noquote() << "DEV command" << command;
-        emit received(command);
+        if (command.startsWith(QStringLiteral("log:")))
+            QLoggingCategory::setFilterRules(command.mid(4).replace(QLatin1Char(','), QLatin1Char('\n')));
+        else
+            emit received(command);
     }
 }

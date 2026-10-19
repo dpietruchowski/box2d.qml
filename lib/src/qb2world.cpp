@@ -325,6 +325,8 @@ void QB2World::onStepTimer()
     m_debtNs += m_clock.nsecsElapsed();
     m_clock.start();
     int steps = 0;
+    QElapsedTimer tickClock;
+    tickClock.start();
     while (m_debtNs >= stepNs && steps < m_maxStepsPerTick)
     {
         step();
@@ -333,6 +335,8 @@ void QB2World::onStepTimer()
     }
     if (m_debtNs >= stepNs)
         m_debtNs = 0;
+    if (steps > 0)
+        emit ticked(tickClock.nsecsElapsed() / 1e6);
 }
 
 void QB2World::appendBody(QQmlListProperty<QB2Body> *list, QB2Body *body)

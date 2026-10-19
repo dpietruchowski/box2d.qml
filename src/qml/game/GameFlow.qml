@@ -153,6 +153,7 @@ Item {
     }
 
     function addScore(points, pos) {
+        FrameMeter.begin("score")
         comboHits = comboTimer.running ? comboHits + 1 : 1
         comboTimer.restart()
         const earned = points * multiplier
@@ -160,10 +161,12 @@ Item {
         if (stage && pos)
             stage.popup(multiplier > 1 ? "+" + earned + " x" + multiplier : "+" + earned, pos, false)
         refreshStatus()
+        FrameMeter.end("score")
     }
 
     function jackpot() {
         FrameMeter.mark("jackpot")
+        FrameMeter.begin("jackpot")
         const points = jackpotPoints * floor * multiplier
         score += points
         if (stage) {
@@ -176,6 +179,7 @@ Item {
         if (!Narrator.active)
             Narrator.flash("JACKPOT")
         refreshStatus()
+        FrameMeter.end("jackpot")
     }
 
     function celebrating() {

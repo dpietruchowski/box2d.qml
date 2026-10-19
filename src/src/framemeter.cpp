@@ -23,10 +23,49 @@ void FrameMeter::attach(QQuickWindow *window)
     connect(window, &QQuickWindow::frameSwapped, this, &FrameMeter::frameSwapped, Qt::DirectConnection);
 }
 
+void FrameMeter::watchStalls()
+{
+    m_stallProbe.setTimerType(Qt::PreciseTimer);
+    m_stallProbe.setInterval(StallProbeMs);
+    connect(&m_stallProbe, &QTimer::timeout, this, &FrameMeter::probeStall);
+    m_stallClock.start();
+    m_stallProbe.start();
+}
+
+void FrameMeter::probeStall()
+{
+    const qreal late = m_stallClock.restart() - StallProbeMs;
+    if (late > StallMs)
+        m_stalls += 1;
+    m_worstStallMs = qMax(m_worstStallMs, late);
+}
+
 void FrameMeter::mark(const QString &label)
 {
     QMutexLocker locker(&m_mutex);
     m_marks[label] += 1;
+}
+
+void FrameMeter::begin(const QString &label)
+{
+    m_openSections.insert(label, m_clock.nsecsElapsed());
+}
+
+void FrameMeter::end(const QString &label)
+{
+    const auto open = m_openSections.constFind(label);
+    if (open == m_openSections.cend())
+        return;
+    sample(label, (m_clock.nsecsElapsed() - open.value()) / 1e6);
+    m_openSections.erase(open);
+}
+
+void FrameMeter::sample(const QString &label, qreal milliseconds)
+{
+    Section &section = m_sections[label];
+    section.count += 1;
+    section.totalMs += milliseconds;
+    section.worstMs = qMax(section.worstMs, milliseconds);
 }
 
 void FrameMeter::frameSwapped()
@@ -74,16 +113,32 @@ void FrameMeter::publish()
     m_slowFrames = slow;
     emit updated();
 
+    QHash<QString, Section> sections;
+    sections.swap(m_sections);
+    const int stalls = m_stalls;
+    const qreal worstStallMs = m_worstStallMs;
+    m_stalls = 0;
+    m_worstStallMs = 0;
+
     if (frames == 0)
         return;
     QStringList labels;
     for (auto it = marks.cbegin(); it != marks.cend(); ++it)
         labels.append(QStringLiteral("%1x%2").arg(it.key()).arg(it.value()));
     labels.sort();
-    qInfo().noquote() << QStringLiteral("PERF fps=%1 avg=%2ms worst=%3ms slow=%4 %5")
+    QStringList timings;
+    for (auto it = sections.cbegin(); it != sections.cend(); ++it)
+        timings.append(QStringLiteral("%1=%2/%3ms").arg(it.key()).arg(it->worstMs, 0, 'f', 1).arg(it->totalMs, 0, 'f', 1));
+    timings.sort();
+    const QString stallText = m_stallProbe.isActive()
+        ? QStringLiteral(" stall=%1/%2ms").arg(stalls).arg(worstStallMs, 0, 'f', 0)
+        : QString();
+    qInfo().noquote() << QStringLiteral("PERF fps=%1 avg=%2ms worst=%3ms slow=%4%5 %6 | %7")
                              .arg(m_fps)
                              .arg(m_averageMs, 0, 'f', 1)
                              .arg(m_worstMs, 0, 'f', 1)
                              .arg(m_slowFrames)
-                             .arg(labels.join(QLatin1Char(' ')));
+                             .arg(stallText)
+                             .arg(labels.join(QLatin1Char(' ')))
+                             .arg(timings.join(QLatin1Char(' ')));
 }

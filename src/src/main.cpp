@@ -137,6 +137,7 @@ int main(int argc, char *argv[])
     DevCommands devCommands;
 #ifndef QT_NO_DEBUG
     devCommands.start();
+    frameMeter.watchStalls();
 #endif
     qmlRegisterSingletonInstance("Pinball", 1, 0, "DevCommands", &devCommands);
 

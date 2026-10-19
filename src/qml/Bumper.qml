@@ -29,6 +29,7 @@ Body {
 
     function strike() {
         FrameMeter.mark("bumper")
+        FrameMeter.begin("strike")
         pulse.restart()
         cooldown.restart()
         GameSound.play(soundName)
@@ -38,6 +39,7 @@ Body {
             f.points(score, position)
         Kit.report(bumper)
         hit(score)
+        FrameMeter.end("strike")
     }
 
     function simulateHit() {

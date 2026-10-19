@@ -51,15 +51,14 @@ Item {
     }
 
     function hitRandomBumper() {
-        if (!stage || !stage.floorItem)
-            return
-        const bumpers = collectBumpers(stage.floorItem, [])
+        const bumpers = stress.bumpers
         if (bumpers.length > 0)
             bumpers[Math.floor(Math.random() * bumpers.length)].simulateHit()
     }
 
     function toggleStress() {
         stress.ticks = 0
+        stress.bumpers = stage && stage.floorItem ? collectBumpers(stage.floorItem, []) : []
         stress.running = !stress.running
         console.info("PERF stress " + (stress.running ? "start" : "stop") + " floor " + (flow ? flow.floor : 0))
     }
@@ -130,6 +129,7 @@ Item {
     Timer {
         id: stress
         property int ticks: 0
+        property var bumpers: []
         interval: 250
         repeat: true
         onTriggered: {

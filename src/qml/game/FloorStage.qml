@@ -192,6 +192,8 @@ Item {
                  && Qt.application.state !== Qt.ApplicationHidden
         transform: Scale { yScale: -1 }
 
+        onTicked: (milliseconds) => FrameMeter.sample("physics", milliseconds)
+
         Repeater {
             model: stage.floorCount
 
