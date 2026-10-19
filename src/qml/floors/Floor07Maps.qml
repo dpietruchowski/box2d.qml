@@ -25,7 +25,7 @@ Floor {
     readonly property color pageColor: Theme.warn
     readonly property vector2d catchMouth: Qt.vector2d(-125, 21)
     readonly property real catchAngle: 1.815
-    readonly property vector2d lampSpot: Qt.vector2d(catchMouth.x + 86 * Math.cos(catchAngle), catchMouth.y + 86 * Math.sin(catchAngle))
+    readonly property vector2d lampSpot: Qt.vector2d(catchMouth.x + 92 * Math.cos(catchAngle), catchMouth.y + 92 * Math.sin(catchAngle))
     readonly property vector2d compassCentre: Qt.vector2d(14, 150)
     readonly property real compassRadius: 96
     readonly property real compassTurn: 0.46
@@ -35,9 +35,11 @@ Floor {
         a => Qt.vector2d(compassCentre.x + compassRadius * Math.cos(a), compassCentre.y + compassRadius * Math.sin(a)))
     readonly property var stepTexts: ["f7.step.south", "f7.step.west", "f7.step.north"]
     readonly property vector2d compassSymbolSpot: Qt.vector2d(18, 256)
-    readonly property vector2d courseTarget: Qt.vector2d(-225, 330)
+    readonly property vector2d orbitEntry: Qt.vector2d(-190, -80)
+    readonly property vector2d courseTarget: pageDone ? orbitEntry : pageSpot
     readonly property real courseAngle: Math.atan2(courseTarget.y - compassCentre.y, courseTarget.x - compassCentre.x)
     readonly property real courseLength: Math.hypot(courseTarget.y - compassCentre.y, courseTarget.x - compassCentre.x)
+    readonly property real courseStart: compassRadius + 16
     readonly property vector2d nextTrackSpot: trackSpots[Math.min(trackCount, 3)]
     readonly property real needleAngle: compassDone ? courseAngle : (lit ? trackAngles[trackCount] : Math.PI / 2)
     readonly property color roseLit: Qt.lighter(compassColor, 1.7)
@@ -270,29 +272,24 @@ Floor {
                 color: arm.tint
             }
 
-            Repeater {
-                model: [maps.compassRadius - 4, maps.compassRadius + 8]
-
-                Item {
-                    id: head
-                    required property real modelData
-                    x: modelData
-
-                    Repeater {
-                        model: [1, -1]
-
-                        Rectangle {
-                            required property int modelData
-                            x: -width
-                            y: -height / 2
-                            width: 15
-                            height: 4
-                            radius: 2
-                            color: arm.tint
-                            transformOrigin: Item.Right
-                            rotation: modelData * 38
-                        }
-                    }
+            Canvas {
+                property color tint: arm.tint
+                x: maps.compassRadius - 7
+                y: -height / 2
+                width: 18
+                height: 16
+                antialiasing: true
+                onTintChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.fillStyle = tint
+                    ctx.beginPath()
+                    ctx.moveTo(0, 0)
+                    ctx.lineTo(width, height / 2)
+                    ctx.lineTo(0, height)
+                    ctx.closePath()
+                    ctx.fill()
                 }
             }
         }
@@ -303,17 +300,31 @@ Floor {
         x: maps.nextTrackSpot.x - radius
         y: maps.nextTrackSpot.y - radius
         z: Theme.zArt
-        radius: 14
+        radius: 18
         color: maps.roseNext
         strength: 0.5 + 0.4 * maps.roseBeat
     }
 
+    Rectangle {
+        visible: maps.lit && !maps.compassDone
+        x: maps.compassCentre.x - radius
+        y: maps.compassCentre.y - radius
+        z: Theme.zArt + 1
+        width: 44
+        height: 44
+        radius: 22
+        color: Theme.clear
+        border.width: 3
+        border.color: maps.roseNext
+        opacity: 0.4 + 0.5 * maps.roseBeat
+    }
+
     Repeater {
-        model: maps.compassDone ? Math.floor((maps.courseLength - 30) / 15) : 0
+        model: maps.compassDone ? Math.max(0, Math.floor((maps.courseLength - maps.courseStart - 24) / 15)) : 0
 
         Rectangle {
             required property int index
-            readonly property real reach: 30 + index * 15
+            readonly property real reach: maps.courseStart + index * 15
             x: maps.compassCentre.x + reach * Math.cos(maps.courseAngle) - width / 2
             y: maps.compassCentre.y + reach * Math.sin(maps.courseAngle) - height / 2
             z: Theme.zArt + 1
@@ -329,7 +340,7 @@ Floor {
     Magnet {
         id: compassMagnet
         position: maps.compassCentre
-        range: 12
+        range: 20
         holdMs: 1000
         active: maps.lit && !maps.compassDone
         releaseAngle: maps.trackAngles[Math.min(maps.trackCount, 3)]
@@ -342,10 +353,16 @@ Floor {
         size: 48
         at: maps.compassSymbolSpot
         owners: [compassMagnet]
-        color: maps.compassColor
+        color: maps.roseLit
         arrowSide: 1
         aim: maps.nextTrackSpot
         along: 0.532
+    }
+
+    Binding {
+        target: compassGoal.insert
+        property: "rotation"
+        value: maps.compassTurn * 180 / Math.PI
     }
 
     Item {
@@ -438,11 +455,11 @@ Floor {
     Decal {
         visible: !maps.hasLogbook && !maps.pageDone
         symbol: "logbook"
-        size: 22
+        size: 32
         cx: pageGoal.insert.anchor.x - 58
         cy: pageGoal.insert.anchor.y
-        color: Theme.imprint
-        opacity: 0.6
+        color: maps.pageColor
+        opacity: 0.5
     }
 
     Bumper {
