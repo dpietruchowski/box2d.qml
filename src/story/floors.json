@@ -24,7 +24,7 @@
         "element": "f1.key"
       }
     ],
-    "stairs": ["light.1"],
+    "stairs": ["light.1", "item.key"],
     "done": ["light.1", "item.key"],
     "theme": "ground"
   },
@@ -42,7 +42,7 @@
       { "id": "f2.loop", "produces": "f2.ropes", "requires": ["light.2"], "hint": "f2.hint.loop", "element": "f2.loop" },
       { "id": "f2.rope", "produces": "item.rope", "requires": ["f2.ropes>=3"], "hint": "f2.hint.rope", "element": "f2.loop" }
     ],
-    "stairs": ["light.2", "item.kerosene"],
+    "stairs": ["light.2", "item.kerosene", "item.rope"],
     "done": ["light.2", "item.kerosene", "item.rope"],
     "theme": "storeroom"
   },
@@ -123,7 +123,7 @@
         "element": "f6.screwdriver"
       }
     ],
-    "stairs": ["light.6", "item.wick"],
+    "stairs": ["light.6", "item.wick", "item.oilcan"],
     "done": ["light.6", "item.wick", "item.oilcan"],
     "theme": "workshop"
   },

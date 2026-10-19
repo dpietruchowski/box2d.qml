@@ -128,18 +128,20 @@ void TstQuestState::stairsAndDone()
     QVERIFY(!quest->stairsOpen(1));
     QVERIFY(!quest->floorDone(1));
     quest->lightFloor(1);
-    QVERIFY(quest->stairsOpen(1));
+    QVERIFY(!quest->stairsOpen(1));
     QVERIFY(!quest->floorDone(1));
     quest->give("key");
+    QVERIFY(quest->stairsOpen(1));
     QVERIFY(quest->floorDone(1));
 
     QVERIFY(!quest->stairsOpen(2));
     quest->lightFloor(2);
     QVERIFY(!quest->stairsOpen(2));
     quest->give("kerosene");
-    QVERIFY(quest->stairsOpen(2));
+    QVERIFY(!quest->stairsOpen(2));
     QVERIFY(!quest->floorDone(2));
     quest->give("rope");
+    QVERIFY(quest->stairsOpen(2));
     QVERIFY(quest->floorDone(2));
 
     QVERIFY(!quest->stairsOpen(10));
@@ -217,15 +219,16 @@ void TstQuestState::stairsOpenedOnce()
     auto quest = create();
     QVERIFY(quest);
     QSignalSpy spy(quest.get(), &QuestState::stairsOpened);
+    quest->give("key");
     quest->lightFloor(1);
     QCOMPARE(spy.count(), 1);
     QCOMPARE(spy.first().first().toInt(), 1);
-    quest->give("key");
     quest->clear("light.1");
     quest->lightFloor(1);
     QCOMPARE(spy.count(), 1);
     quest->lightFloor(2);
     quest->give("kerosene");
+    quest->give("rope");
     QCOMPARE(spy.count(), 2);
     QCOMPARE(spy.last().first().toInt(), 2);
 }
@@ -305,6 +308,7 @@ void TstQuestState::persistence()
         quest->markVisited(3);
         quest->setHighScore(4200);
         quest->setFinaleDone(true);
+        quest->give("key");
         quest->lightFloor(1);
         quest->save();
     }
@@ -319,7 +323,7 @@ void TstQuestState::persistence()
     QCOMPARE(quest->highScore(), 4200);
     QVERIFY(quest->finaleDone());
     QSignalSpy spy(quest.get(), &QuestState::stairsOpened);
-    quest->give("key");
+    quest->lightFloor(1);
     QCOMPARE(spy.count(), 0);
 }
 
