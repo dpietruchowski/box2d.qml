@@ -6,41 +6,64 @@
 #include <QtMath>
 
 #include <algorithm>
+#include <vector>
 
 namespace {
+
+struct Ink
+{
+    Ink() = default;
+    explicit Ink(const QColor &color)
+        : valid(color.isValid()), opaque(color.alpha() == 255), rgba(color.rgba()), red(color.red()),
+          green(color.green()), blue(color.blue()), alpha(color.alphaF())
+    {
+    }
+
+    bool valid = false;
+    bool opaque = false;
+    QRgb rgba = 0;
+    int red = 0;
+    int green = 0;
+    int blue = 0;
+    qreal alpha = 0;
+};
 
 class Canvas
 {
 public:
     Canvas(const QSize &size, const DmdRenderOptions &options)
-        : m_image(size, QImage::Format_ARGB32), m_options(options)
+        : m_image(size, QImage::Format_ARGB32), m_width(size.width()), m_height(size.height()),
+          m_bits(reinterpret_cast<QRgb *>(m_image.bits())), m_off(options.offColor.rgba())
     {
         m_image.fill(0);
     }
 
-    int width() const { return m_image.width(); }
-    int height() const { return m_image.height(); }
+    int width() const { return m_width; }
+    int height() const { return m_height; }
     const QImage &image() const { return m_image; }
 
-    void set(int x, int y, const QColor &color)
+    void set(int x, int y, const Ink &ink)
     {
-        if (x < 0 || y < 0 || x >= width() || y >= height())
+        if (x < 0 || y < 0 || x >= m_width || y >= m_height)
             return;
-        QRgb *line = reinterpret_cast<QRgb *>(m_image.scanLine(y));
-        if (color.alpha() == 255) {
-            line[x] = color.rgba();
+        QRgb &dot = m_bits[size_t(y) * m_width + x];
+        if (ink.opaque) {
+            dot = ink.rgba;
             return;
         }
-        const QRgb under = qAlpha(line[x]) ? line[x] : m_options.offColor.rgba();
-        const qreal a = color.alphaF();
-        line[x] = qRgb(qRound(color.red() * a + qRed(under) * (1 - a)),
-                       qRound(color.green() * a + qGreen(under) * (1 - a)),
-                       qRound(color.blue() * a + qBlue(under) * (1 - a)));
+        const QRgb under = qAlpha(dot) ? dot : m_off;
+        const qreal a = ink.alpha;
+        dot = qRgb(qRound(ink.red * a + qRed(under) * (1 - a)),
+                   qRound(ink.green * a + qGreen(under) * (1 - a)),
+                   qRound(ink.blue * a + qBlue(under) * (1 - a)));
     }
 
 private:
     QImage m_image;
-    const DmdRenderOptions &m_options;
+    int m_width;
+    int m_height;
+    QRgb *m_bits;
+    QRgb m_off;
 };
 
 bool tinted(const DmdRenderOptions &o)
@@ -64,27 +87,31 @@ int align(const DmdCoord &c, int extent, int size)
     return 0;
 }
 
-void blit(Canvas &canvas, const DmdBitmap &bmp, int x0, int y0, const QColor &color)
+void blit(Canvas &canvas, const DmdBitmap &bmp, int x0, int y0, const Ink &ink)
 {
+    const char *bits = bmp.bits.constData();
     for (int y = 0; y < bmp.height; ++y) {
+        const char *row = bits + y * bmp.width;
         for (int x = 0; x < bmp.width; ++x) {
-            if (bmp.bits.at(y * bmp.width + x))
-                canvas.set(x0 + x, y0 + y, color);
+            if (row[x])
+                canvas.set(x0 + x, y0 + y, ink);
         }
     }
 }
 
 void drawFrame(Canvas &canvas, const DmdDocument &doc, const DmdFrame &frame, const DmdRenderOptions &options)
 {
-    QVector<QColor> colors(doc.entries.size());
-    for (int i = 0; i < colors.size(); ++i)
-        colors[i] = DmdRenderer::resolve(doc.entries.at(i), options);
+    std::vector<Ink> inks(doc.entries.size());
+    for (size_t i = 0; i < inks.size(); ++i)
+        inks[i] = Ink(DmdRenderer::resolve(doc.entries.at(int(i)), options));
 
+    const char *cells = frame.cells.constData();
     for (int y = 0; y < frame.height; ++y) {
+        const char *row = cells + y * frame.width;
         for (int x = 0; x < frame.width; ++x) {
-            const QColor &c = colors.at(uchar(frame.cells.at(y * frame.width + x)));
-            if (c.isValid())
-                canvas.set(frame.x + x, frame.y + y, c);
+            const Ink &ink = inks.at(uchar(row[x]));
+            if (ink.valid)
+                canvas.set(frame.x + x, frame.y + y, ink);
         }
     }
 }
@@ -103,8 +130,8 @@ void drawText(Canvas &canvas, const DmdDocument &doc, const DmdTextLayer &layer,
     const DmdBitmap bmp = layer.resolvedFont->render(DmdRenderer::substitute(layer.text, options.variables));
     if (bmp.isEmpty())
         return;
-    const QColor color = DmdRenderer::resolve(doc.entries.at(layer.color), options);
-    if (!color.isValid())
+    const Ink color(DmdRenderer::resolve(doc.entries.at(layer.color), options));
+    if (!color.valid)
         return;
 
     const int W = canvas.width();
@@ -156,13 +183,17 @@ QImage place(const Canvas &canvas, const DmdRenderOptions &options, bool hasCanv
     const QImage &src = canvas.image();
     const int cw = src.width();
     const int ch = src.height();
+    const int pw = panel.width();
+    const int ph = panel.height();
+    const QRgb *from = reinterpret_cast<const QRgb *>(src.constBits());
+    QRgb *to = reinterpret_cast<QRgb *>(out.bits());
 
     auto copy = [&](int dx, int dy, int sx, int sy) {
-        if (dx < 0 || dy < 0 || dx >= panel.width() || dy >= panel.height())
+        if (dx < 0 || dy < 0 || dx >= pw || dy >= ph)
             return;
-        const QRgb p = src.pixel(sx, sy);
+        const QRgb p = from[size_t(sy) * cw + sx];
         if (qAlpha(p))
-            out.setPixel(dx, dy, p | 0xff000000);
+            to[size_t(dy) * pw + dx] = p | 0xff000000;
     };
 
     if (!hasCanvasSize || options.fillMode == DmdFillMode::Center) {
