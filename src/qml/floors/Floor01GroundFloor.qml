@@ -50,7 +50,9 @@ Floor {
     ]
     readonly property var bumperSpecs: [
         Qt.vector2d(-60, 165),
-        Qt.vector2d(20, 135)
+        Qt.vector2d(20, 135),
+        Qt.vector2d(-148, 105),
+        Qt.vector2d(-135, 185)
     ]
     readonly property var sparkDividers: [-54, -18, 18, 54]
     property var sparkLit: [false, false, false]

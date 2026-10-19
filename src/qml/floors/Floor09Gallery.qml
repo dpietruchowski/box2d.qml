@@ -240,7 +240,7 @@ Floor {
     ShotArrow {
         flipperSide: 1
         to: Qt.vector2d(10, 24.8)
-        along: 0.908
+        along: 0.72
         tint: gallery.paneColor
         wanted: gallery.roped && !gallery.lowDone
     }

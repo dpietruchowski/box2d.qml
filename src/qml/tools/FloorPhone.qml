@@ -104,6 +104,7 @@ Window {
             shot("dark")
         } },
         { wait: 150, run: function() {
+            flow.finaleSuspended = true
             Quest.lightFloor(root.floorIndex)
         } },
         { wait: 1500, run: function() {
