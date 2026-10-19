@@ -9,46 +9,35 @@ Floor {
     id: gallery
 
     index: 9
-    lampPosition: Qt.point(126, 88.2)
+    lampPosition: Qt.point(194, 125)
 
     readonly property bool roped: {
         Quest.revision
         return Quest.has("f9.rope")
     }
-    readonly property bool lowDone: {
-        Quest.revision
-        return paneRangeDone(1, 3)
-    }
-    readonly property bool highDone: {
-        Quest.revision
-        return paneRangeDone(4, 6)
-    }
     readonly property color lampColor: Theme.amber
     readonly property color ropeColor: Theme.sea
     readonly property color paneColor: Theme.warn
-    readonly property color highPaneColor: Theme.spark
     readonly property vector2d ropeSpot: Qt.vector2d(-75, -29)
-    readonly property vector2d lampSpot: Qt.vector2d(126, 88.2)
+    readonly property vector2d lampSpot: Qt.vector2d(194, 125)
     readonly property var paneSpots: [
-        paneRow(-33, 10, 160), paneRow(10, 10, 160), paneRow(53, 10, 160),
-        paneRow(-125, -82, 262), paneRow(-82, -82, 262), paneRow(-39, -82, 262)
+        Qt.vector2d(-148, 150), Qt.vector2d(-75, 105), Qt.vector2d(-118, 245),
+        Qt.vector2d(-52, 265), Qt.vector2d(150, 212), Qt.vector2d(-35, 140)
     ]
+    readonly property var paneAngles: [0.45, -0.35, 0.2, -0.15, -0.4, 0.3]
     readonly property var railSpots: [Qt.vector2d(-20, 205), Qt.vector2d(45, 203), Qt.vector2d(105, 245)]
     readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-159, 23), length: 52, lower: -0.384, upper: 0.489 })
     readonly property var launchFlippers: [smallFlipper]
     readonly property vector2d smallTip: Qt.vector2d(
         smallFlipper.pivot.x + smallFlipper.side * smallFlipper.length * Math.cos(smallFlipper.upper),
         smallFlipper.pivot.y + smallFlipper.side * smallFlipper.length * Math.sin(smallFlipper.upper))
-    readonly property real paneAngle: -0.12
-    readonly property var paneFillers: [
-        paneRow(-11.5, 10, 160), paneRow(31.5, 10, 160),
-        paneRow(-103.5, -82, 262), paneRow(-60.5, -82, 262)
-    ]
 
-    function paneRow(x, middleX, middleY) {
-        return Qt.vector2d(x, middleY + (x - middleX) * Math.tan(paneAngle))
+    function waveTargets() {
+        const list = [lampGoal.insert]
+        for (let i = 0; i < paneGoals.count; ++i)
+            list.push(paneGoals.itemAt(i).insert)
+        return list
     }
-    readonly property color highArrowColor: "#B57EDC"
 
     function paneClean(number) {
         Quest.revision
@@ -61,13 +50,6 @@ Floor {
             if (Quest.has("f9.pane" + i))
                 n += 1
         return n
-    }
-
-    function paneRangeDone(first, last) {
-        for (let i = first; i <= last; ++i)
-            if (!Quest.has("f9.pane" + i))
-                return false
-        return true
     }
 
     function ropeHit() {
@@ -96,6 +78,7 @@ Floor {
         sound("match_strike")
         sound("chime_chord")
         haptic("light_on")
+        lampWave.targets = waveTargets()
         lampWave.play()
         points(500, lampSpot)
         say("f9.lamp.lit")
@@ -129,15 +112,27 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(126, 88.2)
+        position: gallery.lampSpot
         targetWidth: 12
         targetHeight: 54
         questId: "f9.lamp"
-        angle: 0.12
+        angle: 0
         score: 0
         lit: gallery.lit
         lightColor: gallery.lampColor
         soundName: "wood_knock"
+    }
+
+    Wall {
+        positionA: Qt.vector2d(95, 42)
+        positionB: Qt.vector2d(203, 66)
+        fillColor: Theme.iron
+    }
+
+    Wall {
+        positionA: Qt.vector2d(203, 172)
+        positionB: Qt.vector2d(120, 160)
+        fillColor: Theme.iron
     }
 
     Objective {
@@ -147,17 +142,22 @@ Floor {
         size: 44
         at: Qt.vector2d(gallery.lampSpot.x - 48, gallery.lampSpot.y)
         color: gallery.lampColor
-        arrowSide: 1
-        aim: Qt.vector2d(120, 88.2)
-        along: 0.85
         lockText: "f9.lock.lamp"
+    }
+
+    ShotArrow {
+        flipperSide: gallery.smallFlipper.side
+        origin: gallery.smallTip
+        to: Qt.vector2d(gallery.lampSpot.x - 20, gallery.lampSpot.y - 14)
+        along: 0.4
+        tint: gallery.lampColor
+        wanted: gallery.roped && !gallery.lit
     }
 
     LightWave {
         id: lampWave
-        origin: Qt.vector2d(106, 88.2)
+        origin: gallery.lampSpot
         durationMs: 900
-        targets: [lampGoal.insert, lowInsert, highInsert]
     }
 
     KickoutHole {
@@ -194,77 +194,27 @@ Floor {
             targetHeight: 10
             ridged: false
             questId: "f9.pane" + (index + 1)
-            angle: gallery.paneAngle
+            angle: gallery.paneAngles[index]
             score: 0
             lit: gallery.paneClean(index + 1)
-            lightColor: index < 3 ? gallery.paneColor : gallery.highPaneColor
+            lightColor: gallery.paneColor
             soundName: "tick"
         }
     }
 
     Repeater {
-        model: gallery.paneFillers
+        id: paneGoals
+        model: 6
 
-        Body {
-            required property vector2d modelData
+        Objective {
+            required property int index
 
-            type: Body.Static
-            position: modelData
-            angle: gallery.paneAngle
-
-            fixtures: [
-                Fixture {
-                    friction: 0.2
-                    restitution: 0.45
-                    shape: BoxShape {
-                        width: 13
-                        height: 10
-                        fillColor: Theme.brass
-                        strokeColor: Theme.backdrop
-                        strokeWidth: 3
-                    }
-                }
-            ]
+            step: "f9.pane" + (index + 1)
+            symbol: "pane"
+            size: 26
+            at: Qt.vector2d(gallery.paneSpots[index].x, gallery.paneSpots[index].y + 24)
+            color: gallery.paneColor
         }
-    }
-
-    Insert {
-        id: lowInsert
-        symbol: "pane"
-        size: 40
-        cx: gallery.paneSpots[0].x - 46
-        cy: gallery.paneSpots[0].y
-        insertState: gallery.lowDone ? "done" : (gallery.roped ? "ready" : "off")
-        paintColor: gallery.paneColor
-        lightColor: gallery.paneColor
-    }
-
-    ShotArrow {
-        flipperSide: 1
-        to: Qt.vector2d(10, 24.8)
-        along: 0.72
-        tint: gallery.paneColor
-        wanted: gallery.roped && !gallery.lowDone
-    }
-
-    Insert {
-        id: highInsert
-        symbol: "pane"
-        size: 34
-        cx: gallery.paneSpots[3].x - 46
-        cy: gallery.paneSpots[3].y
-        insertState: gallery.highDone ? "done" : (gallery.roped ? "ready" : "off")
-        paintColor: gallery.highPaneColor
-        lightColor: gallery.highPaneColor
-    }
-
-    ShotArrow {
-        flipperSide: gallery.smallFlipper.side
-        origin: gallery.smallTip
-        to: Qt.vector2d(-88, 225)
-        along: 0.4
-        tint: gallery.highArrowColor
-        wanted: gallery.lowDone && !gallery.highDone
     }
 
     Flipper {

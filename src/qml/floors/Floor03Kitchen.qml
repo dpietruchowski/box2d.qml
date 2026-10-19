@@ -36,7 +36,9 @@ Floor {
     readonly property vector2d mugSpot: Qt.vector2d(-165, 110)
     readonly property vector2d catCentre: Qt.vector2d(20, 100)
     readonly property vector2d kettleCentre: Qt.vector2d(160, 60)
+    readonly property int kettleBoil: 3
     property bool kettleBlown: false
+    property int kettleTurns: 0
 
     function addWood() {
         if (woodFull)
@@ -76,6 +78,11 @@ Floor {
     }
 
     function kettleHit() {
+        if (!lit)
+            return
+        kettleTurns += 1
+        if (kettleTurns % kettleBoil !== 0)
+            return
         frame.chargeKickback()
         haptic("item_get")
         if (kettleBlown)
@@ -213,25 +220,25 @@ Floor {
         along: 0.85
     }
 
-    KickoutHole {
-        id: kettleHole
-        position: kitchen.kettleCentre
-        radius: 16
-        questId: "f3.kettle"
-        active: kitchen.lit
-        soundName: "kettle_whistle"
+    Spinner {
+        id: kettleSpinner
+        pivotPosition: kitchen.kettleCentre
+        length: 40
+        thickness: 6
+        angularDamping: 0.2
+        turnAngle: Math.PI
         score: 0
-        ejectVelocity: Qt.vector2d(-245, -220)
+        soundName: "kettle_whistle"
+        questId: "f3.kettle"
     }
 
     Insert {
         id: kettleInsert
         symbol: "kettle"
-        size: 64
+        size: 50
         cx: kitchen.kettleCentre.x
         cy: kitchen.kettleCentre.y
-        owners: [kettleHole]
-        discOffset: Qt.point(0, 0.14)
+        owners: [kettleSpinner]
         insertState: kitchen.kettleBlown ? "lit" : (kitchen.lit ? "ready" : "off")
         paintColor: kitchen.kettleColor
         lightColor: kitchen.kettleColor

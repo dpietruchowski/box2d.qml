@@ -9,8 +9,13 @@ Floor {
     id: workshop
 
     index: 6
-    lampPosition: Qt.point(122, 20)
+    lampPosition: Qt.point(-133, 118)
 
+    readonly property int windsNeeded: 3
+    readonly property int winds: {
+        Quest.revision
+        return Quest.count("f6.winds")
+    }
     readonly property bool spoolDone: {
         Quest.revision
         return Quest.has("f6.spool")
@@ -45,9 +50,8 @@ Floor {
     readonly property color shearsColor: Theme.spark
     readonly property color viseColor: Theme.sea
     readonly property color toolsColor: Theme.brass
-    readonly property vector2d lampSpot: Qt.vector2d(122, 20)
+    readonly property vector2d lampSpot: Qt.vector2d(-133, 118)
     readonly property vector2d spoolCentre: Qt.vector2d(-85, 195)
-    readonly property real spoolRadius: 58
     readonly property vector2d shearsSpot: Qt.vector2d(115, 95)
     readonly property vector2d viseSpot: Qt.vector2d(50, 150)
     readonly property vector2d toolsSpot: Qt.vector2d(-133, 50)
@@ -55,9 +59,22 @@ Floor {
     readonly property alias catSpot: cat
     property int viseIndex: 0
 
-    function ringPoint(radius, degrees) {
-        const a = degrees * Math.PI / 180
-        return Qt.vector2d(spoolCentre.x + radius * Math.cos(a), spoolCentre.y + radius * Math.sin(a))
+    function winding() {
+        if (!lit || spoolDone)
+            return
+        const now = Quest.add("f6.winds", 1, windsNeeded)
+        if (now >= windsNeeded) {
+            Quest.set("f6.spool")
+            sound("chime_chord")
+            haptic("item_get")
+            points(200, spoolCentre)
+            say("f6.spool.done")
+            return
+        }
+        sound("chime_up")
+        haptic("hit")
+        points(10, spoolCentre)
+        say("f6.spool." + now)
     }
 
     function lampHit() {
@@ -109,13 +126,25 @@ Floor {
         say("f6.vise.wick")
     }
 
+    function toolFall(questId) {
+        if (!lit && !lampGoal.ready) {
+            lampGoal.sayLock()
+            return false
+        }
+        reportHit(questId)
+        reportHit("f6.lamp")
+        return true
+    }
+
     function toolHit(questId) {
-        if (!lit || Quest.has(questId))
+        if (Quest.has(questId))
             return
         Quest.set(questId)
         sound("metal_ding")
         haptic("hit")
         points(20, toolsSpot)
+        if (!lit)
+            return
         if (Quest.has("f6.hammer") && Quest.has("f6.pliers") && Quest.has("f6.screwdriver") && !oilcanDone) {
             Quest.give("oilcan")
             sound("item_get")
@@ -130,6 +159,8 @@ Floor {
     onQuestHit: function(questId) {
         if (questId === "f6.lamp")
             lampHit()
+        else if (questId === "f6.spool")
+            winding()
         else if (questId === "f6.shears")
             shearsHit()
         else if (questId === "f6.vise")
@@ -140,6 +171,7 @@ Floor {
 
     Component.onCompleted: {
         register("f6.spool", spoolProxy)
+        register("f6.lamp", lampProxy)
         register("f6.vise", viseProxy)
         register("f6.hammer", hammerProxy)
         register("f6.pliers", pliersProxy)
@@ -150,8 +182,21 @@ Floor {
         id: spoolProxy
 
         function simulateHit() {
-            for (let i = 0; i < spool.needed; ++i)
+            for (let i = 0; i < workshop.windsNeeded; ++i)
                 spool.simulateHit()
+        }
+    }
+
+    QtObject {
+        id: lampProxy
+
+        function simulateHit() {
+            const tools = ["f6.hammer", "f6.pliers", "f6.screwdriver"]
+            const free = tools.find(questId => !Quest.has(questId))
+            if (free)
+                workshop.toolFall(free)
+            else
+                workshop.lampHit()
         }
     }
 
@@ -179,19 +224,6 @@ Floor {
         function simulateHit() { workshop.toolHit("f6.screwdriver") }
     }
 
-    StandupTarget {
-        id: lampPlate
-        position: workshop.lampSpot
-        angle: 0
-        targetWidth: 12
-        targetHeight: 54
-        score: 0
-        questId: "f6.lamp"
-        lit: workshop.lit
-        lightColor: workshop.lampColor
-        latchLight: true
-    }
-
     LightWave {
         id: lampWave
         origin: workshop.lampSpot
@@ -203,62 +235,29 @@ Floor {
         id: lampGoal
         step: "f6.lamp"
         symbol: "lamp"
-        size: 44
-        at: Qt.vector2d(workshop.lampSpot.x + 22, workshop.lampSpot.y)
-        owners: [lampPlate]
+        size: 40
+        at: workshop.lampSpot
         color: workshop.lampColor
-        arrowSide: 1
-        aim: workshop.lampSpot
-        along: 0.56
         lockText: "f6.lamp.dark"
     }
 
-    LoopLane {
+    Spinner {
         id: spool
-
-        entry: workshop.ringPoint(workshop.spoolRadius - 22, 170)
-        exit: workshop.ringPoint(workshop.spoolRadius - 22, 180)
-        sensorRadius: 16
-        windowMs: 0
-        needed: 3
-        score: 10
+        pivotPosition: workshop.spoolCentre
+        length: 44
+        thickness: 6
+        angularDamping: 0.2
+        score: 0
+        soundName: "rope_creak"
         questId: "f6.spool"
-        active: workshop.lit && !workshop.spoolDone
-
-        onLooped: function(count) {
-            if (count < spool.needed) {
-                workshop.sound("chime_up")
-                workshop.haptic("hit")
-                workshop.say("f6.spool." + count)
-            }
-        }
-
-        onCompleted: {
-            Quest.set("f6.spool")
-            workshop.sound("chime_chord")
-            workshop.haptic("item_get")
-            workshop.points(200, workshop.spoolCentre)
-            workshop.say("f6.spool.done")
-        }
-    }
-
-    Repeater {
-        model: 24
-
-        Wall {
-            required property int index
-            positionA: workshop.ringPoint(workshop.spoolRadius, -15 + index * 280 / 24)
-            positionB: workshop.ringPoint(workshop.spoolRadius, -15 + (index + 1) * 280 / 24)
-            fillColor: workshop.spoolColor
-        }
     }
 
     ProgressDots {
-        n: spool.needed
-        count: workshop.spoolDone ? spool.needed : Math.min(spool.passes, spool.needed)
+        n: workshop.windsNeeded
+        count: workshop.spoolDone ? workshop.windsNeeded : workshop.winds
         color: workshop.spoolColor
         x: workshop.spoolCentre.x - width / 2
-        y: workshop.spoolCentre.y + workshop.spoolRadius + 18 - height / 2
+        y: workshop.spoolCentre.y + 38 - height / 2
     }
 
     Objective {
@@ -269,7 +268,7 @@ Floor {
         owners: [spool]
         color: workshop.spoolColor
         arrowSide: -1
-        aim: Qt.vector2d(-51.7, 165)
+        aim: Qt.vector2d(workshop.spoolCentre.x, workshop.spoolCentre.y - 22)
         along: 0.59
     }
 
@@ -356,13 +355,15 @@ Floor {
             targetWidth: 28
             targetHeight: 12
             score: 0
-            minHitSpeed: workshop.lit ? 100 : 1e9
             down: {
                 Quest.revision
                 return Quest.has(questId)
             }
 
-            onKnockedDown: workshop.reportHit(questId)
+            onKnockedDown: {
+                if (!workshop.toolFall(questId))
+                    reset()
+            }
         }
     }
 
@@ -387,7 +388,7 @@ Floor {
         to: workshop.toolsSpot
         along: 0.68
         tint: workshop.toolsColor
-        wanted: workshop.lit && !workshop.toolsReady
+        wanted: (workshop.lit || lampGoal.ready) && !workshop.toolsReady
     }
 
     Bumper {
