@@ -61,6 +61,12 @@ z hashem commita.
    („dziura”) do góry.
 22. Symbol schodów słabo się mieści w torze: przesunąć go trochę w dół i w
    lewo, przy wejście do schodów.
+23. Używać bardziej różnorodnych elementów interaktywnych. Dziś piętra
+   składają się głównie z dziur, bumperów, tarcz i rolloverów; w zestawie
+   leżą nieużywane rampa, bramka, bank tarcz, sekwencja tarcz, pokrętło.
+   „Za dużo się powtarza, żeby gracz nie myślał: o, znowu to samo.” Przy
+   10 piętrach to trudne, nie na siłę, ale starać się. Plan:
+   doc/latarnik/roznorodnosc.md.
 
 ## Zrobione
 
