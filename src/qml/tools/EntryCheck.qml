@@ -30,6 +30,15 @@ Window {
     property var lastVelocity: null
     property var trace: []
     property string header: ""
+    property var restTips: null
+    property var zone: null
+    property var line: null
+    property real prevLocal: 0
+    property bool underGuide: false
+    property bool freeLast: false
+    property var zoneTouch: null
+    property var fellAt: null
+    property var contacts: []
 
     FlipperInput {
         id: input
@@ -88,6 +97,7 @@ Window {
         ball = flow.balls.spawn(stage.worldPoint(spot.x, spot.y, fromFloor),
                                 Qt.vector2d(dx * speed, dy * speed))
         lastVelocity = Qt.vector2d(dx * speed, dy * speed)
+        restTips = restTipsOf(frame)
         startedAt = Date.now()
         sampler.start()
     }
@@ -114,6 +124,26 @@ Window {
                 && Math.abs(v.x - lastVelocity.x) + Math.abs(v.y - lastVelocity.y) > 150)
             contact = { t: now, floor: floorNow, x: p.x, y: stage.localY(ball, floorNow),
                         before: lastVelocity, after: Qt.vector2d(v.x, v.y) }
+        const free = !flow.balls.carried
+        const wasFree = freeLast
+        freeLast = free
+        const jolt = free && wasFree && crossedAt >= 0 && lastVelocity
+            && Math.abs(v.x - lastVelocity.x) + Math.abs(v.y - lastVelocity.y) > 150
+        if (crossedAt >= 0 && floorNow === toFloor && free) {
+            if (!underGuide && local <= 0 && local >= Theme.fieldBottom && underInlane(stage.frame, p.x, local))
+                underGuide = true
+            if (!zone && prevLocal > -270 && local <= -270)
+                zone = { t: now - crossedAt, x: p.x, vx: v.x, vy: v.y }
+            if (!line && prevLocal > -420 && local <= -420 && v.y < 0)
+                line = { t: now - crossedAt, x: p.x, vx: v.x, vy: v.y, side: classify(p.x) }
+            if (!zoneTouch && jolt && local <= -270 && local >= -420)
+                zoneTouch = { t: now - crossedAt, x: p.x }
+            prevLocal = local
+        }
+        if (crossedAt >= 0 && floorNow === fromFloor && fellAt === null)
+            fellAt = now - crossedAt
+        if (jolt && now - crossedAt >= 20 && contacts.length < 40)
+            contacts.push({ t: now - crossedAt, floor: floorNow, x: p.x, y: local, speed: Math.hypot(v.x, v.y) })
         lastVelocity = Qt.vector2d(v.x, v.y)
         if (now - lastRecord >= (now < 300 ? 10 : 100)) {
             lastRecord = now
@@ -121,6 +151,70 @@ Window {
         }
         if ((crossedAt >= 0 && now - crossedAt > settleMs) || now > 12000)
             finish()
+    }
+
+    function walk(item, visit) {
+        if (visit(item))
+            return true
+        const kids = item.children
+        if (!kids)
+            return false
+        for (let i = 0; i < kids.length; ++i)
+            if (walk(kids[i], visit))
+                return true
+        return false
+    }
+
+    function flipperBody(frame, side) {
+        let found = null
+        walk(frame, function(item) {
+            if (item.pivotPosition !== undefined && item.lowerAngle !== undefined && item.side === side) {
+                found = item
+                return true
+            }
+            return false
+        })
+        return found
+    }
+
+    function restTipsOf(frame) {
+        const tips = []
+        const sides = [1, -1]
+        for (let s = 0; s < 2; ++s) {
+            const fl = frame.flippers[s]
+            const body = flipperBody(frame, sides[s])
+            if (!body)
+                return null
+            tips.push(fl.pivot.x + fl.length * fl.side * Math.cos(body.rotation * Math.PI / 180))
+        }
+        return tips
+    }
+
+    function underInlane(frame, x, y) {
+        const guide = frame.inlaneGuide
+        const ax = Math.abs(x)
+        if (ax < Math.abs(guide[0][0]) || ax > Math.abs(guide[guide.length - 1][0]) + 6)
+            return false
+        for (let i = 0; i + 1 < guide.length; ++i) {
+            const x0 = Math.abs(guide[i][0])
+            const x1 = Math.abs(guide[i + 1][0])
+            if (x1 > x0 && ax >= x0 && ax <= x1)
+                return y < guide[i][1] + (guide[i + 1][1] - guide[i][1]) * (ax - x0) / (x1 - x0)
+        }
+        return y < guide[guide.length - 1][1]
+    }
+
+    function classify(x) {
+        if (!restTips)
+            return "unknown"
+        const guide = stage.frame.inlaneGuide
+        if (underGuide || Math.abs(x) > Math.abs(guide[guide.length - 1][0]) + 6)
+            return x < 0 ? "L-out" : "R-out"
+        if (x < restTips[0])
+            return "L-flip"
+        if (x > restTips[1])
+            return "R-flip"
+        return "centre"
     }
 
     function finish() {
@@ -147,6 +241,14 @@ Window {
                        + ", carried " + (flow.balls.carried !== null))
         else
             lines.push("RESULT FAIL: ball removed")
+        lines.push("Flipper zone (local y <= -270) after floor change: " + (zone ? "+" + zone.t + " ms, x " + zone.x.toFixed(1) + ", vx " + zone.vx.toFixed(0) + ", vy " + zone.vy.toFixed(0) : "not reached"))
+        lines.push("Flipper zone contact (local y -420..-270) after floor change: " + (zoneTouch ? "+" + zoneTouch.t + " ms, x " + zoneTouch.x.toFixed(1) : "none"))
+        lines.push("Flipper line (local y <= -420, falling) after floor change: " + (line ? "+" + line.t + " ms, x " + line.x.toFixed(1) + ", vx " + line.vx.toFixed(0) + ", vy " + line.vy.toFixed(0) + ", class " + line.side : "not reached"))
+        lines.push("Under inlane guide at any time: " + (underGuide ? "yes" : "no"))
+        lines.push("Fall back to floor " + fromFloor + " after floor change: " + (fellAt !== null ? "+" + fellAt + " ms" : "no"))
+        lines.push("Contacts after floor change: " + (contacts.length ? contacts.map(c => "+" + c.t + " ms floor " + c.floor + " x " + c.x.toFixed(1) + " y " + c.y.toFixed(1) + " speed " + c.speed.toFixed(0)).join("; ") : "none"))
+        if (ball && flow.balls.balls.indexOf(ball) >= 0)
+            lines.push("Speed at end: " + Math.hypot(ball.velocity.x, ball.velocity.y).toFixed(0) + " px/s")
         lines.push("")
         lines.push("| t (ms) | floor | x | local y | vx | vy |")
         lines.push("|---|---|---|---|---|---|")
