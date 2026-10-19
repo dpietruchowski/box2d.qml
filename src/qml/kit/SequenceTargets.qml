@@ -24,6 +24,10 @@ Item {
     property color lightColor: Theme.amber
     property string soundName: "wood_knock"
     property int score: 100
+    property bool followNext: false
+    property bool symbolOnTarget: false
+    property color bodyColor: Theme.brass
+    property color edgeColor: Theme.backdrop
     property var floor: null
     property int progress: 0
     property int blinkStep: 0
@@ -45,6 +49,11 @@ Item {
     function stateOf(index) {
         if (complete)
             return "done"
+        if (followNext) {
+            if (pattern.indexOf(index) < progress)
+                return "lit"
+            return index === pattern[progress] ? "ready" : "off"
+        }
         return index === litIndex ? "lit" : "ready"
     }
 
@@ -107,6 +116,8 @@ Item {
                 size: root.symbolSize
                 cx: cell.at.x - Math.sin(root.angle) * root.symbolOffset
                 cy: cell.at.y + Math.cos(root.angle) * root.symbolOffset
+                owners: root.symbolOnTarget ? [plate] : []
+                paintOpacity: root.symbolOnTarget ? 0.55 : 0.3
                 lightColor: root.lightColor
                 insertState: root.stateOf(cell.index)
             }
@@ -120,6 +131,8 @@ Item {
                 targetHeight: root.targetHeight
                 ridged: root.ridged
                 lightColor: root.lightColor
+                bodyColor: root.bodyColor
+                edgeColor: root.edgeColor
                 soundName: root.soundName
                 score: root.score
                 questId: root.questIds[cell.index] !== undefined ? root.questIds[cell.index]

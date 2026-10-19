@@ -31,14 +31,12 @@ Floor {
     readonly property vector2d cordExit: Qt.vector2d(100, 58)
     readonly property real cordHalf: 30
     readonly property vector2d chestSpot: Qt.vector2d(10, 100)
-    readonly property real photoTilt: -0.2
     readonly property var photoOrder: [2, 0, 3, 1]
-    readonly property real alarmFastSpeed: 30
-    readonly property real alarmRearmSpeed: 10
-    property bool alarmArmed: true
-    readonly property real photoRow: -107
-    readonly property var photoSpots: [-155, -123, -91, -59].map(
-        x => Qt.vector2d(x, 265 +(x - photoRow) * Math.tan(photoTilt)))
+    readonly property var photoSpots: [Qt.vector2d(-66, 312), Qt.vector2d(-98, 256),
+                                       Qt.vector2d(-131, 312), Qt.vector2d(-160, 256)]
+    readonly property vector2d photoCentre: Qt.vector2d(-115, 284)
+    readonly property vector2d cordTop: Qt.vector2d(100, 74)
+    readonly property vector2d cordBottom: Qt.vector2d(100, -2)
 
     function photosCount() {
         let n = 0
@@ -88,11 +86,12 @@ Floor {
         Quest.set(questId)
         sound("bell_small")
         haptic("hit")
-        points(50, Qt.vector2d(-107, 220))
+        points(50, photoCentre)
         say(questId)
         if (photosCount() >= 4) {
             sound("chime_chord")
-            points(200, Qt.vector2d(-107, 220))
+            haptic("item_get")
+            points(500, photoCentre)
             say("f4.photos.all")
         }
     }
@@ -143,13 +142,37 @@ Floor {
         questId: "f4.lamp"
         soundName: "wood_creak"
         score: 0
+        showMarks: false
+    }
+
+    Item {
+        z: Theme.zArt + 1
+
+        Rectangle {
+            x: bedroom.cordTop.x - 2
+            y: bedroom.cordBottom.y
+            width: 4
+            height: bedroom.cordTop.y - bedroom.cordBottom.y
+            color: Theme.ochre
+        }
+
+        Rectangle {
+            x: bedroom.cordBottom.x - 6
+            y: bedroom.cordBottom.y - 10
+            width: 12
+            height: 12
+            radius: 6
+            color: Theme.brass
+            border.width: 2
+            border.color: Theme.wood
+        }
     }
 
     Objective {
         id: lampGoal
         step: "f4.lamp"
         symbol: "bedside_lamp"
-        size: 56
+        size: 48
         at: bedroom.lampSpot
         owners: [lampCord]
         color: bedroom.lampColor
@@ -179,7 +202,7 @@ Floor {
         id: chestGoal
         step: "f4.box"
         symbol: "lockbox"
-        size: 52
+        size: 48
         at: bedroom.chestSpot
         owners: [chestHole]
         color: bedroom.chestColor
@@ -192,15 +215,17 @@ Floor {
     SequenceTargets {
         id: photoSequence
         positions: bedroom.photoSpots
-        symbols: ["frame", "frame", "frame", "frame"]
+        symbols: ["photo_ice", "photo_keeper", "photo_kitten", "photo_cutter"]
         pattern: bedroom.photoOrder
         questIds: [0, 1, 2, 3].map(plate => "f4.photo" + (bedroom.photoOrder.indexOf(plate) + 1))
-        angle: bedroom.photoTilt
-        targetWidth: 28
-        targetHeight: 12
-        ridged: false
-        symbolSize: 20
-        symbolOffset: 22
+        followNext: true
+        symbolOnTarget: true
+        bodyColor: "transparent"
+        edgeColor: "transparent"
+        targetWidth: 36
+        targetHeight: 36
+        ridged: true
+        symbolSize: 48
         lightColor: bedroom.photoColor
         soundName: "bell_small"
         score: 20
@@ -210,17 +235,17 @@ Floor {
 
     ShotArrow {
         flipperSide: -1
-        to: bedroom.photoSpots[2]
+        to: bedroom.photoSpots[bedroom.photoOrder[Math.min(photoSequence.progress, 3)]]
         along: 0.76
         tint: bedroom.photoColor
-        wanted: bedroom.photosCount() < 4
+        wanted: !photoSequence.complete
     }
 
     Bumper {
         position: Qt.vector2d(-8, 215)
         radius: 17
         soft: true
-        score: 0
+        score: 10
         soundName: "wood_creak"
     }
 
@@ -228,45 +253,16 @@ Floor {
         position: Qt.vector2d(88, 215)
         radius: 17
         soft: true
-        score: 0
+        score: 10
         soundName: "wood_creak"
     }
 
     Decal {
         symbol: "bed"
-        size: 52
+        size: 44
         cx: 40
         cy: 215
         color: Theme.imprint
-        opacity: 0.6
-    }
-
-    Spinner {
-        id: alarm
-        pivotPosition: Qt.vector2d(60, 150)
-        length: 32
-        thickness: 6
-        score: 0
-        questId: "f4.alarm"
-        onAngleChanged: {
-            if (Math.abs(alarm.angularVelocity) < alarmRearmSpeed)
-                alarmArmed = true
-        }
-        onSpun: {
-            if (alarmArmed && Math.abs(alarm.angularVelocity) >= alarmFastSpeed) {
-                alarmArmed = false
-                sound("chime")
-                points(5, alarm.position)
-            }
-        }
-    }
-
-    Decal {
-        symbol: "alarm_clock"
-        size: 28
-        cx: 110
-        cy: 164
-        color: Theme.imprint
-        opacity: 0.6
+        opacity: 0.35
     }
 }
