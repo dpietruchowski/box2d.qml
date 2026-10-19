@@ -224,10 +224,12 @@ Window {
                     : item.mapToItem(host.world, item.width / 2, item.height / 2)
                 elementList.push({ item: item, id: item.questId, pos: pos, fail: false })
             }
-            if (typeof item.symbol === "string" && item.symbol !== "" && item.targets !== undefined && !insideSymbol(item)) {
+            const hiddenChevron = item.symbol === "chevron" && !item.visible
+            if (typeof item.symbol === "string" && item.symbol !== "" && item.targets !== undefined && !insideSymbol(item) && !hiddenChevron) {
                 const size = item.size !== undefined ? item.size : 48
                 const centre = worldCentre(item, item.width > 0 ? item.width : size)
-                symbolList.push({ item: item, symbol: item.symbol, x: centre.x, y: centre.y, size: size, members: item.owners ? item.targets.concat(item.owners) : item.targets, fail: false })
+                const disc = item.disc ? { x: item.disc.position.x, y: item.disc.position.y } : null
+                symbolList.push({ item: item, symbol: item.symbol, x: centre.x, y: centre.y, size: size, disc: disc, members: item.owners ? item.targets.concat(item.owners) : item.targets, fail: false })
             }
         })
         return { bodies: bodyList, elements: elementList, symbols: symbolList, extra: extra }
@@ -357,14 +359,16 @@ Window {
             if (/^arrow/.test(s.symbol) || isFrameChevron(s))
                 continue
             const half = s.size * Theme.symbolScale * artFill / 2 - iconMargin
+            const ax = s.disc ? s.disc.x : s.x
+            const ay = s.disc ? s.disc.y : s.y
             const grid = []
             for (let gx = -3; gx <= 3; ++gx)
                 for (let gy = -3; gy <= 3; ++gy)
-                    grid.push({ x: s.x + gx * half / 3, y: s.y + gy * half / 3 })
+                    grid.push({ x: ax + gx * half / 3, y: ay + gy * half / 3 })
             for (const body of bodies) {
                 if (isMember(s, body.item) || carries(body.item, s.item))
                     continue
-                let inside = body.pts.filter(p => Math.abs(p.x - s.x) < half && Math.abs(p.y - s.y) < half)
+                let inside = body.pts.filter(p => Math.abs(p.x - ax) < half && Math.abs(p.y - ay) < half)
                 if (inside.length === 0 && body.contains)
                     inside = grid.filter(p => body.contains(p))
                 if (inside.length === 0)

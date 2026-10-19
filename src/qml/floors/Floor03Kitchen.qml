@@ -225,10 +225,11 @@ Floor {
     Insert {
         id: kettleInsert
         symbol: "kettle"
-        size: 42
+        size: 64
         cx: kitchen.kettleCentre.x
         cy: kitchen.kettleCentre.y
         owners: [kettleHole]
+        discOffset: Qt.point(0, 0.14)
         insertState: kitchen.kettleBlown ? "lit" : (kitchen.lit ? "ready" : "off")
         paintColor: kitchen.kettleColor
         lightColor: kitchen.kettleColor

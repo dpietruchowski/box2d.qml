@@ -310,6 +310,7 @@ Floor {
         size: 34
         at: ground.keyCentre
         owners: [keyPlate]
+        discOffset: Qt.point(-0.219, -0.219)
         color: ground.barrelColor
     }
 
