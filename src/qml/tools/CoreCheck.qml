@@ -378,7 +378,7 @@ Window {
             skipNarrator()
             stage.floorItem.rescue()
             expect(flow.phase === "epilog" && Quest.finaleDone, "rescue starts the epilog")
-            expect(flow.epilogIds.length === 3 && flow.epilogIds[2] === "epilog.credits", "epilog skips the missing telegraph and photos")
+            expect(flow.epilogIds.length === 4 && flow.epilogIds[0] === "finale.ship" && flow.epilogIds[3] === "epilog.credits", "epilog skips the missing telegraph and photos")
         } },
         { wait: 200, run: function() {
             for (let i = 0; i < 8 && flow.phase === "epilog"; ++i)

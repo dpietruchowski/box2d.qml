@@ -49,7 +49,7 @@ Item {
     readonly property bool startLocked: startGuard.running
     readonly property var epilogIds: {
         Quest.revision
-        const ids = ["epilog.1", "epilog.2"]
+        const ids = ["finale.ship", "epilog.1", "epilog.2"]
         if (Quest.has("f5.telegraph"))
             ids.push("epilog.telegraph", "f10.epilog.telegraph")
         if (Quest.has("f4.photo1") && Quest.has("f4.photo2") && Quest.has("f4.photo3") && Quest.has("f4.photo4"))
@@ -539,6 +539,7 @@ Item {
         balls.removeAllExcept(mainBall)
         ballSaveUntil = 0
         Quest.finaleDone = true
+        Narrator.cut()
         phase = "epilog"
         epilogStep = 0
         Narrator.beat(epilogIds[0])

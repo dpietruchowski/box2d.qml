@@ -290,6 +290,12 @@ QtObject {
         }
     }
 
+    function cut() {
+        queue = queue.filter(entry => entry.sticky)
+        if (active && !active.sticky)
+            finish()
+    }
+
     function reset() {
         pageTimer.stop()
         guardTimer.stop()

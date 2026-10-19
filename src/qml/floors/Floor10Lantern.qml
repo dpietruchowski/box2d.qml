@@ -114,7 +114,6 @@ Floor {
         sound("siren")
         rescueShow.restart()
         rescued()
-        say("f10.rescue")
     }
 
     onQuestHit: function(questId) {
