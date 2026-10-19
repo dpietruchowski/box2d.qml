@@ -31,6 +31,14 @@ Item {
         return found
     }
 
+    function prepare() {
+        const targets = inserts()
+        for (const wave of [stairsWave, sequence, finale]) {
+            wave.targets = targets
+            wave.prepare()
+        }
+    }
+
     function stairs(origin) {
         sweep.color = Theme.stairs
         sweep.origin = origin
@@ -51,6 +59,8 @@ Item {
         burst.origin = lamp
         burstRun.restart()
     }
+
+    Component.onCompleted: Qt.callLater(() => root.prepare())
 
     Item {
         x: root.field.x
