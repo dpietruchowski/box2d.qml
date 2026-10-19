@@ -84,7 +84,7 @@ Window {
         stage.jumpTo(fromFloor)
         const frame = stage.frame
         const custom = args.x !== undefined
-        const spot = custom ? frame.p(parseFloat(args.x), parseFloat(args.y)) : frame.stairsIcon
+        const spot = custom ? frame.p(parseFloat(args.x), parseFloat(args.y)) : Qt.vector2d(frame.stairsIcon.x, frame.stairsIcon.y - 120)
         const dx = custom ? parseFloat(args.vx || "0") / speed : 0
         const dy = custom ? parseFloat(args.vy || "0") / speed : 1
         header = "Floor " + fromFloor + " to " + toFloor + ", entrySide " + info.entrySide
