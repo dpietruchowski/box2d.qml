@@ -204,7 +204,7 @@ Item {
                 property vector2d physicsOffset: Qt.vector2d(0, stage.offsetOf(floorNumber))
 
                 y: stage.offsetOf(floorNumber)
-                visible: current || stage.cameraMoving
+                opacity: current || stage.cameraMoving ? 1 : 0
                 active: !stage.reloading && Math.abs(floorNumber - stage.floorIndex) <= 1
                 asynchronous: !stage.syncLoad && !current
                 source: stage.floorUrl(floorNumber)
