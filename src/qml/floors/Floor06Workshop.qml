@@ -219,10 +219,10 @@ Floor {
     PropArt {
         z: Theme.zArt
         position: Qt.vector2d(0, -150)
-        artWidth: 250
-        artHeight: 156
+        artWidth: 290
+        artHeight: 181
         image: "f6_inlay"
-        opacity: 0.42
+        opacity: 0.55
     }
 
     PropArt {

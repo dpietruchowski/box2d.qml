@@ -201,10 +201,10 @@ Floor {
     PropArt {
         z: Theme.zArt
         position: Qt.vector2d(0, -150)
-        artWidth: 250
-        artHeight: 156
+        artWidth: 290
+        artHeight: 181
         image: "f5_inlay"
-        opacity: 0.42
+        opacity: 0.55
     }
 
     Ramp {
@@ -250,8 +250,8 @@ Floor {
     Spinner {
         id: knobSpinner
         pivotPosition: radio.knobSpot
-        length: 44
-        thickness: 7
+        length: 50
+        thickness: 8
         angularDamping: 0.2
         turnAngle: Math.PI
         score: 0
@@ -265,11 +265,11 @@ Floor {
         z: Theme.zElements + 1
 
         Rectangle {
-            x: -21
-            y: -21
-            width: 42
-            height: 42
-            radius: 21
+            x: -24
+            y: -24
+            width: 48
+            height: 48
+            radius: 24
             color: Theme.brass
             border.width: 3
             border.color: Theme.wood
@@ -285,7 +285,7 @@ Floor {
 
                 Rectangle {
                     x: -1.5
-                    y: -28
+                    y: -31
                     width: 3
                     height: 8
                     color: Theme.wood
@@ -294,11 +294,11 @@ Floor {
         }
 
         Rectangle {
-            x: -8
-            y: -8
-            width: 16
-            height: 16
-            radius: 8
+            x: -9
+            y: -9
+            width: 18
+            height: 18
+            radius: 9
             color: radio.knobColor
         }
     }

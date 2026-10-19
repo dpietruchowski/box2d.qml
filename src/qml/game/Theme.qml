@@ -44,8 +44,8 @@ QtObject {
         ({ floorTone: "#4A3326", accent: "#E58A4E" }),
         ({ floorTone: "#3A3040", accent: "#C9A0DC" }),
         ({ floorTone: "#26343A", accent: "#7FD1B9" }),
-        ({ floorTone: "#34312B", accent: "#D0A84A" }),
-        ({ floorTone: "#3A3524", accent: "#D8C27A" }),
+        ({ floorTone: "#382E2C", accent: "#D0A84A" }),
+        ({ floorTone: "#3B3A1E", accent: "#D8C27A" }),
         ({ floorTone: "#2A2F3A", accent: "#B08D57" }),
         ({ floorTone: "#21382B", accent: "#9FB4C7" }),
         ({ floorTone: "#45301C", accent: "#FFD27A" })
