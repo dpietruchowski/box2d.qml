@@ -165,6 +165,7 @@ Window {
 
         while (true) {
             host.world.step()
+            SimClock.flush()
             t += dt
             steps += 1
 
@@ -235,8 +236,10 @@ Window {
                     const power = Math.max(0.9, Math.min(1, 0.95 + (random() - 0.5) * skill.powerSpread))
                     plunger.release(power)
                     launched = true
-                    for (let k = 0; k < 40; ++k)
+                    for (let k = 0; k < 40; ++k) {
                         host.world.step()
+                        SimClock.flush()
+                    }
                     launchT = t
                     cleared = false
                     game.launches += 1
