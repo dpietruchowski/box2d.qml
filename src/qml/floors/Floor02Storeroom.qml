@@ -10,7 +10,7 @@ Floor {
     id: storeroom
 
     index: 2
-    lampPosition: Qt.point(140, 90)
+    lampPosition: Qt.point(140, 114)
 
     readonly property bool hasKerosene: {
         Quest.revision
@@ -28,9 +28,12 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color shelfColor: Theme.spark
     readonly property color ringColor: Theme.sea
-    readonly property vector2d ringCentre: Qt.vector2d(-95, 15)
-    readonly property vector2d lampSpot: Qt.vector2d(140, 90)
-    readonly property vector2d mouseCentre: Qt.vector2d(52, 112)
+    readonly property vector2d ringCentre: Qt.vector2d(-112, 15)
+    readonly property vector2d hookPivot: Qt.vector2d(140, 180)
+    readonly property real hookLength: 66
+    readonly property real swingHalf: 0.4
+    readonly property vector2d lampSpot: Qt.vector2d(140, 114)
+    readonly property vector2d mouseCentre: Qt.vector2d(145, 30)
 
     function ringPoint(radius, degrees) {
         const a = degrees * Math.PI / 180
@@ -60,7 +63,6 @@ Floor {
             return
         const now = Quest.add("f2.kerosene", 1, letters.length)
         sound("chime_1")
-        points(20, Qt.vector2d(0, 268))
         if (now < letters.length) {
             say("f2.letters." + now)
             return
@@ -97,15 +99,41 @@ Floor {
             mouseHit()
     }
 
-    StandupTarget {
-        id: lampPlate
-        position: storeroom.lampSpot
-        angle: Math.PI / 2
-        targetWidth: 54
-        targetHeight: 12
+    Mover {
+        id: lampSwing
+        arc: true
+        center: storeroom.hookPivot
+        arcRadius: storeroom.hookLength
+        arcFrom: -Math.PI / 2 + storeroom.swingHalf
+        arcTo: -Math.PI / 2 - storeroom.swingHalf
+        speed: 50
+        bodyWidth: 30
+        bodyHeight: 34
         questId: "f2.lamp"
-        lightColor: storeroom.lampColor
         soundName: "wood_knock"
+    }
+
+    Rectangle {
+        readonly property vector2d hang: Qt.vector2d(lampSwing.position.x, lampSwing.position.y + 20)
+        readonly property real dx: hang.x - storeroom.hookPivot.x
+        readonly property real dy: hang.y - storeroom.hookPivot.y
+
+        x: storeroom.hookPivot.x
+        y: storeroom.hookPivot.y - 1
+        width: Math.sqrt(dx * dx + dy * dy)
+        height: 2
+        color: Theme.iron
+        transformOrigin: Item.Left
+        rotation: Math.atan2(dy, dx) * 180 / Math.PI
+    }
+
+    Rectangle {
+        x: storeroom.hookPivot.x - 4
+        y: storeroom.hookPivot.y - 4
+        width: 8
+        height: 8
+        radius: 4
+        color: Theme.iron
     }
 
     Objective {
@@ -113,18 +141,13 @@ Floor {
         step: "f2.lamp"
         symbol: "hook_lamp"
         size: 46
-        at: Qt.vector2d(storeroom.lampSpot.x + 20, storeroom.lampSpot.y)
-        owners: [lampPlate]
+        at: storeroom.lampSpot
+        owners: [lampSwing]
         color: storeroom.lampColor
         arrowSide: 1
-        aim: Qt.vector2d(storeroom.lampSpot.x - 6, storeroom.lampSpot.y)
+        aim: storeroom.lampSpot
         along: 0.76
         lockText: "f2.lamp.dark"
-    }
-
-    Wall {
-        positionA: Qt.vector2d(storeroom.lampSpot.x, storeroom.lampSpot.y + 27)
-        positionB: Qt.vector2d(200, storeroom.lampSpot.y + 58)
     }
 
     LightWave {
@@ -134,88 +157,74 @@ Floor {
         targets: [lampGoal.insert]
     }
 
-    Item {
-        id: shelfDividers
+    Repeater {
+        model: [
+            { "x": -64, "letters": "NA", "key": "l", "tilt": -0.12, "glyphs": ["flour_sack", "pot"] },
+            { "x": 100, "letters": "FTA", "key": "r", "tilt": 0.12, "glyphs": ["oilcan", "crate", "lockbox"] }
+        ]
 
-        Repeater {
-            model: [-54, 54]
+        Item {
+            id: shelf
 
-            Item {
-                id: divider
+            required property var modelData
+            readonly property vector2d centre: Qt.vector2d(modelData.x, 258)
+            readonly property real span: (modelData.letters.length - 1) * 50 + 40
 
-                required property real modelData
+            Rectangle {
+                x: shelf.centre.x + Math.sin(shelf.modelData.tilt) * 20 - width / 2
+                y: shelf.centre.y - Math.cos(shelf.modelData.tilt) * 20 - height / 2
+                width: shelf.span
+                height: 7
+                radius: 2
+                color: Theme.wood
+                border.color: storeroom.shelfColor
+                border.width: 1
+                rotation: shelf.modelData.tilt * 180 / Math.PI
+            }
 
-                Wall {
-                    positionA: Qt.vector2d(divider.modelData, 270)
-                    positionB: Qt.vector2d(divider.modelData, 284)
-                }
-
-                RubberPost {
-                    position: Qt.vector2d(divider.modelData, 286)
-                }
+            TargetBank {
+                position: shelf.centre
+                angle: shelf.modelData.tilt
+                spacing: 50
+                letters: shelf.modelData.letters
+                glyphs: shelf.modelData.glyphs
+                glyphSize: 22
+                questPrefix: "f2.shelf." + shelf.modelData.key
+                persistPrefix: "f2.shelf." + shelf.modelData.key
+                targetWidth: 24
+                targetHeight: 22
+                symbolSize: 20
+                symbolOffset: 38
+                score: 20
+                active: storeroom.lit && !storeroom.hasKerosene
+                paintColor: storeroom.shelfColor
+                soundName: "wood_knock"
             }
         }
     }
 
-    Rollover {
-        id: shelf0
-        position: Qt.vector2d(-36, 268)
-        questId: "f2.shelf.0"
-        soundName: "chime_1"
-    }
-
-    Rollover {
-        id: shelf1
-        position: Qt.vector2d(0, 268)
-        questId: "f2.shelf.1"
-        soundName: "chime_1"
-    }
-
-    Rollover {
-        id: shelf2
-        position: Qt.vector2d(36, 268)
-        questId: "f2.shelf.2"
-        soundName: "chime_1"
-    }
-
-    Objective {
-        step: "f2.shelf"
-        symbol: "shelf"
-        size: 70
-        at: Qt.vector2d(0, 238)
-        owners: [shelf0, shelf1, shelf2, shelfDividers]
-        color: storeroom.shelfColor
-        arrowSide: -1
-        aim: Qt.vector2d(0, 254.9)
+    ShotArrow {
+        flipperSide: -1
+        to: Qt.vector2d(100, 240)
         along: 0.6
+        tint: storeroom.shelfColor
+        wanted: storeroom.lit && !storeroom.hasKerosene
     }
 
-    Repeater {
-        model: storeroom.letters.length
-
-        Insert {
-            required property int index
-            symbol: "letter_" + storeroom.letters[index]
-            size: 14
-            cx: (index - 2) * 15
-            cy: 148
-            paintColor: storeroom.shelfColor
-            lightColor: storeroom.shelfColor
-            insertState: index < storeroom.letterCount ? "done" : "off"
-        }
+    ShotArrow {
+        flipperSide: 1
+        to: Qt.vector2d(-64, 240)
+        along: 0.6
+        tint: storeroom.shelfColor
+        wanted: storeroom.lit && !storeroom.hasKerosene
     }
 
-    Repeater {
-        model: [Qt.vector2d(-75, 168), Qt.vector2d(75, 168)]
-
-        Bumper {
-            required property vector2d modelData
-            position: modelData
-            radius: 17
-            soft: true
-            score: 0
-            soundName: "wood_creak"
-        }
+    Bumper {
+        position: Qt.vector2d(-150, 185)
+        radius: 17
+        soft: true
+        score: 0
+        soundName: "wood_creak"
     }
 
     Repeater {
@@ -263,8 +272,8 @@ Floor {
     }
 
     Mover {
-        from: Qt.vector2d(20, 112)
-        to: Qt.vector2d(85, 112)
+        from: Qt.vector2d(156, 30)
+        to: Qt.vector2d(118, 30)
         bodyWidth: 36
         bodyHeight: 16
         symbol: "mouse_hole"

@@ -27,6 +27,7 @@ Body {
     property real minHitSpeed: 60
     property int cooldownMs: 300
     property var floor: null
+    readonly property bool carriesSymbol: true
     property real travelled: 0
     property int heading: 1
     readonly property real length: arc ? Math.abs(arcTo - arcFrom) * arcRadius

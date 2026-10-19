@@ -19,6 +19,10 @@ Item {
     property real targetHeight: 10
     property real symbolSize: 30
     property real symbolOffset: 26
+    property var glyphs: []
+    property real glyphSize: 18
+    property color glyphColor: Theme.ochre
+    property int fallMs: 380
     property color lightColor: Theme.amber
     property color paintColor: Theme.imprint
     property string soundName: "wood_knock"
@@ -37,11 +41,11 @@ Item {
     }
 
     function flagOf(index) {
-        return persistPrefix ? persistPrefix + "." + keys[index] : ""
+        return persistPrefix ? persistPrefix + "." + index : ""
     }
 
     function questOf(index) {
-        return questPrefix ? questPrefix + "." + keys[index] : ""
+        return questPrefix ? questPrefix + "." + index : ""
     }
 
     function slot(index) {
@@ -102,6 +106,8 @@ Item {
             required property int index
             readonly property string questId: root.questOf(index)
             readonly property vector2d at: root.position.plus(Kit.rotate((index - (root.count - 1) / 2) * root.spacing, 0, root.angle))
+            readonly property vector2d position: at
+            readonly property real targetWidth: root.targetWidth
             property alias target: drop
 
             function simulateHit() { root.knock(index) }
@@ -141,8 +147,25 @@ Item {
                 angle: root.angle
                 targetWidth: root.targetWidth
                 targetHeight: root.targetHeight
+                drawBody: root.glyphs.length === 0
                 score: root.score
                 minHitSpeed: root.active ? 100 : 1e9
+
+                Decal {
+                    visible: root.glyphs.length > 0
+                    symbol: root.glyphs.length > 0 ? root.glyphs[cell.index % root.glyphs.length] : ""
+                    size: root.glyphSize
+                    color: root.glyphColor
+                    cx: 0
+                    cy: drop.down ? -root.symbolOffset * 1.4 : 0
+                    opacity: drop.down ? 0 : 1
+                    rotation: drop.down ? 55 : 0
+
+                    Behavior on cy { NumberAnimation { duration: root.fallMs; easing.type: Easing.InQuad } }
+                    Behavior on opacity { NumberAnimation { duration: root.fallMs } }
+                    Behavior on rotation { NumberAnimation { duration: root.fallMs } }
+                }
+
                 onKnockedDown: {
                     Kit.report(cell)
                     root.handleKnock(cell.index)

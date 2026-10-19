@@ -10,6 +10,7 @@ Body {
     property int score: 50
     property real minHitSpeed: 100
     property bool down: false
+    property bool drawBody: true
 
     signal knockedDown(int score)
 
@@ -27,9 +28,9 @@ Body {
             shape: BoxShape {
                 width: target.targetWidth
                 height: target.targetHeight
-                fillColor: Theme.brass
-                strokeColor: Theme.backdrop
-                strokeWidth: 3
+                fillColor: target.drawBody ? Theme.brass : "transparent"
+                strokeColor: target.drawBody ? Theme.backdrop : "transparent"
+                strokeWidth: target.drawBody ? 3 : 0
             }
         }
     ]

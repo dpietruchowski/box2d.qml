@@ -178,8 +178,8 @@ Window {
 
     function exercise() {
         fakeFloor.elements["kit.standup"].simulateHit()
-        fakeFloor.elements["kit.bank.A"].simulateHit()
-        fakeFloor.elements["kit.bank.F"].simulateHit()
+        fakeFloor.elements["kit.bank.1"].simulateHit()
+        fakeFloor.elements["kit.bank.2"].simulateHit()
         fakeFloor.elements["kit.loop"].simulateHit()
         fakeFloor.elements["kit.ship"].simulateHit()
         wind.trigger()
