@@ -41,7 +41,7 @@ Floor {
     readonly property var wickPipe: [Qt.vector2d(-70, -22), Qt.vector2d(-42, -8), Qt.vector2d(-42, 62), Qt.vector2d(-62, 93)]
     readonly property real shipBaseY: 230
     readonly property real shipStep: 12
-    readonly property vector2d shipPath: Qt.vector2d(-92, shipBaseY + shipStep * Math.min(shipHits, shipNeeded - 1))
+    readonly property vector2d shipPath: Qt.vector2d(-88, shipBaseY + shipStep * Math.min(shipHits, shipNeeded - 1))
     readonly property vector2d portSpot: Qt.vector2d(-92, 350)
     readonly property var buoys: [Qt.vector2d(-168, 276), Qt.vector2d(-14, 288), Qt.vector2d(-168, 300),
                                   Qt.vector2d(-14, 312), Qt.vector2d(-168, 324), Qt.vector2d(-14, 336)]
@@ -530,8 +530,14 @@ Floor {
         }
     }
 
+    Bumper {
+        position: Qt.vector2d(52, 180)
+        radius: 16
+        score: 10
+    }
+
     Repeater {
-        model: [Qt.vector2d(-152, 248), Qt.vector2d(-32, 248), Qt.vector2d(-152, 220), Qt.vector2d(-32, 220)]
+        model: [Qt.vector2d(-152, 248), Qt.vector2d(-24, 248), Qt.vector2d(-152, 220), Qt.vector2d(-24, 220)]
 
         Body {
             required property vector2d modelData
@@ -672,8 +678,8 @@ Floor {
         id: shipLoader
         active: !lantern.sailingAway
         sourceComponent: Mover {
-            from: Qt.vector2d(lantern.shipPath.x - 20, lantern.shipPath.y)
-            to: Qt.vector2d(lantern.shipPath.x + 20, lantern.shipPath.y)
+            from: Qt.vector2d(lantern.shipPath.x - 12, lantern.shipPath.y)
+            to: Qt.vector2d(lantern.shipPath.x + 12, lantern.shipPath.y)
             speed: lantern.lit ? 70 : 35
             bodyWidth: 34
             bodyHeight: 16
