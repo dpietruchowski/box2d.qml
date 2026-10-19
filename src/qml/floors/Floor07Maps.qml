@@ -35,13 +35,14 @@ Floor {
         a => Qt.vector2d(compassCentre.x + compassRadius * Math.cos(a), compassCentre.y + compassRadius * Math.sin(a)))
     readonly property var stepTexts: ["f7.step.south", "f7.step.west", "f7.step.north"]
     readonly property vector2d compassSymbolSpot: Qt.vector2d(18, 256)
-    readonly property vector2d orbitEntry: Qt.vector2d(-190, -80)
-    readonly property vector2d courseTarget: pageDone ? orbitEntry : pageSpot
-    readonly property real courseAngle: Math.atan2(courseTarget.y - compassCentre.y, courseTarget.x - compassCentre.x)
-    readonly property real courseLength: Math.hypot(courseTarget.y - compassCentre.y, courseTarget.x - compassCentre.x)
+    readonly property vector2d orbitEntry: Qt.vector2d(-200, -62)
+    readonly property vector2d courseBend: Qt.vector2d(-110, -110)
+    readonly property var coursePoints: [compassCentre, courseBend, orbitEntry]
+    readonly property real courseAngle: Math.atan2(courseBend.y - compassCentre.y, courseBend.x - compassCentre.x)
     readonly property real courseStart: compassRadius + 16
+    readonly property bool courseShown: compassDone && stairsOpen
     readonly property vector2d nextTrackSpot: trackSpots[Math.min(trackCount, 3)]
-    readonly property real needleAngle: compassDone ? courseAngle : (lit ? trackAngles[trackCount] : Math.PI / 2)
+    readonly property real needleAngle: courseShown ? courseAngle : (lit && !compassDone ? trackAngles[trackCount] : Math.PI / 2)
     readonly property color roseLit: Qt.lighter(compassColor, 1.7)
     readonly property color roseNext: Qt.lighter(compassColor, 2.3)
     readonly property bool hasLogbook: {
@@ -50,6 +51,27 @@ Floor {
     }
     property real roseBeat: 0
     property real roseFlash: 0
+
+    function courseDashes() {
+        const dashes = []
+        let walked = 0
+        let total = 0
+        for (let i = 1; i < coursePoints.length; ++i)
+            total += coursePoints[i].minus(coursePoints[i - 1]).length()
+        let reach = courseStart
+        for (let i = 1; i < coursePoints.length; ++i) {
+            const from = coursePoints[i - 1]
+            const span = coursePoints[i].minus(from)
+            const length = span.length()
+            while (reach < walked + length && reach <= total - 24) {
+                const along = (reach - walked) / length
+                dashes.push({ x: from.x + span.x * along, y: from.y + span.y * along, angle: Math.atan2(span.y, span.x) })
+                reach += 15
+            }
+            walked += length
+        }
+        return dashes
+    }
 
     function lampHit() {
         if (lit)
@@ -248,6 +270,34 @@ Floor {
     Repeater {
         model: 4
 
+        Rectangle {
+            required property int index
+            readonly property bool marked: index < maps.trackCount || maps.compassDone
+            readonly property bool next: maps.lit && !maps.compassDone && index === maps.trackCount
+
+            x: maps.trackSpots[index].x - radius
+            y: maps.trackSpots[index].y - radius
+            z: Theme.zArt + 1
+            width: 26
+            height: 26
+            radius: 13
+            color: Theme.night
+            border.width: 2
+            border.color: Theme.brass
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                radius: width / 2
+                color: maps.compassColor
+                opacity: parent.marked ? 1 : (parent.next ? 0.3 + 0.6 * maps.roseBeat : 0)
+            }
+        }
+    }
+
+    Repeater {
+        model: 4
+
         Item {
             id: arm
 
@@ -315,23 +365,22 @@ Floor {
         radius: 22
         color: Theme.clear
         border.width: 3
-        border.color: maps.roseNext
-        opacity: 0.4 + 0.5 * maps.roseBeat
+        border.color: maps.roseLit
+        opacity: 0.8
     }
 
     Repeater {
-        model: maps.compassDone ? Math.max(0, Math.floor((maps.courseLength - maps.courseStart - 24) / 15)) : 0
+        model: maps.courseShown ? maps.courseDashes() : []
 
         Rectangle {
-            required property int index
-            readonly property real reach: maps.courseStart + index * 15
-            x: maps.compassCentre.x + reach * Math.cos(maps.courseAngle) - width / 2
-            y: maps.compassCentre.y + reach * Math.sin(maps.courseAngle) - height / 2
+            required property var modelData
+            x: modelData.x - width / 2
+            y: modelData.y - height / 2
             z: Theme.zArt + 1
             width: 8
             height: 3
             radius: 1.5
-            rotation: maps.courseAngle * 180 / Math.PI
+            rotation: modelData.angle * 180 / Math.PI
             color: maps.roseLit
             opacity: 0.85
         }
@@ -463,20 +512,42 @@ Floor {
     }
 
     Bumper {
+        id: globeBumper
         position: Qt.vector2d(80, 255)
         radius: 17
         soft: true
         score: 0
         color: Theme.brass
-        capColor: Theme.paint
+        capped: false
+    }
+
+    Decal {
+        z: Theme.zElements + 1
+        symbol: "globe"
+        size: 34
+        owners: [globeBumper]
+        cx: globeBumper.position.x
+        cy: globeBumper.position.y - 3
+        color: Theme.night
     }
 
     Bumper {
+        id: scrollBumper
         position: Qt.vector2d(-130, 225)
         radius: 17
         soft: true
         score: 0
         color: Theme.brass
-        capColor: Theme.paint
+        capped: false
+    }
+
+    Decal {
+        z: Theme.zElements + 1
+        symbol: "map_scroll"
+        size: 30
+        owners: [scrollBumper]
+        cx: scrollBumper.position.x
+        cy: scrollBumper.position.y
+        color: Theme.night
     }
 }

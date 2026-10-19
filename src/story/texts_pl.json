@@ -122,7 +122,7 @@
   "f7.step.west": { "text": "Drugie ramię zaznaczone. Igła obraca się dalej." },
   "f7.step.south": { "text": "Pierwsze ramię zaznaczone. Igła wskazuje następne." },
   "f7.track.wrong": { "text": "Nie to ramię. Igła wskazuje inne." },
-  "f7.compass.done": { "text": "Cztery strony świata zaznaczone. Igła wskazuje drogę w górę." },
+  "f7.compass.done": { "text": "Cztery strony świata zaznaczone. Kiedy schody się otworzą, igła wskaże do nich drogę." },
   "f7.stairs.open": { "text": "Schody otwarte. Droga w górę." },
   "f8.lock.oil": { "text": "Mechanizm zgrzyta. Trzeba go naoliwić..." },
   "f8.bell": { "text": "Bong. Linka od dzwonu podciąga ciężarek.", "icon": "bell" },
