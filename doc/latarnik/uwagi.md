@@ -47,20 +47,14 @@ z hashem commita.
    (wygląd i kształt fizyczny), razem z fizyką piłki — opus-tide.
 13. Beczka na parterze była ładniejsza wcześniej: obrazek beczki w środku
    grupy, beczki wokół niego.
-18. Piłka wjeżdżająca na nowe piętro musi trafić tam, gdzie gracz ją
-   kontroluje. Na 5. piętrze piłka z 4. odbija się od ścian i po ok. 2 s
-   spada środkiem z powrotem (10 gier na 10). Przegląd pięter 2–10 —
-   haiku-wren, poprawka — opus-tide.
-19. Ocena z 2026-10-19: „jest już całkiem spoko”. Przy elementach, w które
-   trzeba wbić piłkę (lampa, kot itd.), symbol ma leżeć na dziurze, a nie
-   obok niej ani pod nią.
-20. Zebrane przedmioty nie pojawiają się na wyświetlaczu LED (po podziale
-   wyświetlacza na sekcje).
+20. Zebrane przedmioty nie pojawiają się na wyświetlaczu LED. W renderze
+   się pokazują (tylko niesione, zużyte znikały — poprawione w 7d512d3).
+   Czekam, który przedmiot właściciel miał i nie widział.
 21. Zamknięte schody: w lewym górnym rogu wystarczy zaokrąglenie ściany.
    Kiedy schody się otwierają, zaokrąglenie znika i pojawia się wejście
-   („dziura”) do góry.
-22. Symbol schodów słabo się mieści w torze: przesunąć go trochę w dół i w
-   lewo, przy wejście do schodów.
+   („dziura”) do góry. Dziś przy otwartych zostaje sama przerwa w ścianie;
+   pytanie do właściciela, czy ma to być ciemne przejście w górę. Łuki
+   ścian wyglądają na przerywane (każdy odcinek ma własną obwódkę).
 23. Używać bardziej różnorodnych elementów interaktywnych. Dziś piętra
    składają się głównie z dziur, bumperów, tarcz i rolloverów; w zestawie
    leżą nieużywane rampa, bramka, bank tarcz, sekwencja tarcz, pokrętło.
@@ -105,3 +99,12 @@ z hashem commita.
 - Symbole celów połączone z elementami: półka, korba, lampa, zbiornik,
   knot (cdfd77a).
 - Kilka proporcji ekranu sprawdzanych naraz: tmp/beacon_phones.sh (8 ekranów).
+- Piłka wjeżdżająca na nowe piętro zjeżdża drutem obok toru wejścia na
+  inlane i da się ją złapać fliperem; wcześniej 18 z 27 wejść spadało z
+  powrotem (45de161).
+- Flippery 88, miękka guma, brzegi procy nie kopią: łapanie piłki do
+  680 px/s (cf679d7).
+- Symbole celów leżą na swoich dziurach, klucz na tabliczce, czajnik wokół
+  dziury (011db1a, d23995f).
+- Zebrane przedmioty zostają na wyświetlaczu, zużyte przygaszone (7d512d3).
+- Symbol schodów niżej, przy wejściu do schodów (740449c).
