@@ -1,4 +1,5 @@
 singleton Theme 1.0 Theme.qml
+singleton Physics 1.0 Physics.qml
 singleton Narrator 1.0 Narrator.qml
 LighthouseGame 1.0 LighthouseGame.qml
 GameFlow 1.0 GameFlow.qml

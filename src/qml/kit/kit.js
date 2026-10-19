@@ -65,6 +65,15 @@ function anchorOf(items, parent) {
     return Qt.point((left + right) / 2, (top + bottom) / 2)
 }
 
+function kickOut(body, nx, ny, minSpeed) {
+    const v = body.velocity
+    const along = v.x * nx + v.y * ny
+    if (along >= minSpeed)
+        return
+    const add = minSpeed - along
+    body.velocity = Qt.vector2d(v.x + nx * add, v.y + ny * add)
+}
+
 function rotate(x, y, angle) {
     const c = Math.cos(angle)
     const s = Math.sin(angle)

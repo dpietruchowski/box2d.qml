@@ -16,6 +16,7 @@ Window {
     property int failures: 0
     property int step: 0
     property int bumperHits: 0
+    property real bumperExitSpeed: 0
     property int holeCaptures: 0
     property int holeEjects: 0
     property int lockedTouches: 0
@@ -52,7 +53,8 @@ Window {
         y: 800
         pixelsPerMeter: 100
         stepsPerTick: 4
-        gravity: Qt.vector2d(0, -12)
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
         running: true
         transform: Scale { yScale: -1 }
 
@@ -66,7 +68,10 @@ Window {
             questId: "t.bumper"
             symbol: "bell"
             position: Qt.vector2d(-100, 300)
-            onHit: root.bumperHits += 1
+            onHit: {
+                root.bumperHits += 1
+                root.bumperExitSpeed = Math.max(root.bumperExitSpeed, ball.velocity.length())
+            }
         }
 
         KickoutHole {
@@ -106,14 +111,15 @@ Window {
             expect(root.reported.join(",") === "t.bumper,t.hole,t.spinner", "simulateHit reports quest ids: " + root.reported.join(","))
             expect(root.pointsTotal === 650, "simulateHit gives points: " + root.pointsTotal)
             root.bumperHits = 0
+            root.bumperExitSpeed = 0
             root.holeCaptures = 0
             root.spins = 0
         } },
         { wait: 1200, run: function() {
             expect(root.bumperHits >= 1, "falling ball hits the bumper")
-            expect(bumper.kick === 1.3, "hard bumper kick")
+            expect(root.bumperExitSpeed >= Physics.bumperKickSpeed - 1, "hard bumper kicks the ball out: " + root.bumperExitSpeed.toFixed(0))
             bumper.soft = true
-            expect(bumper.kick === 0.8, "soft bumper kick")
+            expect(bumper.kickSpeed === Physics.softBumperKickSpeed, "soft bumper kick")
             ball.position = Qt.vector2d(100, 480)
             ball.velocity = Qt.vector2d(0, 0)
             hole.holdWhile = true

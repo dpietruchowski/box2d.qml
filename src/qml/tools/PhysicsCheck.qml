@@ -1,0 +1,364 @@
+import QtQuick
+import QtQuick.Window
+import Box2D 1.0
+import ".."
+import "../kit"
+import "../game"
+import "floortools.js" as Tools
+
+Window {
+    id: root
+
+    readonly property var args: Tools.parseArgs(harnessArgs)
+    readonly property real stepSeconds: 1 / 60
+    readonly property real fineStep: 1 / 240
+    readonly property real mmPerPx: 1.125
+    readonly property real earthG: 9.81
+    readonly property real rollFrom: 360
+    readonly property real rollTo: -405
+    readonly property real dropHeight: 200
+    readonly property real drainY: -485
+    readonly property real flipSpeed: Number(args.flip || 30)
+    readonly property real flipTorque: Number(args.torque || 200)
+    readonly property var leftSpec: ({ side: 1, pivot: Qt.vector2d(-88, -405), lower: -0.62, upper: 0.5, rest: -15, flip: flipSpeed })
+    readonly property var rightSpec: ({ side: -1, pivot: Qt.vector2d(88, -405), lower: -0.5, upper: 0.62, rest: 15, flip: -flipSpeed })
+    property int failures: 0
+    property var rows: []
+
+    width: 420
+    height: 420
+    visible: true
+    color: Theme.night
+
+    function expect(condition, label) {
+        console.log((condition ? "ok   " : "FAIL ") + label)
+        if (!condition)
+            failures += 1
+    }
+
+    function row(quantity, real, measured, verdict) {
+        rows = rows.concat(["| " + quantity + " | " + real + " | " + measured + " | " + verdict + " |"])
+    }
+
+    function fixed(value, digits) {
+        return Number(value).toFixed(digits)
+    }
+
+    function metres(px) {
+        return px * mmPerPx / 1000
+    }
+
+    function park(ball, pos, vel) {
+        ball.position = pos
+        ball.velocity = vel || Qt.vector2d(0, 0)
+        ball.angularVelocity = 0
+    }
+
+    function rollTime() {
+        park(freeBall, Qt.vector2d(0, rollFrom))
+        let previous = rollFrom
+        for (let i = 1; i < 600; ++i) {
+            freeWorld.step()
+            const y = freeBall.position.y
+            if (y <= rollTo)
+                return (i - 1 + (previous - rollTo) / (previous - y)) * stepSeconds
+            previous = y
+        }
+        return -1
+    }
+
+    function bounce(world, ball, x, surfaceY) {
+        const startY = surfaceY + ball.radius + dropHeight
+        park(ball, Qt.vector2d(x, startY))
+        let lowest = startY
+        let vIn = 0
+        let vOut = 0
+        let highest = -Infinity
+        let rising = false
+        for (let i = 0; i < 400; ++i) {
+            world.step()
+            const y = ball.position.y
+            const vy = ball.velocity.y
+            if (!rising) {
+                lowest = Math.min(lowest, y)
+                if (vy < 0)
+                    vIn = Math.max(vIn, -vy)
+                else if (vIn > 0) {
+                    rising = true
+                    vOut = vy
+                    highest = y
+                }
+            } else {
+                highest = Math.max(highest, y)
+                if (vy <= 0)
+                    break
+            }
+        }
+        return {
+            e: vIn > 0 ? vOut / vIn : 0,
+            ratio: (highest - lowest) / (startY - lowest)
+        }
+    }
+
+    function settleFlippers() {
+        leftFlipper.motorSpeed = leftSpec.rest
+        rightFlipper.motorSpeed = rightSpec.rest
+        park(flipperBall, Qt.vector2d(2000, 0))
+        for (let i = 0; i < 240; ++i)
+            flipperWorld.step()
+    }
+
+    function onFlipper(flipper, spec, fraction) {
+        const s = fraction * flipper.tipDistance
+        const a = flipper.angle
+        const dir = Qt.vector2d(spec.side * Math.cos(a), spec.side * Math.sin(a))
+        let n = Qt.vector2d(-dir.y, dir.x)
+        if (n.y < 0)
+            n = n.times(-1)
+        const thickness = flipper.baseRadius + (flipper.tipRadius - flipper.baseRadius) * s / flipper.tipDistance
+        return spec.pivot.plus(dir.times(s)).plus(n.times(thickness + flipperBall.radius + 1))
+    }
+
+    function strokeTime() {
+        settleFlippers()
+        const target = leftSpec.upper - 0.02
+        let previous = leftFlipper.angle
+        let tipSpeed = 0
+        leftFlipper.motorSpeed = leftSpec.flip
+        for (let i = 1; i < 480; ++i) {
+            flipperWorld.step()
+            const a = leftFlipper.angle
+            tipSpeed = Math.max(tipSpeed, Math.abs(leftFlipper.angularVelocity) * leftFlipper.tipDistance)
+            if (a >= target)
+                return { t: (i - 1 + (target - previous) / (a - previous)) * fineStep, tip: tipSpeed }
+            previous = a
+        }
+        return { t: -1, tip: tipSpeed }
+    }
+
+    function shotSpeed(fraction) {
+        settleFlippers()
+        park(flipperBall, onFlipper(leftFlipper, leftSpec, fraction))
+        leftFlipper.motorSpeed = leftSpec.flip
+        let best = 0
+        for (let i = 0; i < 120; ++i) {
+            flipperWorld.step()
+            best = Math.max(best, flipperBall.velocity.length())
+        }
+        return best
+    }
+
+    function hitSpeed(fraction, fallSpeed) {
+        settleFlippers()
+        const rest = onFlipper(leftFlipper, leftSpec, fraction)
+        const lead = fallSpeed * 0.012
+        park(flipperBall, rest.plus(Qt.vector2d(0, lead)), Qt.vector2d(0, -fallSpeed))
+        leftFlipper.motorSpeed = leftSpec.flip
+        let best = 0
+        for (let i = 0; i < 120; ++i) {
+            flipperWorld.step()
+            best = Math.max(best, flipperBall.velocity.length())
+        }
+        return best
+    }
+
+    function drainTime(start, vel) {
+        settleFlippers()
+        park(flipperBall, start, vel)
+        for (let i = 1; i < 1200; ++i) {
+            flipperWorld.step()
+            if (flipperBall.position.y < drainY)
+                return i * fineStep
+        }
+        return -1
+    }
+
+    function slopeAcceleration(degrees, rolling) {
+        return earthG * Math.sin(degrees * Math.PI / 180) * (rolling ? 5 / 7 : 1)
+    }
+
+    function fallTime(distance, accel) {
+        return Math.sqrt(2 * distance / accel)
+    }
+
+    function run() {
+        const distance = metres(rollFrom - rollTo)
+        const roll7 = fallTime(distance, slopeAcceleration(7, true))
+        const roll65 = fallTime(distance, slopeAcceleration(6.5, true))
+        const slide7 = fallTime(distance, slopeAcceleration(7, false))
+        const engineAccel = metres(-Physics.gravityY * Physics.pixelsPerMeter)
+        const measuredRoll = rollTime()
+        expect(Math.abs(measuredRoll - roll7) / roll7 < 0.03, "roll time " + fixed(measuredRoll, 3) + " s matches rolling at 7° " + fixed(roll7, 3) + " s")
+        row("przyspieszenie wzdłuż stołu", "toczenie 5/7·g·sin θ [3], θ = 6,5–7° [2]: " + fixed(slopeAcceleration(6.5, true), 3) + "–" + fixed(slopeAcceleration(7, true), 3) + " m/s² (ślizg 7°: " + fixed(slopeAcceleration(7, false), 3) + ")",
+            fixed(engineAccel, 3) + " m/s²", "toczenie 7°")
+        row("czas staczania " + fixed(distance, 3) + " m (góra pola → flippery)", "toczenie 7°: " + fixed(roll7, 2) + " s, 6,5°: " + fixed(roll65, 2) + " s; ślizg 7°: " + fixed(slide7, 2) + " s",
+            fixed(measuredRoll, 2) + " s", Math.abs(measuredRoll - roll7) / roll7 < 0.03 ? "zgodne (< 3%)" : "NIEZGODNE")
+
+        const surfaces = [
+            { name: "ściana (prowadnica stalowa)", real: "stal o stal e ≈ 0,40–0,44 [5]", world: wallWorld, ball: wallBall, x: 0, top: wallTop, e: Physics.wallRestitution },
+            { name: "gumka (słupek)", real: "guma e ≈ 0,77–0,9, maleje z prędkością [6]", world: rubberWorld, ball: rubberBall, x: 0, top: rubberTop, e: Physics.rubberRestitution },
+            { name: "guma flippera", real: "ta sama guma co gumki; flipper odskakuje", world: batWorld, ball: batBall, x: 20, top: batTop, e: Physics.flipperRestitution, moving: true }
+        ]
+        for (const s of surfaces) {
+            const expected = s.e * Physics.steelRestitution
+            const b = bounce(s.world, s.ball, s.x, s.top)
+            if (s.moving)
+                expect(b.e > 0.6 * expected && b.e <= expected + 0.02, s.name + " restitution " + fixed(b.e, 3) + " below set " + fixed(expected, 2) + " because the flipper recoils")
+            else
+                expect(Math.abs(b.e - expected) < 0.05, s.name + " restitution " + fixed(b.e, 3) + " vs set " + fixed(expected, 2))
+            expect(Math.abs(b.ratio - b.e * b.e) < 0.04, s.name + " bounce height ratio " + fixed(b.ratio, 3) + " vs e² " + fixed(b.e * b.e, 3))
+            row("odbicie: " + s.name, s.real, "e = " + fixed(b.e, 2) + (s.moving ? " (ustawione " + fixed(expected, 2) + ")" : "") + ", h₁/h₀ = " + fixed(b.ratio, 3) + " (e² = " + fixed(b.e * b.e, 3) + ")",
+                Math.abs(b.ratio - b.e * b.e) < 0.04 ? "h₁/h₀ = e²" : "NIEZGODNE")
+        }
+
+        const stroke = strokeTime()
+        expect(stroke.t > 0.015 && stroke.t < 0.09, "flipper stroke " + fixed(stroke.t * 1000, 0) + " ms")
+        row("czas ruchu flippera (dół → góra)", "nie znalazłem opublikowanego pomiaru", fixed(stroke.t * 1000, 0) + " ms", "brak danych do porównania")
+        row("prędkość końca flippera", "–", fixed(stroke.tip, 0) + " px/s = " + fixed(metres(stroke.tip), 2) + " m/s", "–")
+
+        for (const fraction of [0.5, 0.75, 0.9]) {
+            const speed = shotSpeed(fraction)
+            expect(speed > 1200, "shot speed at " + fraction + " of the flipper " + fixed(speed, 0) + " px/s")
+            row("prędkość kulki po uderzeniu z " + Math.round(fraction * 100) + "% długości (kulka leży na flipperze)", "anegdotycznie do 6–7,6 m/s [7][8]",
+                fixed(speed, 0) + " px/s = " + fixed(metres(speed), 2) + " m/s", "–")
+        }
+        const incoming = hitSpeed(0.75, 1000)
+        expect(incoming > 2500, "incoming ball hit at 0.75 of the flipper " + fixed(incoming, 0) + " px/s")
+        row("prędkość po uderzeniu kulki nadlatującej 1,1 m/s (75% długości)", "anegdotycznie do 6–7,6 m/s [7][8]",
+            fixed(incoming, 0) + " px/s = " + fixed(metres(incoming), 2) + " m/s", "–")
+
+        settleFlippers()
+        const leftStart = onFlipper(leftFlipper, leftSpec, 0.3)
+        const rightStart = onFlipper(rightFlipper, rightSpec, 0.3)
+        const drainLeft = drainTime(leftStart)
+        const drainRight = drainTime(rightStart)
+        const drainCentre = drainTime(Qt.vector2d(0, -420), Qt.vector2d(0, -250))
+        expect(drainLeft > 0, "dead ball on the lowered left flipper drains: " + fixed(drainLeft, 2) + " s")
+        expect(drainRight > 0, "dead ball on the lowered right flipper drains: " + fixed(drainRight, 2) + " s")
+        expect(drainCentre > 0 && drainCentre < 1.2, "ball dropped between the flippers drains: " + fixed(drainCentre, 2) + " s")
+        row("martwa kulka na opuszczonym flipperze", "stacza się po flipperze i spada środkiem",
+            "lewy " + fixed(drainLeft, 2) + " s, prawy " + fixed(drainRight, 2) + " s, środek " + fixed(drainCentre, 2) + " s",
+            drainLeft > 0 && drainRight > 0 && drainCentre > 0 ? "spada" : "UTYKA")
+        settleFlippers()
+        const gap = Math.abs(onFlipperTip(rightFlipper, rightSpec).x - onFlipperTip(leftFlipper, leftSpec).x) - 2 * leftFlipper.tipRadius
+        expect(gap >= 30, "free gap between lowered tips " + fixed(gap, 1) + " px")
+        row("wolna szczelina między opuszczonymi końcami", "ok. 1 średnica kulki", fixed(gap, 1) + " px (kulka 24 px)", gap >= 30 ? "kulka przechodzi" : "ZA WĄSKO")
+
+        report()
+    }
+
+    function onFlipperTip(flipper, spec) {
+        const a = flipper.angle
+        return spec.pivot.plus(Qt.vector2d(spec.side * Math.cos(a), spec.side * Math.sin(a)).times(flipper.tipDistance))
+    }
+
+    function report() {
+        const header = ["| Wielkość | Prawdziwy stół | Zmierzone w silniku | Wynik |", "|---|---|---|---|"]
+        const text = header.concat(rows).join("\n") + "\n"
+        for (const line of header.concat(rows))
+            console.log(line)
+        console.log(failures === 0 ? "ALL OK" : failures + " FAILURES")
+        if (args.out)
+            Tools.writeFile(Qt.resolvedUrl("../../../" + args.out), text, function(saved) {
+                if (!saved)
+                    console.log("FAIL could not write " + args.out)
+                Qt.exit(root.failures === 0 ? 0 : 1)
+            })
+        else
+            Qt.exit(failures === 0 ? 0 : 1)
+    }
+
+    readonly property real wallTop: 4
+    readonly property real rubberTop: 5
+    readonly property real batTop: 11.9
+
+    World {
+        id: freeWorld
+        running: false
+        pixelsPerMeter: Physics.pixelsPerMeter
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+
+        Ball { id: freeBall }
+    }
+
+    World {
+        id: wallWorld
+        running: false
+        pixelsPerMeter: Physics.pixelsPerMeter
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+
+        Wall { positionA: Qt.vector2d(-100, 0); positionB: Qt.vector2d(100, 0) }
+        Ball { id: wallBall }
+    }
+
+    World {
+        id: rubberWorld
+        running: false
+        pixelsPerMeter: Physics.pixelsPerMeter
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+
+        RubberPost { position: Qt.vector2d(0, 0) }
+        Ball { id: rubberBall }
+    }
+
+    World {
+        id: batWorld
+        running: false
+        pixelsPerMeter: Physics.pixelsPerMeter
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+
+        Flipper {
+            side: 1
+            pivotPosition: Qt.vector2d(-42, 0)
+            flipperLength: 84
+            lowerAngle: 0
+            upperAngle: 0
+            motorSpeed: 0
+        }
+        Ball { id: batBall }
+    }
+
+    World {
+        id: flipperWorld
+        running: false
+        pixelsPerMeter: Physics.pixelsPerMeter
+        timeStep: root.fineStep
+        stepsPerTick: 1
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+
+        Flipper {
+            id: leftFlipper
+            side: root.leftSpec.side
+            pivotPosition: root.leftSpec.pivot
+            flipperLength: 84
+            lowerAngle: root.leftSpec.lower
+            upperAngle: root.leftSpec.upper
+            maxMotorTorque: root.flipTorque
+        }
+        Flipper {
+            id: rightFlipper
+            side: root.rightSpec.side
+            pivotPosition: root.rightSpec.pivot
+            flipperLength: 84
+            lowerAngle: root.rightSpec.lower
+            upperAngle: root.rightSpec.upper
+            maxMotorTorque: root.flipTorque
+        }
+        Ball { id: flipperBall }
+    }
+
+    Timer {
+        interval: 100
+        running: true
+        onTriggered: root.run()
+    }
+}

@@ -10,7 +10,7 @@ Body {
 
     property real radius: 24
     property bool soft: false
-    property real kick: soft ? 0.8 : 1.3
+    property real kickSpeed: soft ? Physics.softBumperKickSpeed : Physics.bumperKickSpeed
     property int score: 100
     property color color: Theme.brass
     property int cooldownMs: 150
@@ -46,8 +46,8 @@ Body {
 
     fixtures: [
         Fixture {
-            friction: 0.1
-            restitution: bumper.kick
+            friction: Physics.plasticFriction
+            restitution: Physics.bumperRestitution
             shape: CircleShape {
                 radius: bumper.radius
                 fillColor: bumper.color
@@ -69,6 +69,10 @@ Body {
     onBeginContact: (own, other) => {
         if (cooldown.running || !Kit.isBall(other.body))
             return
+        const d = other.body.worldPosition.minus(bumper.worldPosition)
+        const len = d.length()
+        if (len > 0)
+            Kit.kickOut(other.body, d.x / len, d.y / len, bumper.kickSpeed)
         bumper.strike()
     }
 

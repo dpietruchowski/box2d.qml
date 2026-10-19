@@ -265,6 +265,7 @@ void QB2Fixture::createShape()
         }
         scaled.centroid.x *= invPpm;
         scaled.centroid.y *= invPpm;
+        scaled.radius *= invPpm;
         m_shapeId = b2CreatePolygonShape(m_body->bodyId(), &shapeDef, &scaled);
     }
 

@@ -124,7 +124,7 @@ qt_add_resources(box2d_app story
         story/texts_pl.json
 )
 
-set_source_files_properties(qml/game/Theme.qml qml/game/Narrator.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/game/Theme.qml qml/game/Narrator.qml qml/game/Physics.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(box2d_app
     URI App
@@ -134,6 +134,7 @@ qt_add_qml_module(box2d_app
         qml/game/qmldir
     QML_FILES
         qml/game/Theme.qml
+        qml/game/Physics.qml
         qml/game/Narrator.qml
         qml/game/ChimeLadder.qml
         qml/game/LighthouseGame.qml
@@ -313,6 +314,13 @@ if(NOT ANDROID AND TARGET Qt6::Test)
     target_link_libraries(tst_worldevents PRIVATE box2d_qml_lib Qt6::Qml Qt6::Quick Qt6::Test)
     add_test(NAME tst_worldevents COMMAND tst_worldevents)
     set_tests_properties(tst_worldevents PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    qt_add_executable(tst_worldmaterials
+        tests/tst_worldmaterials.cpp
+    )
+    target_link_libraries(tst_worldmaterials PRIVATE box2d_qml_lib Qt6::Qml Qt6::Quick Qt6::Test)
+    add_test(NAME tst_worldmaterials COMMAND tst_worldmaterials)
+    set_tests_properties(tst_worldmaterials PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     qt_add_executable(tst_bodypaint
         tests/tst_bodypaint.cpp

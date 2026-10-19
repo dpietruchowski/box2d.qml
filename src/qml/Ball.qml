@@ -16,8 +16,8 @@ Body {
     fixtures: [
         Fixture {
             density: 1.0
-            friction: 0.3
-            restitution: 0.5
+            friction: Physics.steelFriction
+            restitution: Physics.steelRestitution
             shape: CircleShape {
                 radius: ball.radius
                 fillColor: Theme.text

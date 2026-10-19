@@ -23,8 +23,8 @@ Body {
 
     fixtures: [
         Fixture {
-            friction: 0.5
-            restitution: 0.3
+            friction: Physics.wallFriction
+            restitution: Physics.wallRestitution
             categories: wall.category
             shape: PolygonShape {
                 vertices: [

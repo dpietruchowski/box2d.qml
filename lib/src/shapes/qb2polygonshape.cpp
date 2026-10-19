@@ -26,6 +26,16 @@ void QB2PolygonShape::setVertices(const QVector<QPointF> &vertices)
     emit verticesChanged();
 }
 
+void QB2PolygonShape::setRadius(qreal radius)
+{
+    radius = qMax(0.0, radius);
+    if (qFuzzyCompare(m_radius, radius))
+        return;
+    m_radius = radius;
+    updateShape();
+    emit radiusChanged();
+}
+
 b2Polygon *QB2PolygonShape::polygon()
 {
     return &m_polygon;
@@ -43,18 +53,34 @@ void QB2PolygonShape::updateShape()
     }
 
     b2Hull hull = b2ComputeHull(points.data(), points.size());
-    m_polygon = b2MakePolygon(&hull, 0.0f);
+    m_polygon = b2MakePolygon(&hull, static_cast<float>(m_radius));
 }
 
-void QB2PolygonShape::paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm)
+static QPolygonF roundedOutline(const b2Polygon &polygon, const QPointF &centroid, qreal ppm, qreal radius)
 {
-    if (!renderingEnabled())
-        return;
+    const int arcSegments = 8;
+    QPolygonF outline;
+    for (int v = 0; v < polygon.count; ++v)
+    {
+        const b2Vec2 before = polygon.normals[(v + polygon.count - 1) % polygon.count];
+        const b2Vec2 after = polygon.normals[v];
+        const qreal from = std::atan2(before.y, before.x);
+        const qreal sweep = std::atan2(before.x * after.y - before.y * after.x,
+                                       before.x * after.x + before.y * after.y);
+        const QPointF corner(centroid.x() + polygon.vertices[v].x * ppm,
+                             centroid.y() + polygon.vertices[v].y * ppm);
+        for (int k = 0; k <= arcSegments; ++k)
+        {
+            const qreal a = from + sweep * k / arcSegments;
+            outline << corner + QPointF(std::cos(a), std::sin(a)) * radius;
+        }
+    }
+    return outline;
+}
 
-    b2Polygon polygon = b2Shape_GetPolygon(shapeId);
-    qreal shrink = strokeWidth() / 2.0;
-
-    QPolygonF qpolygon;
+static QPolygonF sharpOutline(const b2Polygon &polygon, const QPointF &centroid, qreal ppm, qreal shrink)
+{
+    QPolygonF outline;
     for (int v = 0; v < polygon.count; ++v)
     {
         qreal vx = polygon.vertices[v].x * ppm;
@@ -66,8 +92,22 @@ void QB2PolygonShape::paint(QPainter *painter, const QPointF &centroid, b2ShapeI
             vx *= scale;
             vy *= scale;
         }
-        qpolygon << QPointF(centroid.x() + vx, centroid.y() + vy);
+        outline << QPointF(centroid.x() + vx, centroid.y() + vy);
     }
+    return outline;
+}
+
+void QB2PolygonShape::paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm)
+{
+    if (!renderingEnabled())
+        return;
+
+    b2Polygon polygon = b2Shape_GetPolygon(shapeId);
+    qreal shrink = strokeWidth() / 2.0;
+
+    const QPolygonF qpolygon = polygon.radius > 0.0f
+        ? roundedOutline(polygon, centroid, ppm, qMax(0.0, polygon.radius * ppm - shrink))
+        : sharpOutline(polygon, centroid, ppm, shrink);
 
     painter->setPen(Qt::NoPen);
     painter->setBrush(fillColor());

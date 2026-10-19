@@ -38,7 +38,7 @@ Window {
     readonly property real catchTimeout: 4
     readonly property real releaseTimeout: 2
     readonly property real releaseGrace: 0.7
-    readonly property real gravityPx: 1200
+    readonly property real gravityPx: Physics.gravityPx
     readonly property real catchHorizon: 0.5
     readonly property real catchStep: 0.01
     readonly property real catchLead: 0.3

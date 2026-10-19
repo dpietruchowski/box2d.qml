@@ -11,6 +11,16 @@ int logBox2DAssert(const char *condition, const char *fileName, int lineNumber)
     return 1;
 }
 
+float productFriction(float frictionA, uint64_t, float frictionB, uint64_t)
+{
+    return frictionA * frictionB;
+}
+
+float productRestitution(float restitutionA, uint64_t, float restitutionB, uint64_t)
+{
+    return restitutionA * restitutionB;
+}
+
 }
 
 QB2World::QB2World(QQuickItem *parent)
@@ -78,6 +88,44 @@ void QB2World::setHitEventThreshold(qreal threshold)
     emit hitEventThresholdChanged();
 }
 
+void QB2World::setMaterialMixing(MaterialMixing mixing)
+{
+    if (m_materialMixing == mixing)
+        return;
+    m_materialMixing = mixing;
+    if (b2World_IsValid(m_worldId))
+    {
+        const bool product = mixing == ProductMixing;
+        b2World_SetFrictionCallback(m_worldId, product ? productFriction : nullptr);
+        b2World_SetRestitutionCallback(m_worldId, product ? productRestitution : nullptr);
+    }
+    emit materialMixingChanged();
+}
+
+void QB2World::setRealTime(bool realTime)
+{
+    if (m_realTime == realTime)
+        return;
+    m_realTime = realTime;
+    restartClock();
+    emit realTimeChanged();
+}
+
+void QB2World::setMaxStepsPerTick(int steps)
+{
+    steps = qMax(1, steps);
+    if (m_maxStepsPerTick == steps)
+        return;
+    m_maxStepsPerTick = steps;
+    emit maxStepsPerTickChanged();
+}
+
+void QB2World::restartClock()
+{
+    m_clock.start();
+    m_debtNs = 0;
+}
+
 bool QB2World::running() const
 {
     return m_running;
@@ -88,6 +136,7 @@ void QB2World::setRunning(bool running)
     if (m_running == running)
         return;
     m_running = running;
+    restartClock();
     if (running)
         m_stepTimer->start(qRound(m_timeStep * 1000));
     else
@@ -257,7 +306,23 @@ void QB2World::dispatchEvents()
 
 void QB2World::onStepTimer()
 {
-    step();
+    if (!m_realTime)
+    {
+        step();
+        return;
+    }
+    const qint64 stepNs = qMax<qint64>(1, qRound64(m_timeStep * 1e9));
+    m_debtNs += m_clock.nsecsElapsed();
+    m_clock.start();
+    int steps = 0;
+    while (m_debtNs >= stepNs && steps < m_maxStepsPerTick)
+    {
+        step();
+        m_debtNs -= stepNs;
+        ++steps;
+    }
+    if (m_debtNs >= stepNs)
+        m_debtNs = 0;
 }
 
 void QB2World::appendBody(QQmlListProperty<QB2Body> *list, QB2Body *body)

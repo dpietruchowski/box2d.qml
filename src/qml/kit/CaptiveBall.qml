@@ -171,8 +171,8 @@ Item {
         fixtures: [
             Fixture {
                 density: 1.0
-                friction: 0.3
-                restitution: 0.4
+                friction: Physics.steelFriction
+                restitution: Physics.captiveRestitution
                 shape: CircleShape {
                     radius: root.ballRadius
                     fillColor: Theme.ochre

@@ -17,7 +17,8 @@ Window {
         y: 700
         pixelsPerMeter: 100
         stepsPerTick: 4
-        gravity: Qt.vector2d(0, -12)
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
         running: true
         transform: Scale { yScale: -1 }
 

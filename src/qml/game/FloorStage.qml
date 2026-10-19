@@ -165,9 +165,12 @@ Item {
         id: physics
         x: stage.tableWidth / 2
         y: stage.viewHeight / 2 + stage.cameraY + stage.pan
-        pixelsPerMeter: 100
+        pixelsPerMeter: Physics.pixelsPerMeter
         stepsPerTick: 4
-        gravity: Qt.vector2d(0, -12)
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+        realTime: true
+        maxStepsPerTick: Physics.maxStepsPerTick
         running: !stage.hold
                  && Qt.application.state !== Qt.ApplicationSuspended
                  && Qt.application.state !== Qt.ApplicationHidden

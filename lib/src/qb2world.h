@@ -4,6 +4,7 @@
 #include <QVector2D>
 #include <QQmlListProperty>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <box2d/box2d.h>
 
 class QB2Body;
@@ -21,8 +22,18 @@ class QB2World : public QQuickItem
     Q_PROPERTY(QQmlListProperty<QB2Body> bodies READ bodies)
     Q_PROPERTY(qreal pixelsPerMeter READ pixelsPerMeter WRITE setPixelsPerMeter NOTIFY pixelsPerMeterChanged)
     Q_PROPERTY(qreal hitEventThreshold READ hitEventThreshold WRITE setHitEventThreshold NOTIFY hitEventThresholdChanged)
+    Q_PROPERTY(MaterialMixing materialMixing READ materialMixing WRITE setMaterialMixing NOTIFY materialMixingChanged)
+    Q_PROPERTY(bool realTime READ realTime WRITE setRealTime NOTIFY realTimeChanged)
+    Q_PROPERTY(int maxStepsPerTick READ maxStepsPerTick WRITE setMaxStepsPerTick NOTIFY maxStepsPerTickChanged)
 
 public:
+    enum MaterialMixing
+    {
+        DefaultMixing,
+        ProductMixing
+    };
+    Q_ENUM(MaterialMixing)
+
     explicit QB2World(QQuickItem *parent = nullptr);
     ~QB2World();
 
@@ -52,6 +63,15 @@ public:
     qreal hitEventThreshold() const;
     void setHitEventThreshold(qreal threshold);
 
+    MaterialMixing materialMixing() const { return m_materialMixing; }
+    void setMaterialMixing(MaterialMixing mixing);
+
+    bool realTime() const { return m_realTime; }
+    void setRealTime(bool realTime);
+
+    int maxStepsPerTick() const { return m_maxStepsPerTick; }
+    void setMaxStepsPerTick(int steps);
+
     b2WorldId worldId() const { return m_worldId; }
 
     Q_INVOKABLE void step();
@@ -65,6 +85,9 @@ signals:
     void positionIterationsChanged();
     void pixelsPerMeterChanged();
     void hitEventThresholdChanged();
+    void materialMixingChanged();
+    void realTimeChanged();
+    void maxStepsPerTickChanged();
     void stepped();
     void worldReady();
 
@@ -73,6 +96,7 @@ private slots:
 
 private:
     void dispatchEvents();
+    void restartClock();
     static QB2Fixture *fixtureFromShape(b2ShapeId shapeId);
 
     static void appendBody(QQmlListProperty<QB2Body> *list, QB2Body *body);
@@ -88,5 +112,10 @@ private:
     int m_stepsPerTick = 1;
     int m_subStepCount = 4;
     QTimer *m_stepTimer = nullptr;
+    QElapsedTimer m_clock;
+    qint64 m_debtNs = 0;
+    MaterialMixing m_materialMixing = DefaultMixing;
+    bool m_realTime = false;
+    int m_maxStepsPerTick = 4;
     QList<QB2Body *> m_bodies;
 };

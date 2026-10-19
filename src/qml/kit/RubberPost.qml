@@ -10,7 +10,8 @@ Body {
     type: Body.Static
     fixtures: [
         Fixture {
-            restitution: 0.6
+            friction: Physics.rubberFriction
+            restitution: Physics.rubberRestitution
             shape: CircleShape {
                 radius: post.radius
                 fillColor: Theme.iron
