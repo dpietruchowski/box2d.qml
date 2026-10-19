@@ -18,6 +18,8 @@ Item {
     readonly property var openWall: frame.liftPoints([[-250, 410], [-250, 512]])
     readonly property var innerWall: frame.liftPoints([[-155.4, -38], [-200, 10], [-200, 410], [-199.6, 416.3], [-198.4, 422.4], [-196.3, 428.4], [-193.6, 434.0], [-190.1, 439.2], [-185.9, 443.9], [-181.2, 448.1], [-176.0, 451.6], [-170.4, 454.3], [-164.4, 456.4], [-158.3, 457.6], [-152.0, 458.0], [-60.0, 458.0]])
     readonly property var shoulder: frame.liftPoints([[-250, -60], [-202, -135], [-188, -180], [-210, -198], [-210, -484]])
+    readonly property var seal: frame.liftPoints([[-155.4, -38], [-250, 0]])
+    readonly property real sealTop: frame.lift(0, 0).y
     readonly property real chaseTop: frame.fieldTop - 130
     readonly property real climbY: 363
 
@@ -26,6 +28,17 @@ Item {
         open: lane.passage
     }
 
+    Rectangle {
+        visible: !lane.frame.hasAbove
+        x: lane.m > 0 ? -250 : 200
+        y: lane.sealTop
+        width: 50
+        height: lane.frame.lift(0, 410).y - lane.sealTop
+        color: Theme.backdrop
+        opacity: 0.45
+    }
+
+    FrameChain { mirror: lane.m; points: lane.seal; solid: !lane.frame.hasAbove; startJoined: true; endJoined: true }
     FrameChain { mirror: lane.m; points: lane.outerWall; friction: Physics.laneGuideFriction; startJoined: true; endJoined: true }
     FrameChain { mirror: lane.m; points: lane.innerWall; friction: Physics.laneGuideFriction }
     FrameChain { mirror: lane.m; points: lane.shoulder; fillColor: Theme.clear; strokeColor: Theme.clear }
