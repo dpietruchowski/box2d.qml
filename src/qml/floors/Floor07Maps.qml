@@ -56,7 +56,8 @@ Floor {
         if (!lit || compassDone)
             return
         if (index !== trackCount) {
-            sound("bump")
+            sound("lock_rattle")
+            haptic("hit")
             sayLock("f7.track.wrong")
             return
         }

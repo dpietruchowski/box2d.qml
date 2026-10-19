@@ -159,7 +159,7 @@ Floor {
 
     Timer {
         id: waveTimer
-        interval: 20000
+        interval: 30000
         onTriggered: radio.loseWave()
     }
 

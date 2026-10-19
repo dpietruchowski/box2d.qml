@@ -226,12 +226,17 @@ Floor {
         active: workshop.lit && !workshop.spoolDone
 
         onLooped: function(count) {
-            if (count < spool.needed)
+            if (count < spool.needed) {
+                workshop.sound("chime_up")
+                workshop.haptic("hit")
                 workshop.say("f6.spool." + count)
+            }
         }
 
         onCompleted: {
             Quest.set("f6.spool")
+            workshop.sound("chime_chord")
+            workshop.haptic("item_get")
             workshop.points(200, workshop.spoolCentre)
             workshop.say("f6.spool.done")
         }

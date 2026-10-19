@@ -70,6 +70,8 @@ Floor {
         if (mugSeen)
             return
         Quest.set("f3.mug")
+        sound("chime_chord")
+        haptic("item_get")
         say("f3.mug")
     }
 
