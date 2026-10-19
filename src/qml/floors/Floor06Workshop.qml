@@ -9,7 +9,7 @@ Floor {
     id: workshop
 
     index: 6
-    lampPosition: Qt.point(-133, 118)
+    lampPosition: Qt.point(-35, 100)
 
     readonly property int windsNeeded: 3
     readonly property int winds: {
@@ -50,12 +50,19 @@ Floor {
     readonly property color shearsColor: Theme.spark
     readonly property color viseColor: Theme.sea
     readonly property color toolsColor: Theme.brass
-    readonly property vector2d lampSpot: Qt.vector2d(-133, 118)
+    readonly property vector2d lampSpot: Qt.vector2d(-35, 100)
     readonly property vector2d spoolCentre: Qt.vector2d(-85, 195)
     readonly property vector2d shearsSpot: Qt.vector2d(115, 95)
     readonly property vector2d viseSpot: Qt.vector2d(50, 150)
-    readonly property vector2d toolsSpot: Qt.vector2d(-133, 50)
-    readonly property real toolsTilt: -0.2
+    readonly property vector2d toolsSpot: Qt.vector2d(-134, 82)
+    readonly property real toolsTilt: 0
+    readonly property real toolsGap: 72
+    readonly property real toolsLean: 24
+    readonly property vector2d oilcanSpot: Qt.vector2d(-56, 20)
+    readonly property vector2d spoolSpot: Qt.vector2d(-85, 243)
+    readonly property vector2d threadStart: Qt.vector2d(-55, 238)
+    readonly property vector2d threadEnd: Qt.vector2d(22, 166)
+    readonly property vector2d wickSpot: Qt.vector2d(50, 225)
     readonly property alias catSpot: cat
     property int viseIndex: 0
 
@@ -153,7 +160,8 @@ Floor {
             say("f6.tools.done")
             return
         }
-        say(questId + ".done")
+        const left = ["f6.hammer", "f6.pliers", "f6.screwdriver"].filter(id => !Quest.has(id)).length
+        say("f6.tools.left." + left)
     }
 
     onQuestHit: function(questId) {
@@ -235,7 +243,7 @@ Floor {
         id: lampGoal
         step: "f6.lamp"
         symbol: "lamp"
-        size: 40
+        size: 48
         at: workshop.lampSpot
         color: workshop.lampColor
         lockText: "f6.lamp.dark"
@@ -252,20 +260,37 @@ Floor {
         questId: "f6.spool"
     }
 
-    ProgressDots {
-        n: workshop.windsNeeded
-        count: workshop.spoolDone ? workshop.windsNeeded : workshop.winds
-        color: workshop.spoolColor
-        x: workshop.spoolCentre.x - width / 2
-        y: workshop.spoolCentre.y + 38 - height / 2
+    Item {
+        z: Theme.zArt + 1
+
+        Repeater {
+            model: workshop.windsNeeded
+
+            Rectangle {
+                required property int index
+                readonly property real dx: workshop.threadEnd.x - workshop.threadStart.x
+                readonly property real dy: workshop.threadEnd.y - workshop.threadStart.y
+                readonly property bool wound: workshop.spoolDone || index < workshop.winds
+                readonly property bool cut: workshop.shearsDone && index === 1
+
+                x: workshop.threadStart.x + dx * index / workshop.windsNeeded
+                y: workshop.threadStart.y + dy * index / workshop.windsNeeded - height / 2
+                width: Math.hypot(dx, dy) / workshop.windsNeeded
+                height: 4
+                radius: 2
+                color: workshop.spoolColor
+                opacity: cut ? 0 : (wound ? 0.9 : 0.25)
+                transformOrigin: Item.Left
+                rotation: Math.atan2(dy, dx) * 180 / Math.PI
+            }
+        }
     }
 
     Objective {
         step: "f6.spool"
         symbol: "spool"
-        size: 42
-        at: workshop.spoolCentre
-        owners: [spool]
+        size: 48
+        at: workshop.spoolSpot
         color: workshop.spoolColor
         arrowSide: -1
         aim: Qt.vector2d(workshop.spoolCentre.x, workshop.spoolCentre.y - 22)
@@ -304,16 +329,36 @@ Floor {
         onTriggered: workshop.viseIndex = (workshop.viseIndex + 1) % 5
     }
 
-    Repeater {
-        model: 5
+    Item {
+        z: Theme.zArt + 1
+        readonly property bool running: workshop.lit && workshop.shearsDone && !workshop.wickDone
 
-        Insert {
-            required property int index
-            symbol: "lamp"
-            size: 16
-            cx: workshop.viseSpot.x + (index - 2) * 24
-            cy: workshop.viseSpot.y + 55.4
-            insertState: workshop.lit && workshop.viseIndex === index ? "lit" : (workshop.lit ? "ready" : "off")
+        Rectangle {
+            x: workshop.viseSpot.x - 26
+            y: workshop.viseSpot.y - 57
+            width: 52
+            height: 14
+            radius: 7
+            color: "transparent"
+            border.color: workshop.viseColor
+            border.width: 1.5
+            opacity: parent.running ? 0.7 : 0.25
+        }
+
+        Repeater {
+            model: 5
+
+            Rectangle {
+                required property int index
+
+                x: workshop.viseSpot.x + (index - 2) * 14 - 4
+                y: workshop.viseSpot.y - 54
+                width: 8
+                height: 8
+                radius: 4
+                color: workshop.viseColor
+                opacity: parent.running && workshop.viseIndex === index ? 1 : 0.25
+            }
         }
     }
 
@@ -321,10 +366,22 @@ Floor {
         id: visePlate
         position: workshop.viseSpot
         angle: 0
-        targetWidth: 32
-        targetHeight: 12
+        targetWidth: 44
+        targetHeight: 30
+        bodyColor: Theme.clear
+        edgeColor: Theme.clear
         score: 0
         questId: "f6.vise"
+        lightColor: workshop.viseColor
+    }
+
+    Insert {
+        symbol: "wick"
+        size: 48
+        cx: workshop.wickSpot.x
+        cy: workshop.wickSpot.y
+        insertState: workshop.wickDone ? "lit" : (shearsGoal.done ? "ready" : "off")
+        paintColor: workshop.viseColor
         lightColor: workshop.viseColor
     }
 
@@ -332,8 +389,8 @@ Floor {
         id: viseGoal
         step: "f6.vise"
         symbol: "vise"
-        size: 34
-        at: Qt.vector2d(workshop.viseSpot.x, workshop.viseSpot.y + 20)
+        size: 48
+        at: workshop.viseSpot
         owners: [visePlate]
         color: workshop.viseColor
         arrowSide: -1
@@ -342,46 +399,88 @@ Floor {
         lockText: "f6.vise.lock"
     }
 
-    Repeater {
-        model: ["hammer", "pliers", "screwdriver"]
-
-        DropTarget {
-            required property int index
-            required property string modelData
-            readonly property string questId: "f6." + modelData
-
-            position: Qt.vector2d(workshop.toolsSpot.x + (index - 1) * 32,
-                                  workshop.toolsSpot.y + (index - 1) * 32 * Math.tan(workshop.toolsTilt))
-            angle: workshop.toolsTilt
-            targetWidth: 28
-            targetHeight: 12
-            score: 0
-            down: {
-                Quest.revision
-                return Quest.has(questId)
-            }
-
-            onKnockedDown: {
-                if (!workshop.toolFall(questId))
-                    reset()
-            }
-        }
+    Rectangle {
+        x: workshop.toolsSpot.x - width / 2
+        y: workshop.toolsSpot.y - height / 2
+        width: Math.hypot(workshop.toolsGap, workshop.toolsLean) * 2 + 64
+        height: 64
+        rotation: Math.atan2(workshop.toolsGap, workshop.toolsLean) * 180 / Math.PI
+        radius: 6
+        color: Qt.alpha(workshop.toolsColor, 0.12)
+        border.color: Qt.alpha(workshop.toolsColor, 0.5)
+        border.width: 2
+        z: Theme.zArt
     }
 
     Repeater {
         model: ["hammer", "pliers", "screwdriver"]
 
-        Objective {
+        Item {
+            id: slot
+
             required property int index
             required property string modelData
+            readonly property vector2d spot: Qt.vector2d(
+                workshop.toolsSpot.x + (index - 1) * workshop.toolsLean,
+                workshop.toolsSpot.y + (index - 1) * workshop.toolsGap)
+            readonly property bool taken: {
+                Quest.revision
+                return Quest.has("f6." + modelData)
+            }
 
-            step: "f6." + modelData
-            symbol: modelData
-            size: 30
-            at: Qt.vector2d(workshop.toolsSpot.x + (index - 1) * 32,
-                            workshop.toolsSpot.y + (index - 1) * 32 * Math.tan(workshop.toolsTilt) + 26)
-            color: workshop.toolsColor
+            DropTarget {
+                id: drop
+
+                readonly property string questId: "f6." + slot.modelData
+
+                position: slot.spot
+                angle: workshop.toolsTilt
+                targetWidth: 30
+                targetHeight: 30
+                drawBody: false
+                score: 0
+                down: slot.taken
+
+                onKnockedDown: {
+                    if (!workshop.toolFall(questId))
+                        reset()
+                }
+            }
+
+            Rectangle {
+                x: slot.spot.x - 17
+                y: slot.spot.y - 17
+                width: 34
+                height: 34
+                radius: 5
+                color: "transparent"
+                border.color: Qt.alpha(workshop.toolsColor, 0.5)
+                border.width: 2
+                rotation: workshop.toolsTilt * 180 / Math.PI
+                visible: slot.taken
+                z: Theme.zArt
+            }
+
+            Objective {
+                step: "f6." + slot.modelData
+                symbol: slot.modelData
+                size: 48
+                at: slot.spot
+                owners: [drop]
+                shown: !slot.taken
+                color: workshop.toolsColor
+            }
         }
+    }
+
+    Insert {
+        symbol: "oilcan"
+        size: 48
+        cx: workshop.oilcanSpot.x
+        cy: workshop.oilcanSpot.y
+        insertState: workshop.oilcanDone ? "lit" : (workshop.toolsReady ? "ready" : "off")
+        paintColor: workshop.toolsColor
+        lightColor: workshop.toolsColor
     }
 
     ShotArrow {
@@ -393,11 +492,29 @@ Floor {
     }
 
     Bumper {
+        id: anvil
         position: Qt.vector2d(110, 240)
         radius: 17
         soft: false
-        score: 5
+        score: 10
+        capped: false
+        color: "transparent"
+        rimColor: "transparent"
         soundName: "metal_ding"
+    }
+
+    Item {
+        z: 1
+
+        Decal {
+            symbol: "anvil"
+            size: 30
+            owners: [anvil]
+            cx: 110
+            cy: 240
+            color: Theme.imprint
+            opacity: 0.85
+        }
     }
 
     CatSpot {
