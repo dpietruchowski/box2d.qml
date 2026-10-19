@@ -10,19 +10,8 @@
       { "id": "f1.crate", "produces": "f1.crate", "requires": [], "hint": "f1.hint.crate", "element": "f1.crate" },
       { "id": "f1.matches", "produces": "item.matches", "requires": ["f1.crate>=3"], "hint": "f1.hint.matches", "element": "f1.crate" },
       { "id": "f1.lamp", "produces": "light.1", "requires": ["item.matches"], "hint": "f1.hint.lamp", "element": "f1.lamp" },
-      { "id": "f1.barrel.B", "produces": "f1.barrels.B", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.B" },
-      { "id": "f1.barrel.E", "produces": "f1.barrels.E", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.E" },
-      { "id": "f1.barrel.C", "produces": "f1.barrels.C", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.C" },
-      { "id": "f1.barrel.Z", "produces": "f1.barrels.Z", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.Z" },
-      { "id": "f1.barrel.K", "produces": "f1.barrels.K", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.K" },
-      { "id": "f1.barrel.A", "produces": "f1.barrels.A", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel.A" },
-      {
-        "id": "f1.key",
-        "produces": "item.key",
-        "requires": ["f1.barrels.B", "f1.barrels.E", "f1.barrels.C", "f1.barrels.Z", "f1.barrels.K", "f1.barrels.A"],
-        "hint": "f1.hint.key",
-        "element": "f1.key"
-      }
+      { "id": "f1.barrel", "produces": "f1.barrel", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel" },
+      { "id": "f1.key", "produces": "item.key", "requires": ["f1.barrel>=6"], "hint": "f1.hint.key", "element": "f1.key" }
     ],
     "stairs": ["light.1", "item.key"],
     "done": ["light.1", "item.key"],

@@ -182,8 +182,12 @@ void TstQuestState::nextStep()
     QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.lamp"));
     QCOMPARE(quest->nextStep(1).value("hint").toString(), QStringLiteral("f1.hint.lamp"));
     quest->lightFloor(1);
-    QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.barrel.B"));
-    QCOMPARE(quest->nextStep(1).value("element").toString(), QStringLiteral("f1.barrel.B"));
+    QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.barrel"));
+    QCOMPARE(quest->nextStep(1).value("element").toString(), QStringLiteral("f1.barrel"));
+    quest->add("f1.barrel", 5);
+    QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.barrel"));
+    quest->add("f1.barrel", 1);
+    QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.key"));
     QVERIFY(quest->nextStep(99).isEmpty());
 
     QCOMPARE(quest->nextStep(2).value("id").toString(), QStringLiteral("f2.lamp"));

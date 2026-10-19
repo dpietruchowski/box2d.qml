@@ -1216,14 +1216,14 @@ Window {
 
     function questState() {
         const barrels = {}
-        for (const letter of barrelLetters)
-            barrels[letter] = Quest.has("f1.barrels." + letter)
+        const barrelHits = Quest.count("f1.barrel")
+        barrelLetters.forEach((letter, index) => barrels[letter] = barrelHits > index)
         return {
             crate: Quest.count("f1.crate"),
             matches: Quest.has("item.matches"),
             lamp: Quest.lightOn(1),
             stairs: Quest.stairsOpen(1),
-            started: Quest.has("f1.barrels.started"),
+            started: barrelHits > 0,
             keyOpen: Quest.has("f1.key.open"),
             key: Quest.has("item.key"),
             barrels: barrels

@@ -35,6 +35,7 @@ QtObject {
     readonly property real railWidth: (viewWidth - fieldWidth) / 2
     readonly property real fieldTop: fieldBottom + fieldHeight
     property real symbolScale: 1.5
+    property bool showColliders: false
 
     readonly property var floors: [
         ({ floorTone: "#3B2C1E", accent: "#FFB547" }),

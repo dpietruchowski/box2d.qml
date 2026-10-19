@@ -33,6 +33,13 @@ qt_add_resources(box2d_app symbols
     FILES ${symbol_files}
 )
 
+file(GLOB art_files CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/art/*.svg)
+qt_add_resources(box2d_app art
+    PREFIX /art
+    BASE art
+    FILES ${art_files}
+)
+
 qt_add_resources(box2d_app sounds
     PREFIX /
     FILES
@@ -49,6 +56,7 @@ qt_add_resources(box2d_app sounds
         sounds/new_record.wav
         sounds/wood_knock.wav
         sounds/wood_creak.wav
+        sounds/wood_break.wav
         sounds/bell_small.wav
         sounds/bell_ding.wav
         sounds/bong.wav
@@ -188,7 +196,7 @@ qt_add_qml_module(box2d_app
         qml/kit/Objective.qml
         qml/kit/CaptiveBall.qml
         qml/kit/Kickback.qml
-        qml/kit/BreakableBarrel.qml
+        qml/kit/TableProp.qml
         qml/kit/ProgressDots.qml
         qml/kit/LevelSymbol.qml
         qml/kit/RopeWall.qml

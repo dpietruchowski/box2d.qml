@@ -35,6 +35,7 @@ constexpr Entry registry[] = {
     { "new_record", 1, 0 },
     { "wood_knock", DefaultCopies, DefaultIntervalMs },
     { "wood_creak", DefaultCopies, 120 },
+    { "wood_break", 1, 200 },
     { "bell_small", DefaultCopies, DefaultIntervalMs },
     { "bell_ding", DefaultCopies, DefaultIntervalMs },
     { "bong", 1, 200 },

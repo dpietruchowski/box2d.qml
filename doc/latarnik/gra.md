@@ -199,7 +199,7 @@ zimno.”
 |---|---|---|---|---|
 | Skrzynia | tabliczka, 3 trafienia, każde zapala kropkę | skrzynia | daje zapałki | `f1.crate` (licznik 0..3), `item.matches` |
 | Lampa | dziurka | lampa naftowa | z zapałkami zapala światło piętra | `light.1` |
-| Beczki | zbijane tabliczki B-E-C-Z-K-A | beczka + litery | dają klucz | `f1.barrels.B`…`f1.barrels.A` (6 flag), `item.key` |
+| Beczka | obiekt `TableProp`, 6 trafień, każde zapala literę B-E-C-Z-K-A, pęka po 3., rozpada się po 6. | litery wokół beczki | w szczątkach leży klucz | `f1.barrel` (licznik 0..6), `item.key` |
 | Drzwi wejściowe | spinner | drzwi | klekoczą na wietrze, klimat | — |
 | Wyrzutnia | `Plunger` | — | start kulki | — |
 

@@ -25,9 +25,10 @@ Floor {
         Quest.revision
         return Quest.has("f1.key.open")
     }
-    readonly property bool barrelsStarted: {
+    readonly property int barrelNeeded: 6
+    readonly property int barrelHits: {
         Quest.revision
-        return Quest.has("f1.barrels.started")
+        return Quest.count("f1.barrel")
     }
     readonly property color lampColor: Theme.amber
     readonly property color barrelColor: Theme.spark
@@ -38,17 +39,8 @@ Floor {
     readonly property vector2d crateFace: Qt.vector2d(146, 30)
     readonly property vector2d crateBox: Qt.vector2d(176, 28)
     readonly property vector2d lampCentre: Qt.vector2d(130, 190)
-    readonly property vector2d keyCentre: Qt.vector2d(-68, 60)
-    readonly property real letterGap: 28
-    readonly property var barrelLetters: ["B", "E", "C", "A", "K", "Z"]
-    readonly property var barrelSpecs: [
-        { letter: "B", x: -112, y: -16 },
-        { letter: "E", x: -106, y: 18 },
-        { letter: "C", x: -100, y: 53 },
-        { letter: "A", x: -6, y: 9 },
-        { letter: "K", x: -16, y: 38 },
-        { letter: "Z", x: -36, y: 67 }
-    ]
+    readonly property vector2d barrelCentre: Qt.vector2d(-62, 28)
+    readonly property vector2d keyCentre: Qt.vector2d(-62, 26)
     readonly property var bumperSpecs: [
         Qt.vector2d(-60, 165),
         Qt.vector2d(20, 135),
@@ -61,60 +53,26 @@ Floor {
     property bool blinkOn: false
     property int burst: 0
 
-    function brokenTotal() {
-        let n = 0
-        for (const id of barrelLetters)
-            if (Quest.has("f1.barrels." + id))
-                n += 1
-        return n
-    }
-
-    function barrelHit(letter, stage, at) {
-        if (stage === 3) {
-            if (keyOpen && !hasKey)
-                sayLock("f1.key.hint")
-            return
-        }
-        if (stage === 1) {
-            Quest.set("f1.barrels.started")
-            sound("wood_creak")
-            points(10, at)
-        } else {
-            sound("wood_knock")
-            points(50, at)
-            say("f1.barrel.broke")
-        }
+    function barrelStruck(count, at) {
+        points(50, at)
         burst += 1
         burstTimer.restart()
         if (burst === 3) {
             burst = 0
             points(100, at)
-            sound("thud")
-            say("f1.salvo")
+            if (count % 3 !== 0)
+                say("f1.salvo")
         }
     }
 
-    function barrelBroke() {
-        checkArm(["B", "E", "C"], "f1.arm.left", Qt.vector2d(-106, 18))
-        checkArm(["A", "K", "Z"], "f1.arm.right", Qt.vector2d(-18, 38))
-        if (brokenTotal() === barrelLetters.length && !keyOpen)
-            dropKey()
-    }
-
-    function checkArm(letters, flag, at) {
-        if (Quest.has(flag))
-            return
-        for (const id of letters)
-            if (!Quest.has("f1.barrels." + id))
-                return
-        Quest.set(flag)
-        points(200, at)
-        sound("chime_chord")
-        haptic("item_get")
-        say("f1.arm.done")
+    function barrelCracked() {
+        points(200, barrelCentre)
+        say("f1.barrel.broke")
     }
 
     function dropKey() {
+        if (keyOpen)
+            return
         Quest.set("f1.key.open")
         points(300, keyCentre)
         sound("chime_chord")
@@ -271,38 +229,37 @@ Floor {
         interval: 1500
     }
 
-    Repeater {
-        model: ground.barrelSpecs
-
-        BreakableBarrel {
-            required property var modelData
-
-            position: Qt.vector2d(modelData.x, modelData.y)
-            letter: modelData.letter
-            letterOffset: Qt.vector2d(modelData.x < -50 ? -ground.letterGap : ground.letterGap, 0)
-            questId: "f1.barrel." + modelData.letter
-            persistId: "f1.barrels." + modelData.letter
-            onHit: (stage, at) => ground.barrelHit(letter, stage, at)
-            onBroken: ground.barrelBroke()
-        }
-    }
-
-    Insert {
-        id: barrelInsert
-        symbol: "barrel"
-        size: 48
-        cx: -60
-        cy: 15
-        insertState: ground.keyOpen ? "lit" : "off"
+    TableProp {
+        id: barrel
+        position: ground.barrelCentre
+        artWidth: 52
+        artHeight: 64
+        art: ["barrel", "barrel_cracked", "barrel_broken"]
+        stageAt: [3, ground.barrelNeeded]
+        parts: [{ points: [[-12.4, 27.2], [12.4, 27.2], [18.9, 13], [18.9, -13], [12.4, -27.2], [-12.4, -27.2], [-18.9, -13], [-18.9, 13]] }]
+        kickSpeed: 600
+        questId: "f1.barrel"
+        counter: "f1.barrel"
+        needed: ground.barrelNeeded
+        lamps: ["letter_B", "letter_E", "letter_C", "letter_Z", "letter_K", "letter_A"]
+        lampLayout: "arc"
+        lampRadius: 54
+        lampSize: 15
         lightColor: ground.barrelColor
+        onStruck: (count, at) => ground.barrelStruck(count, at)
+        onStageReached: stage => {
+            if (stage === 1)
+                ground.barrelCracked()
+        }
+        onCompleted: ground.dropKey()
     }
 
     ShotArrow {
         flipperSide: 1
-        to: Qt.vector2d(-60, -5)
+        to: Qt.vector2d(ground.barrelCentre.x, ground.barrelCentre.y - 30)
         along: 0.78
         tint: ground.barrelColor
-        wanted: ground.barrelsStarted && !ground.hasKey
+        wanted: ground.barrelHits > 0 && !ground.hasKey
     }
 
     Objective {
@@ -312,10 +269,12 @@ Floor {
         at: ground.keyCentre
         owners: [keyPlate]
         color: ground.barrelColor
+        shown: ground.keyOpen
     }
 
     Rollover {
         id: keyPlate
+        visible: ground.keyOpen && !ground.hasKey
         position: ground.keyCentre
         radius: 14
         score: 0
@@ -405,7 +364,7 @@ Floor {
         id: lampWave
         origin: ground.lampCentre
         durationMs: 900
-        targets: [lampGoal.insert, crateGoal.insert, barrelInsert]
+        targets: [lampGoal.insert, crateGoal.insert]
     }
 
     Body {

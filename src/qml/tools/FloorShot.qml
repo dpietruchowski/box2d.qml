@@ -26,6 +26,7 @@ Window {
 
     Component.onCompleted: {
         Theme.tableScale = tableScale
+        Theme.showColliders = args.colliders === "1"
         host.select(args)
         const index = host.floorIndex > 0 ? host.floorIndex : 1
         host.prepareQuest(index, floorState, floorState === "all")

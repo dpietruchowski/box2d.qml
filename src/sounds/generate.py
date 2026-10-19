@@ -165,3 +165,6 @@ CHIME_STEPS = (0, 2, 4, 5, 7, 9, 11, 12)
 for index, step in enumerate(CHIME_STEPS, start=1):
     save(f"chime_{index}", bell(C6 * 2 ** (step / 12), 0.55, ((1, 1.0), (2.76, 0.3)), 4.5))
 save("chime_chord", mix(*[bell(C6 * 2 ** (step / 12), 1.1, ((1, 1.0), (2.76, 0.3)), 2.5) for step in (0, 4, 7, 12)]))
+plank = mix(noise_burst(0.05, power=4.0, lowpass=0.3), sweep(240, 140, 0.07, power=3.0))
+save("wood_break", concat([(0.0, mix(noise_burst(0.18, power=2.0, lowpass=0.45), sweep(150, 60, 0.25, power=2.0)))]
+                          + [(0.06 + i * 0.07, plank) for i in range(5)]))

@@ -62,3 +62,64 @@ Wyjątki:
   - Opcjonalnie beczka może mocno odbijać piłkę (jak bumper).
 
 Wspólna zasada dla skrzyni i beczki: **uderz obiekt, zapal lampki, zniszcz go**.
+
+## Jak zrobić obiekt: `TableProp`
+
+Wzorzec to beczka na parterze (`src/qml/floors/Floor01GroundFloor.qml`,
+`TableProp { id: barrel }`). Nowy obiekt robimy tak samo, kopiując ją.
+
+### 1. Grafika: `src/art/<nazwa>.svg`
+- Jeden plik na stan, np. `barrel.svg`, `barrel_cracked.svg`, `barrel_broken.svg`.
+- Wolno używać wielu kolorów: to obiekt, a nie nadruk (`src/symbols` są jednokolorowe).
+- `viewBox` w jednostkach stołu, w proporcji `artWidth:artHeight`.
+- Ciemne drewno lub metal dostaje jasny obrys (`#D9C39A`), żeby był widoczny na ciemnym stole.
+
+### 2. Kolider: `parts`
+- Lista wypukłych wielokątów `{ points: [[x, y], …], radius: r }` we współrzędnych
+  względem `position` (y w górę). Najwyżej 8 punktów na wielokąt.
+- Koło to mały trójkąt z dużym `radius`.
+- Kształt wklęsły (np. lampa z wlotem) rozbijamy na kilka wypukłych części.
+- Sprawdzenie: `FloorShot` z argumentem `colliders=1` rysuje kolider na różowo;
+  musi leżeć wewnątrz grafiki.
+
+### 3. Postęp i stany
+- `counter` to licznik w `Quest` (przeżywa wyładowanie piętra). W `floors.json`
+  krok `{ "produces": "<counter>" }`, a następny krok wymaga `"<counter>>=N"`.
+- `needed` to liczba trafień, `stageAt` to progi zmiany grafiki
+  (beczka: `[3, 6]`, czyli cała → pęknięta po 3 → rozbita po 6).
+- `breaks: true`: po ostatnim trafieniu kolider znika i piłka przejeżdża po szczątkach.
+  `breaks: false`: obiekt zostaje, kolejne trafienia dają sygnał `knocked`.
+
+### 4. Lampki postępu
+- `lamps` to lista symboli (np. litery), pusta oznacza kropki.
+- `lampLayout`: `"row"` (rząd pod obiektem, `lampCentre`, `lampSpacing`)
+  albo `"arc"` (łuk pod obiektem, `lampRadius`, `lampSpan`).
+
+### 5. Feedback (gotowy w komponencie)
+- Błysk, odskok grafiki od piłki, „pop” zapalonej lampki, wibracja.
+- Dźwięki `hitSound`, `stageSound`, `breakSound`, a przy rozbiciu drzazgi (`debrisCount`, `debrisColor`).
+- `kickSpeed` > 0 sprawia, że obiekt odbija piłkę jak miękki bumper.
+
+### 6. Piętro
+Piętro dodaje tylko punkty i teksty przez sygnały:
+- `struck(progress, at)`: każde trafienie;
+- `stageReached(stage)`: zmiana grafiki;
+- `completed()`: ostatnie trafienie.
+
+Komponent sam woła `Quest.add` i `reportHit`, a `simulateHit()` działa w `QuestWalk` i `JourneyCheck`.
+
+### 7. Test
+`ElementCheck.qml` (sekcja `t.prop`) sprawdza:
+- odbicie od kolidera;
+- kopnięcie;
+- zmianę grafiki;
+- przelot przez rozbity obiekt.
+
+Po przeróbce piętra uruchamiamy:
+- `scripts/journey.py`;
+- `LayoutCheck`;
+- screen z `colliders=1`.
+
+### Jeszcze nieobsługiwane
+Rysowanie nad piłką (lampa, do której piłka wjeżdża). Piłki są dziś rysowane
+nad całym piętrem. Do zrobienia przy lampie: osobna warstwa nad piłkami w `FloorStage`.

@@ -127,6 +127,53 @@ Window {
         }
     }
 
+    World {
+        id: propWorld
+
+        x: 210
+        y: 800
+        pixelsPerMeter: 100
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+        running: false
+        transform: Scale { yScale: -1 }
+
+        TableProp {
+            id: prop
+            floor: fake
+            questId: "t.prop"
+            position: Qt.vector2d(0, 200)
+            artWidth: 44
+            artHeight: 54
+            art: ["barrel", "barrel_cracked", "barrel_broken"]
+            stageAt: [1, 3]
+            parts: [{ points: [[-20, 25], [20, 25], [20, -25], [-20, -25]] }]
+            kickSpeed: 600
+            needed: 3
+        }
+
+        Ball {
+            id: propBall
+            position: Qt.vector2d(150, 40)
+        }
+    }
+
+    function propTrial(steps) {
+        propBall.position = Qt.vector2d(0, 330)
+        propBall.velocity = Qt.vector2d(0, 0)
+        const before = prop.hits
+        let lowest = propBall.position.y
+        let rebound = 0
+        for (let i = 0; i < steps; ++i) {
+            propWorld.step()
+            lowest = Math.min(lowest, propBall.position.y)
+            if (prop.hits !== before)
+                rebound = Math.max(rebound, propBall.velocity.y)
+        }
+        return { hits: prop.hits - before, lowest: lowest, rebound: rebound }
+    }
+
     function rampTrial(speed) {
         const g = ramp.geo
         rampBall.position = Qt.vector2d(g.entry.x - g.heading.x * 40, g.entry.y - g.heading.y * 40)
@@ -210,6 +257,21 @@ Window {
             const slow = rampTrial(420)
             expect(slow === "rejected" && root.reported.length === 0, "slow ball rolls back out unreported: " + slow + ", entry " + ramp.entrySpeed.toFixed(0))
             expect(fixture.categories === 1 && fixture.collidesWith === -1 && ramp.riders.length === 0, "rejected ball leaves the ramp layer")
+        } },
+        { wait: 100, run: function() {
+            root.reported = []
+            expect(fake.elements["t.prop"] === prop, "prop registers with the floor")
+            expect(prop.stage === 0 && prop.solid && prop.lampPoints.length === 3, "prop starts whole with one lamp per hit")
+            const hit = propTrial(300)
+            expect(hit.hits >= 1 && root.reported.indexOf("t.prop") >= 0, "falling ball hits the prop: " + hit.hits)
+            expect(hit.lowest > 225, "ball stops on the collider: " + hit.lowest.toFixed(1))
+            expect(hit.rebound >= 590, "prop kicks the ball out: " + hit.rebound.toFixed(0))
+            expect(prop.stage === 1 && !prop.complete, "first hit swaps the art")
+            while (!prop.complete)
+                prop.simulateHit()
+            expect(prop.stage === 2 && !prop.solid, "last hit breaks the prop")
+            const through = propTrial(400)
+            expect(through.hits === 0 && through.lowest < 150, "ball falls through the broken prop: " + through.lowest.toFixed(1))
         } }
     ]
 
