@@ -47,9 +47,6 @@ z hashem commita.
    (wygląd i kształt fizyczny), razem z fizyką piłki — opus-tide.
 13. Beczka na parterze była ładniejsza wcześniej: obrazek beczki w środku
    grupy, beczki wokół niego.
-20. Zebrane przedmioty nie pojawiają się na wyświetlaczu LED. W renderze
-   się pokazują (tylko niesione, zużyte znikały — poprawione w 7d512d3).
-   Czekam, który przedmiot właściciel miał i nie widział.
 21. Zamknięte schody: w lewym górnym rogu wystarczy zaokrąglenie ściany.
    Kiedy schody się otwierają, zaokrąglenie znika i pojawia się wejście
    („dziura”) do góry. Dziś przy otwartych zostaje sama przerwa w ścianie;
@@ -106,5 +103,9 @@ z hashem commita.
   680 px/s (cf679d7).
 - Symbole celów leżą na swoich dziurach, klucz na tabliczce, czajnik wokół
   dziury (011db1a, d23995f).
-- Zebrane przedmioty zostają na wyświetlaczu, zużyte przygaszone (7d512d3).
+- Zebrane przedmioty zostają na wyświetlaczu (7d512d3). Klucza i zapałek
+  nie było widać: ikony 7×7 były za małe, a zużyte przygaszone. Teraz 9×9,
+  wszystkie w pełni jasne, punkty też jaśniejsze (9fe5417).
+- Piętro 2: zamiast paska NAFTA dwie półki z pudłami, które spadają po
+  trafieniu, i lampa na wahadle (049c6f4). Nowy element: rampa (44b54aa).
 - Symbol schodów niżej, przy wejściu do schodów (740449c).
