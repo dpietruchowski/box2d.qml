@@ -9,7 +9,7 @@ Floor {
     id: workshop
 
     index: 6
-    lampPosition: Qt.point(-35, 100)
+    lampPosition: Qt.point(-50, 150)
 
     readonly property int windsNeeded: 3
     readonly property int winds: {
@@ -50,21 +50,21 @@ Floor {
     readonly property color shearsColor: Theme.spark
     readonly property color viseColor: Theme.sea
     readonly property color toolsColor: Theme.brass
-    readonly property vector2d lampSpot: Qt.vector2d(-35, 100)
-    readonly property vector2d spoolCentre: Qt.vector2d(-85, 195)
+    readonly property vector2d lampSpot: Qt.vector2d(-100, 228)
+    readonly property vector2d spoolCentre: Qt.vector2d(-25, 195)
     readonly property vector2d shearsSpot: Qt.vector2d(115, 95)
     readonly property vector2d viseSpot: Qt.vector2d(50, 150)
     readonly property vector2d toolsSpot: Qt.vector2d(-134, 82)
     readonly property real toolsTilt: 0
     readonly property real toolsGap: 72
     readonly property real toolsLean: 24
-    readonly property vector2d oilcanSpot: Qt.vector2d(-56, 20)
-    readonly property vector2d spoolSpot: Qt.vector2d(-85, 243)
-    readonly property vector2d threadStart: Qt.vector2d(-55, 238)
-    readonly property vector2d threadEnd: Qt.vector2d(22, 166)
-    readonly property vector2d wickSpot: Qt.vector2d(50, 225)
+    readonly property vector2d oilcanSpot: Qt.vector2d(-80, 6)
+    readonly property vector2d spoolSpot: Qt.vector2d(-25, 243)
+    readonly property vector2d threadStart: Qt.vector2d(-3, 226)
+    readonly property vector2d threadEnd: Qt.vector2d(50, 166)
+    readonly property vector2d threadTail: Qt.vector2d(115, 164)
+    readonly property vector2d wickSpot: Qt.vector2d(50, 214)
     readonly property alias catSpot: cat
-    property int viseIndex: 0
 
     function winding() {
         if (!lit || spoolDone)
@@ -115,17 +115,13 @@ Floor {
         say("f6.shears.done")
     }
 
-    function strikeVise(forced) {
+    function strikeVise() {
         if (!viseGoal.ready) {
             viseGoal.sayLock()
             return
         }
         if (wickDone)
             return
-        if (!forced && Math.abs(viseIndex - 2) > 1) {
-            sayLock("f6.vise.miss")
-            return
-        }
         Quest.give("wick")
         sound("item_get")
         haptic("item_get")
@@ -172,7 +168,7 @@ Floor {
         else if (questId === "f6.shears")
             shearsHit()
         else if (questId === "f6.vise")
-            strikeVise(false)
+            strikeVise()
         else if (questId === "f6.hammer" || questId === "f6.pliers" || questId === "f6.screwdriver")
             toolHit(questId)
     }
@@ -211,7 +207,7 @@ Floor {
     QtObject {
         id: viseProxy
 
-        function simulateHit() { workshop.strikeVise(true) }
+        function simulateHit() { workshop.strikeVise() }
     }
 
     QtObject {
@@ -271,7 +267,6 @@ Floor {
                 readonly property real dx: workshop.threadEnd.x - workshop.threadStart.x
                 readonly property real dy: workshop.threadEnd.y - workshop.threadStart.y
                 readonly property bool wound: workshop.spoolDone || index < workshop.winds
-                readonly property bool cut: workshop.shearsDone && index === 1
 
                 x: workshop.threadStart.x + dx * index / workshop.windsNeeded
                 y: workshop.threadStart.y + dy * index / workshop.windsNeeded - height / 2
@@ -279,10 +274,25 @@ Floor {
                 height: 4
                 radius: 2
                 color: workshop.spoolColor
-                opacity: cut ? 0 : (wound ? 0.9 : 0.25)
+                opacity: wound ? 0.9 : 0.25
                 transformOrigin: Item.Left
                 rotation: Math.atan2(dy, dx) * 180 / Math.PI
             }
+        }
+
+        Rectangle {
+            readonly property real dx: workshop.threadTail.x - workshop.threadEnd.x
+            readonly property real dy: workshop.threadTail.y - workshop.threadEnd.y
+
+            x: workshop.threadEnd.x
+            y: workshop.threadEnd.y - height / 2
+            width: Math.hypot(dx, dy)
+            height: 4
+            radius: 2
+            color: workshop.spoolColor
+            opacity: workshop.shearsDone ? 0 : (workshop.spoolDone ? 0.9 : 0.25)
+            transformOrigin: Item.Left
+            rotation: Math.atan2(dy, dx) * 180 / Math.PI
         }
     }
 
@@ -313,53 +323,11 @@ Floor {
         size: 48
         at: workshop.shearsSpot
         owners: [shearsHole]
-        discSide: -1
         color: workshop.shearsColor
         arrowSide: 1
         aim: workshop.shearsSpot
         along: 0.76
         lockText: "f6.shears.lock"
-    }
-
-    SimTimer {
-        id: viseClock
-        interval: 350
-        repeat: true
-        running: workshop.lit && workshop.shearsDone && !workshop.wickDone
-        onTriggered: workshop.viseIndex = (workshop.viseIndex + 1) % 5
-    }
-
-    Item {
-        z: Theme.zArt + 1
-        readonly property bool running: workshop.lit && workshop.shearsDone && !workshop.wickDone
-
-        Rectangle {
-            x: workshop.viseSpot.x - 26
-            y: workshop.viseSpot.y - 57
-            width: 52
-            height: 14
-            radius: 7
-            color: "transparent"
-            border.color: workshop.viseColor
-            border.width: 1.5
-            opacity: parent.running ? 0.7 : 0.25
-        }
-
-        Repeater {
-            model: 5
-
-            Rectangle {
-                required property int index
-
-                x: workshop.viseSpot.x + (index - 2) * 14 - 4
-                y: workshop.viseSpot.y - 54
-                width: 8
-                height: 8
-                radius: 4
-                color: workshop.viseColor
-                opacity: parent.running && workshop.viseIndex === index ? 1 : 0.25
-            }
-        }
     }
 
     StandupTarget {
@@ -375,23 +343,96 @@ Floor {
         lightColor: workshop.viseColor
     }
 
-    Insert {
-        symbol: "wick"
-        size: 48
-        cx: workshop.wickSpot.x
-        cy: workshop.wickSpot.y
-        insertState: workshop.wickDone ? "lit" : (shearsGoal.done ? "ready" : "off")
-        paintColor: workshop.viseColor
-        lightColor: workshop.viseColor
+    Item {
+        x: workshop.viseSpot.x
+        y: workshop.viseSpot.y
+        z: Theme.zElements + 1
+
+        Rectangle {
+            x: -24
+            y: -15
+            width: 48
+            height: 8
+            radius: 2
+            color: Theme.iron
+            border.color: Theme.brass
+            border.width: 1.5
+        }
+
+        Repeater {
+            model: [-22, 3]
+
+            Rectangle {
+                required property real modelData
+
+                x: modelData
+                y: -7
+                width: 19
+                height: 22
+                radius: 2
+                color: Theme.iron
+                border.color: Theme.brass
+                border.width: 1.5
+
+                Rectangle {
+                    x: 0
+                    y: parent.height - 4
+                    width: parent.width
+                    height: 4
+                    color: Theme.brass
+                }
+            }
+        }
+
+        Rectangle {
+            x: -1.5
+            y: 0
+            width: 3
+            height: 21
+            radius: 1.5
+            color: workshop.viseColor
+            visible: workshop.spoolDone && !workshop.wickDone
+        }
+
+        Rectangle {
+            x: -36
+            y: 1
+            width: 14
+            height: 4
+            color: Theme.brass
+        }
+
+        Rectangle {
+            x: -39
+            y: -9
+            width: 3
+            height: 24
+            radius: 1.5
+            color: Theme.brass
+        }
+
+        Repeater {
+            model: [-11, 14]
+
+            Rectangle {
+                required property real modelData
+
+                x: -40.5
+                y: modelData
+                width: 6
+                height: 6
+                radius: 3
+                color: Theme.brass
+            }
+        }
     }
 
     Objective {
         id: viseGoal
         step: "f6.vise"
-        symbol: "vise"
+        symbol: "wick"
         size: 48
-        at: workshop.viseSpot
-        owners: [visePlate]
+        at: workshop.wickSpot
         color: workshop.viseColor
         arrowSide: -1
         aim: workshop.viseSpot
@@ -519,7 +560,7 @@ Floor {
 
     CatSpot {
         id: cat
-        position: Qt.vector2d(150, 185)
+        position: Qt.vector2d(165, 55)
         radius: 18
     }
 }
