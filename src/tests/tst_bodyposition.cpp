@@ -109,6 +109,8 @@ private slots:
     void bodyCreatedUnderUnsimulatedAncestorStaysDisabled();
     void staticBodyFollowsExplicitPosition();
     void staticBodyFollowsParentGeometry();
+    void bodyCentreStaysOnItsPointUnderRotatedParent_data();
+    void bodyCentreStaysOnItsPointUnderRotatedParent();
 };
 
 void TstBodyPosition::initTestCase()
@@ -241,6 +243,43 @@ void TstBodyPosition::staticBodyFollowsParentGeometry()
     QVERIFY(qAbs(afterMove.x() - before.x()) < 0.01);
     QVERIFY(qAbs(afterMove.y() - before.y()) < 0.01);
     QCOMPARE(wall->position(), QVector2D(0, 100));
+}
+
+void TstBodyPosition::bodyCentreStaysOnItsPointUnderRotatedParent_data()
+{
+    QTest::addColumn<qreal>("parentAngle");
+    QTest::newRow("positive") << 35.0;
+    QTest::newRow("negative") << -35.0;
+    QTest::newRow("quarter") << 90.0;
+}
+
+void TstBodyPosition::bodyCentreStaysOnItsPointUnderRotatedParent()
+{
+    QFETCH(qreal, parentAngle);
+
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(SimulatedScene, QUrl());
+    std::unique_ptr<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *world = qobject_cast<QB2World *>(root.get());
+    auto *group = root->findChild<QQuickItem *>("group");
+    auto *wall = root->findChild<QB2Body *>("wall");
+    QVERIFY(world && group && wall);
+
+    group->setX(40);
+    group->setY(-25);
+    group->setRotation(parentAngle);
+    QTest::qWait(20);
+    world->step();
+    QTest::qWait(20);
+
+    QVERIFY(wall->width() > 0);
+    QVERIFY(!qFuzzyIsNull(wall->transformOriginPoint().x()));
+    const QPointF centre = wall->mapToItem(world, wall->transformOriginPoint());
+    const QVector2D position = wall->position();
+    QVERIFY(qAbs(centre.x() - position.x()) < 0.01);
+    QVERIFY(qAbs(centre.y() - position.y()) < 0.01);
 }
 
 QTEST_MAIN(TstBodyPosition)

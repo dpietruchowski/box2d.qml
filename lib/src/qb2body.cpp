@@ -423,7 +423,8 @@ void QB2Body::updateTransform()
     QPointF worldPosPx(pos.x * ppm + bbOffsetX, pos.y * ppm + bbOffsetY);
     QQuickItem *par = parentItem();
     if (par && par != static_cast<QQuickItem *>(m_world)) {
-        QPointF local = m_world->mapToItem(par, worldPosPx);
+        QPointF local = m_world->mapToItem(par, QPointF(pos.x * ppm, pos.y * ppm))
+                        + QPointF(bbOffsetX, bbOffsetY);
         setX(local.x());
         setY(local.y());
         qreal parentAngle = 0;
