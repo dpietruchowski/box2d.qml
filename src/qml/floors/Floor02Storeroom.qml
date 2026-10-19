@@ -10,7 +10,7 @@ Floor {
     id: storeroom
 
     index: 2
-    lampPosition: Qt.point(140, 99)
+    lampPosition: Qt.point(140, 101)
 
     readonly property bool hasKerosene: {
         Quest.revision
@@ -33,18 +33,18 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color cartColor: Theme.spark
     readonly property color hoistColor: Theme.ochre
-    readonly property vector2d lanternPosition: Qt.vector2d(140, 114)
-    readonly property vector2d lampSpot: Qt.vector2d(140, 99)
-    readonly property vector2d railFrom: Qt.vector2d(-45, 262)
-    readonly property vector2d railTo: Qt.vector2d(75, 262)
+    readonly property vector2d lanternPosition: Qt.vector2d(140, 120)
+    readonly property vector2d lampSpot: Qt.vector2d(140, 101)
+    readonly property vector2d railFrom: Qt.vector2d(-35, 262)
+    readonly property vector2d railTo: Qt.vector2d(85, 262)
     readonly property vector2d pickSpot: Qt.vector2d(-105, 58)
     readonly property vector2d pulleySpot: Qt.vector2d(-105, 336)
     readonly property vector2d dropSpot: Qt.vector2d(110, 312)
     readonly property vector2d ropeSpot: Qt.vector2d(-55, 0)
     readonly property vector2d canSpot: Qt.vector2d(55, -40)
     readonly property bool canWaiting: canCount >= canTotal && !hasKerosene
-    readonly property vector2d sackSpot: Qt.vector2d(-150, 185)
-    readonly property vector2d mouseCentre: Qt.vector2d(119, -4)
+    readonly property vector2d sackSpot: Qt.vector2d(-140, 185)
+    readonly property vector2d mouseCentre: Qt.vector2d(112, -4)
 
     function lampHit() {
         if (lit || !lampGoal.ready)
@@ -114,15 +114,24 @@ Floor {
             mouseHit()
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f2_inlay"
+        opacity: 0.42
+    }
+
     TableProp {
         id: lantern
         position: storeroom.lanternPosition
-        artWidth: 56
-        artHeight: 108
+        artWidth: 73
+        artHeight: 140
         art: ["f2_lantern_dark", "f2_lantern_lit"]
         stageAt: [1]
-        parts: [{ points: [[-16, -53], [16, -53], [25, -42], [25, 2], [16, 12], [-16, 12], [-25, 2], [-25, -42]] }]
-        pivot: Qt.vector2d(0, 54)
+        parts: [{ points: [[-21, -69], [21, -69], [32, -55], [32, 3], [21, 16], [-21, 16], [-32, 3], [-32, -55]] }]
+        pivot: Qt.vector2d(0, 70)
         swing: 18
         breaks: false
         needed: 1
@@ -154,9 +163,9 @@ Floor {
     }
 
     PropArt {
-        position: Qt.vector2d(storeroom.railTo.x + 50, storeroom.railTo.y)
-        artWidth: 24
-        artHeight: 56
+        position: Qt.vector2d(storeroom.railTo.x + 62, storeroom.railTo.y)
+        artWidth: 31
+        artHeight: 73
         image: "f2_railstop"
     }
 
@@ -165,12 +174,12 @@ Floor {
         from: storeroom.railFrom
         to: storeroom.railTo
         steps: storeroom.canTotal
-        artWidth: 76
-        artHeight: 66
+        artWidth: 99
+        artHeight: 86
         art: ["f2_cart", "f2_cart_tilted", "f2_cart_empty"]
         stageAt: [3, storeroom.canTotal]
-        parts: [{ points: [[-29, -33], [29, -33], [36, -24], [36, 24], [29, 33], [-29, 33], [-36, 24], [-36, -24]] }]
-        lampCentre: Qt.vector2d(0, -43)
+        parts: [{ points: [[-38, -43], [38, -43], [47, -31], [47, 31], [38, 43], [-38, 43], [-47, 31], [-47, -31]] }]
+        lampCentre: Qt.vector2d(0, -56)
         lampSize: 11
         kickSpeed: 350
         questId: "f2.shelf"
@@ -184,9 +193,9 @@ Floor {
 
     PropPickup {
         position: storeroom.canSpot
-        artWidth: 70
-        artHeight: 38
-        radius: 28
+        artWidth: 88
+        artHeight: 48
+        radius: 30
         image: "f2_can_fallen"
         lightColor: storeroom.cartColor
         present: storeroom.canWaiting
@@ -213,7 +222,7 @@ Floor {
     Bumper {
         id: sack
         position: storeroom.sackSpot
-        radius: 22
+        radius: 28
         soft: true
         score: 0
         capped: false
@@ -224,23 +233,23 @@ Floor {
 
     PropArt {
         position: storeroom.sackSpot
-        artWidth: 46
-        artHeight: 52
+        artWidth: 60
+        artHeight: 68
         image: "f2_sack"
         lightColor: Theme.spark
     }
 
     PropArt {
         position: storeroom.pulleySpot
-        artWidth: 56
-        artHeight: 56
+        artWidth: 70
+        artHeight: 70
         image: "f2_pulley"
     }
 
     PropArt {
         position: storeroom.ropeSpot
-        artWidth: 66
-        artHeight: 40
+        artWidth: 84
+        artHeight: 51
         visible: storeroom.ropeCount > 0 && storeroom.ropeCount < storeroom.tripsNeeded
         image: visible ? "f2_rope_" + storeroom.ropeCount : ""
         lightColor: storeroom.hoistColor
@@ -248,9 +257,9 @@ Floor {
 
     PropPickup {
         position: storeroom.ropeSpot
-        artWidth: 66
-        artHeight: 40
-        radius: 28
+        artWidth: 84
+        artHeight: 51
+        radius: 30
         image: "f2_rope_3"
         lightColor: storeroom.hoistColor
         present: storeroom.ropeCount >= storeroom.tripsNeeded && !storeroom.hasRope
@@ -264,9 +273,9 @@ Floor {
         pick: storeroom.pickSpot
         path: [storeroom.pickSpot, Qt.vector2d(storeroom.pickSpot.x, storeroom.dropSpot.y), storeroom.dropSpot]
         dropVelocity: Qt.vector2d(60, -60)
-        artWidth: 66
-        artHeight: 56
-        mouthRadius: 18
+        artWidth: 86
+        artHeight: 73
+        mouthRadius: 24
         art: ["f2_basket", "f2_basket_full"]
         counter: "f2.ropes"
         needed: storeroom.tripsNeeded
@@ -289,19 +298,19 @@ Floor {
 
     Mover {
         id: mouse
-        from: Qt.vector2d(131, -4)
-        to: Qt.vector2d(101, -4)
-        bodyWidth: 34
-        bodyHeight: 18
+        from: Qt.vector2d(127, -4)
+        to: Qt.vector2d(97, -4)
+        bodyWidth: 42
+        bodyHeight: 22
         drawBody: false
         questId: "f2.mouse"
         soundName: "chime_2"
     }
 
     PropArt {
-        position: Qt.vector2d(116, 28)
-        artWidth: 44
-        artHeight: 36
+        position: Qt.vector2d(112, 28)
+        artWidth: 56
+        artHeight: 46
         image: "f2_mousehole"
     }
 
@@ -312,8 +321,8 @@ Floor {
         transform: Scale { xScale: -mouse.heading }
 
         PropArt {
-            artWidth: 36
-            artHeight: 22
+            artWidth: 46
+            artHeight: 28
             image: "f2_mouse"
         }
     }

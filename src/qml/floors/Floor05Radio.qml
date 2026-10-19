@@ -28,18 +28,18 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(-158, 112)
     readonly property vector2d knobSpot: Qt.vector2d(58, 90)
     readonly property vector2d phonesSpot: Qt.vector2d(86, 20)
-    readonly property vector2d telegraphSpot: Qt.vector2d(-34, 145)
+    readonly property vector2d telegraphSpot: Qt.vector2d(-34, 146)
     readonly property real telegraphTilt: -0.15
-    readonly property var cableSpecs: [Qt.vector2d(-90, 220), Qt.vector2d(50, 222), Qt.vector2d(84, 185)]
+    readonly property var cableSpecs: [Qt.vector2d(-90, 222), Qt.vector2d(40, 228), Qt.vector2d(112, 215)]
     readonly property int shipMin: 60
     readonly property int shipMax: 80
     readonly property int needleStep: 20
     readonly property bool inShipRange: needle >= shipMin && needle <= shipMax
-    readonly property vector2d dialSpot: Qt.vector2d(104, 140)
+    readonly property vector2d dialSpot: Qt.vector2d(112, 140)
     readonly property real waveAngle: Math.atan2(phonesSpot.y - dialSpot.y, phonesSpot.x - dialSpot.x)
     readonly property var waveRadii: [44, 58, 72]
-    readonly property var waveSizes: [26, 28, 30]
-    readonly property var keyOffsets: [-54, 0, 54]
+    readonly property var waveSizes: [31, 34, 36]
+    readonly property var keyOffsets: [-56, 0, 56]
     readonly property int wavesLeft: waveOn ? Math.max(0, 3 - Math.floor(waveElapsed / 10)) : 0
     property real needle: 0
     property bool waveOn: false
@@ -198,11 +198,20 @@ Floor {
         onTriggered: radio.loseWave()
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f5_inlay"
+        opacity: 0.42
+    }
+
     Ramp {
         id: wireRamp
         path: radio.wirePath
         minSpeed: radio.wireSpeed
-        laneWidth: 50
+        laneWidth: 53
         questId: "f5.lamp"
         score: 0
         soundName: "chime_up"
@@ -216,8 +225,8 @@ Floor {
 
     PropArt {
         position: radio.lampSpot
-        artWidth: 58
-        artHeight: 72
+        artWidth: 75
+        artHeight: 94
         image: radio.lit ? "f5_desklamp_lit" : "f5_desklamp_dark"
         lightColor: radio.lampColor
     }
@@ -241,8 +250,8 @@ Floor {
     Spinner {
         id: knobSpinner
         pivotPosition: radio.knobSpot
-        length: 34
-        thickness: 6
+        length: 44
+        thickness: 7
         angularDamping: 0.2
         turnAngle: Math.PI
         score: 0
@@ -256,13 +265,13 @@ Floor {
         z: Theme.zElements + 1
 
         Rectangle {
-            x: -16
-            y: -16
-            width: 32
-            height: 32
-            radius: 16
+            x: -21
+            y: -21
+            width: 42
+            height: 42
+            radius: 21
             color: Theme.brass
-            border.width: 2.5
+            border.width: 3
             border.color: Theme.wood
         }
 
@@ -275,21 +284,21 @@ Floor {
                 rotation: index * 30
 
                 Rectangle {
-                    x: -1.25
-                    y: -21
-                    width: 2.5
-                    height: 6
+                    x: -1.5
+                    y: -28
+                    width: 3
+                    height: 8
                     color: Theme.wood
                 }
             }
         }
 
         Rectangle {
-            x: -6
-            y: -6
-            width: 12
-            height: 12
-            radius: 6
+            x: -8
+            y: -8
+            width: 16
+            height: 16
+            radius: 8
             color: radio.knobColor
         }
     }
@@ -297,8 +306,8 @@ Floor {
     PropArt {
         id: dialArt
         position: radio.dialSpot
-        artWidth: 88
-        artHeight: 58
+        artWidth: 92
+        artHeight: 61
         image: "f5_dial"
         lightColor: radio.knobColor
     }
@@ -308,7 +317,7 @@ Floor {
         step: "f5.knob"
         color: radio.knobColor
         arrowSide: -1
-        aim: Qt.vector2d(radio.knobSpot.x, radio.knobSpot.y - 17)
+        aim: Qt.vector2d(radio.knobSpot.x, radio.knobSpot.y - 22)
         along: 0.928
     }
 
@@ -317,9 +326,9 @@ Floor {
 
         Rectangle {
             x: radio.dialSpot.x
-            y: radio.dialSpot.y - 17 - height / 2
-            width: 28
-            height: 2.5
+            y: radio.dialSpot.y - 18 - height / 2
+            width: 30
+            height: 3
             radius: 1.25
             color: radio.inShipRange ? radio.knobColor : Theme.imprint
             transformOrigin: Item.Left
@@ -354,17 +363,17 @@ Floor {
     PropInlet {
         id: phones
         position: radio.phonesSpot
-        artWidth: 78
-        artHeight: 64
+        artWidth: 101
+        artHeight: 83
         art: radio.phonesDone ? ["f5_headphones_on"] : ["f5_headphones"]
         parts: [
-            { points: [[-35, -27], [-18, -27], [-18, 5], [-35, 5]] },
-            { points: [[18, -27], [35, -27], [35, 5], [18, 5]] },
-            { points: [[-18, -2], [18, -2], [18, 12], [-18, 12]] }
+            { points: [[-46, -35], [-23, -35], [-23, 7], [-46, 7]] },
+            { points: [[23, -35], [46, -35], [46, 7], [23, 7]] },
+            { points: [[-23, -3], [23, -3], [23, 16], [-23, 16]] }
         ]
-        closedParts: [{ points: [[-18, -27], [18, -27], [18, -2], [-18, -2]] }]
-        mouth: Qt.vector2d(0, -15)
-        mouthRadius: 14
+        closedParts: [{ points: [[-23, -35], [23, -35], [23, -3], [-23, -3]] }]
+        mouth: Qt.vector2d(0, -20)
+        mouthRadius: 22
         active: radio.waveOn && !radio.phonesDone
         ejectVelocity: Qt.vector2d(-190, -260)
         showLamps: false
@@ -397,11 +406,11 @@ Floor {
 
             position: radio.keyAt(index)
             angle: radio.telegraphTilt
-            artWidth: 52
-            artHeight: 39
+            artWidth: 58
+            artHeight: 44
             art: ["f5_key_up", "f5_key_down"]
             mode: "toggle"
-            parts: [{ points: [[-23, -18], [23, -18], [26, -13], [26, 13], [23, 18], [-23, 18], [-26, 13], [-26, -13]] }]
+            parts: [{ points: [[-25, -20], [25, -20], [28, -14], [28, 14], [25, 20], [-25, 20], [-28, 14], [-28, -14]] }]
             active: radio.lit && !radio.telegraphDone
             showLamps: false
             kickSpeed: 200
@@ -454,7 +463,7 @@ Floor {
             required property vector2d modelData
 
             position: modelData
-            radius: 17
+            radius: 22
             soft: true
             score: 10
             image: "bumper_cable"

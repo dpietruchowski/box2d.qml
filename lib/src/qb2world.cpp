@@ -91,6 +91,24 @@ void QB2World::setHitEventThreshold(qreal threshold)
     emit hitEventThresholdChanged();
 }
 
+qreal QB2World::maximumLinearSpeed() const
+{
+    if (b2World_IsValid(m_worldId))
+        return b2World_GetMaximumLinearSpeed(m_worldId) * m_pixelsPerMeter;
+    return 0.0;
+}
+
+void QB2World::setMaximumLinearSpeed(qreal speed)
+{
+    if (!b2World_IsValid(m_worldId) || speed <= 0.0)
+        return;
+    const float meters = static_cast<float>(speed / m_pixelsPerMeter);
+    if (qFuzzyCompare(b2World_GetMaximumLinearSpeed(m_worldId), meters))
+        return;
+    b2World_SetMaximumLinearSpeed(m_worldId, meters);
+    emit maximumLinearSpeedChanged();
+}
+
 void QB2World::setMaterialMixing(MaterialMixing mixing)
 {
     if (m_materialMixing == mixing)

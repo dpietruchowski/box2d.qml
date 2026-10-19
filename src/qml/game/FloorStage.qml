@@ -213,6 +213,7 @@ Item {
         x: stage.tableWidth / 2
         y: stage.viewHeight / 2 + stage.fieldCentre + stage.cameraY + stage.pan
         pixelsPerMeter: Physics.pixelsPerMeter
+        maximumLinearSpeed: Physics.maxSpeed
         stepsPerTick: 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing

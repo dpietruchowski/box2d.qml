@@ -22,6 +22,7 @@ class QB2World : public QQuickItem
     Q_PROPERTY(QQmlListProperty<QB2Body> bodies READ bodies)
     Q_PROPERTY(qreal pixelsPerMeter READ pixelsPerMeter WRITE setPixelsPerMeter NOTIFY pixelsPerMeterChanged)
     Q_PROPERTY(qreal hitEventThreshold READ hitEventThreshold WRITE setHitEventThreshold NOTIFY hitEventThresholdChanged)
+    Q_PROPERTY(qreal maximumLinearSpeed READ maximumLinearSpeed WRITE setMaximumLinearSpeed NOTIFY maximumLinearSpeedChanged)
     Q_PROPERTY(MaterialMixing materialMixing READ materialMixing WRITE setMaterialMixing NOTIFY materialMixingChanged)
     Q_PROPERTY(bool realTime READ realTime WRITE setRealTime NOTIFY realTimeChanged)
     Q_PROPERTY(int maxStepsPerTick READ maxStepsPerTick WRITE setMaxStepsPerTick NOTIFY maxStepsPerTickChanged)
@@ -63,6 +64,9 @@ public:
     qreal hitEventThreshold() const;
     void setHitEventThreshold(qreal threshold);
 
+    qreal maximumLinearSpeed() const;
+    void setMaximumLinearSpeed(qreal speed);
+
     MaterialMixing materialMixing() const { return m_materialMixing; }
     void setMaterialMixing(MaterialMixing mixing);
 
@@ -86,6 +90,7 @@ signals:
     void positionIterationsChanged();
     void pixelsPerMeterChanged();
     void hitEventThresholdChanged();
+    void maximumLinearSpeedChanged();
     void materialMixingChanged();
     void realTimeChanged();
     void maxStepsPerTickChanged();

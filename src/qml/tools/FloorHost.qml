@@ -81,6 +81,7 @@ Item {
         x: host.width / 2
         y: Theme.fieldTop
         pixelsPerMeter: 100
+        maximumLinearSpeed: Physics.maxSpeed
         stepsPerTick: 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing

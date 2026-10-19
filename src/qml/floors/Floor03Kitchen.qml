@@ -34,15 +34,15 @@ Floor {
     readonly property color mugColor: Theme.amber
     readonly property color kettleColor: Qt.lighter(Theme.sea, 1.7)
     readonly property color catColor: Theme.paint
-    readonly property var basketSpots: [Qt.vector2d(-85, 190), Qt.vector2d(-20, 248), Qt.vector2d(135, 190)]
+    readonly property var basketSpots: [Qt.vector2d(-100, 182), Qt.vector2d(-15, 244), Qt.vector2d(135, 190)]
     readonly property vector2d basketCentre: Qt.vector2d(-10, 215)
     readonly property vector2d stoveCentre: Qt.vector2d(-70, -40)
     readonly property vector2d stoveMouth: stove.mouthPosition
-    readonly property vector2d woodSpot: Qt.vector2d(-72, 57)
-    readonly property real woodSize: 13
-    readonly property real woodStep: 14
-    readonly property real woodRise: 12.5
-    readonly property vector2d mugSpot: Qt.vector2d(-148, 110)
+    readonly property vector2d woodSpot: Qt.vector2d(-72, 62)
+    readonly property real woodSize: 16
+    readonly property real woodStep: 17
+    readonly property real woodRise: 15
+    readonly property vector2d mugSpot: Qt.vector2d(-140, 110)
     readonly property vector2d catCentre: Qt.vector2d(20, 100)
     readonly property vector2d kettleCentre: Qt.vector2d(160, 60)
     readonly property vector2d kettleSpot: Qt.vector2d(160, 126)
@@ -113,6 +113,15 @@ Floor {
             catHit()
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f3_inlay"
+        opacity: 0.42
+    }
+
     Repeater {
         model: 3
 
@@ -120,11 +129,11 @@ Floor {
             required property int index
 
             position: kitchen.basketSpots[index]
-            artWidth: 62
-            artHeight: 62
+            artWidth: 80
+            artHeight: 80
             art: ["f3_woodbasket", "f3_woodbasket_1", "f3_woodbasket_2", "f3_woodbasket_3"]
             stageAt: [4, 8, kitchen.woodNeeded]
-            parts: [{ points: [[-12, -29], [12, -29], [29, -12], [29, 12], [12, 29], [-12, 29], [-29, 12], [-29, -12]] }]
+            parts: [{ points: [[-16, -38], [16, -38], [38, -16], [38, 16], [16, 38], [-16, 38], [-38, 16], [-38, -16]] }]
             kickSpeed: 500
             breaks: false
             showLamps: false
@@ -137,7 +146,7 @@ Floor {
     }
 
     LightPool {
-        radius: 48
+        radius: 58
         x: kitchen.woodSpot.x - radius
         y: kitchen.woodSpot.y + kitchen.woodRise - radius
         color: kitchen.woodColor
@@ -204,17 +213,17 @@ Floor {
     PropInlet {
         id: stove
         position: kitchen.stoveCentre
-        artWidth: 86
-        artHeight: 96
+        artWidth: 103
+        artHeight: 115
         art: kitchen.lit ? ["f3_stove_lit"] : (stoveGoal.ready ? ["f3_stove_open"] : ["f3_stove_closed"])
         parts: [
-            { points: [[-41, -48], [-24, -48], [-24, 29], [-42, 29]] },
-            { points: [[24, -48], [41, -48], [42, 29], [24, 29]] },
-            { points: [[-24, -10], [24, -10], [24, 29], [-24, 29]] }
+            { points: [[-49, -58], [-29, -58], [-29, 35], [-50, 35]] },
+            { points: [[29, -58], [49, -58], [50, 35], [29, 35]] },
+            { points: [[-29, -12], [29, -12], [29, 35], [-29, 35]] }
         ]
-        closedParts: [{ points: [[-24, -48], [24, -48], [24, -10], [-24, -10]] }]
-        mouth: Qt.vector2d(0, -29)
-        mouthRadius: 19
+        closedParts: [{ points: [[-29, -58], [29, -58], [29, -12], [-29, -12]] }]
+        mouth: Qt.vector2d(0, -36)
+        mouthRadius: 24
         active: stoveGoal.ready
         ejectVelocity: Qt.vector2d(38, -250)
         showLamps: false
@@ -244,11 +253,11 @@ Floor {
     TableProp {
         id: mug
         position: kitchen.mugSpot
-        artWidth: 52
-        artHeight: 52
+        artWidth: 68
+        artHeight: 68
         art: ["f3_mug_empty", "f3_mug_full"]
         stageAt: [1]
-        parts: [{ points: [[-15, -22], [15, -22], [24, -13], [24, 13], [15, 22], [-15, 22], [-24, 13], [-24, -13]] }]
+        parts: [{ points: [[-20, -29], [20, -29], [31, -17], [31, 17], [20, 29], [-20, 29], [-31, 17], [-31, -17]] }]
         breaks: false
         needed: 1
         external: kitchen.mugSeen ? 1 : 0
@@ -286,8 +295,8 @@ Floor {
     Spinner {
         id: kettleSpinner
         pivotPosition: kitchen.kettleCentre
-        length: 40
-        thickness: 6
+        length: 50
+        thickness: 7
         angularDamping: 0.2
         turnAngle: Math.PI
         score: 0
@@ -298,8 +307,8 @@ Floor {
     PropArt {
         id: kettleArt
         position: kitchen.kettleSpot
-        artWidth: 56
-        artHeight: 58
+        artWidth: 72
+        artHeight: 75
         image: "f3_kettle_" + (kitchen.kettleBlown ? kitchen.kettleBoil : kitchen.kettleTurns % kitchen.kettleBoil)
         lightColor: kitchen.kettleColor
     }
@@ -315,7 +324,7 @@ Floor {
     Rollover {
         id: catPad
         position: kitchen.catCentre
-        radius: 22
+        radius: 28
         questId: "f3.cat"
         latch: false
         marked: false
@@ -326,8 +335,8 @@ Floor {
     PropArt {
         id: catArt
         position: kitchen.catCentre
-        artWidth: 56
-        artHeight: 52
+        artWidth: 72
+        artHeight: 68
         image: kitchen.catFound ? "f3_cat_found" : (kitchen.lit ? "f3_cat_sit" : "f3_cat_sleep")
         lightColor: kitchen.catColor
     }

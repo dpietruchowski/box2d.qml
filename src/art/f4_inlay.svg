@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <path d="M33.8 60 L26 58 M31.1 67 L23 66 M30 75 L22 75 M31.1 83 L23 84 M33.8 90 L26 92 M206.2 60 L214 58 M208.9 67 L217 66 M210 75 L218 75 M208.9 83 L217 84 M206.2 90 L214 92" fill="none" stroke="#E9DCC0" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="120" cy="75" rx="90" ry="52" fill="#8A5A44" stroke="#5E3A28" stroke-width="3"/>
+  <ellipse cx="120" cy="75" rx="78" ry="41" fill="none" stroke="#C8A060" stroke-width="2.5"/>
+  <polygon points="80,69 86,75 80,81 74,75" fill="#C8A060"/>
+  <polygon points="120,69 126,75 120,81 114,75" fill="#C8A060"/>
+  <polygon points="160,69 166,75 160,81 154,75" fill="#C8A060"/>
+  <polygon points="100,51 107,58 100,65 93,58" fill="#C8A060"/>
+  <polygon points="140,51 147,58 140,65 133,58" fill="#C8A060"/>
+  <polygon points="100,85 107,92 100,99 93,92" fill="#C8A060"/>
+  <polygon points="140,85 147,92 140,99 133,92" fill="#C8A060"/>
+</svg>

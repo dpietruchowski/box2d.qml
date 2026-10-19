@@ -99,6 +99,13 @@ z hashem commita.
    rozbiciu znika, a w jego miejscu wyskakuje duży przedmiot (beczka →
    klucz, skrzynka → zapałki). Każde piętro: czy da się je przejść
    (PlayBot) i czy stół jest atrakcyjny, w razie potrzeby przestawić.
+28. Pierwsze piętra mają być łatwiejsze (2026-10-19). Właściciel utknął na
+   parterze, bo nie mógł trafić w lampę: większy otwór i strefa łapania, na
+   innych piętrach też trochę łatwiej. Lampa na parterze nie przypominała
+   lampy, trzeba ją narysować wyraźnie (pałąk, klosz z płomieniem, podstawa
+   z otworem). Elementy są miniaturowe: wszystkie większe o około 30%.
+   Dywan na parterze się podoba: wypełnia pustą przestrzeń i jest przytulnie,
+   każde piętro dostaje taki motyw na podłodze.
 
 ## Zrobione
 

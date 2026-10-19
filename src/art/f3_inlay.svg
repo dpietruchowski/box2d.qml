@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <rect x="20" y="15" width="200" height="120" rx="3" fill="#5A3A2A"/>
+  <rect x="30" y="25" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="60" y="25" width="30" height="25" fill="#B8714C" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="90" y="25" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="120" y="25" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="150" y="25" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="180" y="25" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="30" y="50" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="60" y="50" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="90" y="50" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="120" y="50" width="30" height="25" fill="#8A4A2E" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="150" y="50" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="180" y="50" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="30" y="75" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="60" y="75" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="90" y="75" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="120" y="75" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="150" y="75" width="30" height="25" fill="#B8714C" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="180" y="75" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="30" y="100" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="60" y="100" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="90" y="100" width="30" height="25" fill="#B8714C" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="120" y="100" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="150" y="100" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+  <rect x="180" y="100" width="30" height="25" fill="#A0593A" stroke="#6E3A24" stroke-width="2.5"/>
+</svg>

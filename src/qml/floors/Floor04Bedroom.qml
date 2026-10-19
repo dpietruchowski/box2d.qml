@@ -29,9 +29,9 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(100, 128)
     readonly property vector2d cordEntry: Qt.vector2d(100, -8)
     readonly property vector2d cordExit: Qt.vector2d(100, 58)
-    readonly property real cordHalf: 30
-    readonly property vector2d chestSpot: Qt.vector2d(-144, 100)
-    readonly property vector2d logbookSpot: Qt.vector2d(-68, 140)
+    readonly property real cordHalf: 34
+    readonly property vector2d chestSpot: Qt.vector2d(-132, 100)
+    readonly property vector2d logbookSpot: Qt.vector2d(-52, 148)
     readonly property real photoTilt: -0.05
     readonly property var photoSpots: [Qt.vector2d(-146, 272), Qt.vector2d(-84, 268.9),
                                        Qt.vector2d(-22, 265.8), Qt.vector2d(40, 262.7)]
@@ -127,6 +127,15 @@ Floor {
             chestHit()
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f4_inlay"
+        opacity: 0.42
+    }
+
     Repeater {
         model: [-1, 1]
 
@@ -148,7 +157,7 @@ Floor {
         id: lampCord
         entry: bedroom.cordEntry
         exit: bedroom.cordExit
-        sensorRadius: 20
+        sensorRadius: 26
         passMs: 1500
         windowMs: 0
         needed: 1
@@ -200,8 +209,8 @@ Floor {
 
     PropArt {
         position: bedroom.lampSpot
-        artWidth: 58
-        artHeight: 72
+        artWidth: 75
+        artHeight: 94
         image: bedroom.lit ? "f4_lamp_lit" : "f4_lamp_dark"
         lightColor: bedroom.lampColor
     }
@@ -226,18 +235,18 @@ Floor {
     PropInlet {
         id: chest
         position: bedroom.chestSpot
-        artWidth: 78
-        artHeight: 68
+        artWidth: 101
+        artHeight: 88
         art: bedroom.boxOpen ? ["f4_chest_empty"] : (chestGoal.ready ? ["f4_chest_open"] : ["f4_chest_locked"])
         parts: [
-            { points: [[-39, -34], [-18, -34], [-18, 12], [-39, 12]] },
-            { points: [[18, -34], [39, -34], [39, 12], [18, 12]] },
-            { points: [[-18, -7], [18, -7], [18, 12], [-18, 12]] },
-            { points: [[-39, 12], [39, 12], [35, 24], [18, 31], [0, 33], [-18, 31], [-35, 24]] }
+            { points: [[-51, -44], [-23, -44], [-23, 16], [-51, 16]] },
+            { points: [[23, -44], [51, -44], [51, 16], [23, 16]] },
+            { points: [[-23, -9], [23, -9], [23, 16], [-23, 16]] },
+            { points: [[-51, 16], [51, 16], [46, 31], [23, 40], [0, 43], [-23, 40], [-46, 31]] }
         ]
-        closedParts: [{ points: [[-18, -34], [18, -34], [18, -7], [-18, -7]] }]
-        mouth: Qt.vector2d(0, -20)
-        mouthRadius: 15
+        closedParts: [{ points: [[-23, -44], [23, -44], [23, -9], [-23, -9]] }]
+        mouth: Qt.vector2d(0, -28)
+        mouthRadius: 22
         active: chestGoal.ready && !bedroom.boxOpen
         ejectVelocity: Qt.vector2d(70, -260)
         showLamps: false
@@ -262,9 +271,9 @@ Floor {
 
     PropPickup {
         position: bedroom.logbookSpot
-        artWidth: 66
-        artHeight: 48
-        radius: 28
+        artWidth: 84
+        artHeight: 61
+        radius: 30
         image: "f4_logbook"
         lightColor: bedroom.chestColor
         present: bedroom.boxOpen && !bedroom.hasLogbook
@@ -282,11 +291,11 @@ Floor {
 
             position: bedroom.photoSpots[index]
             angle: bedroom.photoTilt
-            artWidth: 58
-            artHeight: 51
+            artWidth: 64
+            artHeight: 56
             art: ["f4_photo" + (index + 1), "f4_photo" + (index + 1) + "_lit"]
             stageAt: [1]
-            parts: [{ points: [[-26, -22], [26, -22], [26, 22], [-26, 22]] }]
+            parts: [{ points: [[-29, -24], [29, -24], [29, 24], [-29, 24]] }]
             breaks: false
             needed: 1
             external: done ? 1 : 0
@@ -318,8 +327,8 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(78, 198)
-        radius: 17
+        position: Qt.vector2d(100, 190)
+        radius: 22
         soft: true
         score: 10
         image: "bumper_cushion"
@@ -327,8 +336,8 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(144, 215)
-        radius: 17
+        position: Qt.vector2d(160, 232)
+        radius: 22
         soft: true
         score: 10
         image: "bumper_cushion"
