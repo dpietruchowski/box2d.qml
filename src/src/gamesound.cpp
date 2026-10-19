@@ -12,6 +12,7 @@ namespace
 
 constexpr qint64 DefaultIntervalMs = 40;
 constexpr int DefaultCopies = 2;
+[[maybe_unused]] constexpr int MaxPendingPlays = 6;
 
 struct Entry
 {
@@ -124,9 +125,19 @@ GameSound::GameSound(QObject *parent)
 {
     for (const Entry &entry : registry)
         load(QString::fromLatin1(entry.name), entry.copies, entry.intervalMs);
+#if defined(Q_OS_ANDROID)
+    m_worker.moveToThread(&m_thread);
+    m_thread.start();
+#endif
 }
 
-GameSound::~GameSound() = default;
+GameSound::~GameSound()
+{
+#if defined(Q_OS_ANDROID)
+    m_thread.quit();
+    m_thread.wait();
+#endif
+}
 
 bool GameSound::has(const QString &name) const
 {
@@ -181,8 +192,14 @@ void GameSound::load(const QString &name, int, qint64 minIntervalMs)
 
 void GameSound::start(Voice &voice, qreal volume)
 {
-    if (voice.soundId > 0)
-        m_pool.play(voice.soundId, float(volume));
+    if (voice.soundId <= 0 || m_pending.load() >= MaxPendingPlays)
+        return;
+    m_pending.fetch_add(1);
+    const int soundId = voice.soundId;
+    QMetaObject::invokeMethod(&m_worker, [this, soundId, volume] {
+        m_pool.play(soundId, float(volume));
+        m_pending.fetch_sub(1);
+    }, Qt::QueuedConnection);
 }
 
 #elif defined(HAVE_QT_MULTIMEDIA)

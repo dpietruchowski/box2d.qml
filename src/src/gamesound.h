@@ -8,6 +8,10 @@
 #include <vector>
 
 #ifdef Q_OS_ANDROID
+#include <QThread>
+
+#include <atomic>
+
 #include "platform/soundpool.h"
 #endif
 
@@ -34,5 +38,8 @@ private:
     std::vector<std::unique_ptr<Voice>> m_voices;
 #ifdef Q_OS_ANDROID
     SoundPool m_pool;
+    QThread m_thread;
+    QObject m_worker;
+    std::atomic<int> m_pending { 0 };
 #endif
 };

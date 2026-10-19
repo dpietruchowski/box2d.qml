@@ -168,17 +168,27 @@ Item {
         FrameMeter.mark("jackpot")
         FrameMeter.begin("jackpot")
         const points = jackpotPoints * floor * multiplier
+        FrameMeter.begin("j.score")
         score += points
+        FrameMeter.end("j.score")
         if (stage) {
+            FrameMeter.begin("j.popup")
             stage.popup("JACKPOT +" + points, Qt.vector2d(0, 0), true)
+            FrameMeter.end("j.popup")
+            FrameMeter.begin("j.kick")
             if (stage.frame)
                 stage.frame.chargeKickback()
+            FrameMeter.end("j.kick")
         }
         GameSound.play("reward")
         GameHaptics.play("item_get")
+        FrameMeter.begin("j.flash")
         if (!Narrator.active)
             Narrator.flash("JACKPOT")
+        FrameMeter.end("j.flash")
+        FrameMeter.begin("j.status")
         refreshStatus()
+        FrameMeter.end("j.status")
         FrameMeter.end("jackpot")
     }
 

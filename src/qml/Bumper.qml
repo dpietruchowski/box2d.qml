@@ -30,15 +30,23 @@ Body {
     function strike() {
         FrameMeter.mark("bumper")
         FrameMeter.begin("strike")
+        FrameMeter.begin("s.pulse")
         pulse.restart()
         cooldown.restart()
+        FrameMeter.end("s.pulse")
+        FrameMeter.begin("s.sound")
         GameSound.play(soundName)
         GameHaptics.play("hit")
+        FrameMeter.end("s.sound")
         const f = Kit.floorOf(bumper)
         if (f)
             f.points(score, position)
+        FrameMeter.begin("s.report")
         Kit.report(bumper)
+        FrameMeter.end("s.report")
+        FrameMeter.begin("s.hit")
         hit(score)
+        FrameMeter.end("s.hit")
         FrameMeter.end("strike")
     }
 
