@@ -69,7 +69,11 @@ Item {
         done.restart()
     }
 
-    Component.onCompleted: Qt.callLater(() => root.prepare())
+    Timer {
+        interval: 0
+        running: true
+        onTriggered: root.prepare()
+    }
 
     Repeater {
         model: root.wave
