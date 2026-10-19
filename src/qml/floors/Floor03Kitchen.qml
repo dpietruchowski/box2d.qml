@@ -9,7 +9,7 @@ Floor {
     id: kitchen
 
     index: 3
-    lampPosition: Qt.point(-62, -16.3)
+    lampPosition: Qt.point(-83, -40)
 
     readonly property int woodNeeded: 12
     readonly property int wood: {
@@ -30,13 +30,12 @@ Floor {
     readonly property color mugColor: Theme.amber
     readonly property color kettleColor: Theme.sea
     readonly property color catColor: Theme.ochre
-    readonly property var potSpecs: [Qt.vector2d(-46, 130.6), Qt.vector2d(34, 150.9), Qt.vector2d(80, 120.5)]
-    readonly property vector2d potCentre: Qt.vector2d(23, 133.8)
-    readonly property vector2d stoveCentre: Qt.vector2d(-62, -16.3)
-    readonly property vector2d mugSpot: Qt.vector2d(-162, 56.5)
-    readonly property vector2d mugCentre: Qt.vector2d(-146, 85)
-    readonly property vector2d catCentre: Qt.vector2d(-24, 47)
-    readonly property vector2d kettleCentre: Qt.vector2d(92, -54.3)
+    readonly property var potSpecs: [Qt.vector2d(-70, 190), Qt.vector2d(-15, 235), Qt.vector2d(135, 190)]
+    readonly property vector2d potCentre: Qt.vector2d(-15, 205)
+    readonly property vector2d stoveCentre: Qt.vector2d(-83, -40)
+    readonly property vector2d mugSpot: Qt.vector2d(-165, 110)
+    readonly property vector2d catCentre: Qt.vector2d(20, 100)
+    readonly property vector2d kettleCentre: Qt.vector2d(160, 60)
     property bool kettleBlown: false
 
     function addWood() {
@@ -106,46 +105,65 @@ Floor {
             catHit()
     }
 
-    Repeater {
-        model: kitchen.potSpecs
+    Bumper {
+        id: pot0
+        position: kitchen.potSpecs[0]
+        radius: 17
+        soft: true
+        score: 10
+        color: Theme.iron
+        questId: "f3.pots"
+        soundName: "bump"
+    }
 
-        Bumper {
-            required property vector2d modelData
+    Bumper {
+        id: pot1
+        position: kitchen.potSpecs[1]
+        radius: 17
+        soft: true
+        score: 10
+        color: Theme.iron
+        questId: "f3.pots"
+        soundName: "bump"
+    }
 
-            position: modelData
-            radius: 17
-            soft: true
-            score: 10
-            color: Theme.iron
-            questId: "f3.pots"
-            soundName: "bump"
-        }
+    Bumper {
+        id: pot2
+        position: kitchen.potSpecs[2]
+        radius: 17
+        soft: true
+        score: 10
+        color: Theme.iron
+        questId: "f3.pots"
+        soundName: "bump"
     }
 
     Repeater {
-        model: kitchen.potSpecs
+        model: [pot0, pot1, pot2]
 
         Objective {
-            required property vector2d modelData
+            required property var modelData
             required property int index
 
             step: "f3.pots"
             symbol: "pot"
             size: 36
-            at: Qt.vector2d(modelData.x, modelData.y - 36)
+            at: kitchen.potSpecs[index]
+            owners: [modelData]
             color: kitchen.potColor
             arrowSide: index === 1 ? 1 : 0
-            aim: modelData
+            aim: kitchen.potSpecs[index]
             along: 0.897
         }
     }
 
     KickoutHole {
+        id: stoveHole
         position: kitchen.stoveCentre
         radius: 22
         questId: "f3.stove"
         score: 0
-        ejectVelocity: Qt.vector2d(-220, -280)
+        ejectVelocity: Qt.vector2d(38, -250)
     }
 
     Objective {
@@ -153,7 +171,8 @@ Floor {
         step: "f3.stove"
         symbol: "stove"
         size: 64
-        at: Qt.vector2d(-122, -1.1)
+        at: kitchen.stoveCentre
+        owners: [stoveHole]
         color: kitchen.stoveColor
         arrowSide: -1
         aim: kitchen.stoveCentre
@@ -169,6 +188,7 @@ Floor {
     }
 
     StandupTarget {
+        id: mugTarget
         position: kitchen.mugSpot
         targetWidth: 12
         targetHeight: 54
@@ -183,29 +203,32 @@ Floor {
         step: "f3.mug"
         symbol: "mug"
         size: 40
-        at: Qt.vector2d(-140, 92.6)
+        at: Qt.vector2d(kitchen.mugSpot.x + 18, kitchen.mugSpot.y)
+        owners: [mugTarget]
         color: kitchen.mugColor
-        arrowSide: -1
-        aim: Qt.vector2d(-156, 56.5)
-        along: 0.658
+        arrowSide: 1
+        aim: Qt.vector2d(kitchen.mugSpot.x + 6, kitchen.mugSpot.y)
+        along: 0.85
     }
 
     KickoutHole {
+        id: kettleHole
         position: kitchen.kettleCentre
         radius: 16
         questId: "f3.kettle"
         active: kitchen.lit
         soundName: "kettle_whistle"
         score: 0
-        ejectVelocity: Qt.vector2d(-240, -220)
+        ejectVelocity: Qt.vector2d(-245, -220)
     }
 
     Insert {
         id: kettleInsert
         symbol: "kettle"
         size: 42
-        cx: kitchen.kettleCentre.x + 42
+        cx: kitchen.kettleCentre.x
         cy: kitchen.kettleCentre.y
+        owners: [kettleHole]
         insertState: kitchen.kettleBlown ? "lit" : (kitchen.lit ? "ready" : "off")
         paintColor: kitchen.kettleColor
         lightColor: kitchen.kettleColor
@@ -220,13 +243,14 @@ Floor {
     }
 
     KickoutHole {
+        id: catHole
         position: kitchen.catCentre
         radius: 18
         questId: "f3.cat"
         active: kitchen.lit && !kitchen.catFound
         soundName: "chime_up"
         score: 0
-        ejectVelocity: Qt.vector2d(160, -300)
+        ejectVelocity: Qt.vector2d(35, -300)
     }
 
     Objective {
@@ -234,10 +258,11 @@ Floor {
         step: "f3.cat"
         symbol: "cat"
         size: 44
-        at: Qt.vector2d(22, 47)
+        at: kitchen.catCentre
+        owners: [catHole]
         color: kitchen.catColor
         arrowSide: -1
         aim: kitchen.catCentre
-        along: 0.929
+        along: 0.88
     }
 }

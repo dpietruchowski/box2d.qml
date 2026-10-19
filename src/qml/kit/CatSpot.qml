@@ -41,6 +41,7 @@ Item {
 
         Insert {
             symbol: root.symbol
+            owners: [root]
             size: root.radius * 2.4
             cx: 0
             cy: 0

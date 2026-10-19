@@ -10,7 +10,7 @@ Floor {
     id: ground
 
     index: 1
-    lampPosition: Qt.point(84, 92.6)
+    lampPosition: Qt.point(130, 190)
 
     readonly property int crateNeeded: 3
     readonly property int crateHits: {
@@ -34,29 +34,25 @@ Floor {
     readonly property color crateColor: Theme.warn
     readonly property var crateScores: [10, 20, 100, 5]
     readonly property int crateScore: crateScores[Math.min(crateHits, crateNeeded)]
-    readonly property vector2d crateCentre: Qt.vector2d(122, -111.3)
-    readonly property vector2d crateFace: Qt.vector2d(103, -111.3)
-    readonly property vector2d crateIcon: Qt.vector2d(136, -72.1)
-    readonly property vector2d lampCentre: Qt.vector2d(84, 92.6)
-    readonly property vector2d lampIcon: Qt.vector2d(140, 148.3)
-    readonly property vector2d keyCentre: Qt.vector2d(-58.2, 35.2)
-    readonly property vector2d keyIcon: Qt.vector2d(-60, 73.6)
+    readonly property vector2d crateCentre: Qt.vector2d(176, 30)
+    readonly property vector2d crateFace: Qt.vector2d(146, 30)
+    readonly property vector2d lampCentre: Qt.vector2d(130, 190)
+    readonly property vector2d keyCentre: Qt.vector2d(-68, 60)
     readonly property real letterGap: 28
     readonly property var barrelLetters: ["B", "E", "C", "A", "K", "Z"]
     readonly property var barrelSpecs: [
-        { letter: "B", x: -102.3, y: -13.1 },
-        { letter: "E", x: -96.4, y: 8.7 },
-        { letter: "C", x: -90.4, y: 30.4 },
-        { letter: "A", x: 4, y: 2.4 },
-        { letter: "K", x: -6.4, y: 20.8 },
-        { letter: "Z", x: -25.8, y: 39.1 }
+        { letter: "B", x: -112, y: -16 },
+        { letter: "E", x: -106, y: 18 },
+        { letter: "C", x: -100, y: 53 },
+        { letter: "A", x: -6, y: 9 },
+        { letter: "K", x: -16, y: 38 },
+        { letter: "Z", x: -36, y: 67 }
     ]
     readonly property var bumperSpecs: [
-        Qt.vector2d(-38, 148.3),
-        Qt.vector2d(6, 116.7),
-        Qt.vector2d(50, 144.5)
+        Qt.vector2d(-60, 165),
+        Qt.vector2d(20, 135)
     ]
-    readonly property var sparkDividers: [-60, -24, 12, 48]
+    readonly property var sparkDividers: [-54, -18, 18, 54]
     property var sparkLit: [false, false, false]
     property int blinkLane: -1
     property bool blinkOn: false
@@ -96,8 +92,8 @@ Floor {
     }
 
     function barrelBroke() {
-        checkArm(["B", "E", "C"], "f1.arm.left", Qt.vector2d(-60, 15.3))
-        checkArm(["A", "K", "Z"], "f1.arm.right", Qt.vector2d(0, 21.7))
+        checkArm(["B", "E", "C"], "f1.arm.left", Qt.vector2d(-106, 18))
+        checkArm(["A", "K", "Z"], "f1.arm.right", Qt.vector2d(-18, 38))
         if (brokenTotal() === barrelLetters.length && !keyOpen)
             dropKey()
     }
@@ -117,7 +113,7 @@ Floor {
 
     function dropKey() {
         Quest.set("f1.key.open")
-        points(300, Qt.vector2d(-40, 28))
+        points(300, keyCentre)
         sound("chime_chord")
         haptic("item_get")
         say("f1.key.drop")
@@ -206,7 +202,7 @@ Floor {
         next[index] = true
         if (next.every(Boolean)) {
             next.fill(false)
-            points(500, Qt.vector2d(0, 188))
+            points(500, Qt.vector2d(0, 268))
             sound("chime_chord")
             haptic("light_on")
             say("f1.sparks.full")
@@ -288,32 +284,20 @@ Floor {
         }
     }
 
-    Wall {
-        positionA: Qt.vector2d(-103.9, 43.3)
-        positionB: Qt.vector2d(-21.7, 54.3)
-        thickness: 4
-    }
-
-    Wall {
-        positionA: Qt.vector2d(-146, -120.8)
-        positionB: Qt.vector2d(-114, -141.1)
-        thickness: 4
-    }
-
     Insert {
         id: barrelInsert
         symbol: "barrel"
         size: 48
-        cx: -49.9
-        cy: 6.5
+        cx: -60
+        cy: 15
         insertState: ground.keyOpen ? "lit" : "off"
         lightColor: ground.barrelColor
     }
 
     ShotArrow {
         flipperSide: 1
-        to: Qt.vector2d(-42, -13.2)
-        along: 0.92
+        to: Qt.vector2d(-60, -5)
+        along: 0.78
         tint: ground.barrelColor
         wanted: ground.barrelsStarted && !ground.hasKey
     }
@@ -322,7 +306,8 @@ Floor {
         step: "f1.key"
         symbol: "key"
         size: 34
-        at: ground.keyIcon
+        at: ground.keyCentre
+        owners: [keyPlate]
         color: ground.barrelColor
     }
 
@@ -337,6 +322,7 @@ Floor {
     }
 
     StandupTarget {
+        id: crateTarget
         position: ground.crateFace
         angle: Math.PI / 2
         targetWidth: 42
@@ -354,8 +340,9 @@ Floor {
         id: crateGoal
         step: "f1.crate"
         symbol: "crate"
-        size: 62
-        at: ground.crateIcon
+        size: 56
+        at: ground.crateCentre
+        owners: [crateTarget]
         aim: ground.crateFace
         color: ground.crateColor
         arrowSide: 1
@@ -366,8 +353,8 @@ Floor {
         visible: ground.crateHits >= ground.crateNeeded
         symbol: "matches"
         size: 22
-        cx: ground.crateIcon.x
-        cy: ground.crateIcon.y - 14
+        cx: ground.crateCentre.x
+        cy: ground.crateCentre.y - 66
         insertState: "lit"
         lightColor: ground.lampColor
     }
@@ -376,26 +363,34 @@ Floor {
         n: ground.crateNeeded
         count: Math.min(ground.crateHits, ground.crateNeeded)
         color: ground.crateColor
-        x: ground.crateIcon.x - width / 2
-        y: ground.crateIcon.y + 42 - height / 2
+        x: ground.crateCentre.x - width / 2
+        y: ground.crateCentre.y - 42 - height / 2
+    }
+
+    Wall {
+        positionA: Qt.vector2d(150, 72)
+        positionB: Qt.vector2d(210, 94)
+        thickness: 4
     }
 
     KickoutHole {
+        id: lampHole
         position: ground.lampCentre
-        radius: 28
+        radius: 22
         questId: "f1.lamp"
         locked: !lampGoal.ready
         holdWhile: Narrator.beatActive
         onLockedTouched: lampGoal.sayLock()
-        ejectVelocity: Qt.vector2d(-370, -815)
+        ejectVelocity: Qt.vector2d(-310, -815)
     }
 
     Objective {
         id: lampGoal
         step: "f1.lamp"
         symbol: "lamp"
-        size: 53
-        at: ground.lampIcon
+        size: 96
+        at: ground.lampCentre
+        owners: [lampHole]
         aim: ground.lampCentre
         color: ground.lampColor
         arrowSide: 1
@@ -407,22 +402,12 @@ Floor {
         id: lampWave
         origin: ground.lampCentre
         durationMs: 900
-        targets: [lampGoal.insert, crateGoal.insert, doorInsert, barrelInsert]
-    }
-
-    Insert {
-        id: doorInsert
-        symbol: "door"
-        size: 76
-        cx: 133
-        cy: 1.4
-        insertState: "off"
-        lightColor: ground.lampColor
+        targets: [lampGoal.insert, crateGoal.insert, barrelInsert]
     }
 
     Body {
         type: Body.Static
-        position: Qt.vector2d(-90, 263)
+        position: Qt.vector2d(-90, 343)
         fixtures: [
             Fixture {
                 sensor: true
@@ -438,7 +423,7 @@ Floor {
             if (!Kit.isBall(other.body) || ground.stairsOpen || orbitCooldown.running)
                 return
             orbitCooldown.restart()
-            ground.points(25, Qt.vector2d(-90, 263))
+            ground.points(25, Qt.vector2d(-90, 343))
             ground.sound("chime_up")
             ground.sayLock("f1.orbit.closed")
         }
@@ -453,20 +438,20 @@ Floor {
             required property real modelData
 
             Wall {
-                positionA: Qt.vector2d(divider.modelData, 174.9)
-                positionB: Qt.vector2d(divider.modelData, 204)
+                positionA: Qt.vector2d(divider.modelData, 254.9)
+                positionB: Qt.vector2d(divider.modelData, 284)
                 thickness: 4
             }
 
             RubberPost {
-                position: Qt.vector2d(divider.modelData, 206)
+                position: Qt.vector2d(divider.modelData, 286)
             }
         }
     }
 
     Rollover {
         id: spark0
-        position: Qt.vector2d(-42, 188)
+        position: Qt.vector2d(-36, 268)
         score: 25
         soundName: "tick"
         onRolled: ground.sparkRolled(0)
@@ -474,7 +459,7 @@ Floor {
 
     Rollover {
         id: spark1
-        position: Qt.vector2d(-6, 188)
+        position: Qt.vector2d(0, 268)
         score: 25
         soundName: "tick"
         onRolled: ground.sparkRolled(1)
@@ -482,7 +467,7 @@ Floor {
 
     Rollover {
         id: spark2
-        position: Qt.vector2d(30, 188)
+        position: Qt.vector2d(36, 268)
         score: 25
         soundName: "tick"
         onRolled: ground.sparkRolled(2)
@@ -500,18 +485,5 @@ Floor {
             score: 10
             soundName: "bell_small"
         }
-    }
-
-    Wall {
-        positionA: Qt.vector2d(122, 44.5)
-        positionB: Qt.vector2d(148, 33.1)
-        thickness: 4
-    }
-
-    Spinner {
-        pivotPosition: Qt.vector2d(138, 72.3)
-        length: 40
-        score: 10
-        soundName: "wood_creak"
     }
 }

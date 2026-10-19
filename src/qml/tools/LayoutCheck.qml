@@ -33,8 +33,8 @@ Window {
     property int majors: 0
     property bool pass: true
 
-    width: 436
-    height: 1020
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
     color: Theme.backdrop
     title: "LayoutCheck"
@@ -159,6 +159,17 @@ Window {
         return false
     }
 
+    function isFrameChevron(s) {
+        return s.symbol === "chevron" && Math.abs(s.x) > 170 && s.y < -120
+    }
+
+    function isMember(s, item) {
+        for (let p = item; p; p = p.parent)
+            if (s.members.indexOf(p) >= 0)
+                return true
+        return false
+    }
+
     function collect(floor) {
         const bodyList = []
         const elementList = []
@@ -207,7 +218,7 @@ Window {
             if (typeof item.symbol === "string" && item.symbol !== "" && item.targets !== undefined && !insideSymbol(item)) {
                 const size = item.size !== undefined ? item.size : 48
                 const centre = worldCentre(item, item.width > 0 ? item.width : size)
-                symbolList.push({ item: item, symbol: item.symbol, x: centre.x, y: centre.y, size: size, members: item.targets, fail: false })
+                symbolList.push({ item: item, symbol: item.symbol, x: centre.x, y: centre.y, size: size, members: item.owners ? item.targets.concat(item.owners) : item.targets, fail: false })
             }
         })
         return { bodies: bodyList, elements: elementList, symbols: symbolList, extra: extra }
@@ -297,8 +308,23 @@ Window {
                 }
             }
 
+        for (const c of symbols) {
+            if (c.symbol !== "chevron" || isFrameChevron(c))
+                continue
+            const ch = c.size * Theme.symbolScale * artFill / 2 - iconMargin
+            for (const s of symbols) {
+                if (isMarker(s) || sameGroup(c.item, s.item))
+                    continue
+                const sh = s.size * Theme.symbolScale * artFill / 2 - iconMargin
+                if (Math.abs(c.x - s.x) < ch + sh && Math.abs(c.y - s.y) < ch + sh) {
+                    c.fail = true
+                    issues.push("FAIL chevron at " + Math.round(c.x) + "," + Math.round(c.y) + " overlaps symbol " + s.symbol)
+                }
+            }
+        }
+
         for (const s of symbols) {
-            if (/^(chevron|arrow)/.test(s.symbol))
+            if (/^arrow/.test(s.symbol) || isFrameChevron(s))
                 continue
             const half = s.size * Theme.symbolScale * artFill / 2 - iconMargin
             const grid = []
@@ -306,7 +332,7 @@ Window {
                 for (let gy = -3; gy <= 3; ++gy)
                     grid.push({ x: s.x + gx * half / 3, y: s.y + gy * half / 3 })
             for (const body of bodies) {
-                if (s.members.indexOf(body.item) >= 0)
+                if (isMember(s, body.item))
                     continue
                 let inside = body.pts.filter(p => Math.abs(p.x - s.x) < half && Math.abs(p.y - s.y) < half)
                 if (inside.length === 0 && body.contains)

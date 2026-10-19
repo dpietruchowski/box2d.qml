@@ -11,6 +11,7 @@ Item {
     property real cy: 0
     property Item target: null
     property var targets: []
+    property var owners: []
     readonly property point anchor: parent && (targets.length > 0 || target)
         ? Kit.anchorOf(targets.length > 0 ? targets : [target], parent)
         : Qt.point(cx, cy)
