@@ -400,7 +400,7 @@ void QB2Body::setSimulated(bool simulated)
 
 void QB2Body::updateTransform()
 {
-    if (!b2Body_IsValid(m_bodyId) || !m_world || !m_simulated)
+    if (!b2Body_IsValid(m_bodyId) || !m_world)
         return;
 
     const b2Vec2 pos = b2Body_GetPosition(m_bodyId);
@@ -453,7 +453,7 @@ void QB2Body::updateTransform()
 
 void QB2Body::onStepped()
 {
-    if (m_type == Static)
+    if (m_type == Static || !m_simulated)
         return;
     updateTransform();
 }

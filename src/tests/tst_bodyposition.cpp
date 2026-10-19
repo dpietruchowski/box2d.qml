@@ -96,6 +96,30 @@ World {
 }
 )";
 
+const char *DisabledStaticScene = R"(
+import QtQuick
+import Box2D 1.0
+
+World {
+    gravity: Qt.vector2d(0, 10)
+
+    Item {
+        property bool simulated: false
+        x: 15
+        y: 40
+
+        Body {
+            objectName: "wall"
+            type: Body.Static
+            position: Qt.vector2d(30, 60)
+            fixtures: [
+                Fixture { shape: BoxShape { width: 80; height: 20 } }
+            ]
+        }
+    }
+}
+)";
+
 }
 
 class TstBodyPosition : public QObject
@@ -107,6 +131,7 @@ private slots:
     void nonFiniteValuesDoNotReachBox2D();
     void unsimulatedSubtreeDoesNotMove();
     void bodyCreatedUnderUnsimulatedAncestorStaysDisabled();
+    void disabledBodyItemSitsOnItsPoint();
     void staticBodyFollowsExplicitPosition();
     void staticBodyFollowsParentGeometry();
     void bodyCentreStaysOnItsPointUnderRotatedParent_data();
@@ -197,6 +222,27 @@ void TstBodyPosition::bodyCreatedUnderUnsimulatedAncestorStaysDisabled()
     for (int i = 0; i < 20; ++i)
         world->step();
     QVERIFY(ball->position().y() > 0);
+}
+
+void TstBodyPosition::disabledBodyItemSitsOnItsPoint()
+{
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(DisabledStaticScene, QUrl());
+    std::unique_ptr<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *world = qobject_cast<QB2World *>(root.get());
+    auto *wall = root->findChild<QB2Body *>("wall");
+    QVERIFY(world && wall);
+
+    QTest::qWait(20);
+    QVERIFY(!wall->simulated());
+    QVERIFY(wall->width() > 0);
+    QVERIFY(!qFuzzyIsNull(wall->transformOriginPoint().x()));
+    const QPointF centre = wall->mapToItem(world, wall->transformOriginPoint());
+    const QVector2D point = wall->worldPosition();
+    QVERIFY(qAbs(centre.x() - point.x()) < 0.01);
+    QVERIFY(qAbs(centre.y() - point.y()) < 0.01);
 }
 
 void TstBodyPosition::staticBodyFollowsExplicitPosition()
