@@ -48,7 +48,9 @@ Item {
         { name: "right", side: -1, pivot: Qt.vector2d(92, -405), length: 88, lower: -0.5, upper: 0.62 }
     ]
 
-    readonly property var topStairsSide: Kit.liftPoints([[-201.0, 494.9], [-189.5, 500.5], [-177.4, 504.7], [-164.8, 507.2], [-152.0, 508.0], [-18, 508]], fieldTop)
+    readonly property var topStairsSide: Kit.liftPoints([[-152.0, 508.0], [-18, 508]], fieldTop)
+    readonly property var topStairsCorner: Kit.liftPoints([[-201.0, 494.9], [-189.5, 500.5], [-177.4, 504.7], [-164.8, 507.2], [-152.0, 508.0]], fieldTop)
+    readonly property var topStairsOpening: Kit.liftPoints([[-200, 508], [-152.0, 508.0]], fieldTop)
     readonly property var topEntrySide: Kit.liftPoints([[18, 508], [152, 508], [164.8, 507.2], [177.4, 504.7], [189.5, 500.5], [201.0, 494.9], [211.7, 487.7], [221.3, 479.3], [229.7, 469.7], [236.9, 459.0]], fieldTop)
 
     signal slingFired(int score, vector2d pos)
@@ -92,7 +94,9 @@ Item {
         }
     }
 
-    FrameChain { mirror: frame.mirror; points: frame.topStairsSide; startJoined: !frame.stairsPassage }
+    FrameChain { mirror: frame.mirror; points: frame.topStairsSide; startJoined: true }
+    FrameChain { mirror: frame.mirror; points: frame.topStairsCorner; solid: !frame.stairsPassage; startJoined: true; endJoined: true }
+    FrameChain { mirror: frame.mirror; points: frame.topStairsOpening; solid: frame.stairsPassage; endJoined: true }
     FrameChain { mirror: frame.mirror; points: frame.topEntrySide; endJoined: true }
 
     Loader {

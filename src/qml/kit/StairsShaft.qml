@@ -11,7 +11,7 @@ Item {
     readonly property real m: frame.mirror
     readonly property real floorY: frame.lift(0, 380).y
     readonly property real topY: frame.lift(0, 510).y
-    readonly property var outline: frame.liftPoints([[-250, 380], [-250, 510], [-201, 510], [-201, 494.9], [-190.1, 439.2], [-193.6, 434.0], [-196.3, 428.4], [-198.4, 422.4], [-199.6, 416.3], [-200, 410], [-200, 380]]).map(p => [m * p[0], p[1]])
+    readonly property var outline: frame.liftPoints([[-250, 380], [-250, 510], [-200, 510], [-200, 380]]).map(p => [m * p[0], p[1]])
     readonly property var treads: [[464, -246, -204], [476, -246, -208], [487, -246, -212], [497, -246, -216], [505, -246, -220]]
     readonly property vector2d glowSpot: frame.lift(-226 * m, 482)
     readonly property vector2d rimFrom: frame.lift(-205.3 * m, 465.1)
