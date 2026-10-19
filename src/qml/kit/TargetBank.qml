@@ -127,14 +127,18 @@ Item {
                 y: cell.at.y
                 rotation: root.angle * 180 / Math.PI
 
-                Insert {
-                    symbol: root.inserts ? root.symbolOf(root.keys[cell.index]) : ""
-                    size: root.symbolSize
-                    cx: 0
-                    cy: root.symbolOffset
-                    lightColor: root.lightColor
-                    paintColor: root.paintColor
-                    insertState: drop.down ? "lit" : (root.active ? "ready" : "off")
+                Loader {
+                    active: root.inserts
+
+                    sourceComponent: Insert {
+                        symbol: root.symbolOf(root.keys[cell.index])
+                        size: root.symbolSize
+                        cx: 0
+                        cy: root.symbolOffset
+                        lightColor: root.lightColor
+                        paintColor: root.paintColor
+                        insertState: drop.down ? "lit" : (root.active ? "ready" : "off")
+                    }
                 }
             }
 

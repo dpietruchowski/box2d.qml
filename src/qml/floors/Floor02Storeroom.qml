@@ -35,8 +35,7 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(140, 114)
     readonly property vector2d hookSymbolSpot: Qt.vector2d(140, 200)
     readonly property vector2d gaugeSpot: Qt.vector2d(-100, 322)
-    readonly property vector2d spoolSpot: Qt.vector2d(-112, 115)
-    readonly property vector2d holeSpot: Qt.vector2d(120, 50)
+    readonly property vector2d spoolSpot: Qt.vector2d(-112, 125)
     readonly property vector2d mouseCentre: Qt.vector2d(119, -4)
 
     function ringPoint(radius, degrees) {
@@ -189,10 +188,10 @@ Floor {
             readonly property real span: (modelData.cans.length - 1) * 50 + 40
 
             Rectangle {
-                x: shelf.centre.x + Math.sin(shelf.modelData.tilt) * 20 - width / 2
-                y: shelf.centre.y - Math.cos(shelf.modelData.tilt) * 20 - height / 2
+                x: shelf.centre.x + Math.sin(shelf.modelData.tilt) * 15 - width / 2
+                y: shelf.centre.y - Math.cos(shelf.modelData.tilt) * 15 - height / 2
                 width: shelf.span + 16
-                height: 7
+                height: 6
                 radius: 2
                 color: Theme.wood
                 border.color: storeroom.shelfColor
@@ -224,7 +223,7 @@ Floor {
     }
 
     LevelSymbol {
-        symbol: "kerosene"
+        symbol: "kerosene_gauge"
         size: 48
         at: storeroom.gaugeSpot
         color: storeroom.shelfColor
@@ -257,7 +256,8 @@ Floor {
         soft: true
         score: 0
         capped: false
-        color: Theme.wood
+        color: "transparent"
+        rimColor: "transparent"
         soundName: "wood_creak"
     }
 
@@ -286,6 +286,35 @@ Floor {
         onCompleted: storeroom.ropeDone()
     }
 
+    Item {
+        z: Theme.zArt + 1
+
+        Rectangle {
+            x: storeroom.ringPoint(58, 90).x - 3.5
+            y: storeroom.ringPoint(58, 90).y - 3.5
+            width: 7
+            height: storeroom.spoolSpot.y - 26 -storeroom.ringPoint(58, 90).y
+            color: Theme.ochre
+            border.width: 1
+            border.color: Theme.wood
+        }
+
+        Repeater {
+            model: 5
+
+            Rectangle {
+                required property int index
+
+                x: storeroom.ringPoint(58, 90).x - 3.5
+                y: storeroom.ringPoint(58, 90).y + 2 + index * 5
+                width: 7
+                height: 1.5
+                rotation: 40
+                color: Theme.wood
+            }
+        }
+    }
+
     LevelSymbol {
         symbol: "spool_core"
         size: 48
@@ -293,7 +322,7 @@ Floor {
         color: storeroom.ringColor
         steps: ropeLoop.needed
         count: storeroom.hasRope ? ropeLoop.needed : Math.min(ropeLoop.passes, ropeLoop.needed)
-        region: Qt.rect(10, 14, 44, 36)
+        region: Qt.rect(11, 18, 42, 28)
         grow: true
         insertState: storeroom.hasRope ? "lit" : (storeroom.lit ? "ready" : "off")
     }
@@ -304,15 +333,6 @@ Floor {
         along: 0.7
         tint: storeroom.ringColor
         wanted: storeroom.lit && !storeroom.hasRope
-    }
-
-    Decal {
-        symbol: "mouse_hole"
-        size: 48
-        cx: storeroom.holeSpot.x
-        cy: storeroom.holeSpot.y
-        color: Theme.imprint
-        opacity: 0.8
     }
 
     Mover {
@@ -347,7 +367,7 @@ Floor {
 
         Decal {
             symbol: "flour_sack"
-            size: 22
+            size: 30
             owners: [sack]
             cx: -150
             cy: 185
