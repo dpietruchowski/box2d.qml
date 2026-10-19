@@ -155,8 +155,17 @@ Floor {
     }
 
     Component.onCompleted: {
+        register("f5.telegraph", telegraphProxy)
         if (!phonesDone)
             Quest.clear("f5.wave")
+    }
+
+    QtObject {
+        id: telegraphProxy
+
+        function simulateHit() {
+            radio.simulate("f5.tg" + (radio.telegraphStep + 1))
+        }
     }
 
     onQuestHit: function(questId) {
