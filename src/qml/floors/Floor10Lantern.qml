@@ -36,7 +36,8 @@ Floor {
     readonly property bool lampArmed: hasKerosene && hasWick
     readonly property vector2d lampSpot: Qt.vector2d(-70, 120)
     readonly property vector2d tankSpot: Qt.vector2d(68, 45)
-    readonly property vector2d wickSpot: Qt.vector2d(-135, -6.8)
+    readonly property vector2d wickSpot: Qt.vector2d(-86, -22)
+    readonly property var fuelPipe: [Qt.vector2d(48, 30), Qt.vector2d(-4, 30), Qt.vector2d(-46, 98)]
     readonly property vector2d shipPath: Qt.vector2d(-92, 230)
     readonly property bool shipLit: lit && !sailingAway && shipLoader.item !== null
                                     && beam.covers(shipLoader.item.position)
@@ -188,9 +189,8 @@ Floor {
         id: tankGoal
         step: "f10.kerosene"
         symbol: "kerosene"
-        size: 58
-        at: Qt.vector2d(lantern.tankSpot.x + 2.4, lantern.tankSpot.y + 8)
-        owners: [tankHole]
+        size: 48
+        at: Qt.vector2d(lantern.tankSpot.x, lantern.tankSpot.y + 70)
         color: Theme.sea
         arrowSide: -1
         aim: lantern.tankSpot
@@ -203,9 +203,7 @@ Floor {
         step: "f10.wick"
         symbol: "wick"
         size: 48
-        at: Qt.vector2d(lantern.wickSpot.x + 8, lantern.wickSpot.y + 2)
-        owners: [wickHole]
-        discSide: -1
+        owners: [wickBurner]
         color: Theme.warn
         arrowSide: 1
         aim: lantern.wickSpot
@@ -227,22 +225,207 @@ Floor {
         lockText: lantern.lampArmed ? "f10.lock.lamp" : "f10.lamp.cold"
     }
 
-    KickoutHole {
-        id: tankHole
+    StandupTarget {
         position: lantern.tankSpot
-        radius: 18
+        targetWidth: 40
+        targetHeight: 50
+        ridged: false
         questId: "f10.tank"
         score: 0
-        ejectVelocity: Qt.vector2d(-150, -240)
+        lit: lantern.hasKerosene
+        bodyColor: Theme.iron
+        edgeColor: Theme.brass
+        lightColor: Theme.sea
+        soundName: "wood_knock"
     }
 
-    KickoutHole {
-        id: wickHole
+    Item {
+        x: lantern.tankSpot.x
+        y: lantern.tankSpot.y
+        z: Theme.zElements + 1
+
+        Rectangle {
+            x: -20
+            y: -27
+            width: 40
+            height: 4
+            radius: 2
+            color: Theme.brass
+        }
+
+        Rectangle {
+            x: -20
+            y: 23
+            width: 40
+            height: 4
+            radius: 2
+            color: Theme.brass
+        }
+
+        Rectangle {
+            x: -14
+            y: 27
+            width: 8
+            height: 6
+            color: Theme.brass
+        }
+
+        Rectangle {
+            x: -17
+            y: 32
+            width: 14
+            height: 4
+            radius: 2
+            color: Theme.brass
+        }
+
+        Rectangle {
+            x: -20
+            y: -1
+            width: 40
+            height: 2
+            color: Theme.brass
+            opacity: 0.6
+        }
+
+        Rectangle {
+            x: 6
+            y: -20
+            width: 9
+            height: 40
+            radius: 2
+            color: Theme.night
+            border.color: Theme.brass
+            border.width: 1
+
+            Rectangle {
+                x: 2
+                y: 2
+                width: 5
+                height: lantern.hasKerosene ? 36 : 5
+                radius: 1
+                color: Theme.sea
+
+                Behavior on height { NumberAnimation { duration: 900; easing.type: Easing.OutQuad } }
+            }
+        }
+    }
+
+    Repeater {
+        model: lantern.fuelPipe.length - 1
+
+        Rectangle {
+            required property int index
+            readonly property vector2d a: lantern.fuelPipe[index]
+            readonly property vector2d b: lantern.fuelPipe[index + 1]
+            x: (a.x + b.x) / 2 - width / 2
+            y: (a.y + b.y) / 2 - height / 2
+            z: Theme.zArt + 1
+            width: b.minus(a).length() + 5
+            height: 5
+            radius: 2.5
+            rotation: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+            color: lantern.hasKerosene ? Theme.sea : Theme.brass
+            opacity: lantern.hasKerosene ? 0.9 : 0.5
+        }
+    }
+
+    Rollover {
+        id: wickBurner
         position: lantern.wickSpot
-        radius: 18
+        radius: 16
         questId: "f10.wick"
         score: 0
-        ejectVelocity: Qt.vector2d(150, -240)
+        marked: false
+        soundName: "tick"
+    }
+
+    Item {
+        x: lantern.wickSpot.x
+        y: lantern.wickSpot.y
+        z: Theme.zArt + 1
+
+        Rectangle {
+            x: -17
+            y: -17
+            width: 34
+            height: 34
+            radius: 17
+            color: Theme.night
+            border.color: Theme.brass
+            border.width: 4
+        }
+
+        Rectangle {
+            x: -10
+            y: -10
+            width: 20
+            height: 20
+            radius: 10
+            color: "transparent"
+            border.color: Theme.brass
+            border.width: 1
+            opacity: 0.6
+        }
+
+        Rectangle {
+            x: -9
+            y: -3
+            width: 18
+            height: 6
+            radius: 1
+            color: lantern.hasWick ? Theme.paint : Theme.backdrop
+            border.color: Theme.brass
+            border.width: 1
+        }
+
+        Rectangle {
+            x: 17
+            y: -4
+            width: 8
+            height: 8
+            radius: 4
+            color: Theme.brass
+        }
+    }
+
+    Item {
+        x: lantern.lampSpot.x
+        y: lantern.lampSpot.y
+        z: Theme.zArt + 1
+
+        Repeater {
+            model: [26, 32]
+
+            Rectangle {
+                required property real modelData
+                x: -modelData
+                y: -modelData
+                width: modelData * 2
+                height: modelData * 2
+                radius: modelData
+                color: "transparent"
+                border.color: lantern.lit ? Theme.amber : Theme.brass
+                border.width: 2
+                opacity: lantern.lit ? 0.9 : 0.6
+            }
+        }
+
+        Repeater {
+            model: 12
+
+            Rectangle {
+                required property int index
+                readonly property real turn: index * Math.PI / 6
+                x: Math.cos(turn) * 29 - width / 2
+                y: Math.sin(turn) * 29 - height / 2
+                width: 6
+                height: 2
+                rotation: turn * 180 / Math.PI
+                color: lantern.lit ? Theme.amber : Theme.brass
+                opacity: lantern.lit ? 0.9 : 0.6
+            }
+        }
     }
 
     KickoutHole {
@@ -295,12 +478,43 @@ Floor {
                     restitution: 0.4
                     shape: CircleShape {
                         radius: 9
-                        fillColor: Theme.iron
-                        strokeColor: Theme.paint
-                        strokeWidth: 1
+                        fillColor: Theme.clear
+                        strokeColor: Theme.clear
                     }
                 }
             ]
+
+            Rectangle {
+                x: -15
+                y: -15
+                width: 30
+                height: 30
+                radius: 15
+                color: "transparent"
+                border.color: Theme.paint
+                border.width: 2
+                opacity: 0.35
+            }
+
+            Rectangle {
+                x: -11
+                y: -9
+                width: 22
+                height: 18
+                radius: 6
+                rotation: 25
+                color: "#59606A"
+            }
+
+            Rectangle {
+                x: -7
+                y: -2
+                width: 12
+                height: 9
+                radius: 4
+                rotation: -15
+                color: "#7D838C"
+            }
 
             Rectangle {
                 id: glint
