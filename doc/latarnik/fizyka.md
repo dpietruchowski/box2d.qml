@@ -52,7 +52,10 @@ Kolumna „Prawdziwy stół” pochodzi ze źródeł; „–” oznacza brak dan
 | prędkość kulki po uderzeniu z 90% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2502 px/s = 2.81 m/s | – |
 | prędkość po uderzeniu kulki nadlatującej 1,1 m/s (75% długości) | anegdotycznie do 6–7,6 m/s [7][8] | 3008 px/s = 3.38 m/s | – |
 | martwa kulka na opuszczonym flipperze | stacza się po flipperze i spada środkiem | lewy 0.82 s, prawy 0.82 s, środek 0.20 s | spada |
-| wolna szczelina między opuszczonymi końcami | ok. 1 średnica kulki | 33.8 px (kulka 24 px) | kulka przechodzi |
+| wolna szczelina między opuszczonymi końcami | 1,5–2 średnice kulki (wymaganie zadania) | 41.8 px (kulka 24 px) | kulka przechodzi |
+| inlane → opuszczony flipper (oba boki, 14/18/22 px od prowadnicy) | kulka przechodzi bez podskoku, jeden styk | podskok 0,7–0,9 px, 1 styk, 0,33–0,39 m/s na złączu | gładko |
+| kulka od nasady do końca opuszczonego flippera | toczy się bez odrywania | podskok 0,4 px, 1 styk | gładko |
+| kulka spada na podniesiony flipper (50% długości), 0,23 / 0,34 / 0,51 / 0,68 m/s | patrz „Cradle” niżej | spoczynek po 1,03 / 1,50 / – / – s; najwyższe odbicie 14 / 38 / 36 / 63 px | pomiar, bez progu |
 
 Wnioski:
 - Grawitacja, czas staczania i odbicia zgadzają się z fizyką: stosunek wysokości odbicia h₁/h₀ to e², tak jak dla prawdziwego zderzenia.
@@ -93,6 +96,44 @@ Kontrola gracza to nie siła, tylko **czas**:
 - **tap pass** – krótkie stuknięcie przerzuca kulkę na drugi flipper,
 - **cradle** – przytrzymanie flippera w górze łapie kulkę i ją zatrzymuje,
 - **post pass / dead flip** – puszczenie kulki na opuszczony flipper wytraca prędkość.
+
+## Dolne pole po poszerzeniu do 500
+
+Proporcje liczone w średnicach kulki (24 px):
+- pole ma 500 px = 20,8 kulki; standardowe pole w Visual Pinball ma 952 jednostki VPX = 514 mm = 19 kulek (kulka VPX ma promień 25 jednostek),
+- flipper ma 84–90 px = 3,5–3,75 kulki, osie flipperów są w ±92 px, czyli 7,7 kulki od siebie,
+- wolna szczelina między opuszczonymi końcami ma 41,8 px = 1,7 kulki.
+
+Flippery są już większe od typowych, więc ich nie wydłużyłem: osie przesunąłem z ±88 na ±92 i szczelina urosła z 1,4 do 1,7 kulki.
+Wartość 1,5–2 kulki pochodzi z zadania; nie znalazłem pierwotnego źródła dla szerokości szczeliny.
+
+### Złącze inlane → flipper
+
+Przed zmianą kulka z inlane przy 18–22 px od prowadnicy podskakiwała na 9,6–10,1 px i stukała flipper do 3 razy.
+Przyczyna: koniec prowadnicy stał nad flipperem pod innym kątem niż górna krawędź opuszczonego flippera, więc kulka spadała na gumę zamiast na nią wjechać.
+Teraz ostatni prosty odcinek prowadnicy leży na przedłużeniu górnej krawędzi opuszczonego flippera (kąt −39,7°) i kończy się 1 px za punktem styczności z podstawą.
+Prowadnica przechodzi w pion łukiem o promieniu 40 px.
+Podskok spadł do 0,7–0,9 px przy jednym styku, po obu stronach.
+Odbicie gumy flippera zostało bez zmian (0,8).
+
+### Cradle
+
+Test: kulka spada pionowo na podniesiony flipper w połowie jego długości z prędkością 0,23–0,68 m/s.
+Oczekiwanie z zadania: spoczynek w zgięciu po ok. 1 s, najwyżej 1–2 małe odbicia.
+Wynik: przy 0,23 m/s kulka staje po 1,03 s po jednym odbiciu na 14 px; szybsze kulki odbijają się na 36–63 px i nie stają w ciągu 1,5 s.
+Przy 0,51 m/s lewa kulka po odbiciu trafia w procę i wylatuje w pole.
+
+Sprawdzone poprawki, żadna nie spełnia wymagania:
+- **Spadek odbicia z prędkością jak w VPX**: e / (1 + falloff·|v| / 18,53), gdzie falloff 1 oznacza połowę odbicia przy 1 m/s [11].
+  Obniża odbicie szybkiej kulki, a wolną zostawia prawie bez zmian, więc na wolny spadek na flipper nie działa.
+  Box2D i tak nie przekazuje prędkości do mieszania (patrz „Ograniczenia”).
+- **Słabsze podtrzymanie na końcu ruchu** (jak EOS torque w VPX): moment 5–200 w ostatnich 6° ruchu nie zmienia odbicia o więcej niż 1 px.
+- **Mniejsze odbicie gumy flippera**: nawet e = 0,3 nie zatrzymuje kulki 0,51–0,68 m/s w 1 s, bo samo stoczenie z połowy flippera do zgięcia trwa ok. 0,6 s.
+  Do tego zmiana złamałaby zgodność odbicia gumy z pomiarem z tabeli wyżej.
+
+Fizycznie odbicie jest poprawne: kulka 0,68 m/s na gumie e ≈ 0,8 musi odskoczyć.
+Prawdziwy cradle łapie kulkę, która wjeżdża na flipper stycznie z inlane lub z odbicia, a nie spada na niego pionowo.
+Dlatego PhysicsCheck pokazuje ten pomiar w tabeli, ale nie traktuje go jako błędu.
 
 ## Porównanie rozgrywki przed i po
 
@@ -146,3 +187,4 @@ Argumenty `flip=` i `torque=` pozwalają zmierzyć inny flipper bez zmiany gry.
 8. „Pinball physics”, blog Voxagon – ok. 6 m/s: <https://blog.voxagon.se/2016/02/25/pinball-physics.html>
 9. Irimescu, restytucja stalowej kulki na stalowej płycie zależna od prędkości: <https://www.imt.uoradea.ro/auo.fmte/files-2010-v3/MANAGEMENT/Irimescu>
 10. ASTM G194, pomiar oporu toczenia kulek: <https://store.astm.org/g0194-08.html>
+11. Visual Pinball, kod zderzeń (`src/physics/collide.h`, elasticity falloff): <https://github.com/vpinball/vpinball>

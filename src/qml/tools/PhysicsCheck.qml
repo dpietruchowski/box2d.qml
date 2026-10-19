@@ -20,8 +20,18 @@ Window {
     readonly property real drainY: -485
     readonly property real flipSpeed: Number(args.flip || 30)
     readonly property real flipTorque: Number(args.torque || 200)
-    readonly property var leftSpec: ({ side: 1, pivot: Qt.vector2d(-88, -405), lower: -0.62, upper: 0.5, rest: -15, flip: flipSpeed })
-    readonly property var rightSpec: ({ side: -1, pivot: Qt.vector2d(88, -405), lower: -0.5, upper: 0.62, rest: 15, flip: -flipSpeed })
+    readonly property var leftSpec: ({ side: 1, pivot: floorFrame.flippers[0].pivot, lower: floorFrame.flippers[0].lower, upper: floorFrame.flippers[0].upper, rest: -15, flip: flipSpeed })
+    readonly property var rightSpec: ({ side: -1, pivot: floorFrame.flippers[1].pivot, lower: floorFrame.flippers[1].lower, upper: floorFrame.flippers[1].upper, rest: 15, flip: -flipSpeed })
+    readonly property real inlaneDrop: 25
+    readonly property var inlaneLanes: [14, 18, 22]
+    readonly property var cradleSpeeds: [200, 300, 450, 600]
+    readonly property real cradleFraction: 0.5
+    readonly property real cradleSeconds: 1
+    readonly property real hopLimit: 2
+    readonly property real restGap: 1
+    readonly property real restSpeed: 15
+    property var trackedFlipper: null
+    property int flipperContacts: 0
     property int failures: 0
     property var rows: []
 
@@ -173,6 +183,151 @@ Window {
         return -1
     }
 
+    function countContact(other) {
+        if (trackedFlipper && other.body === trackedFlipper)
+            flipperContacts += 1
+    }
+
+    function paddleFrame(flipper) {
+        const a = flipper.angle
+        const d = Qt.vector2d(flipper.side * Math.cos(a), flipper.side * Math.sin(a))
+        let n = Qt.vector2d(-d.y, d.x)
+        if (n.y < 0)
+            n = n.times(-1)
+        return { d: d, n: n }
+    }
+
+    function flipperGap(flipper, ball) {
+        const f = paddleFrame(flipper)
+        const big = flipper.baseRadius
+        const small = flipper.tipRadius
+        const length = flipper.tipDistance
+        const sinB = (big - small) / length
+        const cosB = Math.sqrt(1 - sinB * sinB)
+        const normal = f.n.times(cosB).plus(f.d.times(sinB))
+        const along = f.d.times(cosB).minus(f.n.times(sinB))
+        const pivot = flipper.pivotPosition
+        const tip = pivot.plus(f.d.times(length))
+        const baseTouch = pivot.plus(normal.times(big))
+        const tipTouch = tip.plus(normal.times(small))
+        const p = ball.position
+        let distance = p.minus(baseTouch).dotProduct(normal)
+        if (p.minus(baseTouch).dotProduct(along) < 0)
+            distance = p.minus(pivot).length() - big
+        else if (p.minus(tipTouch).dotProduct(along) > 0)
+            distance = p.minus(tip).length() - small
+        return { gap: distance - ball.radius, s: p.minus(pivot).dotProduct(f.d) / length }
+    }
+
+    function restingOn(flipper, ball, fraction) {
+        const f = paddleFrame(flipper)
+        const s = fraction * flipper.tipDistance
+        const thickness = flipper.baseRadius + (flipper.tipRadius - flipper.baseRadius) * fraction
+        return flipper.pivotPosition.plus(f.d.times(s)).plus(f.n.times(thickness + ball.radius + 0.5))
+    }
+
+    function settleFrame(leftUp, rightUp) {
+        floorFrame.leftActive = leftUp
+        floorFrame.rightActive = rightUp
+        park(frameBall, Qt.vector2d(2000, 0))
+        for (let i = 0; i < 120; ++i)
+            frameWorld.step()
+    }
+
+    function followFlipper(flipper) {
+        trackedFlipper = flipper
+        flipperContacts = 0
+        let reached = false
+        let hop = 0
+        let speed = 0
+        for (let i = 0; i < 2400; ++i) {
+            frameWorld.step()
+            const g = flipperGap(flipper, frameBall)
+            if (!reached && g.s >= 0) {
+                reached = true
+                speed = frameBall.velocity.length()
+            }
+            if (reached && g.s <= 1)
+                hop = Math.max(hop, g.gap)
+            if (g.s > 1 || frameBall.position.y < drainY)
+                break
+        }
+        trackedFlipper = null
+        return { reached: reached, hop: hop, contacts: flipperContacts, speed: speed }
+    }
+
+    function inlaneRoll(index, lane) {
+        settleFrame(false, false)
+        const flipper = floorFrame.flipperBodies[index]
+        const guide = floorFrame.inlaneGuide
+        const top = guide[guide.length - 1]
+        park(frameBall, Qt.vector2d(flipper.side * (top[0] + lane), top[1] - inlaneDrop))
+        return followFlipper(flipper)
+    }
+
+    function flipperRoll(index) {
+        settleFrame(false, false)
+        const flipper = floorFrame.flipperBodies[index]
+        park(frameBall, restingOn(flipper, frameBall, 0.08))
+        return followFlipper(flipper)
+    }
+
+    function smooth(r) {
+        return r.reached && r.hop <= hopLimit && r.contacts <= 1
+    }
+
+    function rollReport(r) {
+        return "podskok " + fixed(r.hop, 1) + " px, styków " + r.contacts + (r.speed > 0 ? ", " + fixed(metres(r.speed), 2) + " m/s na złączu" : "")
+    }
+
+    function cradle(index, speed) {
+        settleFrame(index === 0, index === 1)
+        const flipper = floorFrame.flipperBodies[index]
+        const lead = 3
+        const start = restingOn(flipper, frameBall, cradleFraction).plus(Qt.vector2d(0, lead))
+        const launch = Math.sqrt(Math.max(0, speed * speed - 2 * Physics.gravityPx * lead))
+        park(frameBall, start, Qt.vector2d(0, -launch))
+        trackedFlipper = flipper
+        flipperContacts = 0
+        const dt = frameWorld.timeStep
+        const steps = Math.round(1.5 * cradleSeconds / dt)
+        let touched = false
+        let airborne = false
+        let bounces = 0
+        let highest = 0
+        let lastMoving = 0
+        for (let i = 1; i <= steps; ++i) {
+            frameWorld.step()
+            const g = flipperGap(flipper, frameBall)
+            const moving = g.gap > restGap || frameBall.velocity.length() > restSpeed
+            if (!touched && flipperContacts > 0)
+                touched = true
+            if (touched) {
+                highest = Math.max(highest, g.gap)
+                if (!airborne && g.gap > restGap) {
+                    airborne = true
+                    bounces += 1
+                } else if (airborne && g.gap < 0.5) {
+                    airborne = false
+                }
+            }
+            if (moving || !touched)
+                lastMoving = i * dt
+        }
+        const g = flipperGap(flipper, frameBall)
+        trackedFlipper = null
+        settleFrame(false, false)
+        return { rest: lastMoving, bounces: bounces, highest: highest, contacts: flipperContacts, s: g.s }
+    }
+
+    function settled(c) {
+        return c.rest <= cradleSeconds && c.bounces <= 2
+    }
+
+    function cradleReport(c) {
+        return "spoczynek po " + fixed(c.rest, 2) + " s, odbić " + c.bounces + ", najwyżej " + fixed(c.highest, 1) + " px, styków " + c.contacts + ", s = " + fixed(c.s, 2)
+    }
+
     function slopeAcceleration(degrees, rolling) {
         return earthG * Math.sin(degrees * Math.PI / 180) * (rolling ? 5 / 7 : 1)
     }
@@ -243,6 +398,37 @@ Window {
         const gap = Math.abs(onFlipperTip(rightFlipper, rightSpec).x - onFlipperTip(leftFlipper, leftSpec).x) - 2 * leftFlipper.tipRadius
         expect(gap >= 30, "free gap between lowered tips " + fixed(gap, 1) + " px")
         row("wolna szczelina między opuszczonymi końcami", "ok. 1 średnica kulki", fixed(gap, 1) + " px (kulka 24 px)", gap >= 30 ? "kulka przechodzi" : "ZA WĄSKO")
+
+        const sideNames = ["lewy", "prawy"]
+        for (let index = 0; index < 2; ++index) {
+            const parts = []
+            let allSmooth = true
+            for (const lane of inlaneLanes) {
+                const r = inlaneRoll(index, lane)
+                expect(smooth(r), sideNames[index] + " inlane " + lane + " px from the guide: hop " + fixed(r.hop, 1) + " px, contacts " + r.contacts + ", speed " + fixed(r.speed, 0) + " px/s")
+                allSmooth = allSmooth && smooth(r)
+                parts.push(lane + " px od prowadnicy: " + rollReport(r))
+            }
+            row("inlane → " + sideNames[index] + " opuszczony flipper", "kulka przechodzi z prowadnicy na flipper bez podskoku, jeden styk",
+                parts.join("; "), allSmooth ? "gładko" : "PODSKAKUJE")
+            const slide = flipperRoll(index)
+            expect(smooth(slide), sideNames[index] + " flipper base to tip: hop " + fixed(slide.hop, 1) + " px, contacts " + slide.contacts)
+            row("kulka od nasady do końca " + (index === 0 ? "lewego" : "prawego") + " opuszczonego flippera", "toczy się po gumie bez odrywania",
+                rollReport(slide), smooth(slide) ? "gładko" : "PODSKAKUJE")
+        }
+
+        for (let index = 0; index < 2; ++index) {
+            const parts = []
+            let allSettled = true
+            for (const speed of cradleSpeeds) {
+                const c = cradle(index, speed)
+                console.log((settled(c) ? "info " : "slow ") + sideNames[index] + " cradle at " + speed + " px/s: rest after " + fixed(c.rest, 2) + " s, bounces " + c.bounces + ", highest " + fixed(c.highest, 1) + " px, contacts " + c.contacts + ", s " + fixed(c.s, 2))
+                allSettled = allSettled && settled(c)
+                parts.push(fixed(metres(speed), 2) + " m/s: " + cradleReport(c))
+            }
+            row("kulka spada na podniesiony " + sideNames[index] + " flipper (" + Math.round(cradleFraction * 100) + "% długości)", "zatrzymuje się w zgięciu w ok. " + cradleSeconds + " s, najwyżej 1–2 małe odbicia",
+                parts.join("; "), allSettled ? "łapie" : "ODBIJA")
+        }
 
         report()
     }
@@ -354,6 +540,24 @@ Window {
             maxMotorTorque: root.flipTorque
         }
         Ball { id: flipperBall }
+    }
+
+    World {
+        id: frameWorld
+        running: false
+        pixelsPerMeter: Physics.pixelsPerMeter
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+
+        FloorFrame {
+            id: floorFrame
+            floorIndex: 1
+        }
+        Ball {
+            id: frameBall
+            onBeginContact: (own, other) => root.countContact(other)
+        }
     }
 
     Timer {

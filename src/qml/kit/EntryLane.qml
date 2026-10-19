@@ -14,7 +14,7 @@ Item {
 
     readonly property var outerWall: frame.liftPoints([[236.9, 459.0], [242.5, 447.5], [246.7, 435.4], [249.2, 422.8], [250, 410], [250, -512], [210, -512], [210, -484]])
     readonly property var innerWall: frame.liftPoints([[210, -484], [210, 310]])
-    readonly property var shoulder: frame.liftPoints([[178, -484], [178, -185], [146, -160], [210, 0]])
+    readonly property var shoulder: frame.liftPoints([[210, -185], [178, -160], [210, 0]])
     readonly property vector2d gateHinge: frame.lift(210, 330)
     readonly property vector2d gateTip: frame.lift(250, 392)
 

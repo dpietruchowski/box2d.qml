@@ -14,27 +14,31 @@ Item {
         rightKickback.recharge()
     }
 
-    readonly property real slingLift: 12
-    readonly property var slingShape: [[-18, -40], [8, -40], [-18, 40]]
+    readonly property real outlaneWall: 210
+    readonly property vector2d slingPosition: Qt.vector2d(-122, -296)
+    readonly property var slingShape: [[-18, -18.4], [8, -40], [-18, 40]]
+    readonly property var inlaneGuide: [[-84.9, -398.0], [-161.6, -334.3], [-166.5, -329.4], [-170.6, -323.6], [-173.6, -317.3], [-175.4, -310.5], [-176.0, -303.5], [-176.0, -225.0]]
+    readonly property vector2d inlanePost: Qt.vector2d(-176, -225)
+    readonly property var flipperBodies: [leftFlipper, rightFlipper]
 
-    FrameChain { points: [[-178, -484], [-50, -510]] }
-    FrameChain { points: [[178, -484], [50, -510]] }
-    FrameChain { points: [[-85.6, -400.6], [-144, -372.5], [-144, -225]]; category: 2 }
-    FrameChain { points: [[85.6, -400.6], [144, -372.5], [144, -225]]; category: 2 }
+    FrameChain { points: [[-lower.outlaneWall, -484], [-50, -510]] }
+    FrameChain { points: [[lower.outlaneWall, -484], [50, -510]] }
+    FrameChain { points: lower.inlaneGuide; category: 2 }
+    FrameChain { points: lower.inlaneGuide; mirror: -1; category: 2 }
 
-    RubberPost { position: Qt.vector2d(-144, -225) }
-    RubberPost { position: Qt.vector2d(144, -225) }
+    RubberPost { position: lower.inlanePost }
+    RubberPost { position: Qt.vector2d(-lower.inlanePost.x, lower.inlanePost.y) }
 
     Slingshot {
         side: 1
-        position: Qt.vector2d(-90, -322.2 + lower.slingLift)
+        position: lower.slingPosition
         shape: lower.slingShape
         onFired: (score) => lower.frame.slingFired(score, position)
     }
 
     Slingshot {
         side: -1
-        position: Qt.vector2d(90, -322.2 + lower.slingLift)
+        position: Qt.vector2d(-lower.slingPosition.x, lower.slingPosition.y)
         shape: lower.slingShape
         onFired: (score) => lower.frame.slingFired(score, position)
     }
@@ -44,7 +48,7 @@ Item {
 
     Kickback {
         id: leftKickback
-        position: Qt.vector2d(-163, -318)
+        position: Qt.vector2d(-193, -318)
         angle: -lower.kickbackDrift
         power: lower.kickbackPower
         centreBall: true
@@ -53,7 +57,7 @@ Item {
 
     Kickback {
         id: rightKickback
-        position: Qt.vector2d(163, -318)
+        position: Qt.vector2d(193, -318)
         angle: lower.kickbackDrift
         power: lower.kickbackPower
         centreBall: true
@@ -88,6 +92,7 @@ Item {
     }
 
     Flipper {
+        id: leftFlipper
         side: lower.frame.flippers[0].side
         pivotPosition: lower.frame.flippers[0].pivot
         flipperLength: lower.frame.flippers[0].length
@@ -97,6 +102,7 @@ Item {
     }
 
     Flipper {
+        id: rightFlipper
         side: lower.frame.flippers[1].side
         pivotPosition: lower.frame.flippers[1].pivot
         flipperLength: lower.frame.flippers[1].length
