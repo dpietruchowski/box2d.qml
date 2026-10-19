@@ -14,6 +14,7 @@ Body {
     property int score: 100
     property color color: Theme.iron
     property bool capped: true
+    property color capColor: Theme.night
     property bool flashing: false
     property int cooldownMs: 150
     property string soundName: "bump"
@@ -65,7 +66,7 @@ Body {
         width: bumper.radius * 1.1
         height: width
         radius: width / 2
-        color: bumper.flashing ? Theme.spark : Theme.night
+        color: bumper.flashing ? Theme.spark : bumper.capColor
         border.width: 1
         border.color: Theme.paint
     }

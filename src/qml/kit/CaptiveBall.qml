@@ -22,7 +22,11 @@ Item {
     property string insertState: "off"
     property real insertSize: 44
     property var floor: null
+    property string ringSound: "bong"
+    property real mouthPostRadius: 0
+    property real mouthPostOffset: channelWidth / 2
     readonly property bool complete: _done
+    readonly property alias ball: captiveBall
 
     property bool _done: false
 
@@ -43,7 +47,7 @@ Item {
         root._done = true
         Kit.report(root)
         root.rang()
-        GameSound.play("bong")
+        GameSound.play(root.ringSound)
         if (root.rearmMs > 0)
             rearm.restart()
     }
@@ -138,6 +142,16 @@ Item {
                 }
             }
         ]
+    }
+
+    Repeater {
+        model: root.mouthPostRadius > 0 ? [1, -1] : []
+
+        RubberPost {
+            required property int modelData
+            position: root.worldPoint(0, modelData * root.mouthPostOffset)
+            radius: root.mouthPostRadius
+        }
     }
 
     Loader {

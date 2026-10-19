@@ -9,7 +9,7 @@ Floor {
     id: maps
 
     index: 7
-    lampPosition: Qt.point(-142, 40)
+    lampPosition: Qt.point(lampSpot.x, lampSpot.y)
 
     readonly property bool pageDone: {
         Quest.revision
@@ -23,18 +23,31 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color compassColor: Theme.sea
     readonly property color pageColor: Theme.warn
-    readonly property vector2d lampSpot: Qt.vector2d(-162, 45)
+    readonly property vector2d catchMouth: Qt.vector2d(-125, 21)
+    readonly property real catchAngle: 1.815
+    readonly property vector2d lampSpot: Qt.vector2d(catchMouth.x + 86 * Math.cos(catchAngle), catchMouth.y + 86 * Math.sin(catchAngle))
     readonly property vector2d compassCentre: Qt.vector2d(14, 150)
     readonly property real compassRadius: 96
     readonly property real compassTurn: 0.46
     readonly property vector2d pageSpot: Qt.vector2d(140, -25)
     readonly property vector2d telescopeSpot: Qt.vector2d(150, -140)
-    readonly property vector2d globeSpot: Qt.vector2d(-150, 150)
+    readonly property vector2d globeSpot: Qt.vector2d(-104, 128)
     readonly property var trackAngles: [-Math.PI / 2, Math.PI, Math.PI / 2, 0].map(a => a + compassTurn)
     readonly property var trackSpots: trackAngles.map(
         a => Qt.vector2d(compassCentre.x + compassRadius * Math.cos(a), compassCentre.y + compassRadius * Math.sin(a)))
-    readonly property var trackLetters: ["S", "W", "N", "E"]
     readonly property var stepTexts: ["f7.step.south", "f7.step.west", "f7.step.north"]
+    readonly property vector2d compassSymbolSpot: Qt.vector2d(18, 256)
+    readonly property vector2d courseTarget: Qt.vector2d(-225, 330)
+    readonly property real courseAngle: Math.atan2(courseTarget.y - compassCentre.y, courseTarget.x - compassCentre.x)
+    readonly property real needleAngle: compassDone ? courseAngle : (lit ? trackAngles[trackCount] : Math.PI / 2)
+    readonly property color roseLit: Qt.lighter(compassColor, 1.7)
+    readonly property color roseNext: Qt.lighter(compassColor, 2.3)
+    readonly property bool hasLogbook: {
+        Quest.revision
+        return Quest.has("item.logbook")
+    }
+    property real roseBeat: 0
+    property real roseFlash: 0
 
     function lampHit() {
         if (lit)
@@ -71,6 +84,7 @@ Floor {
         }
         sound("chime_chord")
         haptic("item_get")
+        roseBurst.restart()
         points(200, compassCentre)
         say("f7.compass.done")
     }
@@ -101,16 +115,66 @@ Floor {
             sayLock("f7.telescope")
     }
 
-    StandupTarget {
-        id: lampPlate
-        position: maps.lampSpot
-        targetWidth: 12
-        targetHeight: 54
+    CaptiveBall {
+        id: lampCatch
+        position: maps.catchMouth
+        angle: maps.catchAngle
+        channelLength: 60
+        channelWidth: 26
+        ballRadius: 12
+        startX: 8
+        released: true
+        rearmMs: 600
+        mouthPostRadius: 4
+        mouthPostOffset: 15.6
         questId: "f7.lamp"
-        score: 0
-        lit: maps.lit
-        lightColor: maps.lampColor
-        soundName: "wood_knock"
+        ringSound: "metal_ding"
+        onRang: lampTug.restart()
+    }
+
+    Item {
+        id: lampChain
+
+        readonly property vector2d hook: Qt.vector2d(maps.lampSpot.x, maps.lampSpot.y - 19)
+        readonly property vector2d tail: lampCatch.ball.position
+        readonly property real dx: hook.x - tail.x
+        readonly property real dy: hook.y - tail.y
+        readonly property real span: Math.hypot(dx, dy)
+        readonly property real pitch: 5.5
+
+        z: Theme.zElements + 1
+
+        Repeater {
+            model: 12
+
+            Rectangle {
+                required property int index
+                readonly property real reach: lampCatch.ballRadius - 2 + index * lampChain.pitch
+                readonly property bool flat: index % 2 === 1
+
+                visible: reach <= lampChain.span - 2
+                x: lampChain.tail.x + lampChain.dx * reach / lampChain.span - width / 2
+                y: lampChain.tail.y + lampChain.dy * reach / lampChain.span - height / 2
+                width: 7
+                height: flat ? 1.6 : 4.2
+                radius: height / 2
+                rotation: Math.atan2(lampChain.dy, lampChain.dx) * 180 / Math.PI
+                color: flat ? Theme.brass : "transparent"
+                border.width: flat ? 0 : 1.2
+                border.color: Theme.brass
+            }
+        }
+
+        Rectangle {
+            x: lampChain.hook.x - width / 2
+            y: lampChain.hook.y - height / 2
+            width: 6
+            height: 6
+            radius: 3
+            color: "transparent"
+            border.width: 1.4
+            border.color: Theme.brass
+        }
     }
 
     Objective {
@@ -118,20 +182,34 @@ Floor {
         step: "f7.lamp"
         symbol: "pendant_lamp"
         size: 44
-        at: Qt.vector2d(maps.lampSpot.x + 22, maps.lampSpot.y)
-        owners: [lampPlate]
+        at: maps.lampSpot
+        owners: [lampCatch]
         color: maps.lampColor
         arrowSide: -1
-        aim: Qt.vector2d(maps.lampSpot.x + 6, maps.lampSpot.y)
+        aim: maps.catchMouth
         along: 0.502
         lockText: "f7.lock.lamp"
+    }
+
+    Binding {
+        target: lampGoal.insert
+        property: "transformOrigin"
+        value: Item.Bottom
+    }
+
+    SequentialAnimation {
+        id: lampTug
+        NumberAnimation { target: lampGoal.insert; property: "rotation"; to: 9; duration: 90; easing.type: Easing.OutQuad }
+        NumberAnimation { target: lampGoal.insert; property: "rotation"; to: -6; duration: 180; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: lampGoal.insert; property: "rotation"; to: 3; duration: 180; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: lampGoal.insert; property: "rotation"; to: 0; duration: 220; easing.type: Easing.InOutQuad }
     }
 
     LightWave {
         id: lampWave
         origin: maps.lampSpot
         durationMs: 900
-        targets: [lampGoal.insert, compassGoal.insert, needleInsert]
+        targets: [lampGoal.insert, compassGoal.insert]
     }
 
     Repeater {
@@ -144,7 +222,99 @@ Floor {
             latch: false
             litMs: 700
             score: 0
+            marked: false
             questId: "f7.compass." + (index + 1)
+        }
+    }
+
+    SequentialAnimation {
+        running: maps.lit && !maps.compassDone
+        loops: Animation.Infinite
+        onStopped: maps.roseBeat = 0
+        NumberAnimation { target: maps; property: "roseBeat"; from: 0; to: 1; duration: 600; easing.type: Easing.InOutSine }
+        NumberAnimation { target: maps; property: "roseBeat"; from: 1; to: 0; duration: 600; easing.type: Easing.InOutSine }
+    }
+
+    NumberAnimation {
+        id: roseBurst
+        target: maps
+        property: "roseFlash"
+        from: 1
+        to: 0
+        duration: 1400
+        easing.type: Easing.OutQuad
+    }
+
+    Repeater {
+        model: 4
+
+        Item {
+            id: arm
+
+            required property int index
+            readonly property bool marked: index < maps.trackCount || maps.compassDone
+            readonly property bool next: maps.lit && !maps.compassDone && index === maps.trackCount
+            readonly property color tint: arm.next ? maps.roseNext : (arm.marked ? maps.roseLit : Theme.imprint)
+
+            x: maps.compassCentre.x
+            y: maps.compassCentre.y
+            z: Theme.zArt + 1
+            rotation: maps.trackAngles[index] * 180 / Math.PI
+            scale: 1 + 0.12 * maps.roseFlash
+            opacity: Math.min(1, (arm.next ? 0.55 + 0.45 * maps.roseBeat : (arm.marked ? 0.9 : 0.4)) + maps.roseFlash)
+
+            Rectangle {
+                x: 24
+                y: -1.5
+                width: maps.compassRadius - 34
+                height: 3
+                radius: 1.5
+                color: arm.tint
+            }
+
+            Repeater {
+                model: [maps.compassRadius - 4, maps.compassRadius + 8]
+
+                Item {
+                    id: head
+                    required property real modelData
+                    x: modelData
+
+                    Repeater {
+                        model: [1, -1]
+
+                        Rectangle {
+                            required property int modelData
+                            x: -width
+                            y: -height / 2
+                            width: 15
+                            height: 4
+                            radius: 2
+                            color: arm.tint
+                            transformOrigin: Item.Right
+                            rotation: modelData * 38
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Repeater {
+        model: maps.compassDone ? 9 : 0
+
+        Rectangle {
+            required property int index
+            readonly property real reach: 30 + index * 15
+            x: maps.compassCentre.x + reach * Math.cos(maps.courseAngle) - width / 2
+            y: maps.compassCentre.y + reach * Math.sin(maps.courseAngle) - height / 2
+            z: Theme.zArt + 1
+            width: 8
+            height: 3
+            radius: 1.5
+            rotation: maps.courseAngle * 180 / Math.PI
+            color: maps.roseLit
+            opacity: 0.85
         }
     }
 
@@ -161,41 +331,64 @@ Floor {
         id: compassGoal
         step: "f7.compass"
         symbol: "compass"
-        size: 40
-        at: maps.compassCentre
+        size: 48
+        at: maps.compassSymbolSpot
         owners: [compassMagnet]
         color: maps.compassColor
         arrowSide: 1
-        aim: maps.trackSpots[0]
+        aim: maps.compassCentre
         along: 0.532
     }
 
-    Repeater {
-        model: 4
+    Item {
+        id: needle
 
-        Insert {
-            required property int index
-            readonly property vector2d spot: maps.trackSpots[index]
-            symbol: "letter_" + maps.trackLetters[index]
-            size: 14
-            cx: maps.compassCentre.x + (spot.x - maps.compassCentre.x) * 1.35
-            cy: maps.compassCentre.y + (spot.y - maps.compassCentre.y) * 1.35
-            paintColor: maps.compassColor
-            lightColor: maps.compassColor
-            insertState: index < maps.trackCount ? "done" : (index === maps.trackCount && maps.lit ? "ready" : "off")
+        readonly property color tint: maps.lit ? maps.roseNext : Theme.imprint
+
+        x: maps.compassCentre.x
+        y: maps.compassCentre.y
+        z: Theme.zElements + 1
+        rotation: maps.needleAngle * 180 / Math.PI
+
+        Behavior on rotation {
+            RotationAnimation { duration: 700; direction: RotationAnimation.Shortest; easing.type: Easing.InOutSine }
         }
-    }
 
-    Insert {
-        id: needleInsert
-        symbol: "compass_needle"
-        owners: [compassMagnet, compassGoal]
-        size: 30
-        cx: maps.compassCentre.x
-        cy: maps.compassCentre.y
-        insertState: maps.compassDone ? "done" : (maps.lit ? "ready" : "off")
-        paintColor: maps.compassColor
-        lightColor: maps.compassColor
+        Rectangle {
+            x: -20
+            y: -2.5
+            width: 20
+            height: 5
+            radius: 2.5
+            color: Theme.iron
+        }
+
+        Rectangle {
+            x: 0
+            y: -3
+            width: 18
+            height: 6
+            radius: 2
+            color: needle.tint
+        }
+
+        Rectangle {
+            x: 18 - width / 2
+            y: -height / 2
+            width: 12
+            height: 12
+            rotation: 45
+            color: needle.tint
+        }
+
+        Rectangle {
+            x: -width / 2
+            y: -height / 2
+            width: 9
+            height: 9
+            radius: 4.5
+            color: Theme.brass
+        }
     }
 
     KickoutHole {
@@ -213,8 +406,7 @@ Floor {
         id: pageGoal
         step: "f7.page"
         symbol: "torn_page"
-        size: 46
-        at: Qt.vector2d(maps.pageSpot.x - 44, maps.pageSpot.y)
+        size: 48
         owners: [pageHole]
         color: maps.pageColor
         arrowSide: 1
@@ -223,35 +415,42 @@ Floor {
         lockText: "f7.lock.page"
     }
 
+    Decal {
+        visible: !maps.hasLogbook && !maps.pageDone
+        symbol: "logbook"
+        size: 22
+        cx: pageGoal.insert.anchor.x - 58
+        cy: pageGoal.insert.anchor.y
+        color: Theme.imprint
+        opacity: 0.6
+    }
+
     Spinner {
         pivotPosition: maps.globeSpot
         length: 34
         thickness: 6
-        score: 0
+        score: 10
         soundName: "wood_creak"
         questId: "f7.globe"
     }
 
-    Insert {
-        symbol: "globe"
-        size: 34
-        cx: maps.globeSpot.x
-        cy: maps.globeSpot.y + 32
-        insertState: "off"
-        paintColor: Theme.imprint
-        lightColor: Theme.imprint
-    }
-
     KickoutHole {
+        id: telescopeHole
         position: maps.telescopeSpot
         radius: 12
         questId: "f7.telescope"
-        symbol: "spyglass"
-        insertSize: 40
-        insertState: "ready"
         soundName: "wood_knock"
         score: 0
         ejectVelocity: Qt.vector2d(-300, -200)
+    }
+
+    Insert {
+        symbol: "spyglass"
+        size: 48
+        owners: [telescopeHole]
+        insertState: "off"
+        paintColor: Theme.imprint
+        lightColor: Theme.imprint
     }
 
     Bumper {
@@ -259,8 +458,8 @@ Floor {
         radius: 17
         soft: true
         score: 0
-        color: Theme.iron
-        soundName: "page_turn"
+        color: Theme.brass
+        capColor: Theme.paint
     }
 
     Bumper {
@@ -268,7 +467,7 @@ Floor {
         radius: 17
         soft: true
         score: 0
-        color: Theme.iron
-        soundName: "page_turn"
+        color: Theme.brass
+        capColor: Theme.paint
     }
 }

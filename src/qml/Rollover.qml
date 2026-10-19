@@ -14,6 +14,7 @@ Body {
     property bool lit: false
     property string soundName: "tick"
     property string questId
+    property bool marked: true
     property var floor: null
     readonly property bool carriesSymbol: true
     readonly property real symbolClearance: radius + 4
@@ -48,13 +49,14 @@ Body {
             shape: CircleShape {
                 radius: rollover.radius
                 fillColor: Theme.clear
-                strokeColor: Theme.amber
+                strokeColor: rollover.marked ? Theme.amber : Theme.clear
                 strokeWidth: 3
             }
         }
     ]
 
     Rectangle {
+        visible: rollover.marked
         anchors.centerIn: parent
         width: rollover.radius * 1.2
         height: width
