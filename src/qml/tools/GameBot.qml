@@ -38,7 +38,7 @@ Window {
     readonly property real settleSeconds: 0.3
     readonly property real stuckSeconds: 3
     readonly property real catchLostSeconds: 0.1
-    readonly property real catchTimeout: 1
+    readonly property real catchTimeout: 3
     readonly property real releaseTimeout: 2
     readonly property real releaseGrace: 0.7
     readonly property real gravityPx: Physics.gravityPx
@@ -70,6 +70,7 @@ Window {
     readonly property real stillNudgeSeconds: 2.5
     readonly property real stalledSpeed: 60
     readonly property real paddleReach: 24
+    readonly property real pocketHeight: 60
     readonly property real contactDistance: 19
     readonly property real incomingSpeed: 40
     readonly property real incomingHorizon: 0.3
@@ -124,6 +125,7 @@ Window {
     property int shotCount: 0
     property int pendingFiles: 0
     property var prevYs: new Map()
+    property var inlaneMarks: new Map()
     property var lastCross: null
     property var pendingDrain: null
     property real lostAt: -1
@@ -632,16 +634,41 @@ Window {
         return "centre"
     }
 
+    function underInlane(frame, x, y) {
+        const guide = frame.inlaneGuide
+        const ax = Math.abs(x)
+        if (ax < Math.abs(guide[0][0]) || ax > outlaneX)
+            return false
+        for (let i = 0; i + 1 < guide.length; ++i) {
+            const x0 = Math.abs(guide[i][0])
+            const x1 = Math.abs(guide[i + 1][0])
+            if (x1 > x0 && ax >= x0 && ax <= x1)
+                return y < guide[i][1] + (guide[i + 1][1] - guide[i][1]) * (ax - x0) / (x1 - x0)
+        }
+        return y < guide[guide.length - 1][1]
+    }
+
+    function markInlane(frame, ball, y) {
+        if (y > 0 || y < Theme.fieldBottom || !underInlane(frame, ball.position.x, y))
+            return
+        inlaneMarks.set(ball, ball.position.x < 0 ? "left outlane" : "right outlane")
+    }
+
+    function drainClass(ball, tips) {
+        return inlaneMarks.get(ball) || classifyDrain(ball.position.x, tips)
+    }
+
     function trackCrossings(frame, offset, balls) {
         const next = new Map()
         for (const ball of balls) {
             const y = ball.position.y - offset
             const before = prevYs.get(ball)
             next.set(ball, y)
+            markInlane(frame, ball, y)
             if (before !== undefined && before > flipperLineY && y <= flipperLineY && ball.velocity.y < 0)
                 lastCross = {
                     t: simTime, x: ball.position.x, vx: ball.velocity.x, vy: ball.velocity.y,
-                    cls: classifyDrain(ball.position.x, tipsOf(frame)), kicks: kickStates()
+                    cls: drainClass(ball, tipsOf(frame)), kicks: kickStates()
                 }
         }
         prevYs = next
@@ -693,11 +720,11 @@ Window {
         st.stall = 0
     }
 
-    function steerCatch(name, st, fl, onPaddle, ballSpeed, dt) {
+    function steerCatch(name, st, fl, onPaddle, cradled, ballSpeed, dt) {
         st.active = true
         st.landed = st.landed || onPaddle
         st.settled = onPaddle && ballSpeed < settleSpeed ? st.settled + dt : 0
-        st.lostFor = onPaddle || !st.landed ? 0 : st.lostFor + dt
+        st.lostFor = cradled || !st.landed ? 0 : st.lostFor + dt
         if (st.settled >= settleSeconds) {
             hint("settled", name, { after: round2(simTime - st.phaseAt) })
             st.active = false
@@ -771,6 +798,7 @@ Window {
             let along = 0
             let ballSpeed = 0
             let onPaddle = false
+            let inPocket = false
             let incoming = false
             let contactIn = 0
             let inSpeed = 0
@@ -788,6 +816,9 @@ Window {
                     ballSpeed = Math.hypot(ball.velocity.x, ball.velocity.y)
                     break
                 }
+                if (a >= -tipMargin && a <= fl.length + tipMargin && above >= -4 && above <= pocketHeight
+                        && !underInlane(frame, ball.position.x, ball.position.y - offset))
+                    inPocket = true
                 if (ball.velocity.y < -raisedFall) {
                     const lift = fl.pivot.y + fl.length * raisedLiftRatio
                     const t = (ball.position.y - offset - lift) / -ball.velocity.y
@@ -814,6 +845,7 @@ Window {
                     inLanding = landing
                 }
             }
+            const cradled = onPaddle || inPocket
             const tracking = onPaddle || incoming
             const fresh = incoming && !st.wasIncoming && !st.active
             st.wasIncoming = incoming
@@ -875,7 +907,7 @@ Window {
                 if (st.active && !stalled && simTime >= st.holdUntil)
                     st.active = false
             } else if (st.phase === "catch")
-                steerCatch(name, st, fl, onPaddle, ballSpeed, dt)
+                steerCatch(name, st, fl, onPaddle, cradled, ballSpeed, dt)
             else
                 steerRelease(name, st, fl, incoming, onPaddle, along)
         }
@@ -1038,6 +1070,7 @@ Window {
         pendingDrain = null
         lostAt = -1
         prevYs = new Map()
+        inlaneMarks = new Map()
         starting = true
         game.inputItem.press()
         game.inputItem.release()
@@ -1437,12 +1470,13 @@ Window {
         lastCross = null
         if (traceOn)
             traceDrain(ball, event)
+        inlaneMarks.delete(ball)
     }
 
     function traceDrain(ball, event) {
         const info = infoOf(ball)
         const x = event.crossed ? event.x : info.x
-        const where = event.crossed ? event.cls : classifyDrain(x, tipsOf(game.stageItem.frame))
+        const where = event.crossed ? event.cls : drainClass(ball, tipsOf(game.stageItem.frame))
         drainRecord = {
             k: "d", t: traceTime(), id: info.id, x: round1(x), side: drainSides[where],
             lastContacts: info.last.slice(), lastFlipperTouch: info.flipperAt === null ? null : Math.round((simTime - info.flipperAt) * 10) / 10,
