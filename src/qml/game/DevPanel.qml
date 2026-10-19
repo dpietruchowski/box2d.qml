@@ -51,7 +51,7 @@ Item {
     }
 
     function hitRandomBumper() {
-        const bumpers = stress.bumpers
+        const bumpers = stress.bumpers.filter(bumper => bumper && typeof bumper.simulateHit === "function")
         if (bumpers.length > 0)
             bumpers[Math.floor(Math.random() * bumpers.length)].simulateHit()
     }
