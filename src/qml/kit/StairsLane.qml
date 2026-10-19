@@ -19,6 +19,11 @@ Item {
     readonly property var shoulder: frame.liftPoints([[-250, -60], [-202, -135], [-188, -180], [-210, -198], [-210, -484]])
     readonly property real chaseTop: frame.fieldTop - 130
 
+    StairsShaft {
+        frame: lane.frame
+        open: lane.passage
+    }
+
     FrameChain { mirror: lane.m; points: lane.outerWall; startJoined: true; endJoined: !lane.passage }
     FrameChain { mirror: lane.m; points: lane.innerWall }
     FrameChain { mirror: lane.m; points: lane.shoulder; fillColor: Theme.clear; strokeColor: Theme.clear }
@@ -110,6 +115,16 @@ Item {
         strength: 0.5
         visible: chase.calling
         opacity: chase.phase < 0.5 ? 0.4 + chase.phase : 1.4 - chase.phase
+    }
+
+    ShotArrow {
+        visible: lane.passage
+        flipperSide: -lane.m
+        origin: lane.frame.lift(-225 * lane.m, 330)
+        to: lane.frame.lift(-225 * lane.m, 450)
+        along: 0.4
+        tint: Theme.stairs
+        wanted: lane.passage
     }
 
     ShotArrow {
