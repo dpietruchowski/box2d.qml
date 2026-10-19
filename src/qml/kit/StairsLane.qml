@@ -16,12 +16,12 @@ Item {
     readonly property var outerWall: frame.liftPoints([[-210, -484], [-250, -484], [-250, 410], [-249.2, 422.8], [-246.7, 435.4], [-242.5, 447.5], [-236.9, 459.0]])
     readonly property var arcWall: frame.liftPoints([[-236.9, 459.0], [-229.7, 469.7], [-221.3, 479.3], [-211.7, 487.7], [-201.0, 494.9]])
     readonly property var innerWall: frame.liftPoints([[-155.4, -38], [-200, 10], [-200, 410], [-199.6, 416.3], [-198.4, 422.4], [-196.3, 428.4], [-193.6, 434.0], [-190.1, 439.2], [-185.9, 443.9], [-181.2, 448.1], [-176.0, 451.6], [-170.4, 454.3], [-164.4, 456.4], [-158.3, 457.6], [-152.0, 458.0], [-60.0, 458.0]])
-    readonly property var shoulder: frame.liftPoints([[-250, -60], [-202, -135], [-210, -150], [-210, -160], [-188, -192], [-210, -212], [-210, -484]])
+    readonly property var shoulder: frame.liftPoints([[-250, -60], [-202, -135], [-188, -192], [-210, -212], [-210, -484]])
     readonly property real chaseTop: frame.fieldTop - 130
 
     FrameChain { mirror: lane.m; points: lane.outerWall }
     FrameChain { mirror: lane.m; points: lane.innerWall }
-    FrameChain { mirror: lane.m; points: lane.shoulder }
+    FrameChain { mirror: lane.m; points: lane.shoulder; fillColor: Theme.clear; strokeColor: Theme.clear }
     FrameChain { mirror: lane.m; points: lane.arcWall; solid: !lane.passage }
 
     FrameGate {

@@ -143,5 +143,6 @@ Item {
 
     WireReturn {
         frame: frame
+        shoulder: stairsLane.shoulder
     }
 }

@@ -138,7 +138,10 @@ Dlatego PhysicsCheck pokazuje ten pomiar w tabeli, ale nie traktuje go jako bł�
 ## Powrót ze schodów i boczne tory (uwagi 10 i 15)
 
 **Drut powrotny.** Pas między ścianą boczną a ścianą outlane'u (x −250…−210 pod ramieniem schodów) był martwy.
-Teraz leży tam drut (`kit/WireReturn.qml`): dwie szyny od wylotu schodów do inlane'u, rysowane jako tor, a pod nimi drewniany blok.
+Teraz leży tam drut (`kit/WireReturn.qml`): dwie szyny od wylotu schodów do inlane'u.
+Rysuje je jedno płótno nad resztą dołu pola: szyny z cieniem i poprzeczkami, mosiężne wsporniki na górnych końcach i blaszka na wylocie.
+Pod nimi leży drewniany fartuch z mosiężnymi ćwiekami (jak listwy boczne); wypełnia ramię schodów i pas nad outlane'em, a jego krawędź to ściana ramienia narysowana jedną linią.
+Ściany ramienia w `StairsLane.qml` są przez to niewidoczne, zostaje tylko ich fizyka.
 Kulka, która nie wjechała na schody albo trafiła na zamknięte schody, wraca w dół toru, w czujniku wejścia (prędkość w dół) przełącza się na kategorię kolizji szyn, zjeżdża po drucie nad outlane'em i wypada w inlane nad flipperem.
 Czujnik toru (`onEndContact`) i czujnik wylotu przywracają zwykłe kolizje.
 Kulka lecąca w górę przez czujnik wejścia drutu nie łapie, więc nadal wjeżdża na schody.
@@ -146,6 +149,7 @@ Działa na obu stronach (piętra parzyste są lustrzane); próba na piętrach 1 
 
 **Ramię outlane'u.** Wewnętrzna ściana nad outlane'em ma teraz garb (x −188 przy y −192, przed podniesieniem pola) zamiast prostej ściany x −210.
 Kulka zsuwająca się po ścianie bocznej odbija się od niego do środka zamiast wpaść prosto w outlane.
+Skos ramienia schodzi teraz prosto do garbu; wcześniej między nimi był ząbek przy x −210, w którym kulka mieściła się do połowy, a na ekranie wyglądało to jak piła.
 Pierwsza wersja z garbem skierowanym w dół (x −182) kierowała poziome strzały w outlane (ShotMap 15 → 24 kulek do outlane'u) i została odrzucona.
 
 **Czubek lejka schodów.** Pierwszy punkt wewnętrznej ściany toru schodów przesunięto z (−172, −50) na (−155,4, −38), prostopadle do toru strzału 61° w stronę pola.

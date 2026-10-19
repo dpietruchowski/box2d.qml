@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import Box2D 1.0
 import "../game"
 import ".."
@@ -18,8 +19,12 @@ Item {
     readonly property vector2d boardPoint: frame.lift(-228 * m, -70)
     readonly property vector2d guardPoint: frame.lift(-228 * m, -15)
     readonly property vector2d exitPoint: Qt.vector2d(-158 * m, -277)
-    readonly property var block: [[-250, -484], [-210, -484], [-210, -239], [-250, -209]]
     readonly property var track: [[-254, railTop + 8], [-136, railTop + 8], [-136, -292], [-254, -292]]
+    readonly property real artLeft: m > 0 ? -258 : 128
+    readonly property real artWidth: 130
+    readonly property real artBottom: -492
+    readonly property real artHeight: railTop + 14 - artBottom
+    property var shoulder: []
     property var riders: []
 
     function board(ball) {
@@ -79,7 +84,7 @@ Item {
                                 Qt.point(span / 2 + 1, wire.railThickness / 2),
                                 Qt.point(-span / 2 - 1, wire.railThickness / 2)
                             ]
-                            fillColor: Theme.text
+                            fillColor: Theme.clear
                             strokeColor: Theme.clear
                         }
                     }
@@ -88,20 +93,141 @@ Item {
         }
     }
 
-    Body {
-        type: Body.Static
-        position: Qt.vector2d(wire.m * -230, -350)
-        fixtures: [
-            Fixture {
-                categories: 16
-                collidesWith: 0
-                shape: PolygonShape {
-                    vertices: wire.block.map(point => Qt.point(wire.m * (point[0] + 230), point[1] + 350))
-                    fillColor: Theme.wood
-                    strokeColor: Theme.clear
-                }
+    Canvas {
+        id: art
+
+        readonly property real sharp: Math.max(2, Theme.tableScale * Screen.devicePixelRatio)
+
+        x: wire.artLeft
+        y: wire.artBottom
+        width: wire.artWidth * sharp
+        height: wire.artHeight * sharp
+        antialiasing: true
+        transform: Scale {
+            xScale: 1 / art.sharp
+            yScale: 1 / art.sharp
+        }
+
+        function at(point) {
+            return [wire.m * point[0] - wire.artLeft, point[1] - wire.artBottom]
+        }
+
+        function trace(ctx, points, radius) {
+            const p = points.map(at)
+            ctx.moveTo(p[0][0], p[0][1])
+            for (let i = 1; i < p.length - 1; ++i)
+                ctx.arcTo(p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], radius)
+            ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1])
+        }
+
+        function stroke(ctx, points, color, width, radius) {
+            ctx.beginPath()
+            trace(ctx, points, radius)
+            ctx.strokeStyle = color
+            ctx.lineWidth = width
+            ctx.stroke()
+        }
+
+        function wall(ctx, points) {
+            stroke(ctx, points, Theme.brass, 5.5, 3)
+            stroke(ctx, points, Theme.iron, 3.5, 3)
+        }
+
+        function shifted(points, dx, dy) {
+            return points.map(point => [point[0] + dx * wire.m, point[1] + dy])
+        }
+
+        function shade(alpha) {
+            return Qt.rgba(0, 0, 0, alpha)
+        }
+
+        function screw(ctx, point) {
+            const p = at(point)
+            ctx.beginPath()
+            ctx.arc(p[0], p[1], 2.6, 0, 2 * Math.PI)
+            ctx.fillStyle = Theme.brass
+            ctx.fill()
+            ctx.beginPath()
+            ctx.arc(p[0], p[1], 1, 0, 2 * Math.PI)
+            ctx.fillStyle = Qt.darker(Theme.brass, 2)
+            ctx.fill()
+        }
+
+        function plate(ctx, points) {
+            ctx.beginPath()
+            trace(ctx, points.concat([points[0]]), 0)
+            ctx.closePath()
+            ctx.fillStyle = Qt.rgba(Theme.brass.r, Theme.brass.g, Theme.brass.b, 0.75)
+            ctx.fill()
+            ctx.strokeStyle = Qt.darker(Theme.brass, 1.6)
+            ctx.lineWidth = 1
+            ctx.stroke()
+        }
+
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            if (wire.shoulder.length < 2)
+                return
+            ctx.scale(sharp, sharp)
+            ctx.lineJoin = "round"
+            ctx.lineCap = "round"
+
+            const top = wire.shoulder[0][1]
+            const apron = wire.shoulder.concat([[-250, -484]])
+            ctx.beginPath()
+            trace(ctx, apron.concat([apron[0]]), 3)
+            ctx.closePath()
+            const grain = ctx.createLinearGradient(at([-250, 0])[0], 0, at([-188, 0])[0], 0)
+            grain.addColorStop(0, Qt.darker(Theme.wood, 2.4))
+            grain.addColorStop(1, Qt.darker(Theme.wood, 1.25))
+            ctx.fillStyle = grain
+            ctx.fill()
+
+            for (const y of [-445, -360, -275]) {
+                const p = at([-230, y])
+                ctx.beginPath()
+                ctx.arc(p[0], p[1], 3, 0, 2 * Math.PI)
+                ctx.fillStyle = Qt.rgba(Theme.brass.r, Theme.brass.g, Theme.brass.b, 0.7)
+                ctx.fill()
             }
-        ]
+
+            wall(ctx, [[-210, -484], [-250, -484], [-250, top]])
+            stroke(ctx, shifted(wire.shoulder, 1.5, -1.5), shade(0.35), 5, 3)
+            wall(ctx, wire.shoulder)
+
+            const outer = wire.outerRail
+            const inner = wire.innerRail
+            const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+            const ties = [[[-250, -150], [-210, -150]], [outer[4], inner[4]], [middle(outer[6], outer[7]), middle(inner[6], inner[7])]]
+            for (const tie of ties)
+                stroke(ctx, shifted(tie, 2.5, -2.5), shade(0.4), 3, 0)
+            for (const rail of [outer, inner])
+                stroke(ctx, shifted(rail, 2.5, -2.5), shade(0.45), 3.5, 4)
+            for (const tie of ties)
+                stroke(ctx, tie, Theme.iron, 2, 0)
+            for (const rail of [outer, inner]) {
+                stroke(ctx, rail, Qt.darker(Theme.text, 1.5), 3.4, 4)
+                stroke(ctx, shifted(rail, -0.6, 0.6), Theme.text, 1.3, 4)
+            }
+
+            for (const rail of [outer, inner]) {
+                const end = rail[0]
+                plate(ctx, [[end[0] - 4, end[1] - 3], [end[0] + 4, end[1] - 3], [end[0] + 4, end[1] + 3], [end[0] - 4, end[1] + 3]])
+                screw(ctx, end)
+            }
+            const lastOuter = outer[outer.length - 1]
+            const lastInner = inner[inner.length - 1]
+            plate(ctx, [[lastOuter[0] - 3, lastOuter[1] + 2], [lastInner[0] + 3, lastInner[1] + 2], [lastInner[0] + 3, lastInner[1] - 6], [lastOuter[0] - 3, lastOuter[1] - 6]])
+            screw(ctx, [lastOuter[0], lastOuter[1] - 2])
+            screw(ctx, [lastInner[0], lastInner[1] - 2])
+        }
+
+        Connections {
+            target: wire
+            function onShoulderChanged() { art.requestPaint() }
+            function onRailTopChanged() { art.requestPaint() }
+        }
     }
 
     Body {
