@@ -36,6 +36,8 @@ Item {
     readonly property vector2d stairsIcon: stairsLane.iconSpot
     readonly property var inlaneGuide: lowerPlayfield.inlaneGuide
     readonly property var flipperBodies: lowerPlayfield.flipperBodies
+    readonly property bool leftKickbackCharged: lowerPlayfield.leftCharged
+    readonly property bool rightKickbackCharged: lowerPlayfield.rightCharged
     readonly property vector2d hatchSpot: lift(0, 462)
     readonly property vector2d hatchDrop: lift(0, 410)
 

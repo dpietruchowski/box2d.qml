@@ -14,6 +14,8 @@ Item {
         rightKickback.recharge()
     }
 
+    readonly property bool leftCharged: leftKickback.charged
+    readonly property bool rightCharged: rightKickback.charged
     readonly property real outlaneWall: 210
     readonly property vector2d slingPosition: Qt.vector2d(-122, -296)
     readonly property var slingShape: [[-18, -18.4], [8, -40], [-18, 40]]
