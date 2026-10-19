@@ -127,6 +127,7 @@ Window {
     property var traceLines: []
     property var traceInfo: new Map()
     property var traceHooked: new Set()
+    property var floorHooked: new Set()
     property int traceBalls: 0
     property real nextSampleAt: 0
     property var lastKeys: ({ left: false, right: false })
@@ -362,6 +363,18 @@ Window {
         hook.target = ball
     }
 
+    function hookFloors() {
+        if (!traceOn)
+            return
+        for (const floor of game.stageItem.items) {
+            if (!floor || floorHooked.has(floor))
+                continue
+            floorHooked.add(floor)
+            const hook = Qt.createQmlObject("import QtQuick\nConnections {\n ignoreUnknownSignals: true\n function onQuestHit(questId) { root.noteQuest(\"hit\", { quest: questId }) }\n}", root, "FloorHook")
+            hook.target = floor
+        }
+    }
+
     function traceStep(offset, balls) {
         if (!traceOn)
             return
@@ -388,6 +401,12 @@ Window {
         for (const key of Object.keys(extra || {}))
             record[key] = extra[key]
         emit(record)
+    }
+
+    function noteQuest(what, extra) {
+        if (!current || starting || botState !== "playing")
+            return
+        traceGoal(what, extra)
     }
 
     function logEvent(type, detail) {
@@ -463,7 +482,7 @@ Window {
         pendingFiles += 1
         Tools.writeFile(outUrl(name), text, function(saved) {
             if (!saved)
-                console.log("events not written: " + name)
+                console.warn("events not written: " + name)
             pendingFiles -= 1
         })
     }
@@ -932,7 +951,7 @@ Window {
         pendingFiles += 1
         root.contentItem.grabToImage(function(result) {
             if (!result.saveToFile(outUrl(name)))
-                console.log("shot not saved: " + name)
+                console.warn("shot not saved: " + name + ", " + outDir + "/shots must exist (QML cannot create folders)")
             pendingFiles -= 1
         })
     }
@@ -1071,7 +1090,7 @@ Window {
         pendingFiles += 1
         Tools.writeFile(outUrl(name), traceLines.join("\n") + "\n", function(saved) {
             if (!saved)
-                console.log("trace not written: " + name)
+                console.warn("trace not written: " + name)
             pendingFiles -= 1
         })
     }
@@ -1537,7 +1556,7 @@ Window {
             "- Lane entry line crossings: downward crossings of y=" + feedLineY + " by zone. Origin is kickback return or lamp eject when that ball was kicked or ejected less than " + originWindow + " s earlier, otherwise field. Mean vx is the horizontal speed at the crossing.",
             "- Lamp: balls that came within " + lampNearRadius + " px of the lamp hole, split by whether the matches were in hand, then entries into the hole by the same split, then ejects.",
             "- Game sections: floors with the time of each floor change, flips, plunger pulls, nudges and the longest time the ball lay still, kickback fires, the lamp line, the quest at the end, milestones with their times, the drain tally, a drain list (t, floor, outcome, where, x, vx, vy at the flipper line crossing, kickback state) and a kickback log (t, side, ball velocity at the fire, peak y and x, outcome).",
-            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch). floor=N (default 1) starts each game on floor N, with floors 1 to N-1 done and their stairs open, and the ball enters from the stairs as after a climb. shots=<s> saves the window every s seconds to shots/gNN-NNNNN.png. events=1 writes events-gNN.jsonl with one line per event (t in seconds from the game start, type, floor, x, y, detail); the view event maps stage coordinates to window pixels. phone=1 makes the window 411x891 (the phone size) with the phone's safe-area insets (top 37, bottom 49 px) instead of the desktop window (field width by 1180 px).",
+            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The k=g records follow the goal: goal (each change of the goal step, with its element), jackpot, floor, flag and counter (a quest flag or counter as it is set, with its name and value) and hit (every floor element report with its quest id, the captive ball end sensor included). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch). floor=N (default 1) starts each game on floor N, with floors 1 to N-1 done and their stairs open, and the ball enters from the stairs as after a climb. shots=<s> saves the window every s seconds to shots/gNN-NNNNN.png. events=1 writes events-gNN.jsonl with one line per event (t in seconds from the game start, type, floor, x, y, detail); the view event maps stage coordinates to window pixels. phone=1 makes the window 411x891 (the phone size) with the phone's safe-area insets (top 37, bottom 49 px) instead of the desktop window (field width by 1180 px).",
             "- Trace files: one JSON object per line, t is seconds from the start of the game, x and y are floor-local (y up). k=t: ball sample every 1/30 s (floor, id, x, y, vx, vy). k=c: ball contact (id, what = questId or element type with L/R side, wall for anything plain, Ball for another ball, x, y, speed). k=f: flipper key change (side L/R, on). k=d: drain (id, x, side = L-out, L-flip, centre, R-flip or R-out, lastContacts = the last 3 different contacts, lastFlipperTouch = seconds since the ball last touched a flipper or null, outcome, floor). k=g: goal events (what = setup with the flipper pivots and lengths, goal for a new step with its element and target position, jackpot, floor, ballLost, end). k=s: score change (score, delta). k=a: aim choice (side, f = hit point as a fraction of the flipper length, target element and position, mode = dead, roll or fall, src = table or model).",
             ""
         ]
@@ -1652,7 +1671,7 @@ Window {
     function writeReport(last) {
         Tools.writeFile(outUrl("report.md"), reportText(), function(saved) {
             if (!saved)
-                console.log("report not written, run with QML_XHR_ALLOW_FILE_WRITE=1 and an existing " + outDir)
+                console.warn("report not written, run with QML_XHR_ALLOW_FILE_WRITE=1 and an existing " + outDir)
             if (last)
                 Qt.exit(saved ? 0 : 1)
         })
@@ -1683,8 +1702,10 @@ Window {
                 exitTimer.start()
             } else if (flow.phase === "attract" && !flow.startLocked)
                 beginGame()
-        } else if (botState === "playing" && current)
+        } else if (botState === "playing" && current) {
+            hookFloors()
             manage()
+        }
     }
 
     LighthouseGame {
@@ -1740,6 +1761,19 @@ Window {
 
         function onDrained(ball, floorNumber) {
             root.noteDrain(ball, floorNumber)
+        }
+    }
+
+    Connections {
+        target: Quest
+        ignoreUnknownSignals: true
+
+        function onFlagSet(flag) {
+            root.noteQuest("flag", { name: flag })
+        }
+
+        function onCounterChanged(name, value) {
+            root.noteQuest("counter", { name: name, value: value })
         }
     }
 
