@@ -9,7 +9,7 @@ Floor {
     id: workshop
 
     index: 6
-    lampPosition: Qt.point(122, -48)
+    lampPosition: Qt.point(122, 20)
 
     readonly property bool spoolDone: {
         Quest.revision
@@ -45,12 +45,12 @@ Floor {
     readonly property color shearsColor: Theme.spark
     readonly property color viseColor: Theme.sea
     readonly property color toolsColor: Theme.brass
-    readonly property vector2d lampSpot: Qt.vector2d(122, -48)
-    readonly property vector2d spoolCentre: Qt.vector2d(-85, 138.8)
+    readonly property vector2d lampSpot: Qt.vector2d(122, 20)
+    readonly property vector2d spoolCentre: Qt.vector2d(-85, 195)
     readonly property real spoolRadius: 58
-    readonly property vector2d shearsSpot: Qt.vector2d(78, 62.8)
-    readonly property vector2d viseSpot: Qt.vector2d(30, 92.6)
-    readonly property vector2d toolsSpot: Qt.vector2d(-123, -3.7)
+    readonly property vector2d shearsSpot: Qt.vector2d(115, 95)
+    readonly property vector2d viseSpot: Qt.vector2d(50, 150)
+    readonly property vector2d toolsSpot: Qt.vector2d(-123, 50)
     readonly property real toolsTilt: -0.2
     readonly property alias catSpot: cat
     property int viseIndex: 0
@@ -180,6 +180,7 @@ Floor {
     }
 
     StandupTarget {
+        id: lampPlate
         position: workshop.lampSpot
         angle: 0
         targetWidth: 12
@@ -203,7 +204,8 @@ Floor {
         step: "f6.lamp"
         symbol: "lamp"
         size: 44
-        at: Qt.vector2d(88, -19.5)
+        at: Qt.vector2d(workshop.lampSpot.x + 22, workshop.lampSpot.y)
+        owners: [lampPlate]
         color: workshop.lampColor
         arrowSide: 1
         aim: workshop.lampSpot
@@ -258,19 +260,21 @@ Floor {
         step: "f6.spool"
         symbol: "spool"
         size: 42
-        at: Qt.vector2d(1, 149.6)
+        at: workshop.spoolCentre
+        owners: [spool]
         color: workshop.spoolColor
         arrowSide: -1
-        aim: Qt.vector2d(-51.7, 108.8)
+        aim: Qt.vector2d(-51.7, 165)
         along: 0.59
     }
 
     KickoutHole {
+        id: shearsHole
         position: workshop.shearsSpot
         radius: 18
         score: 0
         questId: "f6.shears"
-        ejectVelocity: Qt.vector2d(-160, -260)
+        ejectVelocity: Qt.vector2d(-190, -260)
     }
 
     Objective {
@@ -278,7 +282,8 @@ Floor {
         step: "f6.shears"
         symbol: "shears"
         size: 50
-        at: Qt.vector2d(workshop.shearsSpot.x, workshop.shearsSpot.y - 50)
+        at: workshop.shearsSpot
+        owners: [shearsHole]
         color: workshop.shearsColor
         arrowSide: 1
         aim: workshop.shearsSpot
@@ -302,12 +307,13 @@ Floor {
             symbol: "lamp"
             size: 16
             cx: workshop.viseSpot.x + (index - 2) * 24
-            cy: 115.4
+            cy: workshop.viseSpot.y + 55.4
             insertState: workshop.lit && workshop.viseIndex === index ? "lit" : (workshop.lit ? "ready" : "off")
         }
     }
 
     StandupTarget {
+        id: visePlate
         position: workshop.viseSpot
         angle: 0
         targetWidth: 32
@@ -322,7 +328,8 @@ Floor {
         step: "f6.vise"
         symbol: "vise"
         size: 34
-        at: Qt.vector2d(workshop.viseSpot.x - 46, workshop.viseSpot.y)
+        at: Qt.vector2d(workshop.viseSpot.x, workshop.viseSpot.y + 20)
+        owners: [visePlate]
         color: workshop.viseColor
         arrowSide: -1
         aim: workshop.viseSpot
@@ -365,7 +372,7 @@ Floor {
             symbol: modelData
             size: 30
             at: Qt.vector2d(workshop.toolsSpot.x + (index - 1) * 32,
-                            workshop.toolsSpot.y + (index - 1) * 32 * Math.tan(workshop.toolsTilt) + 34)
+                            workshop.toolsSpot.y + (index - 1) * 32 * Math.tan(workshop.toolsTilt) + 26)
             color: workshop.toolsColor
         }
     }
@@ -379,7 +386,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(14, 180)
+        position: Qt.vector2d(110, 240)
         radius: 17
         soft: false
         score: 5
@@ -389,7 +396,7 @@ Floor {
 
     CatSpot {
         id: cat
-        position: Qt.vector2d(-146, 67.3)
-        iconOffset: Qt.vector2d(64, -16)
+        position: Qt.vector2d(150, 185)
+        radius: 18
     }
 }

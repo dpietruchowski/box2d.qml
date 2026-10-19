@@ -9,7 +9,7 @@ Floor {
     id: radio
 
     index: 5
-    lampPosition: Qt.point(-142, 2.7)
+    lampPosition: Qt.point(-142, 60)
 
     readonly property bool phonesDone: {
         Quest.revision
@@ -23,13 +23,13 @@ Floor {
     readonly property color knobColor: Theme.sea
     readonly property color phonesColor: Theme.warn
     readonly property color telegraphColor: Theme.spark
-    readonly property vector2d lampSpot: Qt.vector2d(-156, 2.7)
-    readonly property vector2d knobSpot: Qt.vector2d(40, 34.3)
-    readonly property vector2d phonesSpot: Qt.vector2d(86, -35.3)
-    readonly property vector2d telegraphSpot: Qt.vector2d(-86, 72.3)
+    readonly property vector2d lampSpot: Qt.vector2d(-162, 60)
+    readonly property vector2d knobSpot: Qt.vector2d(40, 90)
+    readonly property vector2d phonesSpot: Qt.vector2d(86, 20)
+    readonly property vector2d telegraphSpot: Qt.vector2d(-86, 140)
     readonly property real telegraphTilt: -0.15
-    readonly property vector2d cableCentre: Qt.vector2d(-6, 138.8)
-    readonly property var cableSpecs: [Qt.vector2d(-90, 162.3), Qt.vector2d(50, 164.8), Qt.vector2d(84, 128.1)]
+    readonly property vector2d cableCentre: Qt.vector2d(-6, 195)
+    readonly property var cableSpecs: [Qt.vector2d(-90, 220), Qt.vector2d(50, 222), Qt.vector2d(84, 185)]
     readonly property int shipMin: 60
     readonly property int shipMax: 80
     readonly property int needleStep: 20
@@ -164,7 +164,8 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(-162, 2.7)
+        id: lampPlate
+        position: radio.lampSpot
         targetWidth: 12
         targetHeight: 54
         questId: "f5.lamp"
@@ -179,7 +180,8 @@ Floor {
         step: "f5.lamp"
         symbol: "desk_lamp"
         size: 44
-        at: Qt.vector2d(-132, 15.3)
+        at: Qt.vector2d(radio.lampSpot.x + 22, radio.lampSpot.y)
+        owners: [lampPlate]
         color: radio.lampColor
         arrowSide: -1
         aim: radio.lampSpot
@@ -195,6 +197,7 @@ Floor {
     }
 
     Spinner {
+        id: knobSpinner
         pivotPosition: radio.knobSpot
         length: 34
         thickness: 6
@@ -205,39 +208,21 @@ Floor {
         questId: "f5.knob"
     }
 
-    Wall {
-        positionA: Qt.vector2d(12, 16.6)
-        positionB: Qt.vector2d(12, 52.1)
-    }
-
-    Wall {
-        positionA: Qt.vector2d(68, 16.6)
-        positionB: Qt.vector2d(68, 52.1)
-    }
-
-    Wall {
-        positionA: Qt.vector2d(12, 52.1)
-        positionB: Qt.vector2d(40, 62.2)
-    }
-
-    Wall {
-        positionA: Qt.vector2d(40, 62.2)
-        positionB: Qt.vector2d(68, 52.1)
-    }
-
     Objective {
         id: knobGoal
         step: "f5.knob"
         symbol: "tuning_knob"
-        size: 34
-        at: Qt.vector2d(92, 59.7)
+        size: 44
+        at: radio.knobSpot
+        owners: [knobSpinner]
         color: radio.knobColor
         arrowSide: -1
-        aim: Qt.vector2d(40, 16.6)
+        aim: Qt.vector2d(radio.knobSpot.x, radio.knobSpot.y - 17)
         along: 0.928
     }
 
     KickoutHole {
+        id: phonesHole
         position: radio.phonesSpot
         radius: 18
         questId: "f5.headphones"
@@ -245,7 +230,7 @@ Floor {
         locked: !radio.waveOn
         soundName: "radio_beep"
         score: 0
-        ejectVelocity: Qt.vector2d(-180, -260)
+        ejectVelocity: Qt.vector2d(-190, -260)
         onLockedTouched: phonesGoal.sayLock()
     }
 
@@ -254,7 +239,8 @@ Floor {
         step: "f5.headphones"
         symbol: "headphones"
         size: 50
-        at: Qt.vector2d(radio.phonesSpot.x, radio.phonesSpot.y + 50)
+        at: radio.phonesSpot
+        owners: [phonesHole]
         color: radio.phonesColor
         arrowSide: 1
         aim: radio.phonesSpot
@@ -286,7 +272,7 @@ Floor {
         step: "f5.telegraph"
         symbol: "telegraph_key"
         size: 40
-        at: Qt.vector2d(-86, 97.7)
+        at: Qt.vector2d(-86, 165.4)
         color: radio.telegraphColor
         arrowSide: -1
         aim: radio.telegraphSpot

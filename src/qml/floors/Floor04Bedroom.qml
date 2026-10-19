@@ -9,7 +9,7 @@ Floor {
     id: bedroom
 
     index: 4
-    lampPosition: Qt.point(-140, -10)
+    lampPosition: Qt.point(115, 30)
 
     readonly property bool hasKey: {
         Quest.revision
@@ -26,15 +26,15 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color chestColor: Theme.brass
     readonly property color photoColor: Theme.sea
-    readonly property vector2d lampSpot: Qt.vector2d(-140, -10)
-    readonly property vector2d chestSpot: Qt.vector2d(92, 28)
+    readonly property vector2d lampSpot: Qt.vector2d(115, 30)
+    readonly property vector2d chestSpot: Qt.vector2d(10, 100)
     readonly property real photoTilt: -0.2
     readonly property real alarmFastSpeed: 30
     readonly property real alarmRearmSpeed: 10
     property bool alarmArmed: true
     readonly property real photoRow: -107
     readonly property var photoSpots: [-155, -123, -91, -59].map(
-        x => Qt.vector2d(x, 205 + (x - photoRow) * Math.tan(photoTilt)))
+        x => Qt.vector2d(x, 265 +(x - photoRow) * Math.tan(photoTilt)))
 
     function photosCount() {
         let n = 0
@@ -83,11 +83,11 @@ Floor {
         Quest.set(questId)
         sound("bell_small")
         haptic("hit")
-        points(50, Qt.vector2d(0, -35.3))
+        points(50, Qt.vector2d(-107, 220))
         say(questId)
         if (photosCount() >= 4) {
             sound("chime_chord")
-            points(200, Qt.vector2d(0, -35.3))
+            points(200, Qt.vector2d(-107, 220))
             say("f4.photos.all")
         }
     }
@@ -107,15 +107,16 @@ Floor {
         radius: 18
         score: 0
         questId: "f4.lamp"
-        ejectVelocity: Qt.vector2d(200, -240)
+        ejectVelocity: Qt.vector2d(-250, -260)
     }
 
     Objective {
         id: lampGoal
         step: "f4.lamp"
         symbol: "bedside_lamp"
-        size: 52
-        at: Qt.vector2d(bedroom.lampSpot.x, bedroom.lampSpot.y + 52)
+        size: 64
+        at: bedroom.lampSpot
+        owners: [lampHole]
         color: bedroom.lampColor
         arrowSide: -1
         aim: bedroom.lampSpot
@@ -136,7 +137,7 @@ Floor {
         radius: 18
         score: 0
         questId: "f4.box"
-        ejectVelocity: Qt.vector2d(-200, -260)
+        ejectVelocity: Qt.vector2d(-88, -260)
     }
 
     Objective {
@@ -144,7 +145,8 @@ Floor {
         step: "f4.box"
         symbol: "lockbox"
         size: 52
-        at: Qt.vector2d(bedroom.chestSpot.x, bedroom.chestSpot.y + 50)
+        at: bedroom.chestSpot
+        owners: [chestHole]
         color: bedroom.chestColor
         arrowSide: 1
         aim: bedroom.chestSpot
@@ -176,7 +178,7 @@ Floor {
         symbol: "frame"
         size: 46
         cx: bedroom.photoRow
-        cy: 81.8
+        cy: 220
         paintColor: bedroom.photoColor
         lightColor: bedroom.photoColor
         insertState: bedroom.photosCount() >= 4 ? "done" : "ready"
@@ -191,7 +193,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(-60, 163.5)
+        position: Qt.vector2d(-8, 215)
         radius: 17
         soft: true
         score: 0
@@ -200,7 +202,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(48, 163.5)
+        position: Qt.vector2d(88, 215)
         radius: 17
         soft: true
         score: 0
@@ -211,25 +213,15 @@ Floor {
     Decal {
         symbol: "bed"
         size: 52
-        cx: -8
-        cy: 146.4
+        cx: 40
+        cy: 215
         color: Theme.imprint
         opacity: 0.6
     }
 
-    Wall {
-        positionA: Qt.vector2d(12, 92.6)
-        positionB: Qt.vector2d(12, 128.1)
-    }
-
-    Wall {
-        positionA: Qt.vector2d(96, 92.6)
-        positionB: Qt.vector2d(96, 128.1)
-    }
-
     Spinner {
         id: alarm
-        pivotPosition: Qt.vector2d(60, 110.3)
+        pivotPosition: Qt.vector2d(60, 150)
         length: 32
         thickness: 6
         score: 0
@@ -250,8 +242,8 @@ Floor {
     Decal {
         symbol: "alarm_clock"
         size: 30
-        cx: 116
-        cy: 110.3
+        cx: 104
+        cy: 150
         color: Theme.imprint
         opacity: 0.6
     }
