@@ -31,6 +31,7 @@ Item {
     signal escaped(var ball)
     signal nudged(real dx, real dy)
     signal carryFinished(var ball)
+    signal placed(var ball)
 
     function nudge(dx, dy) {
         const now = SimClock.now
@@ -70,6 +71,7 @@ Item {
         ball.velocity = vel === undefined ? Qt.vector2d(0, 0) : vel
         ball.angularVelocity = 0
         ball.stillMs = 0
+        placed(ball)
     }
 
     function carry(ball, path) {

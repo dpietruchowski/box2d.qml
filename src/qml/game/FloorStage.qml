@@ -46,6 +46,9 @@ Item {
         "Floor01GroundFloor", "Floor02Storeroom", "Floor03Kitchen", "Floor04Bedroom", "Floor05Radio",
         "Floor06Workshop", "Floor07Maps", "Floor08Clock", "Floor09Gallery", "Floor10Lantern"
     ]
+    readonly property real simulateMargin: 90
+    readonly property real simulateReleaseMargin: 220
+    property int simulatedMask: 1 << floorIndex
     property real cameraY: offsetOf(floorIndex)
     readonly property bool cameraMoving: cameraY !== offsetOf(floorIndex)
 
@@ -74,6 +77,35 @@ Item {
     Component.onCompleted: syncLoad = false
 
     onPanLimitChanged: followBall(true)
+    onFloorIndexChanged: updateSimulation()
+    onCameraMovingChanged: updateSimulation()
+    onReloadingChanged: updateSimulation()
+
+    function updateSimulation() {
+        let mask = 1 << floorIndex
+        const wide = cameraMoving || reloading
+        const last = Math.min(floorCount, floorIndex + 1)
+        for (let f = Math.max(1, floorIndex - 1); f <= last; ++f) {
+            if (f === floorIndex)
+                continue
+            if (wide) {
+                mask |= 1 << f
+                continue
+            }
+            const margin = (simulatedMask & (1 << f)) !== 0 ? simulateReleaseMargin : simulateMargin
+            const low = offsetOf(f) + Theme.fieldBottom - margin
+            const high = offsetOf(f) + Theme.fieldTop + margin
+            for (const ball of ballManager.balls) {
+                const y = ball.position.y
+                if (y > low && y < high) {
+                    mask |= 1 << f
+                    break
+                }
+            }
+        }
+        if (mask !== simulatedMask)
+            simulatedMask = mask
+    }
 
     function panTarget() {
         const ball = ballManager.regular.length > 0 ? ballManager.regular[0] : null
@@ -193,6 +225,7 @@ Item {
         transform: Scale { yScale: -1 }
 
         onTicked: (milliseconds) => FrameMeter.sample("physics", milliseconds)
+        onStepped: stage.updateSimulation()
 
         Repeater {
             model: stage.floorCount
@@ -203,6 +236,7 @@ Item {
                 required property int index
                 readonly property int floorNumber: index + 1
                 readonly property bool current: floorNumber === stage.floorIndex
+                readonly property bool simulated: (stage.simulatedMask & (1 << floorNumber)) !== 0
                 property vector2d physicsOffset: Qt.vector2d(0, stage.offsetOf(floorNumber))
 
                 y: stage.offsetOf(floorNumber)
@@ -212,6 +246,7 @@ Item {
                 source: stage.floorUrl(floorNumber)
 
                 onItemChanged: stage.setItem(floorNumber, item)
+                onSimulatedChanged: if (item) physics.setSubtreeSimulated(item, simulated)
 
                 Binding {
                     target: slot.item
@@ -278,6 +313,7 @@ Item {
             dark: !stage.lit
             watching: physics.running
             plunger: stage.plunger
+            onPlaced: stage.updateSimulation()
             lowY: stage.floorIndex <= 1 ? -520 : stage.offsetOf(stage.floorIndex - 1) - 520
             highY: stage.offsetOf(Math.min(stage.floorCount, stage.floorIndex + 1)) + Theme.fieldTop + (stage.floorIndex >= stage.floorCount ? 10 : -40)
         }
