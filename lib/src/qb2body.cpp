@@ -95,6 +95,17 @@ QVector2D QB2Body::physicsOffset() const
     return total;
 }
 
+bool QB2Body::ancestorsSimulated() const
+{
+    for (QQuickItem *p = parentItem(); p && p != static_cast<QQuickItem *>(m_world); p = p->parentItem())
+    {
+        const QVariant value = p->property("simulated");
+        if (value.metaType().id() == QMetaType::Bool && !value.toBool())
+            return false;
+    }
+    return true;
+}
+
 void QB2Body::createBody()
 {
     if (!m_world || !m_componentComplete)
@@ -124,8 +135,18 @@ void QB2Body::createBody()
     bodyDef.angularDamping = static_cast<float>(m_angularDamping);
     m_bodyId = b2CreateBody(m_world->worldId(), &bodyDef);
 
-    connect(m_world, &QB2World::stepped, this, &QB2Body::updateTransform);
+    connect(m_world, &QB2World::stepped, this, &QB2Body::onStepped);
+    const bool requested = m_simulated;
+    m_simulated = true;
     updateTransform();
+
+    m_simulated = requested && ancestorsSimulated();
+    if (!m_simulated)
+    {
+        b2Body_Disable(m_bodyId);
+        if (requested)
+            emit simulatedChanged();
+    }
 
     emit bodyReady();
 
@@ -167,6 +188,7 @@ void QB2Body::setPosition(const QVector2D &position)
                             rotation);
         // A teleported body must simulate again even if it had fallen asleep.
         b2Body_SetAwake(m_bodyId, true);
+        updateTransform();
     }
     emit positionChanged();
 }
@@ -197,6 +219,7 @@ void QB2Body::setAngle(qreal angle)
         return;
     b2Vec2 pos = b2Body_GetPosition(m_bodyId);
     b2Body_SetTransform(m_bodyId, pos, b2MakeRot(angle));
+    updateTransform();
     emit angleChanged();
 }
 
@@ -343,19 +366,51 @@ void QB2Body::clearFixtures(QQmlListProperty<QB2Fixture> *list)
         body->m_fixtures.clear();
 }
 
+bool QB2Body::simulated() const
+{
+    return m_simulated;
+}
+
+void QB2Body::setSimulated(bool simulated)
+{
+    if (m_simulated == simulated)
+        return;
+    m_simulated = simulated;
+    if (b2Body_IsValid(m_bodyId))
+    {
+        if (simulated)
+        {
+            b2Body_Enable(m_bodyId);
+            m_transformValid = false;
+            updateTransform();
+        }
+        else
+            b2Body_Disable(m_bodyId);
+    }
+    emit simulatedChanged();
+}
+
 void QB2Body::updateTransform()
 {
-    if (!b2Body_IsValid(m_bodyId) || !m_world)
+    if (!b2Body_IsValid(m_bodyId) || !m_world || !m_simulated)
         return;
+
+    const b2Vec2 pos = b2Body_GetPosition(m_bodyId);
+    const b2Rot rotation = b2Body_GetRotation(m_bodyId);
+    const bool moved = !m_transformValid || pos.x != m_lastPosition.x || pos.y != m_lastPosition.y;
+    const bool turned = !m_transformValid || rotation.c != m_lastRotation.c || rotation.s != m_lastRotation.s;
+    if (!moved && !turned)
+        return;
+    m_transformValid = true;
+    m_lastPosition = pos;
+    m_lastRotation = rotation;
 
     m_updatingTransform = true;
 
     const qreal ppm = m_world->pixelsPerMeter();
-    b2Vec2 pos = b2Body_GetPosition(m_bodyId);
-    qreal angle = b2Rot_GetAngle(b2Body_GetRotation(m_bodyId));
-
-    qreal bbOffsetX = property("_bbOffsetX").toReal();
-    qreal bbOffsetY = property("_bbOffsetY").toReal();
+    const qreal angle = b2Rot_GetAngle(rotation);
+    const qreal bbOffsetX = m_bbOffsetX;
+    const qreal bbOffsetY = m_bbOffsetY;
 
     QPointF worldPosPx(pos.x * ppm + bbOffsetX, pos.y * ppm + bbOffsetY);
     QQuickItem *par = parentItem();
@@ -381,10 +436,17 @@ void QB2Body::updateTransform()
         emit positionChanged();
     }
 
-    // Emit angle changed for QML bindings
-    emit angleChanged();
+    if (turned)
+        emit angleChanged();
 
     m_updatingTransform = false;
+}
+
+void QB2Body::onStepped()
+{
+    if (m_type == Static)
+        return;
+    updateTransform();
 }
 
 void QB2Body::onXYChanged()
@@ -393,10 +455,7 @@ void QB2Body::onXYChanged()
         return;
 
     const qreal ppm = m_world->pixelsPerMeter();
-    qreal bbOffsetX = property("_bbOffsetX").toReal();
-    qreal bbOffsetY = property("_bbOffsetY").toReal();
-
-    QPointF localPosPx(x() - bbOffsetX, y() - bbOffsetY);
+    QPointF localPosPx(x() - m_bbOffsetX, y() - m_bbOffsetY);
     QQuickItem *par = parentItem();
     QPointF worldPosPx = (par && par != static_cast<QQuickItem *>(m_world))
                          ? par->mapToItem(m_world, localPosPx)
@@ -485,13 +544,15 @@ void QB2Body::updateBoundingBox()
     if (newWidth > 0 && newHeight > 0)
     {
         // Store bounding box offsets in pixels
-        setProperty("_bbOffsetX", minX * ppm);
-        setProperty("_bbOffsetY", minY * ppm);
+        m_bbOffsetX = minX * ppm;
+        m_bbOffsetY = minY * ppm;
         setWidth(newWidth);
         setHeight(newHeight);
 
         // Transform origin = centroid in item-local pixel coords
         setTransformOriginPoint(QPointF(-minX * ppm, -minY * ppm));
+        m_transformValid = false;
+        updateTransform();
     }
 }
 

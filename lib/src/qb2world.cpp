@@ -235,6 +235,16 @@ void QB2World::step()
     emit stepped();
 }
 
+void QB2World::setSubtreeSimulated(QQuickItem *root, bool simulated)
+{
+    if (!root)
+        return;
+    if (auto *body = qobject_cast<QB2Body *>(root))
+        body->setSimulated(simulated);
+    for (QQuickItem *child : root->childItems())
+        setSubtreeSimulated(child, simulated);
+}
+
 QB2Fixture *QB2World::fixtureFromShape(b2ShapeId shapeId)
 {
     if (!b2Shape_IsValid(shapeId))

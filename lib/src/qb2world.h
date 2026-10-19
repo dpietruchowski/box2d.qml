@@ -75,6 +75,7 @@ public:
     b2WorldId worldId() const { return m_worldId; }
 
     Q_INVOKABLE void step();
+    Q_INVOKABLE void setSubtreeSimulated(QQuickItem *root, bool simulated);
 
 signals:
     void gravityChanged();

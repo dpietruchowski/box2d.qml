@@ -42,6 +42,60 @@ World {
 }
 )";
 
+
+const char *SimulatedScene = R"(
+import QtQuick
+import Box2D 1.0
+
+World {
+    gravity: Qt.vector2d(0, 10)
+
+    Item {
+        objectName: "group"
+
+        Body {
+            objectName: "wall"
+            type: Body.Static
+            position: Qt.vector2d(0, 100)
+            fixtures: [
+                Fixture { shape: BoxShape { width: 200; height: 10 } }
+            ]
+        }
+
+        Body {
+            objectName: "ball"
+            type: Body.Dynamic
+            position: Qt.vector2d(0, 0)
+            fixtures: [
+                Fixture { density: 1; shape: CircleShape { radius: 5 } }
+            ]
+        }
+    }
+}
+)";
+
+const char *DisabledAncestorScene = R"(
+import QtQuick
+import Box2D 1.0
+
+World {
+    gravity: Qt.vector2d(0, 10)
+
+    Item {
+        property bool simulated: false
+
+        Body {
+            objectName: "ball"
+            type: Body.Dynamic
+            position: Qt.vector2d(0, 0)
+            fixtures: [
+                Fixture { density: 1; shape: CircleShape { radius: 5 } }
+            ]
+        }
+    }
+}
+)";
+
 }
 
 class TstBodyPosition : public QObject
@@ -51,6 +105,9 @@ class TstBodyPosition : public QObject
 private slots:
     void initTestCase();
     void nonFiniteValuesDoNotReachBox2D();
+    void unsimulatedSubtreeDoesNotMove();
+    void bodyCreatedUnderUnsimulatedAncestorStaysDisabled();
+    void staticBodyFollowsExplicitPosition();
 };
 
 void TstBodyPosition::initTestCase()
@@ -86,6 +143,75 @@ void TstBodyPosition::nonFiniteValuesDoNotReachBox2D()
     badPosition->setPosition(QVector2D(qQNaN(), 0));
     world->step();
     QVERIFY(qIsFinite(badPosition->position().x()));
+}
+
+void TstBodyPosition::unsimulatedSubtreeDoesNotMove()
+{
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(SimulatedScene, QUrl());
+    std::unique_ptr<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *world = qobject_cast<QB2World *>(root.get());
+    auto *group = root->findChild<QQuickItem *>("group");
+    auto *ball = root->findChild<QB2Body *>("ball");
+    QVERIFY(world && group && ball);
+
+    world->setSubtreeSimulated(group, false);
+    QVERIFY(!ball->simulated());
+    QVERIFY(!b2Body_IsEnabled(ball->bodyId()));
+    const QVector2D parked = ball->position();
+    for (int i = 0; i < 20; ++i)
+        world->step();
+    QCOMPARE(ball->position(), parked);
+
+    world->setSubtreeSimulated(group, true);
+    QVERIFY(ball->simulated());
+    QVERIFY(b2Body_IsEnabled(ball->bodyId()));
+    for (int i = 0; i < 20; ++i)
+        world->step();
+    QVERIFY(ball->position().y() > parked.y());
+}
+
+void TstBodyPosition::bodyCreatedUnderUnsimulatedAncestorStaysDisabled()
+{
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(DisabledAncestorScene, QUrl());
+    std::unique_ptr<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *world = qobject_cast<QB2World *>(root.get());
+    auto *ball = root->findChild<QB2Body *>("ball");
+    QVERIFY(world && ball);
+
+    QVERIFY(!ball->simulated());
+    QVERIFY(!b2Body_IsEnabled(ball->bodyId()));
+    for (int i = 0; i < 20; ++i)
+        world->step();
+    QCOMPARE(ball->position(), QVector2D(0, 0));
+
+    ball->setSimulated(true);
+    for (int i = 0; i < 20; ++i)
+        world->step();
+    QVERIFY(ball->position().y() > 0);
+}
+
+void TstBodyPosition::staticBodyFollowsExplicitPosition()
+{
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(SimulatedScene, QUrl());
+    std::unique_ptr<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *world = qobject_cast<QB2World *>(root.get());
+    auto *wall = root->findChild<QB2Body *>("wall");
+    QVERIFY(world && wall);
+
+    const qreal before = wall->y();
+    wall->setPosition(QVector2D(0, 300));
+    QVERIFY(!qFuzzyCompare(wall->y() + 1, before + 1));
+    world->step();
+    QCOMPARE(wall->position(), QVector2D(0, 300));
 }
 
 QTEST_MAIN(TstBodyPosition)

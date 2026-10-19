@@ -22,6 +22,7 @@ class QB2Body : public QQuickPaintedItem
     Q_PROPERTY(bool showBoundingBox READ showBoundingBox WRITE setShowBoundingBox NOTIFY showBoundingBoxChanged)
     Q_PROPERTY(bool showShape READ showShape WRITE setShowShape NOTIFY showShapeChanged)
     Q_PROPERTY(bool bullet READ bullet WRITE setBullet NOTIFY bulletChanged)
+    Q_PROPERTY(bool simulated READ simulated WRITE setSimulated NOTIFY simulatedChanged)
     Q_PROPERTY(QQmlListProperty<QB2Fixture> fixtures READ fixtures)
 
 public:
@@ -67,6 +68,9 @@ public:
     bool bullet() const;
     void setBullet(bool bullet);
 
+    bool simulated() const;
+    void setSimulated(bool simulated);
+
     void paint(QPainter *painter) override;
 
     QQmlListProperty<QB2Fixture> fixtures();
@@ -93,14 +97,17 @@ signals:
     void showBoundingBoxChanged();
     void showShapeChanged();
     void bulletChanged();
+    void simulatedChanged();
     void beginContact(QB2Fixture *own, QB2Fixture *other);
     void endContact(QB2Fixture *own, QB2Fixture *other);
     void hit(QB2Fixture *own, QB2Fixture *other, QVector2D point, QVector2D normal, qreal approachSpeed);
 
 private:
     QVector2D physicsOffset() const;
+    bool ancestorsSimulated() const;
     void createBody();
     void updateTransform();
+    void onStepped();
     void onXYChanged();
     void updateBoundingBox();
 
@@ -120,6 +127,12 @@ private:
     bool m_showBoundingBox = false;
     bool m_showShape = true;
     bool m_bullet = false;
+    bool m_simulated = true;
+    bool m_transformValid = false;
+    qreal m_bbOffsetX = 0.0;
+    qreal m_bbOffsetY = 0.0;
+    b2Vec2 m_lastPosition = {0.0f, 0.0f};
+    b2Rot m_lastRotation = {1.0f, 0.0f};
     qreal m_linearDamping = 0.0;
     qreal m_angularDamping = 0.0;
 };
