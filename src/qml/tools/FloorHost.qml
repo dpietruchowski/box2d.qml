@@ -25,6 +25,8 @@ Item {
     clip: true
 
     function select(args) {
+        if (args.height)
+            Theme.fieldHeight = Math.max(Theme.designHeight, Math.min(Theme.tallestHeight, Number(args.height)))
         customFile = !!args.file
         if (customFile) {
             floorName = String(args.file)
