@@ -29,8 +29,8 @@ Window {
     readonly property real stillSeconds: 3
     readonly property int ballsPerGame: 3
     readonly property real cell: 20
-    readonly property int cols: 22
-    readonly property int rows: 51
+    readonly property int cols: Math.ceil(Theme.fieldWidth / cell)
+    readonly property int rows: Math.ceil(Theme.fieldHeight / cell)
     readonly property real laneX: 182
     readonly property var itemSources: ({
         matches: 1, key: 1, kerosene: 2, rope: 2, logbook: 4, wick: 6, oilcan: 6
@@ -46,8 +46,8 @@ Window {
     property int gameIndex: 0
     property var floor: null
 
-    width: 436
-    height: 1020
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
     color: Theme.backdrop
     title: "PlayBot"
@@ -93,11 +93,11 @@ Window {
         return String(m.questKey || m.symbol)
     }
 
-    function entryPath() {
+    function entryPath(frame) {
         const info = Quest.floorInfo(floorNumber)
-        return [Qt.vector2d(info.entrySide * 200, 400),
-                Qt.vector2d(info.stairsSide * 200, 405),
-                Qt.vector2d(info.stairsSide * 200, 470)]
+        return [frame.lift(info.entrySide * 200, 400),
+                frame.lift(info.stairsSide * 200, 405),
+                frame.lift(info.stairsSide * 200, 470)]
     }
 
     function* playGame(index) {
@@ -114,8 +114,8 @@ Window {
         const missions = scanFloor(floorItem)
         const frame = host.frame
         const plunger = frame.plunger
-        const entry = plunger || !carryEntry ? [] : entryPath()
-        const spawnPoint = plunger ? frame.launchPoint : (carryEntry ? entry[0] : (topEntry ? Qt.vector2d(0, 410) : frame.entryPoint))
+        const entry = plunger || !carryEntry ? [] : entryPath(frame)
+        const spawnPoint = plunger ? frame.launchPoint : (carryEntry ? entry[0] : (topEntry ? frame.lift(0, 410) : frame.entryPoint))
         const laneSide = plunger ? 1 : frame.entrySide
         const flipperY = frame.flippers[0].pivot.y
         const laneLow = flipperY + 5
@@ -342,8 +342,8 @@ Window {
                     frame.leftActive = active.left
                     frame.rightActive = active.right
                     if (steps % 5 === 0) {
-                        const col = Math.floor((p.x + 218) / cell)
-                        const row = Math.floor((510 - p.y) / cell)
+                        const col = Math.floor((p.x - Theme.fieldLeft) / cell)
+                        const row = Math.floor((Theme.fieldTop - p.y) / cell)
                         if (col >= 0 && col < cols && row >= 0 && row < rows)
                             heat[row * cols + col] = (heat[row * cols + col] || 0) + 1
                     }

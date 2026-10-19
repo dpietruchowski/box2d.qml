@@ -8,8 +8,8 @@ import "floortools.js" as Tools
 Window {
     id: root
 
-    width: 436
-    height: 1020
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
 
     readonly property var args: Tools.parseArgs(harnessArgs)
@@ -65,6 +65,8 @@ Window {
 
     function begin() {
         const info = Quest.floorInfo(fromFloor)
+        if (args.height !== undefined)
+            Theme.fieldHeight = parseFloat(args.height)
         Quest.resetNight()
         Quest.devGrant("stairs." + fromFloor)
         stage.reload()
@@ -74,7 +76,7 @@ Window {
         const frame = stage.frame
         const custom = args.x !== undefined
         const spot = custom ? frame.p(parseFloat(args.x), parseFloat(args.y))
-                            : frame.leftEntry ? frame.p(152.6, 470.9) : frame.p(frame.stairsSide * 186.95, 476.95)
+                            : frame.leftEntry ? frame.lift(184.6, 470.9) : frame.lift(frame.stairsSide * 218.95, 476.95)
         const outward = args.dir === "outward"
         const dx = custom ? parseFloat(args.vx || "0") / speed
                           : outward ? (frame.leftEntry ? 0.766 : frame.stairsSide * 0.7071)
@@ -110,7 +112,7 @@ Window {
         highest = Math.max(highest, floorNow)
         if (releasedAt < 0 && floorNow === toFloor && !flow.balls.carried && local > -60)
             releasedAt = now
-        if (!gate && floorNow === toFloor && Math.abs(p.x) <= 218 && local >= -97 && local <= -40)
+        if (!gate && floorNow === toFloor && Math.abs(p.x) <= Theme.fieldWidth / 2 && local >= -97 && local <= -40)
             gate = { t: now, x: p.x, y: local, vx: v.x, vy: v.y }
         if (!contact && now > 0 && lastVelocity
                 && Math.abs(v.x - lastVelocity.x) + Math.abs(v.y - lastVelocity.y) > 150)
@@ -135,7 +137,7 @@ Window {
         else
             lines.push("First contact: none")
         if (gate)
-            lines.push("Gate (side opening, |x| <= 218, local y -97..-40) at t " + gate.t + " ms: x " + gate.x.toFixed(1)
+            lines.push("Gate (side opening, |x| <= " + Theme.fieldWidth / 2 + ", local y -97..-40) at t " + gate.t + " ms: x " + gate.x.toFixed(1)
                        + ", y " + gate.y.toFixed(1) + ", vx " + gate.vx.toFixed(0) + ", vy " + gate.vy.toFixed(0))
         else
             lines.push("Gate: not reached")

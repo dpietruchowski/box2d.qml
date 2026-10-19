@@ -13,8 +13,8 @@ Window {
     readonly property int seconds: parseInt(args.seconds || "8")
     readonly property int every: parseInt(args.every || "30")
 
-    width: 436
-    height: 1020
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
     color: Theme.backdrop
     title: "LaunchCheck"

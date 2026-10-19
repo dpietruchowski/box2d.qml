@@ -8,8 +8,8 @@ import ".."
 Window {
     id: root
 
-    width: 460
-    height: 900
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
     color: Theme.backdrop
     title: "FloorMech"
@@ -17,7 +17,7 @@ Window {
     World {
         id: physics
         x: root.width / 2
-        y: root.height / 2
+        y: Theme.fieldTop
         pixelsPerMeter: 100
         stepsPerTick: 4
         gravity: Physics.gravity
@@ -43,21 +43,21 @@ Window {
             function points(score, pos) {}
 
             Rectangle {
-                x: -218
-                y: -510
-                width: 436
-                height: 1020
+                x: Theme.fieldLeft
+                y: Theme.fieldBottom
+                width: Theme.fieldWidth
+                height: Theme.fieldHeight
                 color: Theme.tone(10)
             }
 
-            Wall { positionA: Qt.vector2d(-218, -510); positionB: Qt.vector2d(-218, 510) }
-            Wall { positionA: Qt.vector2d(218, -510); positionB: Qt.vector2d(218, 510) }
-            Wall { positionA: Qt.vector2d(-218, 510); positionB: Qt.vector2d(218, 510) }
-            Wall { positionA: Qt.vector2d(-218, -510); positionB: Qt.vector2d(218, -510) }
+            Wall { positionA: Qt.vector2d(Theme.fieldLeft, Theme.fieldBottom); positionB: Qt.vector2d(Theme.fieldLeft, Theme.fieldTop) }
+            Wall { positionA: Qt.vector2d(Theme.fieldRight, Theme.fieldBottom); positionB: Qt.vector2d(Theme.fieldRight, Theme.fieldTop) }
+            Wall { positionA: Qt.vector2d(Theme.fieldLeft, Theme.fieldTop); positionB: Qt.vector2d(Theme.fieldRight, Theme.fieldTop) }
+            Wall { positionA: Qt.vector2d(Theme.fieldLeft, Theme.fieldBottom); positionB: Qt.vector2d(Theme.fieldRight, Theme.fieldBottom) }
 
             CatSpot {
                 id: cat
-                position: Qt.vector2d(-150, 330)
+                position: Qt.vector2d(-150, 260)
                 present: true
                 yarnCooldownMs: 120000
                 onYarnRequested: (pos) => console.log("yarn requested", pos.x, pos.y)
@@ -65,7 +65,7 @@ Window {
 
             SequenceTargets {
                 id: seq
-                positions: [Qt.vector2d(-60, 300), Qt.vector2d(20, 300), Qt.vector2d(100, 300)]
+                positions: [Qt.vector2d(-60, 260), Qt.vector2d(20, 260), Qt.vector2d(100, 260)]
                 symbols: ["bell", "lamp", "key"]
                 pattern: [0, 2, 1]
                 questPrefix: "kit.seq"
@@ -88,7 +88,7 @@ Window {
             }
 
             Ball { position: Qt.vector2d(-40, 200) }
-            Ball { position: Qt.vector2d(150, 380) }
+            Ball { position: Qt.vector2d(150, 250) }
         }
     }
 

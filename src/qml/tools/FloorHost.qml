@@ -20,8 +20,8 @@ Item {
         "Floor06Workshop", "Floor07Maps", "Floor08Clock", "Floor09Gallery", "Floor10Lantern"
     ]
 
-    width: 436
-    height: 1020
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     clip: true
 
     function select(args) {
@@ -77,7 +77,7 @@ Item {
     World {
         id: physics
         x: host.width / 2
-        y: host.height / 2
+        y: Theme.fieldTop
         pixelsPerMeter: 100
         stepsPerTick: 4
         gravity: Physics.gravity

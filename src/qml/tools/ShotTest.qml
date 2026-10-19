@@ -38,8 +38,8 @@ Window {
     property bool climbed: false
     property bool drained: false
 
-    width: 436
-    height: 1020
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
     color: Theme.backdrop
     title: "ShotTest"
@@ -105,11 +105,8 @@ Window {
     function stairsTarget(frame) {
         if (!frame || !hasStairs)
             return null
-        if (frame.leftEntry) {
-            const q = frame.p(152.6, 470.9)
-            return [{ x: q.x, y: q.y, reach: stairsReach }]
-        }
-        return [{ x: frame.stairsSide * 186.95, y: 476.95, reach: stairsReach }]
+        const q = frame.leftEntry ? frame.lift(152.6, 470.9) : frame.lift(frame.stairsSide * 186.95, 476.95)
+        return [{ x: q.x, y: q.y, reach: stairsReach }]
     }
 
     function passesNear(shot, targets) {
@@ -245,7 +242,7 @@ Window {
             if (climbed) { outcome = "stairs"; break }
             if (drained) { outcome = "drain"; break }
             const p = ball.position
-            if (Math.abs(p.x) > 240 || p.y > 522 || p.y < -520) { outcome = "escaped"; break }
+            if (Math.abs(p.x) > Theme.fieldRight + 22 || p.y > Theme.fieldTop + 12 || p.y < Theme.fieldBottom - 10) { outcome = "escaped"; break }
             if (floor.hitLog.length !== seen) {
                 seen = floor.hitLog.length
                 if (anyHolding(floor)) { outcome = "held"; break }

@@ -24,7 +24,6 @@ PRIORITY = [
     (("item", "lit", "stairs"), 0.0),
     (("drain",), -PRE_EVENT_SECONDS),
 ]
-WORLD_CENTER = (218, 510)
 BACKGROUND = (16, 16, 16)
 START_COLOR = (40, 150, 255)
 END_COLOR = (255, 70, 40)
@@ -192,8 +191,8 @@ def ramp(fraction):
 
 def to_pixel(view, x, y, floor):
     world_y = y + (floor - 1) * view["floorHeight"]
-    stage_x = WORLD_CENTER[0] + x
-    stage_y = WORLD_CENTER[1] - world_y
+    stage_x = view["fieldWidth"] / 2 + x
+    stage_y = view["fieldTop"] - world_y
     px = view["origin"][0] + (stage_x * view["right"][0] + stage_y * view["up"][0]) / 100
     py = view["origin"][1] + (stage_x * view["right"][1] + stage_y * view["up"][1]) / 100
     return px, py

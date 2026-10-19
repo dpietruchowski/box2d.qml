@@ -4,6 +4,7 @@ import Box2D 1.0
 import "../kit"
 import "../game"
 import ".."
+import "../kit/kit.js" as Kit
 
 Window {
     id: root
@@ -11,8 +12,8 @@ Window {
     readonly property var options: String(harnessArgs).split(",")
     readonly property bool flash: options.indexOf("flash") >= 0
 
-    width: 460
-    height: 900
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
     color: Theme.backdrop
     title: "Kit"
@@ -20,7 +21,7 @@ Window {
     World {
         id: physics
         x: root.width / 2
-        y: root.height / 2
+        y: Theme.fieldTop
         pixelsPerMeter: 100
         stepsPerTick: 4
         gravity: Physics.gravity
@@ -46,28 +47,28 @@ Window {
             function points(score, pos) {}
 
             Rectangle {
-                x: -218
-                y: -510
-                width: 436
-                height: 1020
+                x: Theme.fieldLeft
+                y: Theme.fieldBottom
+                width: Theme.fieldWidth
+                height: Theme.fieldHeight
                 color: Theme.tone(10)
             }
 
-            Wall { positionA: Qt.vector2d(-218, -510); positionB: Qt.vector2d(-218, 510) }
-            Wall { positionA: Qt.vector2d(218, -510); positionB: Qt.vector2d(218, 510) }
-            Wall { positionA: Qt.vector2d(-218, 510); positionB: Qt.vector2d(218, 510) }
-            Wall { positionA: Qt.vector2d(-218, -510); positionB: Qt.vector2d(218, -510) }
+            Wall { positionA: Qt.vector2d(Theme.fieldLeft, Theme.fieldBottom); positionB: Qt.vector2d(Theme.fieldLeft, Theme.fieldTop) }
+            Wall { positionA: Qt.vector2d(Theme.fieldRight, Theme.fieldBottom); positionB: Qt.vector2d(Theme.fieldRight, Theme.fieldTop) }
+            Wall { positionA: Qt.vector2d(Theme.fieldLeft, Theme.fieldTop); positionB: Qt.vector2d(Theme.fieldRight, Theme.fieldTop) }
+            Wall { positionA: Qt.vector2d(Theme.fieldLeft, Theme.fieldBottom); positionB: Qt.vector2d(Theme.fieldRight, Theme.fieldBottom) }
 
             Beam {
                 id: beam
-                origin: Qt.vector2d(0, 420)
+                origin: Qt.vector2d(0, Kit.liftY(420, Theme.fieldTop))
                 angle: -Math.PI / 2 - 0.35
                 rotating: false
             }
 
             StandupTarget {
                 id: standup
-                position: Qt.vector2d(-130, 300)
+                position: Qt.vector2d(-130, 260)
                 angle: 0.05
                 symbol: "bell"
                 hitsNeeded: 3
@@ -165,7 +166,7 @@ Window {
             }
 
             Ball { position: Qt.vector2d(-40, 200) }
-            Ball { position: Qt.vector2d(150, 380) }
+            Ball { position: Qt.vector2d(150, 250) }
         }
     }
 

@@ -7,8 +7,8 @@ import "../kit"
 Window {
     id: root
 
-    width: 436
-    height: 1020
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
     color: Theme.backdrop
 
@@ -177,7 +177,7 @@ Window {
             skipNarrator()
             expect(flow.floor === 2, "ball climbed through the stairs lane to floor 2: " + flow.floor)
             expect(stage.balls.count === 1 && !stage.balls.carried, "one free ball on floor 2")
-            expect(stage.localY(flow.mainBall) > -510, "ball is inside floor 2")
+            expect(stage.localY(flow.mainBall) > Theme.fieldBottom, "ball is inside floor 2")
             expect(stage.cameraY === stage.offsetOf(2), "camera settled on floor 2")
             expect(root.maxCameraStep < 5, "camera moved smoothly: " + root.maxCameraStep)
             expect(stage.floorItem.frame.floorIndex === 2, "floor 2 is the current item")
@@ -210,7 +210,7 @@ Window {
         { wait: 600, run: function() {
             skipNarrator()
             expect(flow.floor === root.fallFrom - 1, "fell one floor down: " + flow.floor)
-            expect(flow.mainBall.position.y < stage.offsetOf(root.fallFrom) - 510 + 15, "ball is on the lower floor")
+            expect(flow.mainBall.position.y < stage.offsetOf(root.fallFrom) + Theme.fieldBottom + 15, "ball is on the lower floor")
             root.fallFrom = flow.floor
             stage.balls.place(flow.mainBall, stage.worldPoint(0, 60), Qt.vector2d(0, 1900))
         } },
@@ -328,7 +328,7 @@ Window {
             expect(flow.score - root.scoreBeforeMultiball === 500, "multiball start scores 500: " + (flow.score - root.scoreBeforeMultiball))
             expect(Quest.seen("f10.multiball.20"), "multiball start says its line")
             const extra = stage.balls.regular[1]
-            expect(stage.localY(extra) > -510 && stage.localY(extra) < Theme.fieldTop, "extra ball is on floor 10")
+            expect(stage.localY(extra) > Theme.fieldBottom && stage.localY(extra) < Theme.fieldTop, "extra ball is on floor 10")
             flow.drain(extra, 10)
             expect(stage.balls.regular.length === 3 && flow.phase === "finale", "drain during the save returns the ball")
             flow.ballSaveUntil = 0

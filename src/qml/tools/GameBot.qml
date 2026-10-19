@@ -26,6 +26,8 @@ Window {
     readonly property bool traceOn: String(args.trace || "0") === "1"
     readonly property bool eventsOn: String(args.events || "0") === "1"
     readonly property bool phoneSize: String(args.phone || "0") === "1"
+    readonly property real phoneTopInset: 37
+    readonly property real phoneBottomInset: 49
     readonly property bool aimOn: String(args.aim || "0") === "1"
     readonly property bool kickbackOff: String(args.kickback || "on") === "off"
     readonly property string shotmapPath: String(args.shotmap || "")
@@ -34,8 +36,8 @@ Window {
     readonly property real settleSpeed: 30
     readonly property real settleSeconds: 0.3
     readonly property real stuckSeconds: 3
-    readonly property real catchLostSeconds: 1.2
-    readonly property real catchTimeout: 4
+    readonly property real catchLostSeconds: 0.1
+    readonly property real catchTimeout: 1
     readonly property real releaseTimeout: 2
     readonly property real releaseGrace: 0.7
     readonly property real gravityPx: Physics.gravityPx
@@ -141,8 +143,8 @@ Window {
     property real stillSince: -1
     property bool stuckLogged: false
 
-    width: phoneSize ? 420 : 436
-    height: phoneSize ? 840 : 1180
+    width: phoneSize ? 411 : Theme.fieldWidth
+    height: phoneSize ? 891 : 1180
     visible: true
     color: Theme.backdrop
     title: "GameBot"
@@ -315,7 +317,8 @@ Window {
         emit({
             k: "c", t: traceTime(), id: info.id, what: what,
             x: round1(ball.position.x), y: round1(ball.position.y - offset),
-            speed: Math.round(Math.hypot(ball.velocity.x, ball.velocity.y))
+            speed: Math.round(Math.hypot(ball.velocity.x, ball.velocity.y)),
+            cf: what.startsWith("Flipper") ? round2(flipperAlong(what, ball)) : null
         })
         if (info.last[info.last.length - 1] !== what)
             info.last.push(what)
@@ -325,11 +328,36 @@ Window {
             info.flipperAt = simTime
     }
 
+    function flipperAlong(what, ball) {
+        const name = what.endsWith("L") ? "left" : "right"
+        const stage = game.stageItem
+        const fl = stage.frame.flippers[name === "left" ? 0 : 1]
+        const theta = bodyCache[name].rotation * Math.PI / 180
+        const dx = fl.side * Math.cos(theta)
+        const dy = fl.side * Math.sin(theta)
+        const offset = stage.offsetOf(stage.floorIndex)
+        return ((ball.position.x - fl.pivot.x) * dx + (ball.position.y - offset - fl.pivot.y) * dy) / fl.length
+    }
+
+    function noteExit(ball, other) {
+        if (!traceOn || !current || botState !== "playing")
+            return
+        const what = bodyName(other ? other.body : null)
+        if (!what.startsWith("Flipper"))
+            return
+        const info = infoOf(ball)
+        emit({
+            k: "e", t: traceTime(), id: info.id, what: what, cf: round2(flipperAlong(what, ball)),
+            angle: round1(Math.atan2(ball.velocity.y, ball.velocity.x) * 180 / Math.PI),
+            speed: Math.round(Math.hypot(ball.velocity.x, ball.velocity.y))
+        })
+    }
+
     function hookBall(ball) {
         if (traceHooked.has(ball))
             return
         traceHooked.add(ball)
-        const hook = Qt.createQmlObject("import QtQuick\nConnections {\n ignoreUnknownSignals: true\n function onBeginContact(own, other) { root.noteContact(target, other) }\n}", root, "ContactHook")
+        const hook = Qt.createQmlObject("import QtQuick\nConnections {\n ignoreUnknownSignals: true\n function onBeginContact(own, other) { root.noteContact(target, other) }\n function onEndContact(own, other) { root.noteExit(target, other) }\n}", root, "ContactHook")
         hook.target = ball
     }
 
@@ -382,7 +410,9 @@ Window {
             origin: [round1(origin.x), round1(origin.y)],
             right: [round1(right.x - origin.x), round1(right.y - origin.y)],
             up: [round1(up.x - origin.x), round1(up.y - origin.y)],
-            floorHeight: stage.floorHeight
+            floorHeight: stage.floorHeight,
+            fieldWidth: Theme.fieldWidth,
+            fieldTop: Theme.fieldTop
         }
     }
 
@@ -485,26 +515,37 @@ Window {
         return options[Math.floor(random() * options.length)]
     }
 
-    function aimFraction(side, target) {
-        const frame = game.stageItem.frame
+    function exitVector(side, fraction) {
         const body = bodyCache[side]
-        const fl = frame.flippers[side === "left" ? 0 : 1]
+        const fl = game.stageItem.frame.flippers[side === "left" ? 0 : 1]
         const rest = bodyCache.rest[side] * Math.PI / 180
         const dirX = fl.side * Math.cos(rest)
         const dirY = fl.side * Math.sin(rest)
         const swung = Math.atan2(dirY, dirX) + fl.side * Math.abs(body.upperAngle - body.lowerAngle) * aimSwing
         const normalX = -fl.side * Math.sin(swung)
         const normalY = fl.side * Math.cos(swung)
+        const speedNormal = body.motorSpeed * fraction * fl.length
+        return { x: normalX * speedNormal + dirX * aimRoll, y: normalY * speedNormal + dirY * aimRoll }
+    }
+
+    function modelAngle(side, fraction) {
+        const out = exitVector(side, fraction)
+        return round1(Math.atan2(out.y, out.x) * 180 / Math.PI)
+    }
+
+    function aimFraction(side, target) {
+        const fl = game.stageItem.frame.flippers[side === "left" ? 0 : 1]
+        const rest = bodyCache.rest[side] * Math.PI / 180
+        const dirX = fl.side * Math.cos(rest)
+        const dirY = fl.side * Math.sin(rest)
         let best = 0.5
         let bestError = Infinity
         for (let f = aimFirst; f <= aimLast + 1e-9; f += aimStep) {
             const reach = f * fl.length
-            const speedNormal = body.motorSpeed * reach
-            const outX = normalX * speedNormal + dirX * aimRoll
-            const outY = normalY * speedNormal + dirY * aimRoll
+            const out = exitVector(side, f)
             const wantX = target.x - (fl.pivot.x + reach * dirX)
             const wantY = target.y - (fl.pivot.y + reach * dirY)
-            let error = Math.atan2(outY, outX) - Math.atan2(wantY, wantX)
+            let error = Math.atan2(out.y, out.x) - Math.atan2(wantY, wantX)
             error = Math.abs(Math.atan2(Math.sin(error), Math.cos(error)))
             if (error < bestError) {
                 bestError = error
@@ -512,6 +553,15 @@ Window {
             }
         }
         return best
+    }
+
+    function aimAngle(side, target, fraction) {
+        const fl = game.stageItem.frame.flippers[side === "left" ? 0 : 1]
+        const rest = bodyCache.rest[side] * Math.PI / 180
+        const reach = fraction * fl.length
+        const x = fl.pivot.x + reach * fl.side * Math.cos(rest)
+        const y = fl.pivot.y + reach * fl.side * Math.sin(rest)
+        return round1(Math.atan2(target.y - y, target.x - x) * 180 / Math.PI)
     }
 
     function pickAim(side, mode) {
@@ -524,7 +574,8 @@ Window {
         const fraction = Math.max(aimFirst, Math.min(aimLast, base + (random() - 0.5) * spread))
         emit({
             k: "a", t: traceTime(), side: side, f: Math.round(fraction * 100) / 100, target: target.id, tx: round1(target.x), ty: round1(target.y),
-            mode: mode, src: tabled >= 0 ? "table" : "model"
+            mode: mode, src: tabled >= 0 ? "table" : "model", base: round2(base), want: aimAngle(side, target, fraction),
+            model: modelAngle(side, fraction)
         })
         return fraction
     }
@@ -613,10 +664,11 @@ Window {
         st.stall = 0
     }
 
-    function steerCatch(name, st, fl, incoming, onPaddle, ballSpeed, dt) {
+    function steerCatch(name, st, fl, onPaddle, ballSpeed, dt) {
         st.active = true
+        st.landed = st.landed || onPaddle
         st.settled = onPaddle && ballSpeed < settleSpeed ? st.settled + dt : 0
-        st.lostFor = onPaddle || incoming ? 0 : st.lostFor + dt
+        st.lostFor = onPaddle || !st.landed ? 0 : st.lostFor + dt
         if (st.settled >= settleSeconds) {
             hint("settled", name, { after: round2(simTime - st.phaseAt) })
             st.active = false
@@ -632,13 +684,17 @@ Window {
             endCatch(name, st, "timeout")
     }
 
-    function steerRelease(name, st, fl, onPaddle, along) {
+    function steerRelease(name, st, fl, incoming, onPaddle, along) {
         if (st.struck) {
             if (simTime >= st.holdUntil) {
                 st.active = false
                 st.phase = "idle"
                 st.zone = onPaddle
             }
+            return
+        }
+        if (incoming && !onPaddle) {
+            endCatch(name, st, "incoming")
             return
         }
         const elapsed = simTime - st.phaseAt
@@ -746,6 +802,7 @@ Window {
                     st.phaseAt = simTime
                     st.settled = 0
                     st.lostFor = 0
+                    st.landed = false
                     st.zone = true
                     st.struck = true
                     st.active = true
@@ -789,9 +846,9 @@ Window {
                 if (st.active && !stalled && simTime >= st.holdUntil)
                     st.active = false
             } else if (st.phase === "catch")
-                steerCatch(name, st, fl, incoming, onPaddle, ballSpeed, dt)
+                steerCatch(name, st, fl, onPaddle, ballSpeed, dt)
             else
-                steerRelease(name, st, fl, onPaddle, along)
+                steerRelease(name, st, fl, incoming, onPaddle, along)
         }
         setFlippers(sides.left.active, sides.right.active)
     }
@@ -1478,7 +1535,7 @@ Window {
             "- Lane entry line crossings: downward crossings of y=" + feedLineY + " by zone. Origin is kickback return or lamp eject when that ball was kicked or ejected less than " + originWindow + " s earlier, otherwise field. Mean vx is the horizontal speed at the crossing.",
             "- Lamp: balls that came within " + lampNearRadius + " px of the lamp hole, split by whether the matches were in hand, then entries into the hole by the same split, then ejects.",
             "- Game sections: floors with the time of each floor change, flips, plunger pulls, nudges and the longest time the ball lay still, kickback fires, the lamp line, the quest at the end, milestones with their times, the drain tally, a drain list (t, floor, outcome, where, x, vx, vy at the flipper line crossing, kickback state) and a kickback log (t, side, ball velocity at the fire, peak y and x, outcome).",
-            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch). floor=N (default 1) starts each game on floor N, with floors 1 to N-1 done and their stairs open, and the ball enters from the stairs as after a climb. shots=<s> saves the window every s seconds to shots/gNN-NNNNN.png. events=1 writes events-gNN.jsonl with one line per event (t in seconds from the game start, type, floor, x, y, detail); the view event maps stage coordinates to window pixels. phone=1 makes the window 420x840 (the phone size) instead of 436x1180.",
+            "- Options: aim=1 makes the skill good/average bot choose the paddle hit point with aimFraction(side, target), a simple model of where on the flipper the ball must be struck to leave towards the current goal element (Quest.nextStep(floor).element), with the skill noise on top. kickback=off keeps both kickbacks uncharged for the whole game (the report then shows no fires). trace=1 writes trace-gNN.jsonl next to this report. shotmap=<file> (with aim=1) loads a ShotMap result json (results[].side, mode, f, hits) and, for the current goal element, picks a paddle point from the shots that hit it for the ball situation (dead = nearly still on the paddle, roll = moving on it, fall = still above it), falling back to the aimFraction model when the table has none. aimspread=<x> scales the skill noise on the chosen hit point (default 0.5, 0 = exact). cradle=1 lets the bot catch a slow ball (incoming speed under the skill limit, good 900 px/s always, average 600 px/s half the time, weak never) by raising the flipper and holding it; once the ball has lain under " + settleSpeed + " px/s for " + settleSeconds + " s the flipper drops and the bot flips when the rolling ball reaches the chosen point (roll entries of the table, or the model). The trace then holds k=h records (catch/miss attempts with the ball speed; settled, bounce, lost, timeout and dropped outcomes) and every k=f press carries cf (ball position along the paddle, as a fraction, or the predicted landing point before contact), chosen and via (cradle, paddle, fall or catch). floor=N (default 1) starts each game on floor N, with floors 1 to N-1 done and their stairs open, and the ball enters from the stairs as after a climb. shots=<s> saves the window every s seconds to shots/gNN-NNNNN.png. events=1 writes events-gNN.jsonl with one line per event (t in seconds from the game start, type, floor, x, y, detail); the view event maps stage coordinates to window pixels. phone=1 makes the window 411x891 (the phone size) with the phone's safe-area insets (top 37, bottom 49 px) instead of the desktop window (field width by 1180 px).",
             "- Trace files: one JSON object per line, t is seconds from the start of the game, x and y are floor-local (y up). k=t: ball sample every 1/30 s (floor, id, x, y, vx, vy). k=c: ball contact (id, what = questId or element type with L/R side, wall for anything plain, Ball for another ball, x, y, speed). k=f: flipper key change (side L/R, on). k=d: drain (id, x, side = L-out, L-flip, centre, R-flip or R-out, lastContacts = the last 3 different contacts, lastFlipperTouch = seconds since the ball last touched a flipper or null, outcome, floor). k=g: goal events (what = setup with the flipper pivots and lengths, goal for a new step with its element and target position, jackpot, floor, ballLost, end). k=s: score change (score, delta). k=a: aim choice (side, f = hit point as a fraction of the flipper length, target element and position, mode = dead, roll or fall, src = table or model).",
             ""
         ]
@@ -1631,6 +1688,12 @@ Window {
     LighthouseGame {
         id: game
         anchors.fill: parent
+        Component.onCompleted: {
+            if (root.phoneSize) {
+                game.safeTop = root.phoneTopInset
+                game.safeBottom = root.phoneBottomInset
+            }
+        }
     }
 
     Connections {
