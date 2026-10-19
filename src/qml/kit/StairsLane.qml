@@ -120,16 +120,6 @@ Item {
     }
 
     ShotArrow {
-        visible: lane.passage
-        flipperSide: -lane.m
-        origin: lane.frame.lift(-225 * lane.m, 330)
-        to: lane.frame.lift(-225 * lane.m, 450)
-        along: 0.4
-        tint: Theme.stairs
-        wanted: lane.passage
-    }
-
-    ShotArrow {
         flipperSide: -lane.m
         to: lane.frame.lift(lane.mouth.x, -45)
         along: 0.83

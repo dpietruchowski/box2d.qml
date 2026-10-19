@@ -12,13 +12,22 @@ Item {
     readonly property real m: frame.mirror
     readonly property var plunger: plungerLoader.item
 
-    readonly property var outerWall: frame.liftPoints([[236.9, 459.0], [242.5, 447.5], [246.7, 435.4], [249.2, 422.8], [250, 410], [250, -512], [210, -512], [210, -484]])
+    readonly property var outerWall: frame.liftPoints([[236.9, 459.0], [242.5, 447.5], [246.7, 435.4], [249.2, 422.8], [250, 410], [250, -512]])
+    readonly property var bottomCap: frame.liftPoints([[250, -512], [210, -512], [210, -484]])
     readonly property var innerWall: frame.liftPoints([[210, -484], [210, 310]])
     readonly property var shoulder: frame.liftPoints([[210, -185], [178, -160], [210, 0]])
     readonly property vector2d gateHinge: frame.lift(210, 330)
     readonly property vector2d gateTip: frame.lift(250, 392)
 
     FrameChain { mirror: lane.m; points: lane.outerWall; startJoined: true; endJoined: true }
+    FrameChain {
+        mirror: lane.m
+        points: lane.bottomCap
+        startJoined: true
+        endJoined: true
+        fillColor: lane.frame.hasBelow ? Theme.clear : Theme.iron
+        strokeColor: lane.frame.hasBelow ? Theme.clear : Theme.brass
+    }
     FrameChain { mirror: lane.m; points: lane.innerWall; startJoined: true }
     FrameChain { mirror: lane.m; points: lane.shoulder; z: -1 }
 

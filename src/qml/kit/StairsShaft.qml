@@ -12,19 +12,15 @@ Item {
     readonly property real floorY: frame.lift(0, 380).y
     readonly property real topY: frame.lift(0, 510).y
     readonly property var outline: frame.liftPoints([[-250, 380], [-250, 510], [-200, 510], [-200, 380]]).map(p => [m * p[0], p[1]])
-    readonly property var treads: [[464, -246, -204], [476, -246, -208], [487, -246, -212], [497, -246, -216], [505, -246, -220]]
     readonly property vector2d glowSpot: frame.lift(-226 * m, 482)
     readonly property vector2d rimFrom: frame.lift(-205.3 * m, 465.1)
     readonly property vector2d rimTo: frame.lift(-195.5 * m, 467)
-    property int litTread: 0
 
     z: Theme.zArt - 1
 
     onOpenChanged: {
-        if (open) {
-            litTread = 0
+        if (open)
             flare.restart()
-        }
     }
 
     Item {
@@ -82,32 +78,6 @@ Item {
                 function onOutlineChanged() { mouth.requestPaint() }
             }
         }
-
-        Repeater {
-            model: shaft.treads.length
-
-            Rectangle {
-                required property int index
-                readonly property var tread: shaft.treads[index]
-
-                x: Math.min(shaft.m * tread[1], shaft.m * tread[2])
-                y: shaft.frame.lift(0, tread[0]).y - height / 2
-                width: Math.abs(tread[2] - tread[1])
-                height: 2
-                radius: 1
-                color: Theme.stairs
-                opacity: index === shaft.litTread ? 1 : 0.3
-
-                Behavior on opacity { NumberAnimation { duration: 140 } }
-            }
-        }
-    }
-
-    Timer {
-        interval: 220
-        repeat: true
-        running: shaft.open
-        onTriggered: shaft.litTread = (shaft.litTread + 1) % shaft.treads.length
     }
 
     LightPool {
