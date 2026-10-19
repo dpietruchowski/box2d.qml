@@ -286,13 +286,26 @@ Floor {
         channelLength: 58
         channelWidth: 28
         ballRadius: 12
-        startX: 22
+        startX: 8
         released: true
         rearmMs: 500
         questId: "f8.pendulum"
     }
 
+    RubberPost {
+        id: pendulumMouthLeft
+        position: Qt.vector2d(48, 175)
+        radius: 4
+    }
+
+    RubberPost {
+        id: pendulumMouthRight
+        position: Qt.vector2d(76, 175)
+        radius: 4
+    }
+
     Bumper {
+        id: bellBumper
         position: Qt.vector2d(62, 235)
         radius: 12
         score: 0
@@ -301,9 +314,10 @@ Floor {
 
     Insert {
         symbol: "pendulum"
-        size: 36
-        cx: 18
-        cy: 195
+        size: 44
+        cx: 62
+        cy: 204
+        owners: [pendulumBall, pendulumMouthLeft, pendulumMouthRight, bellBumper]
         paintColor: clock.crankColor
         lightColor: clock.crankColor
         insertState: crankGoal.insertState
