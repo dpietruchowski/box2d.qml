@@ -277,7 +277,7 @@ Floor {
         position: Qt.vector2d(kitchen.mugSpot.x - 3.4, kitchen.mugSpot.y - 6.8)
         targetWidth: 38
         targetHeight: 45
-        ridged: false
+        ridged: true
         bodyColor: Theme.clear
         edgeColor: Theme.clear
         questId: "f3.mug"
