@@ -83,6 +83,8 @@ Item {
     function runCommand(command) {
         if (command === "start")
             flow.start()
+        else if (/^keep\d+$/.test(command))
+            stage.keepRadius = Number(command.slice(4))
         else
             perform(command.toUpperCase().charCodeAt(0))
     }

@@ -37,6 +37,8 @@ Item {
     readonly property int cameraMs: 700
     readonly property int popupPoolSize: 12
     property int nextPopup: 0
+    property int keepRadius: 2
+    property int wantedMask: 0
     readonly property var balls: ballManager
     readonly property var floorItem: items[floorIndex - 1] || null
     readonly property var frame: floorItem ? floorItem.frame : null
@@ -77,9 +79,42 @@ Item {
     Component.onCompleted: syncLoad = false
 
     onPanLimitChanged: followBall(true)
-    onFloorIndexChanged: updateSimulation()
+    onFloorIndexChanged: {
+        updateSimulation()
+        wantedMask = keptMask()
+    }
+    onKeepRadiusChanged: wantedMask = keptMask()
     onCameraMovingChanged: updateSimulation()
-    onReloadingChanged: updateSimulation()
+    onReloadingChanged: {
+        if (reloading)
+            wantedMask = 0
+        updateSimulation()
+    }
+
+    function keptMask() {
+        let mask = 0
+        for (let f = 1; f <= floorCount; ++f) {
+            if (items[f - 1] && Math.abs(f - floorIndex) <= keepRadius)
+                mask |= 1 << f
+        }
+        return mask
+    }
+
+    function prefetchNext() {
+        for (let f = Math.max(1, floorIndex - keepRadius); f <= Math.min(floorCount, floorIndex + keepRadius); ++f) {
+            const wanted = Math.abs(f - floorIndex) <= 1 || (wantedMask & (1 << f)) !== 0
+            if (wanted && !items[f - 1])
+                return
+        }
+        for (let d = 2; d <= keepRadius; ++d) {
+            for (const f of [floorIndex - d, floorIndex + d]) {
+                if (f >= 1 && f <= floorCount && !items[f - 1]) {
+                    wantedMask |= 1 << f
+                    return
+                }
+            }
+        }
+    }
 
     function updateSimulation() {
         let mask = 1 << floorIndex
@@ -239,15 +274,19 @@ Item {
                 property vector2d physicsOffset: Qt.vector2d(0, stage.offsetOf(floorNumber))
                 y: stage.offsetOf(floorNumber)
                 opacity: current || stage.cameraMoving ? 1 : 0
-                active: !stage.reloading && Math.abs(floorNumber - stage.floorIndex) <= 1
+                readonly property int distance: Math.abs(floorNumber - stage.floorIndex)
+                active: !stage.reloading
+                        && (distance <= 1 || (distance <= stage.keepRadius && (stage.wantedMask & (1 << floorNumber)) !== 0))
                 asynchronous: !stage.syncLoad && !current
                 source: stage.floorUrl(floorNumber)
 
                 onItemChanged: {
                     FrameMeter.mark((item ? "load." : "unload.") + floorNumber)
+                    FrameMeter.begin("floor.attach")
                     stage.setItem(floorNumber, item)
                     if (item)
                         physics.setSubtreeSimulated(item, simulated)
+                    FrameMeter.end("floor.attach")
                 }
                 onSimulatedChanged: if (item) physics.setSubtreeSimulated(item, simulated)
 
@@ -320,6 +359,13 @@ Item {
             lowY: stage.floorIndex <= 1 ? -520 : stage.offsetOf(stage.floorIndex - 1) - 520
             highY: stage.offsetOf(Math.min(stage.floorCount, stage.floorIndex + 1)) + Theme.fieldTop + (stage.floorIndex >= stage.floorCount ? 10 : -40)
         }
+    }
+
+    Timer {
+        interval: 400
+        repeat: true
+        running: stage.keepRadius > 1 && !stage.cameraMoving && !stage.reloading
+        onTriggered: stage.prefetchNext()
     }
 
     FrameAnimation {
