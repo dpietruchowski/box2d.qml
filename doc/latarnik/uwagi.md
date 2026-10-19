@@ -74,6 +74,9 @@ z hashem commita.
      rysunki na pudłach (worek mąki, garnek, oliwiarka…) wyglądają losowo i
      nie wiadomo, że zbija się je po naftę. Do przeprojektowania.
    - Piętro 2, 2d: niejasne, jak działa spirala z liną i do czego służy.
+25. Beczka TableProp zaakceptowana (2026-10-19), tylko większa, żeby łatwiej
+   trafić (2bc0267). Lampa to inny typ elementu niż beczka: piłka do niej
+   wjeżdża (wlot), a nie odbija się od niej.
 
 ## Zrobione
 
