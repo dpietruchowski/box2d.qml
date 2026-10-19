@@ -43,13 +43,20 @@ QImage DmdLook::makeGlow(const QImage &dots, const QColor &offColor, qreal stren
     if (w == 0 || h == 0)
         return QImage();
 
-    std::vector<float> src(size_t(w) * h * 4);
+    const bool direct = dots.format() == QImage::Format_ARGB32 || dots.format() == QImage::Format_RGB32;
+    const QImage source = direct ? dots : dots.convertToFormat(QImage::Format_ARGB32);
+    const int offRed = offColor.red();
+    const int offGreen = offColor.green();
+    const int offBlue = offColor.blue();
+    const size_t row = size_t(w) * 4;
+
+    std::vector<float> src(row * h);
     for (int y = 0; y < h; ++y) {
-        for (int x = 0; x < w; ++x) {
-            const QRgb c = dots.pixel(x, y);
-            const float a = std::max({ 0, qRed(c) - offColor.red(), qGreen(c) - offColor.green(),
-                                       qBlue(c) - offColor.blue() }) / 255.0f;
-            float *px = &src[(size_t(y) * w + x) * 4];
+        const QRgb *line = reinterpret_cast<const QRgb *>(source.constScanLine(y));
+        float *px = src.data() + row * y;
+        for (int x = 0; x < w; ++x, px += 4) {
+            const QRgb c = line[x];
+            const float a = std::max({ 0, qRed(c) - offRed, qGreen(c) - offGreen, qBlue(c) - offBlue }) / 255.0f;
             px[0] = qRed(c) / 255.0f * a;
             px[1] = qGreen(c) / 255.0f * a;
             px[2] = qBlue(c) / 255.0f * a;
@@ -57,34 +64,38 @@ QImage DmdLook::makeGlow(const QImage &dots, const QColor &offColor, qreal stren
         }
     }
 
-    auto blur = [&](const std::vector<float> &in, bool horizontal) {
-        std::vector<float> out(in.size());
-        for (int y = 0; y < h; ++y) {
-            for (int x = 0; x < w; ++x) {
-                for (int ch = 0; ch < 4; ++ch) {
-                    auto at = [&](int dx, int dy) {
-                        const int xx = x + dx, yy = y + dy;
-                        return xx < 0 || yy < 0 || xx >= w || yy >= h ? 0.0f : in[(size_t(yy) * w + xx) * 4 + ch];
-                    };
-                    out[(size_t(y) * w + x) * 4 + ch] = horizontal
-                        ? (at(-1, 0) + 2 * at(0, 0) + at(1, 0)) / 4
-                        : (at(0, -1) + 2 * at(0, 0) + at(0, 1)) / 4;
-                }
-            }
+    std::vector<float> across(src.size());
+    for (int y = 0; y < h; ++y) {
+        const float *in = src.data() + row * y;
+        float *out = across.data() + row * y;
+        for (size_t i = 0; i < row; ++i) {
+            const float left = i >= 4 ? in[i - 4] : 0.0f;
+            const float right = i + 4 < row ? in[i + 4] : 0.0f;
+            out[i] = (left + 2 * in[i] + right) / 4;
         }
-        return out;
-    };
-    const std::vector<float> blurred = blur(blur(src, true), false);
+    }
+
+    std::vector<float> blurred(src.size());
+    for (int y = 0; y < h; ++y) {
+        const float *in = across.data() + row * y;
+        const float *up = y > 0 ? in - row : nullptr;
+        const float *down = y + 1 < h ? in + row : nullptr;
+        float *out = blurred.data() + row * y;
+        for (size_t i = 0; i < row; ++i)
+            out[i] = ((up ? up[i] : 0.0f) + 2 * in[i] + (down ? down[i] : 0.0f)) / 4;
+    }
 
     const float k = float(std::clamp(strength, 0.0, 1.0));
     QImage glow(w, h, QImage::Format_ARGB32_Premultiplied);
     for (int y = 0; y < h; ++y) {
         QRgb *line = reinterpret_cast<QRgb *>(glow.scanLine(y));
-        for (int x = 0; x < w; ++x) {
-            const float *px = &blurred[(size_t(y) * w + x) * 4];
-            auto byte = [k](float v) { return std::clamp(int(v * k * 255.0f + 0.5f), 0, 255); };
-            const int a = byte(px[3]);
-            line[x] = qRgba(std::min(byte(px[0]), a), std::min(byte(px[1]), a), std::min(byte(px[2]), a), a);
+        const float *px = blurred.data() + row * y;
+        for (int x = 0; x < w; ++x, px += 4) {
+            const int a = std::clamp(int(px[3] * k * 255.0f + 0.5f), 0, 255);
+            const int r = std::clamp(int(px[0] * k * 255.0f + 0.5f), 0, 255);
+            const int g = std::clamp(int(px[1] * k * 255.0f + 0.5f), 0, 255);
+            const int b = std::clamp(int(px[2] * k * 255.0f + 0.5f), 0, 255);
+            line[x] = qRgba(std::min(r, a), std::min(g, a), std::min(b, a), a);
         }
     }
     return glow;
