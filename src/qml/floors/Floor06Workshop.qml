@@ -390,7 +390,6 @@ Floor {
         radius: 17
         soft: false
         score: 5
-        color: Theme.paint
         soundName: "metal_ding"
     }
 

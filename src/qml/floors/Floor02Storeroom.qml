@@ -214,7 +214,6 @@ Floor {
             radius: 17
             soft: true
             score: 0
-            color: Theme.paint
             soundName: "wood_creak"
         }
     }

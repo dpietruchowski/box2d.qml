@@ -12,7 +12,9 @@ Body {
     property bool soft: false
     property real kickSpeed: soft ? Physics.softBumperKickSpeed : Physics.bumperKickSpeed
     property int score: 100
-    property color color: Theme.brass
+    property color color: Theme.iron
+    property bool capped: true
+    property bool flashing: false
     property int cooldownMs: 150
     property string soundName: "bump"
     property string questId
@@ -57,6 +59,17 @@ Body {
         }
     ]
 
+    Rectangle {
+        visible: bumper.capped
+        anchors.centerIn: parent
+        width: bumper.radius * 1.1
+        height: width
+        radius: width / 2
+        color: bumper.flashing ? Theme.spark : Theme.night
+        border.width: 1
+        border.color: Theme.paint
+    }
+
     Insert {
         visible: bumper.symbol !== ""
         symbol: bumper.symbol
@@ -80,7 +93,9 @@ Body {
 
     SequentialAnimation {
         id: pulse
+        ScriptAction { script: bumper.flashing = true }
         NumberAnimation { target: bumper; property: "scale"; to: 1.25; duration: 50 }
         NumberAnimation { target: bumper; property: "scale"; to: 1.0; duration: 120; easing.type: Easing.OutBounce }
+        ScriptAction { script: bumper.flashing = false }
     }
 }

@@ -296,7 +296,6 @@ Floor {
         position: Qt.vector2d(62, 235)
         radius: 12
         score: 0
-        color: Theme.brass
         soundName: "bong"
     }
 
@@ -315,7 +314,6 @@ Floor {
         radius: 17
         soft: true
         score: 0
-        color: Theme.paint
         soundName: "metal_ding"
     }
 
