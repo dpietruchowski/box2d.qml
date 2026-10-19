@@ -138,7 +138,7 @@ Floor {
         id: shelfDividers
 
         Repeater {
-            model: [-54, -18, 18, 54]
+            model: [-54, 54]
 
             Item {
                 id: divider
