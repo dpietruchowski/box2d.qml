@@ -72,6 +72,8 @@ Default output directory is `tmp/playtest/lNN` (for example `tmp/playtest/l02`).
 Output: `<out>/<skill>.md` (goal table, missions, element hits, per-game rows) and `<out>/heatmap-<skill>.png` (ball positions, 20 px cells).
 Exit code 0 is PASS, 1 is FAIL.
 
+Options: `entry=top` (default) drops each ball at the top of the floor as the hatch does, `entry=lane` places it at the stairs entry with the game's entry boost (1400 px/s), which is how a ball arrives from the floor below. `balls=N` sets the balls per game (default 3). The report has a Progress table: share of games that lit the floor, collected the floor's items, opened the stairs and climbed them, and the median time to the stairs.
+
 Limits of the bot:
 
 - The flipper policy is one rule: flip when the ball is in a band above the flippers, with a skill-based reaction delay and miss rate. It has no aim.

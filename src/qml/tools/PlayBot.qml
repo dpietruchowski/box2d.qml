@@ -25,9 +25,11 @@ Window {
     readonly property real carryBoost: 1400
     readonly property bool carryEntry: String(args.entry || "") === "carry"
     readonly property bool topEntry: String(args.entry || "top") === "top"
+    readonly property bool laneEntry: String(args.entry || "") === "lane"
+    readonly property real laneBoost: 1400
     readonly property real stillSpeed: 8
     readonly property real stillSeconds: 3
-    readonly property int ballsPerGame: 3
+    readonly property int ballsPerGame: parseInt(args.balls || "3")
     readonly property real cell: 20
     readonly property int cols: Math.ceil(Theme.fieldWidth / cell)
     readonly property int rows: Math.ceil(Theme.fieldHeight / cell)
@@ -125,8 +127,9 @@ Window {
         const game = {
             index: index, time: 0, drained: 0, stuck: 0, escaped: 0, dead: 0, climbs: 0,
             firstMission: -1, missionTimes: {}, flips: 0, laneResets: 0, end: "timeout",
-            launches: 0, cleared: 0, central: 0
+            launches: 0, cleared: 0, central: 0, lampTime: -1, itemTime: -1, openTime: -1
         }
+        const floorItems = Object.keys(itemSources).filter(name => itemSources[name] === floorNumber)
         let ball = null
         let launched = false
         let pulled = false
@@ -212,6 +215,8 @@ Window {
                         carryIdx = 0
                     } else if (topEntry)
                         ball.velocity = Qt.vector2d(0, -150)
+                    else if (laneEntry)
+                        ball.velocity = Qt.vector2d(0, laneBoost)
                     else if (frame.rightEntry)
                         ball.velocity = Qt.vector2d(-600, 0)
                     launched = true
@@ -351,6 +356,12 @@ Window {
             }
 
             if (steps % 30 === 0) {
+                if (game.lampTime < 0 && Quest.lightOn(floorNumber))
+                    game.lampTime = t
+                if (game.itemTime < 0 && floorItems.length > 0 && floorItems.every(name => Quest.itemState(name) !== "none"))
+                    game.itemTime = t
+                if (game.openTime < 0 && Quest.stairsOpen(floorNumber))
+                    game.openTime = t
                 for (const m of missions)
                     if (m.done && game.missionTimes[missionKey(m)] === undefined) {
                         game.missionTimes[missionKey(m)] = t
@@ -368,6 +379,12 @@ Window {
                 break
             }
         }
+        if (game.lampTime < 0 && Quest.lightOn(floorNumber))
+            game.lampTime = t
+        if (game.itemTime < 0 && floorItems.length > 0 && floorItems.every(name => Quest.itemState(name) !== "none"))
+            game.itemTime = t
+        if (game.openTime < 0 && Quest.stairsOpen(floorNumber))
+            game.openTime = t
         game.time = t
         game.hits = {}
         for (const id of floor.hitLog)
@@ -450,6 +467,22 @@ Window {
             lines.push("| " + c[0] + " | " + c[2] + " | " + (c[1] ? "PASS" : "FAIL") + " |")
         lines.push("")
         lines.push("Central drains (info, not a check): " + centralTotal + " in " + n + " games.")
+        lines.push("")
+        const lampGames = games.filter(g => g.lampTime >= 0)
+        const itemGames = games.filter(g => g.itemTime >= 0)
+        const openGames = games.filter(g => g.openTime >= 0)
+        const climbTimes = games.filter(g => g.climbs > 0).map(g => g.time).sort((a, b) => a - b)
+        const median = climbTimes.length > 0 ? climbTimes[Math.floor(climbTimes.length / 2)] : -1
+        lines.push("## Progress")
+        lines.push("")
+        lines.push("| lamp % | item % | stairs open % | stairs % | median s to stairs | stuck | escaped |")
+        lines.push("|---|---|---|---|---|---|---|")
+        lines.push("| " + percentOf(lampGames.length, n) + " | " + (Object.keys(itemSources).some(k => itemSources[k] === floorNumber) ? percentOf(itemGames.length, n) : "-")
+                   + " | " + percentOf(openGames.length, n) + " | " + percentOf(stairsGames, n) + " | " + (median >= 0 ? median.toFixed(0) : "-")
+                   + " | " + stuckTotal + " | " + escapedTotal + " |")
+        lines.push("")
+        lines.push("Averages: lamp at " + mean(lampGames.map(g => g.lampTime)).toFixed(0) + " s, item at " + mean(itemGames.map(g => g.itemTime)).toFixed(0)
+                   + " s, stairs open at " + mean(openGames.map(g => g.openTime)).toFixed(0) + " s.")
         lines.push("")
         lines.push("## Missions")
         lines.push("")
