@@ -1,5 +1,6 @@
 import json
 import math
+import statistics
 import sys
 from collections import Counter
 from pathlib import Path
@@ -16,7 +17,8 @@ EMPTY_FRACTION = 0.97
 TABLE_TOP = 0.095
 TABLE_BOTTOM = 0.956
 REWARD_GAP_WARN = 20
-LIFE_WARN = 25
+LIFE_MEDIAN_WARN = 15
+LIFE_SHORT_WARN = 8
 
 
 def read_jsonl(path):
@@ -126,13 +128,26 @@ def check_rhythm(samples, events):
     details = []
     if end - start > REWARD_GAP_WARN:
         details.append("no reward for %.1f s (t %.1f to %.1f)" % (end - start, start, end))
-    for ball, track in tracks(samples):
-        life = track[-1]["t"] - track[0]["t"]
-        if life < LIFE_WARN:
-            details.append("ball %s lived %.1f s (t %.1f to %.1f)" % (ball, life, track[0]["t"], track[-1]["t"]))
+    launches = sorted(event["t"] for event in events if event["type"] == "launch")
+    losses = sorted(event["t"] for event in events if event["type"] == "lost")
+    lives = []
+    for start in launches:
+        later = [t for t in losses if t >= start]
+        if later:
+            lives.append(later[0] - start)
+    notes = []
+    if lives:
+        notes.append("ball life after launch: %s s" % ", ".join("%.1f" % life for life in lives))
+        middle = statistics.median(lives)
+        if middle < LIFE_MEDIAN_WARN:
+            details.append("median ball life %.1f s is under %d s" % (middle, LIFE_MEDIAN_WARN))
+        for life in lives:
+            if life < LIFE_SHORT_WARN:
+                details.append("a ball was lost %.1f s after launch (under %d s)" % (life, LIFE_SHORT_WARN))
     if details:
-        return "WARN", "%d rhythm notes" % len(details), details
-    return "PASS", "no reward gap over %d s, no ball under %d s" % (REWARD_GAP_WARN, LIFE_WARN), details
+        return "WARN", "%d rhythm notes" % len(details), details + notes
+    return "PASS", "no reward gap over %d s, median ball life over %d s, no ball lost under %d s" % (
+        REWARD_GAP_WARN, LIFE_MEDIAN_WARN, LIFE_SHORT_WARN), notes
 
 
 def main():

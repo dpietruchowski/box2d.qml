@@ -117,8 +117,10 @@ sam) pisze `sentinels.md`. FAIL zatrzymuje dalsze oceny. Sześć czujek:
 3. utknięcie: zdarzenie `stuck` (kulka stoi dłużej niż 3 s poza dołkiem) to FAIL;
 4. start: żaden `item`, `lit` ani `stairs` przed pierwszym `launch`;
 5. crash: `run.log` kończy się linią `exit 0`;
-6. rytm: przerwa bez nagrody powyżej 20 s albo kulka żyjąca krócej niż 25 s
-   daje WARN, nie FAIL.
+6. rytm (WARN, nigdy FAIL): przerwa bez nagrody powyżej 20 s, mediana życia
+   kulki od `launch` do `lost` poniżej 15 s albo pojedyncza kulka utracona
+   w mniej niż 8 s po `launch`. Życie każdej kulki jest zawsze wypisane jako
+   informacja.
 
 Statyczne sprawdzenie układu (symbole zasłonięte przez elementy, linie strzału)
 to osobne narzędzie `LayoutCheck`. Opis i komenda w `doc/latarnik/playtest.md`.
