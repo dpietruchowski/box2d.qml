@@ -317,6 +317,12 @@ Window {
                 counts[id][r.flipper] += 1
             }
         }
+        if (args.list)
+            for (let i = 0; i < results.length; ++i) {
+                const r = results[i]
+                if (r.hits.indexOf(String(args.list)) >= 0)
+                    console.log("hit " + args.list + ": #" + i + " " + r.flipper + " " + r.angle + "° " + r.speed + " px/s " + r.outcome)
+            }
         const shares = function(map) {
             return flipperNames.map(name => Tools.percent(map[name], perFlipper[name]))
         }

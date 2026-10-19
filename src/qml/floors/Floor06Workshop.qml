@@ -50,7 +50,7 @@ Floor {
     readonly property real spoolRadius: 58
     readonly property vector2d shearsSpot: Qt.vector2d(115, 95)
     readonly property vector2d viseSpot: Qt.vector2d(50, 150)
-    readonly property vector2d toolsSpot: Qt.vector2d(-123, 50)
+    readonly property vector2d toolsSpot: Qt.vector2d(-133, 50)
     readonly property real toolsTilt: -0.2
     readonly property alias catSpot: cat
     property int viseIndex: 0
