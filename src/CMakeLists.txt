@@ -186,6 +186,8 @@ qt_add_qml_module(box2d_app
         qml/kit/Kickback.qml
         qml/kit/BreakableBarrel.qml
         qml/kit/ProgressDots.qml
+        qml/kit/LevelSymbol.qml
+        qml/kit/RopeWall.qml
         qml/kit/ShotArrow.qml
         qml/kit/SkillShot.qml
         qml/floors/Floor01GroundFloor.qml

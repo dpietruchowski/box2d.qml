@@ -15,6 +15,8 @@ Item {
     property int passes: 0
     property int needed: 3
     property bool active: true
+    property bool showDots: true
+    property bool showMarks: true
     property string questId
     property string symbol
     property vector2d symbolPosition: entry
@@ -74,6 +76,7 @@ Item {
             required property var modelData
             required property int index
 
+            visible: root.showMarks
             x: modelData.x
             y: modelData.y
             rotation: Math.atan2(root.exit.y - root.entry.y, root.exit.x - root.entry.x) * 180 / Math.PI - 90
@@ -104,7 +107,7 @@ Item {
     }
 
     Row {
-        visible: root.needed > 1
+        visible: root.showDots && root.needed > 1
         spacing: 4
         x: root.exit.x - width / 2
         y: root.exit.y - root.sensorRadius - 10

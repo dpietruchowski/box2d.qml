@@ -14,6 +14,7 @@ Item {
     property real cy: 0
     property Item target: null
     property var targets: []
+    property var owners: []
     property bool inWorld: true
     property real tableScale: Theme.tableScale
     property real scaleFactor: Theme.symbolScale

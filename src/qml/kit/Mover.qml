@@ -20,6 +20,7 @@ Body {
     property real bodyHeight: 20
     property string symbol
     property real symbolSize: 56
+    property bool drawBody: true
     property color symbolColor: Theme.paint
     property color color: Theme.wood
     property string questId
@@ -108,6 +109,7 @@ Body {
                 fillColor: Qt.rgba(mover.color.r, mover.color.g, mover.color.b, 0.5)
                 strokeColor: Theme.paint
                 strokeWidth: 2
+                renderingEnabled: mover.drawBody
             }
         }
     ]

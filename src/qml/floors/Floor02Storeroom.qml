@@ -20,20 +20,24 @@ Floor {
         Quest.revision
         return Quest.has("item.rope")
     }
-    readonly property int letterCount: {
+    readonly property int canCount: {
         Quest.revision
         return Quest.count("f2.kerosene")
     }
-    readonly property var letters: ["N", "A", "F", "T", "A"]
+    readonly property int canTotal: 5
     readonly property color lampColor: Theme.amber
     readonly property color shelfColor: Theme.spark
-    readonly property color ringColor: Theme.sea
+    readonly property color ringColor: Theme.ochre
     readonly property vector2d ringCentre: Qt.vector2d(-112, 15)
-    readonly property vector2d hookPivot: Qt.vector2d(140, 180)
-    readonly property real hookLength: 66
+    readonly property vector2d hookPivot: Qt.vector2d(140, 158)
+    readonly property real hookLength: 44
     readonly property real swingHalf: 0.4
     readonly property vector2d lampSpot: Qt.vector2d(140, 114)
-    readonly property vector2d mouseCentre: Qt.vector2d(145, 30)
+    readonly property vector2d hookSymbolSpot: Qt.vector2d(140, 200)
+    readonly property vector2d gaugeSpot: Qt.vector2d(-100, 322)
+    readonly property vector2d spoolSpot: Qt.vector2d(-112, 115)
+    readonly property vector2d holeSpot: Qt.vector2d(120, 50)
+    readonly property vector2d mouseCentre: Qt.vector2d(119, -4)
 
     function ringPoint(radius, degrees) {
         const a = degrees * Math.PI / 180
@@ -59,18 +63,19 @@ Floor {
     }
 
     function shelfHit() {
-        if (!lit || letterCount >= letters.length)
+        if (!lit || canCount >= canTotal)
             return
-        const now = Quest.add("f2.kerosene", 1, letters.length)
+        const now = Quest.add("f2.kerosene", 1, canTotal)
         sound("chime_1")
-        if (now < letters.length) {
-            say("f2.letters." + now)
+        Narrator.meter(qsTr("NAFTA"), now, canTotal)
+        if (now < canTotal) {
+            say("f2.cans." + now)
             return
         }
         Quest.give("kerosene")
         sound("item_get")
         haptic("item_get")
-        points(500, Qt.vector2d(0, 200))
+        points(500, gaugeSpot)
         say("f2.kerosene")
     }
 
@@ -81,7 +86,7 @@ Floor {
         Quest.give("rope")
         sound("item_get")
         haptic("item_get")
-        points(500, ringCentre)
+        points(500, spoolSpot)
         say("f2.rope.done")
     }
 
@@ -109,12 +114,26 @@ Floor {
         speed: 50
         bodyWidth: 30
         bodyHeight: 34
+        drawBody: false
         questId: "f2.lamp"
         soundName: "wood_knock"
     }
 
+    Item {
+        z: 1
+
+        Decal {
+            symbol: storeroom.lit ? "storm_lantern" : "lantern_dark"
+            size: 26
+            owners: [lampSwing]
+            cx: lampSwing.position.x
+            cy: lampSwing.position.y
+            color: storeroom.lit ? storeroom.lampColor : Theme.paint
+        }
+    }
+
     Rectangle {
-        readonly property vector2d hang: Qt.vector2d(lampSwing.position.x, lampSwing.position.y + 20)
+        readonly property vector2d hang: Qt.vector2d(lampSwing.position.x, lampSwing.position.y + 16)
         readonly property real dx: hang.x - storeroom.hookPivot.x
         readonly property real dy: hang.y - storeroom.hookPivot.y
 
@@ -139,14 +158,13 @@ Floor {
     Objective {
         id: lampGoal
         step: "f2.lamp"
-        symbol: "hook_lamp"
-        size: 46
-        at: storeroom.lampSpot
-        owners: [lampSwing]
+        symbol: "lamp"
+        size: 48
+        at: storeroom.hookSymbolSpot
         color: storeroom.lampColor
         arrowSide: 1
         aim: storeroom.lampSpot
-        along: 0.76
+        along: 0.74
         lockText: "f2.lamp.dark"
     }
 
@@ -159,8 +177,8 @@ Floor {
 
     Repeater {
         model: [
-            { "x": -64, "letters": "NA", "key": "l", "tilt": -0.12, "glyphs": ["flour_sack", "pot"] },
-            { "x": 100, "letters": "FTA", "key": "r", "tilt": 0.12, "glyphs": ["oilcan", "crate", "lockbox"] }
+            { "x": -64, "cans": ["can", "can"], "key": "l", "tilt": -0.12 },
+            { "x": 100, "cans": ["can", "can", "can"], "key": "r", "tilt": 0.12 }
         ]
 
         Item {
@@ -168,7 +186,7 @@ Floor {
 
             required property var modelData
             readonly property vector2d centre: Qt.vector2d(modelData.x, 258)
-            readonly property real span: (modelData.letters.length - 1) * 50 + 40
+            readonly property real span: (modelData.cans.length - 1) * 50 + 40
 
             Rectangle {
                 x: shelf.centre.x + Math.sin(shelf.modelData.tilt) * 20 - width / 2
@@ -186,21 +204,34 @@ Floor {
                 position: shelf.centre
                 angle: shelf.modelData.tilt
                 spacing: 50
-                letters: shelf.modelData.letters
-                glyphs: shelf.modelData.glyphs
-                glyphSize: 22
+                symbols: shelf.modelData.cans
+                inserts: false
+                glyphs: ["kerosene"]
+                glyphSize: 20
+                glyphColor: storeroom.lit ? Theme.ochre : Theme.imprint
                 questPrefix: "f2.shelf." + shelf.modelData.key
                 persistPrefix: "f2.shelf." + shelf.modelData.key
                 targetWidth: 24
                 targetHeight: 22
-                symbolSize: 20
                 symbolOffset: 38
                 score: 20
                 active: storeroom.lit && !storeroom.hasKerosene
-                paintColor: storeroom.shelfColor
+                announceBlocked: !storeroom.lit
                 soundName: "wood_knock"
+                onBlocked: storeroom.sayLock("f2.shelf.dark")
             }
         }
+    }
+
+    LevelSymbol {
+        symbol: "kerosene"
+        size: 48
+        at: storeroom.gaugeSpot
+        color: storeroom.shelfColor
+        steps: storeroom.canTotal
+        count: storeroom.canCount
+        region: Qt.rect(10, 22, 40, 34)
+        insertState: storeroom.hasKerosene ? "lit" : (storeroom.lit ? "ready" : "off")
     }
 
     ShotArrow {
@@ -220,21 +251,23 @@ Floor {
     }
 
     Bumper {
+        id: sack
         position: Qt.vector2d(-150, 185)
         radius: 17
         soft: true
         score: 0
+        capped: false
+        color: Theme.wood
         soundName: "wood_creak"
     }
 
     Repeater {
         model: 24
 
-        Wall {
+        RopeWall {
             required property int index
             positionA: storeroom.ringPoint(58, -20 + index * 280 / 24)
             positionB: storeroom.ringPoint(58, -20 + (index + 1) * 280 / 24)
-            fillColor: storeroom.ringColor
         }
     }
 
@@ -245,41 +278,81 @@ Floor {
         sensorRadius: 16
         windowMs: 0
         needed: 3
+        showDots: false
+        showMarks: false
         active: storeroom.lit && !storeroom.hasRope
         questId: "f2.loop"
         score: 10
         onCompleted: storeroom.ropeDone()
     }
 
-    Objective {
-        step: "f2.loop"
-        symbol: "rope"
-        size: 42
-        at: storeroom.ringCentre
-        owners: [ropeLoop]
+    LevelSymbol {
+        symbol: "spool_core"
+        size: 48
+        at: storeroom.spoolSpot
         color: storeroom.ringColor
-        arrowSide: -1
-        aim: storeroom.ringPoint(58, -90)
-        along: 0.7
+        steps: ropeLoop.needed
+        count: storeroom.hasRope ? ropeLoop.needed : Math.min(ropeLoop.passes, ropeLoop.needed)
+        region: Qt.rect(10, 14, 44, 36)
+        grow: true
+        insertState: storeroom.hasRope ? "lit" : (storeroom.lit ? "ready" : "off")
     }
 
-    ProgressDots {
-        n: ropeLoop.needed
-        count: storeroom.hasRope ? ropeLoop.needed : Math.min(ropeLoop.passes, ropeLoop.needed)
-        color: storeroom.ringColor
-        x: storeroom.ringCentre.x - width / 2
-        y: storeroom.ringCentre.y - 30 - height / 2
+    ShotArrow {
+        flipperSide: -1
+        to: storeroom.ringPoint(58, -90)
+        along: 0.7
+        tint: storeroom.ringColor
+        wanted: storeroom.lit && !storeroom.hasRope
+    }
+
+    Decal {
+        symbol: "mouse_hole"
+        size: 48
+        cx: storeroom.holeSpot.x
+        cy: storeroom.holeSpot.y
+        color: Theme.imprint
+        opacity: 0.8
     }
 
     Mover {
-        from: Qt.vector2d(156, 30)
-        to: Qt.vector2d(118, 30)
-        bodyWidth: 36
-        bodyHeight: 16
-        symbol: "mouse_hole"
-        symbolSize: 30
-        symbolColor: Theme.paint
+        id: mouse
+        from: Qt.vector2d(131, -4)
+        to: Qt.vector2d(101, -4)
+        bodyWidth: 34
+        bodyHeight: 18
+        drawBody: false
         questId: "f2.mouse"
         soundName: "chime_2"
+    }
+
+    Item {
+        z: 1
+        x: mouse.position.x
+        y: mouse.position.y
+        transform: Scale { xScale: -mouse.heading }
+
+        Decal {
+            symbol: "mouse"
+            size: 22
+            owners: [mouse]
+            cx: 0
+            cy: 0
+            color: Theme.paint
+        }
+    }
+
+    Item {
+        z: 1
+
+        Decal {
+            symbol: "flour_sack"
+            size: 22
+            owners: [sack]
+            cx: -150
+            cy: 185
+            color: Theme.paint
+            opacity: 0.8
+        }
     }
 }

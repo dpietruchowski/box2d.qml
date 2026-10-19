@@ -121,6 +121,7 @@ Item {
     }
 
     ShotArrow {
+        visible: lane.passage
         flipperSide: -lane.m
         to: lane.frame.lift(lane.mouth.x, -45)
         along: 0.83

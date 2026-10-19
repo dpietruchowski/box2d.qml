@@ -15,6 +15,8 @@ Item {
     property string persistPrefix
     property string questPrefix
     property bool active: true
+    property bool announceBlocked: false
+    property bool inserts: true
     property real targetWidth: 30
     property real targetHeight: 10
     property real symbolSize: 30
@@ -35,6 +37,7 @@ Item {
 
     signal targetDown(int index)
     signal completed()
+    signal blocked(int index)
 
     function symbolOf(key) {
         return symbols.length > 0 ? key : "letter_" + key
@@ -125,7 +128,7 @@ Item {
                 rotation: root.angle * 180 / Math.PI
 
                 Insert {
-                    symbol: root.symbolOf(root.keys[cell.index])
+                    symbol: root.inserts ? root.symbolOf(root.keys[cell.index]) : ""
                     size: root.symbolSize
                     cx: 0
                     cy: root.symbolOffset
@@ -149,7 +152,7 @@ Item {
                 targetHeight: root.targetHeight
                 drawBody: root.glyphs.length === 0
                 score: root.score
-                minHitSpeed: root.active ? 100 : 1e9
+                minHitSpeed: root.active || root.announceBlocked ? 100 : 1e9
 
                 Decal {
                     visible: root.glyphs.length > 0
@@ -167,6 +170,11 @@ Item {
                 }
 
                 onKnockedDown: {
+                    if (root.announceBlocked && !root.active) {
+                        drop.reset()
+                        root.blocked(cell.index)
+                        return
+                    }
                     Kit.report(cell)
                     root.handleKnock(cell.index)
                 }
