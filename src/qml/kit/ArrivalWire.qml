@@ -121,7 +121,7 @@ Item {
     Canvas {
         id: art
 
-        readonly property real sharp: Math.max(2, Theme.tableScale * Screen.devicePixelRatio)
+        readonly property real sharp: Math.max(2, Theme.tableScale * Screen.devicePixelRatio) / Screen.devicePixelRatio
 
         x: wire.artLeft
         y: wire.artBottom

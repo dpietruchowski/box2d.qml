@@ -34,7 +34,7 @@ Item {
         Canvas {
             id: mouth
 
-            readonly property real sharp: Math.max(2, Theme.tableScale * Screen.devicePixelRatio)
+            readonly property real sharp: Math.max(2, Theme.tableScale * Screen.devicePixelRatio) / Screen.devicePixelRatio
             readonly property real minX: Math.min(-250 * shaft.m, -190 * shaft.m)
             readonly property real maxX: Math.max(-250 * shaft.m, -190 * shaft.m)
 
