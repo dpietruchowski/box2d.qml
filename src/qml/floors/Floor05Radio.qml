@@ -26,7 +26,7 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(-162, 60)
     readonly property vector2d knobSpot: Qt.vector2d(40, 90)
     readonly property vector2d phonesSpot: Qt.vector2d(86, 20)
-    readonly property vector2d telegraphSpot: Qt.vector2d(-86, 140)
+    readonly property vector2d telegraphSpot: Qt.vector2d(-86, 125)
     readonly property real telegraphTilt: -0.15
     readonly property vector2d cableCentre: Qt.vector2d(-6, 195)
     readonly property var cableSpecs: [Qt.vector2d(-90, 220), Qt.vector2d(50, 222), Qt.vector2d(84, 185)]
@@ -272,7 +272,7 @@ Floor {
         step: "f5.telegraph"
         symbol: "telegraph_key"
         size: 40
-        at: Qt.vector2d(-86, 165.4)
+        at: Qt.vector2d(-86, 172)
         color: radio.telegraphColor
         arrowSide: -1
         aim: radio.telegraphSpot

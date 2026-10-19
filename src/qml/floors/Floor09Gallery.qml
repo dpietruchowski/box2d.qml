@@ -31,9 +31,9 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(126, 88.2)
     readonly property var paneSpots: [
         paneRow(-33, 10, 160), paneRow(10, 10, 160), paneRow(53, 10, 160),
-        paneRow(-73, -30, 335), paneRow(-30, -30, 335), paneRow(13, -30, 335)
+        paneRow(-125, -82, 262), paneRow(-82, -82, 262), paneRow(-39, -82, 262)
     ]
-    readonly property var railSpots: [Qt.vector2d(-20, 180), Qt.vector2d(45, 176.8), Qt.vector2d(-90, 185)]
+    readonly property var railSpots: [Qt.vector2d(-20, 205), Qt.vector2d(45, 203), Qt.vector2d(105, 245)]
     readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-159, 12.2), length: 52, lower: -0.384, upper: 0.489 })
     readonly property var launchFlippers: [smallFlipper]
     readonly property vector2d smallTip: Qt.vector2d(
@@ -42,7 +42,7 @@ Floor {
     readonly property real paneAngle: -0.12
     readonly property var paneFillers: [
         paneRow(-11.5, 10, 160), paneRow(31.5, 10, 160),
-        paneRow(-51.5, -30, 335), paneRow(-8.5, -30, 335)
+        paneRow(-103.5, -82, 262), paneRow(-60.5, -82, 262)
     ]
 
     function paneRow(x, middleX, middleY) {
@@ -259,8 +259,8 @@ Floor {
     ShotArrow {
         flipperSide: gallery.smallFlipper.side
         origin: gallery.smallTip
-        to: Qt.vector2d(-30, 138.8)
-        along: 0.5
+        to: Qt.vector2d(-88, 225)
+        along: 0.4
         tint: gallery.highArrowColor
         wanted: gallery.lowDone && !gallery.highDone
     }
@@ -293,7 +293,7 @@ Floor {
         minMs: 8000
         maxMs: 14000
         strength: gallery.roped ? 750 : 1300
-        indicator: Qt.vector2d(-126, 88.2)
+        indicator: Qt.vector2d(-150, 105)
         indicatorSize: 44
         onWarning: gallery.sayLock("f9.gust")
     }

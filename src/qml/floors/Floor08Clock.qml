@@ -9,7 +9,7 @@ Floor {
     id: clock
 
     index: 8
-    lampPosition: Qt.point(-160, 78.7)
+    lampPosition: Qt.point(-160, 160)
 
     readonly property int weightsNeeded: 10
     readonly property int weights: {
@@ -29,10 +29,10 @@ Floor {
     readonly property color oilColor: Theme.spark
     readonly property color crankColor: Theme.ochre
     readonly property color leverColor: Theme.warn
-    readonly property vector2d lampSpot: Qt.vector2d(-164, 78.7)
-    readonly property vector2d oilSpot: Qt.vector2d(-83, 50.2)
-    readonly property vector2d crankSpot: Qt.vector2d(-11, 18.5)
-    readonly property vector2d leverSpot: Qt.vector2d(-115, -13.2)
+    readonly property vector2d lampSpot: Qt.vector2d(-164, 160)
+    readonly property vector2d oilSpot: Qt.vector2d(-83, 95)
+    readonly property vector2d crankSpot: Qt.vector2d(-11, 60)
+    readonly property vector2d leverSpot: Qt.vector2d(-120, -20)
     readonly property alias catSpot: cat
     property double bellSaid: 0
 
@@ -170,7 +170,8 @@ Floor {
         step: "f8.lamp"
         symbol: "lamp"
         size: 44
-        at: Qt.vector2d(-134, 112.2)
+        at: Qt.vector2d(clock.lampSpot.x + 30, clock.lampSpot.y)
+        owners: [lampTarget]
         color: clock.lampColor
         arrowSide: -1
         aim: Qt.vector2d(clock.lampSpot.x + 6, clock.lampSpot.y)
@@ -179,11 +180,12 @@ Floor {
     }
 
     KickoutHole {
+        id: oilHole
         position: clock.oilSpot
         radius: 18
         score: 0
         questId: "f8.oil"
-        ejectVelocity: Qt.vector2d(220, -260)
+        ejectVelocity: Qt.vector2d(150, -260)
     }
 
     Objective {
@@ -192,6 +194,7 @@ Floor {
         symbol: "oil_drop"
         size: 44
         at: Qt.vector2d(clock.oilSpot.x - 50, clock.oilSpot.y)
+        owners: [oilHole]
         color: clock.oilColor
         arrowSide: -1
         aim: clock.oilSpot
@@ -215,9 +218,10 @@ Floor {
         symbol: "crank"
         size: 40
         at: Qt.vector2d(clock.crankSpot.x, clock.crankSpot.y - 46)
+        owners: [crank]
         color: clock.crankColor
         arrowSide: 1
-        aim: Qt.vector2d(-11, -0.5)
+        aim: Qt.vector2d(clock.crankSpot.x, clock.crankSpot.y - 19)
         along: 0.66
         lockText: "f8.crank.lock"
     }
@@ -227,8 +231,8 @@ Floor {
         count: clock.weights
         spacing: 14
         color: clock.crankColor
-        x: -78 - width / 2
-        y: 81.8 - height / 2
+        x: -40 - width / 2
+        y: 135 - height / 2
     }
 
     StandupTarget {
@@ -248,16 +252,17 @@ Floor {
         step: "f8.brake"
         symbol: "lever"
         size: 40
-        at: Qt.vector2d(-115, 7.7)
+        at: Qt.vector2d(clock.leverSpot.x, clock.leverSpot.y + 32)
+        owners: [brake]
         color: clock.leverColor
         arrowSide: 1
-        aim: Qt.vector2d(-115, -17)
+        aim: Qt.vector2d(clock.leverSpot.x, clock.leverSpot.y - 4)
         along: 0.93
         lockText: "f8.brake.lock"
     }
 
     Gear {
-        position: Qt.vector2d(74, -131.6)
+        position: Qt.vector2d(74, -85)
         radius: 28
         toothDepth: 4
         angularSpeed: 1.1
@@ -266,7 +271,7 @@ Floor {
     }
 
     Gear {
-        position: Qt.vector2d(74, -101.2)
+        position: Qt.vector2d(74, -55)
         radius: 18
         toothDepth: 4
         angularSpeed: -1.1
@@ -276,7 +281,7 @@ Floor {
 
     CaptiveBall {
         id: pendulumBall
-        position: Qt.vector2d(62, 109.1)
+        position: Qt.vector2d(62, 175)
         angle: Math.PI / 2
         channelLength: 58
         channelWidth: 28
@@ -288,7 +293,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(62, 162.3)
+        position: Qt.vector2d(62, 235)
         radius: 12
         score: 0
         color: Theme.brass
@@ -299,14 +304,14 @@ Floor {
         symbol: "pendulum"
         size: 36
         cx: 18
-        cy: 128.1
+        cy: 195
         paintColor: clock.crankColor
         lightColor: clock.crankColor
         insertState: crankGoal.insertState
     }
 
     Bumper {
-        position: Qt.vector2d(8, 180)
+        position: Qt.vector2d(8, 245)
         radius: 17
         soft: true
         score: 0
@@ -316,7 +321,7 @@ Floor {
 
     CatSpot {
         id: cat
-        position: Qt.vector2d(-100, 145.2)
+        position: Qt.vector2d(-90, 205)
         iconOffset: Qt.vector2d(0, 70)
     }
 }
