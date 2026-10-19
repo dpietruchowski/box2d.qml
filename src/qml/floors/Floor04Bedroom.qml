@@ -34,7 +34,7 @@ Floor {
     readonly property var photoOrder: [0, 1, 2, 3]
     readonly property var photoSpots: [Qt.vector2d(-159, 270), Qt.vector2d(-114, 270),
                                        Qt.vector2d(-69, 270), Qt.vector2d(-24, 270)]
-    readonly property vector2d rewardSpot: Qt.vector2d(21, 270)
+    readonly property vector2d rewardSpot: Qt.vector2d(51, 270)
     readonly property vector2d photoCentre: Qt.vector2d(-91, 270)
     readonly property bool photosDone: {
         Quest.revision
@@ -269,9 +269,8 @@ Floor {
         cx: bedroom.rewardSpot.x
         cy: bedroom.rewardSpot.y
         insertState: bedroom.photosDone ? "lit" : "off"
-        paintColor: bedroom.photoColor
         lightColor: bedroom.photoColor
-        paintOpacity: 0.3
+        paintOpacity: 0.55
     }
 
     LightWave {
@@ -284,7 +283,7 @@ Floor {
     ShotArrow {
         flipperSide: bedroom.photoSpots[bedroom.photoOrder[Math.min(photoSequence.progress, 3)]].x < -40 ? 1 : -1
         to: bedroom.photoSpots[bedroom.photoOrder[Math.min(photoSequence.progress, 3)]]
-        along: 0.76
+        along: 0.88
         tint: bedroom.photoColor
         wanted: !photoSequence.complete
     }
