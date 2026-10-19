@@ -5,6 +5,8 @@ qt_add_library(box2d_qml_lib STATIC
     src/qb2qmlmodule.cpp
     src/qb2world.h
     src/qb2world.cpp
+    src/qb2simclock.h
+    src/qb2simclock.cpp
     src/shapes/qb2shape.h
     src/shapes/qb2shape.cpp
     src/shapes/qb2boxshape.h

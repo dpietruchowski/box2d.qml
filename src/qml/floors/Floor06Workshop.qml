@@ -296,7 +296,7 @@ Floor {
         lockText: "f6.shears.lock"
     }
 
-    Timer {
+    SimTimer {
         id: viseClock
         interval: 350
         repeat: true

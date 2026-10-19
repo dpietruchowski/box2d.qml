@@ -148,7 +148,7 @@ Floor {
             telegraphHit(Number(questId.slice(-1)) - 1)
     }
 
-    Timer {
+    SimTimer {
         id: needleTimer
         interval: 250
         repeat: true
@@ -159,7 +159,7 @@ Floor {
         }
     }
 
-    Timer {
+    SimTimer {
         id: waveTimer
         interval: 30000
         onTriggered: radio.loseWave()

@@ -25,7 +25,7 @@ Item {
             return
         GameSound.play("purr")
         GameHaptics.play("purr")
-        if (CatSpot.takeYarn(Date.now(), yarnCooldownMs))
+        if (CatSpot.takeYarn(SimClock.now, yarnCooldownMs))
             yarnRequested(Qt.point(position.x, position.y))
     }
 

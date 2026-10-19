@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "../game"
 import "kit.js" as Kit
@@ -100,18 +101,18 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: idle
         onTriggered: root.warn()
     }
 
-    Timer {
+    SimTimer {
         id: lead
         interval: root.warnMs
         onTriggered: root.blow()
     }
 
-    Timer {
+    SimTimer {
         id: push
         property var victims: []
         interval: 16
@@ -127,7 +128,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: stop
         interval: root.gustMs
         onTriggered: {

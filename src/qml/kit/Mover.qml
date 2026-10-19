@@ -140,14 +140,14 @@ Body {
             mover.strike()
     }
 
-    Timer {
+    SimTimer {
         interval: 16
         repeat: true
         running: true
         onTriggered: mover.advance(interval / 1000)
     }
 
-    Timer {
+    SimTimer {
         id: cooldown
         interval: mover.cooldownMs
     }

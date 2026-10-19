@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import "../game"
 
 Item {
@@ -93,7 +94,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         interval: 16
         repeat: true
         running: root.rotating && root.visible

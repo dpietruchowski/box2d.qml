@@ -244,7 +244,7 @@ Floor {
         }
     }
 
-    Timer {
+    SimTimer {
         id: blinkTimer
         interval: 250
         repeat: true
@@ -254,19 +254,19 @@ Floor {
         }
     }
 
-    Timer {
+    SimTimer {
         id: blinkTimeout
         interval: 4000
         onTriggered: ground.stopBlink()
     }
 
-    Timer {
+    SimTimer {
         id: burstTimer
         interval: 2500
         onTriggered: ground.burst = 0
     }
 
-    Timer {
+    SimTimer {
         id: orbitCooldown
         interval: 1500
     }

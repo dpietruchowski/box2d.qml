@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import "../game"
 
 Item {
@@ -18,7 +19,7 @@ Item {
     readonly property vector2d centre: Qt.vector2d(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along)
     property int litChevron: 0
 
-    Timer {
+    SimTimer {
         interval: 180
         repeat: true
         running: root.wanted

@@ -6,6 +6,7 @@
 #include "qb2body.h"
 #include "qb2fixture.h"
 #include "qb2chain.h"
+#include "qb2simclock.h"
 #include "shapes/qb2shape.h"
 #include "shapes/qb2boxshape.h"
 #include "shapes/qb2circleshape.h"
@@ -42,4 +43,6 @@ void QB2QmlModule::registerTypes()
     qmlRegisterType<QB2WheelJoint>("Box2D", 1, 0, "WheelJoint");
     qmlRegisterType<QB2MotorJoint>("Box2D", 1, 0, "MotorJoint");
     qmlRegisterType<QB2FilterJoint>("Box2D", 1, 0, "FilterJoint");
+    qmlRegisterType<QB2SimTimer>("Box2D", 1, 0, "SimTimer");
+    qmlRegisterSingletonInstance<QB2SimClock>("Box2D", 1, 0, "SimClock", QB2SimClock::instance());
 }

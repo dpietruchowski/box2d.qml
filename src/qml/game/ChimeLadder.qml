@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 
 Item {
@@ -29,7 +30,7 @@ Item {
         windowTimer.stop()
     }
 
-    Timer {
+    SimTimer {
         id: windowTimer
         interval: ladder.windowMs
         onTriggered: ladder.step = 0

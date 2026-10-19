@@ -84,7 +84,7 @@ Body {
         barrel.strike()
     }
 
-    Timer { id: cooldown; interval: barrel.cooldownMs }
+    SimTimer { id: cooldown; interval: barrel.cooldownMs }
 
     SequentialAnimation {
         id: wobble

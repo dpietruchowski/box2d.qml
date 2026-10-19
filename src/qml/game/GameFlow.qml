@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "."
 import "dmdicons.js" as DmdIcons
@@ -126,11 +127,11 @@ Item {
     signal ballLost()
 
     function saveActive() {
-        return Date.now() < ballSaveUntil
+        return SimClock.now < ballSaveUntil
     }
 
     function grantSave(ms) {
-        const until = Date.now() + ms
+        const until = SimClock.now + ms
         if (until > ballSaveUntil) {
             saveSpan = ms
             ballSaveUntil = until
@@ -138,7 +139,7 @@ Item {
     }
 
     function refreshSave() {
-        const left = ballSaveUntil - Date.now()
+        const left = ballSaveUntil - SimClock.now
         savePost = left > 0
         saveEnding = left > 0 && left < saveWarnMs
     }
@@ -443,7 +444,7 @@ Item {
 
     function fall() {
         arrivalPending = false
-        const now = Date.now()
+        const now = SimClock.now
         if (now - lastFallAt < fallMs)
             return
         lastFallAt = now
@@ -461,7 +462,7 @@ Item {
         }
         if (kettleCharge) {
             saveSpan = saveMs
-            ballSaveUntil = Date.now() + saveMs
+            ballSaveUntil = SimClock.now + saveMs
             kettleCharge = false
         }
         arrivalPending = true
@@ -501,7 +502,7 @@ Item {
             balls.spawn(stage.worldPoint(point.x + side * 46, point.y), Qt.vector2d(side * 180, 120))
         }
         saveSpan = item.multiballSaveMs
-        ballSaveUntil = Date.now() + saveSpan
+        ballSaveUntil = SimClock.now + saveSpan
         saveEnd.interval = saveSpan
         saveEnd.restart()
         item.multiballStarted()
@@ -524,7 +525,7 @@ Item {
         }
         ballSaveUntil = 0
         finaleSuspended = true
-        lastFallAt = Date.now()
+        lastFallAt = SimClock.now
         GameSound.play("hit")
         GameHaptics.play("hit")
         Narrator.say("f10.multiball.fall")
@@ -579,14 +580,14 @@ Item {
             startShift()
     }
 
-    Timer {
+    SimTimer {
         interval: 50
         repeat: true
         running: flow.phase === "play" || flow.phase === "launch"
         onTriggered: flow.watchFloor()
     }
 
-    Timer {
+    SimTimer {
         interval: 100
         repeat: true
         triggeredOnStart: true
@@ -594,18 +595,18 @@ Item {
         onTriggered: flow.refreshSave()
     }
 
-    Timer {
+    SimTimer {
         id: startGuard
         interval: flow.startGuardMs
     }
 
-    Timer {
+    SimTimer {
         id: comboTimer
         interval: flow.comboWindowMs
         onTriggered: flow.comboHits = 0
     }
 
-    Timer {
+    SimTimer {
         id: bonusPopup
         interval: flow.bonusPopupMs
         onTriggered: {
@@ -615,7 +616,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: shiftEndText
         interval: flow.shiftEndTextMs
         onTriggered: {
@@ -624,7 +625,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: saveEnd
         onTriggered: {
             const item = flow.stage ? flow.stage.floorItem : null
@@ -725,7 +726,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: autoServe
         interval: flow.autoServeMs
         onTriggered: {
@@ -737,7 +738,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: autoFire
         interval: flow.autoPullMs
         onTriggered: {

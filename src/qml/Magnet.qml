@@ -81,7 +81,7 @@ Body {
         }
     }
 
-    Timer {
+    SimTimer {
         interval: 16
         repeat: true
         running: magnet.active && (magnet._attracted.length > 0 || magnet.holding)
@@ -115,13 +115,13 @@ Body {
         }
     }
 
-    Timer {
+    SimTimer {
         id: holdTimer
         interval: Math.max(1, magnet.holdMs)
         onTriggered: magnet.release()
     }
 
-    Timer {
+    SimTimer {
         id: recapture
         interval: magnet.recaptureMs
         onTriggered: magnet._released = null

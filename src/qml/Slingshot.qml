@@ -82,7 +82,7 @@ Body {
         cooldown.restart()
     }
 
-    Timer { id: cooldown; interval: 150 }
+    SimTimer { id: cooldown; interval: 150 }
 
     SequentialAnimation {
         id: flash

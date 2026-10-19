@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "../game"
 import "kit.js" as Kit
@@ -116,19 +117,19 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: flash
         interval: 600
         onTriggered: root.flashing = false
     }
 
-    Timer {
+    SimTimer {
         id: pulse
         interval: 260
         onTriggered: root.pulsing = false
     }
 
-    Timer {
+    SimTimer {
         id: sceneEnd
         onTriggered: {
             root.sceneCount = 0

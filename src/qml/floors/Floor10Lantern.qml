@@ -84,7 +84,7 @@ Floor {
     function beamBonus(pos) {
         if (!lit || igniting || !beam.covers(pos))
             return false
-        const now = Date.now()
+        const now = SimClock.now
         if (now - bonusAt < bonusCooldownMs)
             return false
         bonusAt = now
@@ -367,7 +367,7 @@ Floor {
         }
     }
 
-    Timer {
+    SimTimer {
         id: answer
         property bool on: false
         interval: 450

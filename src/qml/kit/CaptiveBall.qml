@@ -58,7 +58,7 @@ Item {
 
     Component.onCompleted: Kit.enroll(root)
 
-    Timer {
+    SimTimer {
         id: rearm
         interval: root.rearmMs
         onTriggered: root._done = false

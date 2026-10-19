@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "dmdicons.js" as DmdIcons
 
@@ -338,18 +339,18 @@ QtObject {
             panel.background = statusScript([])
     }
 
-    property Timer pageTimer: Timer {
+    property SimTimer pageTimer: SimTimer {
         onTriggered: root.nextPage()
     }
 
-    property Timer goalTimer: Timer {
+    property SimTimer goalTimer: SimTimer {
         interval: root.goalSwapMs
         repeat: true
         running: root.statusGoal !== ""
         onTriggered: root.goalShown = !root.goalShown
     }
 
-    property Timer guardTimer: Timer {
+    property SimTimer guardTimer: SimTimer {
         interval: root.cutsceneGuardMs
         onTriggered: root.endCutscene()
     }

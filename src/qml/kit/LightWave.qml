@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import "../game"
 
 Item {
@@ -84,7 +85,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: done
         onTriggered: {
             root.wave = []

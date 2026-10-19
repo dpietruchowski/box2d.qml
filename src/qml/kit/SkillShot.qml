@@ -91,7 +91,7 @@ Item {
         onRolled: root.laneRolled(2)
     }
 
-    Timer {
+    SimTimer {
         id: blinkTimer
         interval: root.blinkMs
         repeat: true
@@ -101,7 +101,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: timeoutTimer
         interval: root.timeoutMs
         onTriggered: {

@@ -69,7 +69,7 @@ Body {
             rollover.roll()
     }
 
-    Timer {
+    SimTimer {
         id: unlitTimer
         interval: rollover.litMs
         onTriggered: rollover.lit = false

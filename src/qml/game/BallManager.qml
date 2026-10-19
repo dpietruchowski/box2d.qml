@@ -33,7 +33,7 @@ Item {
     signal carryFinished(var ball)
 
     function nudge(dx, dy) {
-        const now = Date.now()
+        const now = SimClock.now
         if (!watching || now - lastNudge < nudgeIntervalMs)
             return false
         let pushed = false
@@ -84,7 +84,7 @@ Item {
         carried = ball
         carryPath = path
         carryIndex = 0
-        carryStamp = Date.now()
+        carryStamp = SimClock.now
         carryTimer.start()
     }
 
@@ -109,7 +109,7 @@ Item {
         const ball = carried
         if (!ball)
             return
-        const now = Date.now()
+        const now = SimClock.now
         const dt = Math.min(0.05, (now - carryStamp) / 1000)
         carryStamp = now
         let remaining = carrySpeed * dt
@@ -175,14 +175,14 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: carryTimer
         interval: 16
         repeat: true
         onTriggered: root.advanceCarry()
     }
 
-    Timer {
+    SimTimer {
         interval: 50
         repeat: true
         running: root.watching && root.balls.length > 0
@@ -197,7 +197,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         interval: 250
         repeat: true
         running: root.watching && root.balls.length > 0

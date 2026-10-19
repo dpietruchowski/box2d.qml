@@ -106,7 +106,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: rechargeTimer
         interval: root.rechargeMs
         onTriggered: root.recharge()

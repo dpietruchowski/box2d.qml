@@ -1,6 +1,7 @@
 #include "qb2world.h"
 #include "qb2body.h"
 #include "qb2fixture.h"
+#include "qb2simclock.h"
 #include <QtGlobal>
 
 namespace {
@@ -223,6 +224,7 @@ void QB2World::step()
         dispatchEvents();
     }
     emit stepped();
+    QB2SimClock::instance()->advance(m_timeStep * 1000.0);
 }
 
 QB2Fixture *QB2World::fixtureFromShape(b2ShapeId shapeId)

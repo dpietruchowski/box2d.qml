@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "../game"
 import ".."
@@ -80,7 +81,7 @@ Item {
 
     Component.onCompleted: Kit.enroll(root)
 
-    Timer {
+    SimTimer {
         id: blink
         interval: root.blinkMs
         running: !root.complete

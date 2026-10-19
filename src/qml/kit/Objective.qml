@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "../game"
 
@@ -32,7 +33,7 @@ Item {
     function sayLock() {
         if (ready || lockText === "")
             return false
-        const now = Date.now()
+        const now = SimClock.now
         if (lockSaidAt > 0 && now - lockSaidAt < lockRepeatMs)
             return true
         lockSaidAt = now
@@ -57,7 +58,7 @@ Item {
     }
 
     ShotArrow {
-        visible: root.arrowSide !== 0 && root.shown
+        visible: root.arrowSide !== 0 && root.shown && !root.done
         flipperSide: root.arrowSide
         to: root.aim
         along: root.along

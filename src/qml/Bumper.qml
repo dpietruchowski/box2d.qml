@@ -15,6 +15,7 @@ Body {
     property color color: Theme.iron
     property bool capped: true
     property color capColor: Theme.night
+    property color rimColor: Theme.paint
     property bool flashing: false
     property int cooldownMs: 150
     property string soundName: "bump"
@@ -54,7 +55,7 @@ Body {
             shape: CircleShape {
                 radius: bumper.radius
                 fillColor: bumper.color
-                strokeColor: Theme.paint
+                strokeColor: bumper.rimColor
                 strokeWidth: 2
             }
         }
@@ -90,7 +91,7 @@ Body {
         bumper.strike()
     }
 
-    Timer { id: cooldown; interval: bumper.cooldownMs }
+    SimTimer { id: cooldown; interval: bumper.cooldownMs }
 
     SequentialAnimation {
         id: pulse

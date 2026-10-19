@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "../game"
 
@@ -32,7 +33,7 @@ Item {
 
     function say(textId) { Narrator.say(textId) }
     function sayLock(textId) {
-        const now = Date.now()
+        const now = SimClock.now
         if (lockSaid[textId] && now - lockSaid[textId] < lockRepeatMs)
             return
         lockSaid[textId] = now
@@ -100,7 +101,7 @@ Item {
         field: frameItem.field
     }
 
-    Timer {
+    SimTimer {
         id: hintTimer
         interval: 45000
         repeat: true

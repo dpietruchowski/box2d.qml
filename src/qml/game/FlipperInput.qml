@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "."
 
@@ -60,19 +61,19 @@ Item {
         plungerRelease(-1)
     }
 
-    Timer {
+    SimTimer {
         id: launchTimer
         interval: root.tapLaunchPullMs
         onTriggered: root.plungerRelease(root.tapLaunchPower)
     }
 
-    Timer {
+    SimTimer {
         id: leftTapTimer
         interval: root.tapImpulseMs
         onTriggered: root.tapLeft = false
     }
 
-    Timer {
+    SimTimer {
         id: rightTapTimer
         interval: root.tapImpulseMs
         onTriggered: root.tapRight = false

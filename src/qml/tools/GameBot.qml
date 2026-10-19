@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Box2D 1.0
 import Pinball 1.0
 import "../game"
 import "floortools.js" as Tools
@@ -105,6 +106,8 @@ Window {
     property string botState: "boot"
     property real simTime: 0
     property real lastTickTime: 0
+    property real lastManageAt: -1
+    readonly property real manageSeconds: 0.05
     property int gameIndex: 0
     property var current: null
     property var results: []
@@ -920,12 +923,19 @@ Window {
             watchStep()
             steerFlippers()
         }
+        if (botState === "playing" && current && simTime - lastManageAt >= manageSeconds) {
+            lastManageAt = simTime
+            hookFloors()
+            manage()
+        }
         stepFloor = game.flowItem.floor
         if (extraStepping || speed <= 1)
             return
         extraStepping = true
-        for (let i = 1; i < speed && world.running; ++i)
+        for (let i = 1; i < speed && world.running; ++i) {
             world.step()
+            SimClock.flush()
+        }
         extraStepping = false
     }
 
@@ -1749,9 +1759,6 @@ Window {
                 exitTimer.start()
             } else if (flow.phase === "attract" && !flow.startLocked)
                 beginGame()
-        } else if (botState === "playing" && current) {
-            hookFloors()
-            manage()
         }
     }
 

@@ -130,7 +130,7 @@ Body {
         holdTimer.restart()
     }
 
-    Timer {
+    SimTimer {
         interval: 16
         repeat: true
         running: hole._captured !== null
@@ -151,7 +151,7 @@ Body {
         }
     }
 
-    Timer {
+    SimTimer {
         id: holdTimer
         interval: hole.holdMs
         onTriggered: {
@@ -162,6 +162,6 @@ Body {
         }
     }
 
-    Timer { id: rearm; interval: 600 }
-    Timer { id: lockTouch; interval: 400 }
+    SimTimer { id: rearm; interval: 600 }
+    SimTimer { id: lockTouch; interval: 400 }
 }

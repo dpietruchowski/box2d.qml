@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "."
 
@@ -7,7 +8,7 @@ Item {
 
     property var flow: null
     property real sideWidth: 60
-    property real now: Date.now()
+    property real now: SimClock.now
     property bool blinkOn: true
 
     readonly property int revision: Quest.revision
@@ -94,7 +95,7 @@ Item {
         scene: root.ballScene()
     }
 
-    Timer {
+    SimTimer {
         interval: 450
         repeat: true
         running: root.phase === "play" || root.phase === "launch"
@@ -102,7 +103,7 @@ Item {
         onRunningChanged: root.blinkOn = true
     }
 
-    Timer {
+    SimTimer {
         id: waveTimer
         interval: 110
         repeat: true
@@ -113,10 +114,10 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         interval: 100
         repeat: true
         running: root.flow !== null && root.flow.ballSaveUntil > 0
-        onTriggered: root.now = Date.now()
+        onTriggered: root.now = SimClock.now
     }
 }

@@ -140,7 +140,7 @@ Item {
         ]
         onBeginContact: (own, other) => {
             if (Kit.isBall(other.body))
-                root.enteredAt = Date.now()
+                root.enteredAt = SimClock.now
         }
     }
 
@@ -158,12 +158,12 @@ Item {
             }
         ]
         onBeginContact: (own, other) => {
-            if (Kit.isBall(other.body) && root.enteredAt >= 0 && Date.now() - root.enteredAt <= root.passMs)
+            if (Kit.isBall(other.body) && root.enteredAt >= 0 && SimClock.now - root.enteredAt <= root.passMs)
                 root.pass()
         }
     }
 
-    Timer {
+    SimTimer {
         id: streak
         interval: root.windowMs
         onTriggered: root.passes = 0

@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import "../game"
 
 Item {
@@ -72,7 +73,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         interval: Math.max(16, root.periodMs / Math.max(1, root.bounce ? 2 * (root.count - 1) : root.count))
         repeat: true
         running: root.running && root.count > 1

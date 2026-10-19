@@ -115,7 +115,7 @@ Floor {
     }
 
     function bellHit() {
-        const now = Date.now()
+        const now = SimClock.now
         if (now - bellSaid > 4000) {
             bellSaid = now
             say("f8.bell")

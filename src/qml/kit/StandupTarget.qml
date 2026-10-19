@@ -202,7 +202,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: cooldown
         interval: root.cooldownMs
     }

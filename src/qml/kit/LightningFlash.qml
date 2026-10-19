@@ -1,4 +1,5 @@
 import QtQuick
+import Box2D 1.0
 import Pinball 1.0
 import "../game"
 
@@ -48,7 +49,7 @@ Item {
         NumberAnimation { target: layer; property: "opacity"; to: 0; duration: 140; easing.type: Easing.OutQuad }
     }
 
-    Timer {
+    SimTimer {
         id: idle
         onTriggered: {
             root.strike()
@@ -56,7 +57,7 @@ Item {
         }
     }
 
-    Timer {
+    SimTimer {
         id: thunder
         onTriggered: {
             GameSound.play("thunder")
