@@ -71,8 +71,23 @@ void messageHandler(QtMsgType type, const QMessageLogContext &context, const QSt
     }
 }
 
+struct LogFileGuard
+{
+    ~LogFileGuard()
+    {
+        qInstallMessageHandler(nullptr);
+        if (logFile)
+        {
+            logFile->close();
+            delete logFile;
+            logFile = nullptr;
+        }
+    }
+};
+
 int main(int argc, char *argv[])
 {
+    LogFileGuard logFileGuard;
 #ifndef Q_OS_ANDROID
     logFile = new QFile("box2d_app.log");
 #endif
@@ -171,12 +186,6 @@ int main(int argc, char *argv[])
     int result = app.exec();
 
     qInfo() << "Application exiting";
-
-    if (logFile)
-    {
-        logFile->close();
-        delete logFile;
-    }
 
     return result;
 }
