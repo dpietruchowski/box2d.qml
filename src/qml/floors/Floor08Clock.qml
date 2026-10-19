@@ -37,7 +37,7 @@ Floor {
     readonly property vector2d leverFoot: Qt.vector2d(leverSpot.x - 20 * Math.cos(leverAngle), leverSpot.y - 20 * Math.sin(leverAngle))
     readonly property vector2d tubeEnd: Qt.vector2d(62, 171)
     readonly property vector2d drumSide: Qt.vector2d(crankSpot.x + drumRadius, crankSpot.y)
-    readonly property vector2d shaftEnd: Qt.vector2d(-215, 345)
+    readonly property vector2d shaftEnd: Qt.vector2d(-frame.mirror * 182, 300)
     readonly property real gearSpread: 32
     readonly property real lampTilt: -0.3
     readonly property real drumRadius: 13
@@ -140,7 +140,7 @@ Floor {
         say("f8.mechanism")
     }
 
-    function bellHit() {
+    function bellHit(pos) {
         haptic("hit")
         bellRing.restart()
         const now = SimClock.now
@@ -151,7 +151,7 @@ Floor {
             }
             return
         }
-        if (addWeight(pendulumBall.position, 10) && weights < weightsNeeded - 1 && now - bellSaid > 4000) {
+        if (addWeight(pos, 10) && weights < weightsNeeded - 1 && now - bellSaid > 4000) {
             bellSaid = now
             say("f8.bell")
         }
@@ -175,7 +175,7 @@ Floor {
         else if (questId === "f8.brake")
             brakeHit()
         else if (questId === "f8.pendulum")
-            bellHit()
+            bellHit(pendulumBall.position)
     }
 
     Gear {
@@ -386,7 +386,8 @@ Floor {
             height: 2
             transformOrigin: Item.Left
             rotation: Math.atan2(span.y, span.x) * 180 / Math.PI
-            color: weightShaft.tint
+            color: clock.oiled ? weightShaft.tint : Theme.brass
+            opacity: clock.oiled ? 1 : 0.6
         }
 
         Rectangle {
@@ -428,13 +429,26 @@ Floor {
             color: clock.leverTint
         }
 
-        Rectangle {
+        Item {
+            readonly property color tint: clock.running ? clock.leverColor : clock.weightsFull ? Qt.lighter(clock.leverColor, 1.3) : Theme.iron
             x: weightShaft.cordX - 9
-            y: weightShaft.highY + 10
-            width: 18
-            height: 4
-            radius: 2
-            color: clock.weightsFull && !clock.running ? Qt.lighter(clock.leverColor, 1.3) : clock.leverColor
+            y: weightShaft.highY + 4
+
+            Rectangle {
+                y: 6
+                width: 18
+                height: 4
+                radius: 2
+                color: parent.tint
+            }
+
+            Rectangle {
+                x: 14
+                width: 4
+                height: 8
+                radius: 1
+                color: parent.tint
+            }
         }
 
         Rectangle {
@@ -505,7 +519,7 @@ Floor {
         step: "f8.brake"
         symbol: "lever"
         size: 48
-        at: Qt.vector2d(clock.leverSpot.x, clock.leverSpot.y + 54)
+        at: Qt.vector2d(clock.leverSpot.x - 14, clock.leverSpot.y + 54)
         owners: [brake]
         color: clock.leverColor
         arrowSide: 1
@@ -547,6 +561,7 @@ Floor {
         color: Theme.brass
         score: 0
         soundName: "bong"
+        onHit: clock.bellHit(position)
     }
 
     Canvas {
@@ -606,7 +621,7 @@ Floor {
     Repeater {
         id: shaft
 
-        readonly property vector2d span: clock.shaftEnd.minus(gearLeft.position)
+        readonly property vector2d span: clock.shaftEnd.minus(gearRight.position)
         readonly property real angle: Math.atan2(span.y, span.x)
 
         model: clock.running ? Math.floor((span.length() - 30) / 15) : 0
@@ -614,8 +629,8 @@ Floor {
         Rectangle {
             required property int index
             readonly property real reach: 30 + index * 15
-            x: gearLeft.position.x + reach * Math.cos(shaft.angle) - width / 2
-            y: gearLeft.position.y + reach * Math.sin(shaft.angle) - height / 2
+            x: gearRight.position.x + reach * Math.cos(shaft.angle) - width / 2
+            y: gearRight.position.y + reach * Math.sin(shaft.angle) - height / 2
             z: Theme.zArt + 1
             width: 8
             height: 3
