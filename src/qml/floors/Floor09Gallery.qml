@@ -31,8 +31,11 @@ Floor {
         Qt.vector2d(-40, 262), Qt.vector2d(125, -10), Qt.vector2d(10, 130)
     ]
     readonly property var paneAngles: [0.45, -0.35, 0.2, 0.2, 0.35, 0.3]
-    readonly property var saltSpots: [
-        Qt.point(-11, 6), Qt.point(-4, -7), Qt.point(7, 5), Qt.point(12, -6), Qt.point(-12, -5), Qt.point(3, 8)
+    readonly property var saltStreaks: [
+        { x: -9, y: -7, length: 10, turn: -18 },
+        { x: 8, y: -6, length: 7, turn: 14 },
+        { x: -7, y: 5, length: 6, turn: 32 },
+        { x: 9, y: 4, length: 9, turn: -9 }
     ]
     readonly property var railSpots: [Qt.vector2d(-20, 205), Qt.vector2d(45, 203), Qt.vector2d(105, 245)]
     readonly property vector2d ropeStart: Qt.vector2d(ropeSpot.x, ropeSpot.y + 18)
@@ -64,9 +67,9 @@ Floor {
     }
 
     function ropePoint(t, sway) {
-        const end = railSpots[0]
+        const end = Qt.vector2d(railSpots[0].x, railSpots[0].y - 9)
         const mid = ropeStart.plus(end).times(0.5)
-        const bend = Qt.vector2d(mid.x + 14 + sway, mid.y - 10)
+        const bend = Qt.vector2d(mid.x + (roped ? 14 : 38) + sway, mid.y - 10)
         const u = 1 - t
         return ropeStart.times(u * u).plus(bend.times(2 * u * t)).plus(end.times(t * t))
     }
@@ -157,10 +160,9 @@ Floor {
         ridged: false
         questId: "f9.lamp"
         score: 0
-        lit: gallery.lit
-        lightColor: gallery.lampColor
-        bodyColor: Theme.night
-        edgeColor: Theme.brass
+        lightColor: "transparent"
+        bodyColor: "transparent"
+        edgeColor: "transparent"
         soundName: "glass_wipe"
     }
 
@@ -180,31 +182,42 @@ Floor {
 
         Rectangle {
             x: -16
-            y: -28
+            y: -23
             width: 32
-            height: 5
-            radius: 2
-            color: Theme.brass
+            height: 46
+            radius: 14
+            color: Theme.night
+            border.color: Theme.brass
+            border.width: 3
+        }
+
+        Rectangle {
+            x: -6
+            y: 28
+            width: 12
+            height: 10
+            radius: 6
+            color: "transparent"
+            border.color: Theme.brass
+            border.width: 2
         }
 
         Rectangle {
             x: -11
-            y: 20
+            y: 22
             width: 22
-            height: 6
-            radius: 2
+            height: 7
+            radius: 3
             color: Theme.brass
         }
 
         Rectangle {
-            x: -5
-            y: 26
-            width: 10
+            x: -13
+            y: -28
+            width: 26
             height: 7
-            radius: 3.5
-            color: "transparent"
-            border.color: Theme.brass
-            border.width: 2
+            radius: 2
+            color: Theme.brass
         }
 
         Repeater {
@@ -226,9 +239,10 @@ Floor {
                     visible: !parent.clean
                     x: 2
                     y: 4
-                    width: 3
-                    height: 3
-                    radius: 1.5
+                    width: 6
+                    height: 2
+                    radius: 1
+                    rotation: -20
                     color: Theme.paint
                 }
             }
@@ -304,15 +318,14 @@ Floor {
             x: segment.x - width / 2
             y: segment.y - height / 2
             z: Theme.zArt + 1
-            width: gallery.roped ? segment.length + 1 : segment.length * 0.5
-            height: gallery.roped ? 5 : 3
+            width: segment.length + 1
+            height: gallery.roped ? 5 : 4
             radius: height / 2
             rotation: segment.angle * 180 / Math.PI
-            color: gallery.roped ? Theme.ochre : gallery.ropeColor
-            opacity: gallery.roped ? 1 : 0.4
+            color: Theme.ochre
+            opacity: gallery.roped ? 1 : 0.45
 
             Rectangle {
-                visible: gallery.roped
                 x: parent.width / 2 - 1
                 y: 0
                 width: 1.5
@@ -326,16 +339,42 @@ Floor {
     Repeater {
         model: [gallery.link(gallery.railSpots[0], gallery.railSpots[1]), gallery.link(gallery.railSpots[1], gallery.railSpots[2])]
 
-        Rectangle {
+        Item {
             required property var modelData
             x: modelData.x - width / 2
             y: modelData.y - height / 2
             z: Theme.zArt + 1
             width: modelData.length
-            height: 2
+            height: 12
             rotation: modelData.angle * 180 / Math.PI
-            color: Theme.iron
+
+            Rectangle {
+                y: 0
+                width: parent.width
+                height: 3
+                radius: 1.5
+                color: Theme.iron
+            }
+
+            Rectangle {
+                y: 8
+                width: parent.width
+                height: 2
+                color: Theme.iron
+            }
         }
+    }
+
+    Rectangle {
+        x: gallery.railSpots[0].x - 5
+        y: gallery.railSpots[0].y - 14
+        z: Theme.zArt + 2
+        width: 10
+        height: 10
+        radius: 5
+        color: "transparent"
+        border.color: Theme.iron
+        border.width: 2
     }
 
     Repeater {
@@ -387,19 +426,31 @@ Floor {
             }
 
             Repeater {
-                model: gallery.saltSpots
+                model: gallery.saltStreaks
 
                 Rectangle {
                     required property var modelData
                     visible: !pane.clean
                     x: modelData.x - width / 2
                     y: modelData.y - height / 2
-                    width: 4
-                    height: 4
-                    radius: 2
+                    width: modelData.length
+                    height: 2
+                    radius: 1
+                    rotation: modelData.turn
                     color: Theme.paint
-                    opacity: 0.85
+                    opacity: 0.8
                 }
+            }
+
+            Rectangle {
+                visible: !pane.clean
+                x: -15
+                y: 9
+                width: 30
+                height: 3
+                radius: 1.5
+                color: Theme.paint
+                opacity: 0.55
             }
 
             Rectangle {
@@ -442,14 +493,13 @@ Floor {
         StandupTarget {
             required property vector2d modelData
             position: modelData
-            targetWidth: 18
-            targetHeight: 18
-            angle: Math.PI / 4
+            targetWidth: 7
+            targetHeight: 20
             ridged: false
-            score: 10
+            score: 0
             bodyColor: Theme.iron
             edgeColor: Theme.backdrop
-            lightColor: Theme.paint
+            lightColor: "transparent"
             soundName: "rain_iron"
         }
     }
@@ -458,8 +508,8 @@ Floor {
         id: wind
         enabled: gallery.active
         side: 1
-        minMs: 8000
-        maxMs: 14000
+        minMs: gallery.roped ? 8000 : 12000
+        maxMs: gallery.roped ? 14000 : 18000
         strength: gallery.roped ? 350 : 1300
         indicator: Qt.vector2d(30, -60)
         indicatorSize: 48
@@ -505,8 +555,9 @@ Floor {
     }
 
     Darkness {
-        lit: gallery.roped
-        lamp: Qt.point(-75, -29)
+        lit: gallery.lit
+        lamp: Qt.point(gallery.lampSpot.x, gallery.lampSpot.y)
         fullRadius: 700
+        darkOpacity: gallery.roped ? 0.35 : 0.6
     }
 }
