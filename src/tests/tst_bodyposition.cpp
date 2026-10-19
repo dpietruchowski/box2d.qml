@@ -108,6 +108,7 @@ private slots:
     void unsimulatedSubtreeDoesNotMove();
     void bodyCreatedUnderUnsimulatedAncestorStaysDisabled();
     void staticBodyFollowsExplicitPosition();
+    void staticBodyFollowsParentGeometry();
 };
 
 void TstBodyPosition::initTestCase()
@@ -212,6 +213,34 @@ void TstBodyPosition::staticBodyFollowsExplicitPosition()
     QVERIFY(!qFuzzyCompare(wall->y() + 1, before + 1));
     world->step();
     QCOMPARE(wall->position(), QVector2D(0, 300));
+}
+
+void TstBodyPosition::staticBodyFollowsParentGeometry()
+{
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(SimulatedScene, QUrl());
+    std::unique_ptr<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *world = qobject_cast<QB2World *>(root.get());
+    auto *group = root->findChild<QQuickItem *>("group");
+    auto *wall = root->findChild<QB2Body *>("wall");
+    QVERIFY(world && group && wall);
+
+    QTest::qWait(20);
+    world->step();
+    const QPointF centre(wall->width() / 2, wall->height() / 2);
+    QVERIFY(wall->width() > 0);
+    const QPointF before = wall->mapToItem(world, centre);
+
+    group->setY(50);
+    group->setX(-30);
+    QTest::qWait(20);
+
+    const QPointF afterMove = wall->mapToItem(world, centre);
+    QVERIFY(qAbs(afterMove.x() - before.x()) < 0.01);
+    QVERIFY(qAbs(afterMove.y() - before.y()) < 0.01);
+    QCOMPARE(wall->position(), QVector2D(0, 100));
 }
 
 QTEST_MAIN(TstBodyPosition)

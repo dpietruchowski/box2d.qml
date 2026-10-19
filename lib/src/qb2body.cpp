@@ -28,6 +28,13 @@ QB2Body::QB2Body(QQuickItem *parent)
     setAntialiasing(true);
     connect(this, &QQuickItem::xChanged, this, &QB2Body::onXYChanged);
     connect(this, &QQuickItem::yChanged, this, &QB2Body::onXYChanged);
+    connect(this, &QQuickItem::parentChanged, this, [this]()
+            {
+                if (!m_world || !b2Body_IsValid(m_bodyId))
+                    return;
+                watchAncestors();
+                onAncestorChanged();
+            });
 }
 
 QB2Body::~QB2Body()
@@ -148,6 +155,7 @@ void QB2Body::createBody()
             emit simulatedChanged();
     }
 
+    watchAncestors();
     emit bodyReady();
 
     QTimer::singleShot(0, this, [this]()
@@ -447,6 +455,45 @@ void QB2Body::onStepped()
     if (m_type == Static)
         return;
     updateTransform();
+}
+
+void QB2Body::watchAncestors()
+{
+    for (const QPointer<QQuickItem> &item : std::as_const(m_watched))
+    {
+        if (item)
+            disconnect(item, nullptr, this, nullptr);
+    }
+    m_watched.clear();
+
+    for (QQuickItem *p = parentItem(); p && p != static_cast<QQuickItem *>(m_world); p = p->parentItem())
+    {
+        m_watched.append(p);
+        connect(p, &QQuickItem::xChanged, this, &QB2Body::onAncestorChanged);
+        connect(p, &QQuickItem::yChanged, this, &QB2Body::onAncestorChanged);
+        connect(p, &QQuickItem::widthChanged, this, &QB2Body::onAncestorChanged);
+        connect(p, &QQuickItem::heightChanged, this, &QB2Body::onAncestorChanged);
+        connect(p, &QQuickItem::rotationChanged, this, &QB2Body::onAncestorChanged);
+        connect(p, &QQuickItem::scaleChanged, this, &QB2Body::onAncestorChanged);
+        connect(p, &QQuickItem::parentChanged, this, [this]()
+                {
+                    watchAncestors();
+                    onAncestorChanged();
+                });
+    }
+}
+
+void QB2Body::onAncestorChanged()
+{
+    m_transformValid = false;
+    if (m_refreshQueued)
+        return;
+    m_refreshQueued = true;
+    QTimer::singleShot(0, this, [this]()
+                       {
+                           m_refreshQueued = false;
+                           updateTransform();
+                       });
 }
 
 void QB2Body::onXYChanged()

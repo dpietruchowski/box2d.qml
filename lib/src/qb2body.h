@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QPointer>
 #include <QQuickPaintedItem>
 #include <QVector2D>
 #include <QQmlListProperty>
@@ -109,6 +110,8 @@ private:
     void updateTransform();
     void onStepped();
     void onXYChanged();
+    void watchAncestors();
+    void onAncestorChanged();
     void updateBoundingBox();
 
     static void appendFixture(QQmlListProperty<QB2Fixture> *list, QB2Fixture *fixture);
@@ -129,6 +132,8 @@ private:
     bool m_bullet = false;
     bool m_simulated = true;
     bool m_transformValid = false;
+    bool m_refreshQueued = false;
+    QList<QPointer<QQuickItem>> m_watched;
     qreal m_bbOffsetX = 0.0;
     qreal m_bbOffsetY = 0.0;
     b2Vec2 m_lastPosition = {0.0f, 0.0f};
