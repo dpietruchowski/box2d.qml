@@ -232,19 +232,19 @@ Floor {
     TableProp {
         id: barrel
         position: ground.barrelCentre
-        artWidth: 52
-        artHeight: 64
+        artWidth: 68
+        artHeight: 84
         art: ["barrel", "barrel_cracked", "barrel_broken"]
         stageAt: [3, ground.barrelNeeded]
-        parts: [{ points: [[-12.4, 27.2], [12.4, 27.2], [18.9, 13], [18.9, -13], [12.4, -27.2], [-12.4, -27.2], [-18.9, -13], [-18.9, 13]] }]
+        parts: [{ points: [[-16.2, 35.7], [16.2, 35.7], [24.8, 17.1], [24.8, -17.1], [16.2, -35.7], [-16.2, -35.7], [-24.8, -17.1], [-24.8, 17.1]] }]
         kickSpeed: 600
         questId: "f1.barrel"
         counter: "f1.barrel"
         needed: ground.barrelNeeded
         lamps: ["letter_B", "letter_E", "letter_C", "letter_Z", "letter_K", "letter_A"]
         lampLayout: "arc"
-        lampRadius: 54
-        lampSize: 15
+        lampRadius: 66
+        lampSize: 16
         lightColor: ground.barrelColor
         onStruck: (count, at) => ground.barrelStruck(count, at)
         onStageReached: stage => {
