@@ -128,7 +128,7 @@ Floor {
 
     Wall {
         positionA: Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf, bedroom.cordEntry.y - 10)
-        positionB: Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf - 28, bedroom.cordEntry.y - 28)
+        positionB: Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf - 28, bedroom.cordEntry.y - 22)
         fillColor: Theme.iron
     }
 
@@ -199,8 +199,8 @@ Floor {
         targetWidth: 28
         targetHeight: 12
         ridged: false
-        symbolSize: 26
-        symbolOffset: 24
+        symbolSize: 20
+        symbolOffset: 22
         lightColor: bedroom.photoColor
         soundName: "bell_small"
         score: 20
@@ -263,9 +263,9 @@ Floor {
 
     Decal {
         symbol: "alarm_clock"
-        size: 30
-        cx: 104
-        cy: 150
+        size: 28
+        cx: 110
+        cy: 164
         color: Theme.imprint
         opacity: 0.6
     }

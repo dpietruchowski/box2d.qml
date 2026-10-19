@@ -9,7 +9,7 @@ Floor {
     id: radio
 
     index: 5
-    lampPosition: Qt.point(-142, 60)
+    lampPosition: Qt.point(-158, 100)
 
     readonly property bool phonesDone: {
         Quest.revision
@@ -23,10 +23,12 @@ Floor {
     readonly property color knobColor: Theme.sea
     readonly property color phonesColor: Theme.warn
     readonly property color telegraphColor: Theme.spark
-    readonly property vector2d lampSpot: Qt.vector2d(-162, 60)
+    readonly property var wirePath: [[-105, -14], [-123, 30], [-143, 72]]
+    readonly property real wireSpeed: 700
+    readonly property vector2d lampSpot: Qt.vector2d(-158, 100)
     readonly property vector2d knobSpot: Qt.vector2d(40, 90)
     readonly property vector2d phonesSpot: Qt.vector2d(86, 20)
-    readonly property vector2d telegraphSpot: Qt.vector2d(-86, 125)
+    readonly property vector2d telegraphSpot: Qt.vector2d(-56, 125)
     readonly property real telegraphTilt: -0.15
     readonly property vector2d cableCentre: Qt.vector2d(-6, 195)
     readonly property var cableSpecs: [Qt.vector2d(-90, 220), Qt.vector2d(50, 222), Qt.vector2d(84, 185)]
@@ -163,16 +165,20 @@ Floor {
         onTriggered: radio.loseWave()
     }
 
-    StandupTarget {
-        id: lampPlate
-        position: radio.lampSpot
-        targetWidth: 12
-        targetHeight: 54
+    Ramp {
+        id: wireRamp
+        path: radio.wirePath
+        minSpeed: radio.wireSpeed
+        laneWidth: 50
         questId: "f5.lamp"
         score: 0
-        lit: radio.lit
-        lightColor: radio.lampColor
-        soundName: "wood_knock"
+        soundName: "chime_up"
+    }
+
+    Wall {
+        positionA: Qt.vector2d(-76, -18)
+        positionB: Qt.vector2d(-55, -50)
+        fillColor: Theme.iron
     }
 
     Objective {
@@ -180,12 +186,12 @@ Floor {
         step: "f5.lamp"
         symbol: "desk_lamp"
         size: 44
-        at: Qt.vector2d(radio.lampSpot.x + 22, radio.lampSpot.y)
-        owners: [lampPlate]
+        at: radio.lampSpot
+        owners: [wireRamp]
         color: radio.lampColor
         arrowSide: -1
-        aim: radio.lampSpot
-        along: 0.751
+        aim: wireRamp.entry
+        along: 0.7
         lockText: "f5.lock.lamp"
     }
 
@@ -272,7 +278,7 @@ Floor {
         step: "f5.telegraph"
         symbol: "telegraph_key"
         size: 40
-        at: Qt.vector2d(-86, 172)
+        at: Qt.vector2d(-56, 172)
         color: radio.telegraphColor
         arrowSide: -1
         aim: radio.telegraphSpot

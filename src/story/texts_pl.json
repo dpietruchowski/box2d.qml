@@ -42,7 +42,7 @@
   "f4.hint.box": { "text": "Kłódka na skrzynce. Klucz był na Parterze.", "goal": "Otwórz skrzynkę" },
   "f4.hint.photo": { "text": "Fotografie na ścianie. Uderzaj w ramki po kolei, jak migają.", "goal": "Fotografie" },
   "f4.photo.wrong": { "text": "Nie ta ramka. Zacznij od nowa." },
-  "f5.hint.lamp": { "text": "Zapal lampę na biurku.", "goal": "Zapal lampę" },
+  "f5.hint.lamp": { "text": "Wjedź rampą-przewodem do lampy na biurku.", "goal": "Wjedź rampą do lampy" },
   "f5.hint.knob": { "text": "Kręć gałką. Wskazówka szuka głosu w eterze.", "goal": "Kręć gałką" },
   "f5.hint.headphones": { "text": "Fala złapana. Posłuchaj w słuchawkach.", "goal": "Słuchawki" },
   "f5.hint.telegraph": { "text": "Telegraf mruga. Odpowiedz tym rytmem.", "goal": "Nadaj telegraf" },
