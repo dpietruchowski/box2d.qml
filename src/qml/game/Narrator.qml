@@ -33,6 +33,9 @@ QtObject {
     property string statusScore: "0"
     property string statusGoal: ""
     property bool goalShown: false
+    property string statusItemsKey: ""
+    property bool statusDirty: false
+    readonly property int statusIntervalMs: 100
 
     signal finished(string textId)
 
@@ -329,8 +332,17 @@ QtObject {
             goalShown = false
         if (!panel)
             return
-        applyStatus()
-        panel.background = statusScript(items || [])
+        const key = (items || []).join(",")
+        if (key !== statusItemsKey) {
+            statusItemsKey = key
+            panel.background = statusScript(items || [])
+        }
+        if (statusTimer.running)
+            statusDirty = true
+        else {
+            applyStatus()
+            statusTimer.start()
+        }
     }
 
     function applyStatus() {
@@ -341,8 +353,20 @@ QtObject {
     onGoalShownChanged: applyStatus()
 
     onPanelChanged: {
+        statusItemsKey = ""
         if (panel)
             panel.background = statusScript([])
+    }
+
+    property Timer statusTimer: Timer {
+        interval: root.statusIntervalMs
+        onTriggered: {
+            if (!root.statusDirty)
+                return
+            root.statusDirty = false
+            root.applyStatus()
+            statusTimer.start()
+        }
     }
 
     property SimTimer pageTimer: SimTimer {
