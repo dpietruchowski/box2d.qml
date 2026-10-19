@@ -51,12 +51,21 @@ z hashem commita.
    wysłaniem screena sprawdzić go samemu i wypisać błędy.
    Właściciel zastanawia się, czy nie zmniejszyć wyświetlacza LED, żeby stół
    mógł być wyższy (pytanie o procent wysokości ekranu).
+   Decyzja 2026-10-19: proporcja 19,5:9 (telefon właściciela) jest minimalna,
+   stół ma co najmniej 880 jednostek wysokości. Dłuższe telefony dostają
+   wyższy stół, krótsze pokazują boczne listwy. Beczki mogą zostać, resztę
+   elementów rozsunąć w górę i ładniej ułożyć ikony.
 13. Beczka na parterze była ładniejsza wcześniej: obrazek beczki w środku
    grupy, beczki wokół niego.
 14. Wyświetlacz na całą szerokość, niższy, z większą liczbą kropek i
    podzielony na sekcje: piętro i kulki też na wyświetlaczu (bez dolnego paska).
 15. Czy po poszerzeniu stołu da się trafić w schody? Ewentualnie obniżyć lub
-   poszerzyć wejście do schodów.
+   poszerzyć wejście do schodów. Pomiar: przed poszerzeniem 5–11 na 102
+   strzały, po poszerzeniu 0–4. Wcięcie po lewej pod schodami (martwy obszar)
+   jest niepotrzebne: dół stołu poszerzyć na całe 500, flippery trochę
+   rozsunąć/wydłużyć, żeby łatwiej trafiać w schody — opus-tide.
+17. Dłuższe i krótsze telefony: sprawdzać kilka proporcji (16:9, 18:9,
+   19,5:9, 20:9, 21:9, ekran zewnętrzny Folda, tablet) — tmp/beacon_phones.sh.
 16. Piłka zjeżdżająca po krawędzi na opuszczony flipper nie może podskakiwać
    (przejście inlane → flipper ma być gładkie) — opus-tide.
 9. Napisy nie zasłaniają toru piłki: „HOLD TO PULL” stoi między flipperami

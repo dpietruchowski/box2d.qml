@@ -26,7 +26,7 @@ QtObject {
     readonly property real fieldLeft: -fieldWidth / 2
     readonly property real fieldRight: fieldWidth / 2
     readonly property real fieldBottom: -510
-    readonly property real designHeight: 800
+    readonly property real designHeight: 880
     readonly property real tallestHeight: 1020
     readonly property real widestRail: 80
     property real fieldHeight: designHeight

@@ -26,8 +26,8 @@ Window {
     property var currentHits: []
     property var currentContacts: []
 
-    width: 436
-    height: 1020
+    width: Theme.fieldWidth
+    height: Theme.fieldHeight
     visible: true
     color: Theme.backdrop
     title: "ShotMap"
@@ -185,6 +185,9 @@ Window {
             }
             host.world.step()
             if (firedAt >= 0) {
+                const mouth = host.frame.stairsMouth
+                if (Math.abs(ball.position.x - mouth.x) < 30 && ball.position.y > mouth.y + 20 && currentHits.indexOf("stairs-lane") < 0)
+                    currentHits.push("stairs-lane")
                 peak = Math.max(peak, ball.position.y)
                 if (firstHitAt < 0 && currentHits.length > 0)
                     firstHitAt = (i - firedAt) * dt
