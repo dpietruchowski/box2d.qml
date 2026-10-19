@@ -137,6 +137,7 @@ Window {
         { wait: 700, run: function() {
             console.log("pull fraction " + stage.plunger.pullFraction)
             stage.plunger.release()
+            expect(litKickbacks(stage.floorItem) === 0, "kickbacks start unlit")
             flow.ballSaveUntil = Date.now() + 20000
         } },
         { wait: 1200, run: function() {
@@ -144,7 +145,6 @@ Window {
             console.log("ball at " + flow.mainBall.position.x + "," + flow.mainBall.position.y)
             expect(flow.mainBall.position.x < 170, "ball left the lane")
             expect(Narrator.beatActive, "story text is still on the display while the ball moves")
-            expect(litKickbacks(stage.floorItem) === 0, "kickbacks start unlit")
         } },
         { wait: 100, run: function() {
             game.inputItem.tap(0)
