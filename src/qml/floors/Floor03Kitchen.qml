@@ -389,7 +389,8 @@ Floor {
         radius: 18
         questId: "f3.cat"
         latch: false
-        soundName: "chime_up"
+        marked: false
+        soundName: kitchen.lit ? "chime_up" : ""
         score: 0
     }
 
