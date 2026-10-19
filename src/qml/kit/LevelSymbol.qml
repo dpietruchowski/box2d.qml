@@ -18,6 +18,7 @@ Item {
     readonly property real drawSize: size * Theme.symbolScale
     readonly property real unit: drawSize / 64
     readonly property real fillLeft: at.x - drawSize / 2 + region.x * unit
+    readonly property alias insert: icon
     readonly property real fillBottom: at.y - drawSize / 2 + (64 - region.y - region.height) * unit
 
     z: Theme.zArt
@@ -36,6 +37,7 @@ Item {
     }
 
     Insert {
+        id: icon
         symbol: root.symbol
         size: root.size
         cx: root.at.x

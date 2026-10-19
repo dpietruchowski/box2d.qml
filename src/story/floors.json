@@ -56,7 +56,8 @@
     "steps": [
       { "id": "f3.pots", "produces": "f3.firewood", "requires": [], "hint": "f3.hint.pots", "element": "f3.pots" },
       { "id": "f3.stove", "produces": "light.3", "requires": ["f3.firewood>=12", "item.matches"], "hint": "f3.hint.stove", "element": "f3.stove" },
-      { "id": "f3.mug", "produces": "f3.mug", "requires": [], "hint": "f3.hint.mug", "element": "f3.mug" },
+      { "id": "f3.kettle", "produces": "f3.kettle", "requires": ["light.3"], "hint": "f3.hint.kettle", "element": "f3.kettle" },
+      { "id": "f3.mug", "produces": "f3.mug", "requires": ["f3.kettle"], "hint": "f3.hint.mug", "element": "f3.mug" },
       { "id": "f3.cat", "produces": "f3.cat", "requires": ["light.3"], "hint": "f3.hint.cat", "element": "f3.cat" }
     ],
     "stairs": ["light.3", "f3.mug"],
