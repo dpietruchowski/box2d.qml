@@ -45,8 +45,10 @@ Komenda, z katalogu repozytorium, po zbudowaniu `build-desktop`:
 | `aim` | `1`: bot celuje w bieżący cel | `0` (kąt losowy) |
 | `cradle` | `1`: bot łapie kulkę spadającą na uniesioną klapkę | `0` |
 
-`phone=1` zawiesza GameBota (SIGSEGV w `QPainter::drawPixmap`, renderer programowy
-Qt). Do czasu naprawy używaj `0`.
+`phone=1` (411x891 klatki) działa: nagranie `tmp/review/dry1p` przeszło do końca.
+Dawny SIGSEGV w `QPainter::drawPixmap` już się nie pojawia. Do oceny używamy `0`,
+bo telefon jest tylko innym oknem tej samej gry. Ten sam seed daje różne gry (fizyka
+zależy od taktów zegara), więc wyniki zawsze porównujemy po kilku ziarnach.
 
 Skrypt uruchamia aplikację z `QT_QPA_PLATFORM=offscreen`, świeżym
 `XDG_CONFIG_HOME=tmp/review/<run>/xdg` (pierwsze uruchomienie, bez zapamiętanego
@@ -87,8 +89,17 @@ Po nagraniu `scripts/review/make_review.py` składa pakiet w `tmp/review/<run>/`
 `t` w osi czasu i w zdarzeniach to sekundy od startu gry, ten sam zegar co w
 `trace-g01.jsonl`.
 
-Ścieżka na `path.png` zakłada geometrię stołu (stała `WORLD_CENTER` w
-`scripts/review/make_review.py`). Po jej zmianie stałą trzeba zaktualizować.
+Ścieżka na `path.png` jest rysowana na pierwszym kadrze. Położenie sceny bierze ze
+zdarzenia `view` (pola `origin`, `right`, `up`, `fieldWidth`, `fieldTop`,
+`floorHeight`), które zapisuje `GameBot.qml`, więc po zmianie geometrii stołu nic
+nie trzeba poprawiać w skrypcie. Nagrania sprzed dodania `fieldWidth` i
+`fieldTop` do `view` kończą się `KeyError` w `make_review.py`: nagraj je od nowa.
+Na pierwszym kadrze (t około 1 s) stół jest jeszcze ciemny i bez klapek, więc takie
+jest tło ścieżki.
+
+Liczby nagród różnią się między plikami: `timeline.md` liczy każde zdarzenie
+`item`/`lit`/`stairs`, a `rating-c.md` scala zdarzenia bliższe niż 0,25 s. Przy
+raporcie podajemy liczby z `rating-c.md`.
 
 Gdy aplikacja się wywróci, najpierw czytamy `tmp/review/<run>/crash.log` i
 `box2d_app.log` (stderr, komunikaty `BOX2D ASSERTION`), dopiero potem poprawiamy.
@@ -176,7 +187,8 @@ Skrypty z `scripts/review/` zależą od trzech miejsc w kodzie gry:
 
 1. `GameBot.qml` jako korzeń okna z zapisem klatek (`shots=`), zdarzeń (`events=`)
    i śladu kulki (`trace=`);
-2. geometria stołu w `make_review.py` (stała `WORLD_CENTER`);
+2. zdarzenie `view` z geometrią sceny (`origin`, `right`, `up`, `fieldWidth`,
+   `fieldTop`, `floorHeight`), z którego `make_review.py` liczy położenie na kadrze;
 3. nazwy zdarzeń, nagród i stref na początku `sentinels.py` i `rate_c.py`.
 
 W nowej grze zmieniamy te trzy miejsca, a opis procesu w części 1 zostaje bez zmian.
