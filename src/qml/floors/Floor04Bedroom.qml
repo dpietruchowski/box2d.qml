@@ -32,8 +32,9 @@ Floor {
     readonly property real cordHalf: 30
     readonly property vector2d chestSpot: Qt.vector2d(10, 100)
     readonly property var photoOrder: [0, 1, 2, 3]
-    readonly property var photoSpots: [Qt.vector2d(-159, 270), Qt.vector2d(-114, 270),
-                                       Qt.vector2d(-69, 270), Qt.vector2d(-24, 270)]
+    readonly property real photoTilt: -0.05
+    readonly property var photoSpots: [Qt.vector2d(-159, 272.5), Qt.vector2d(-114, 270.2),
+                                       Qt.vector2d(-69, 267.9), Qt.vector2d(-24, 265.7)]
     readonly property vector2d rewardSpot: Qt.vector2d(51, 270)
     readonly property vector2d photoCentre: Qt.vector2d(-91, 270)
     readonly property bool photosDone: {
@@ -249,7 +250,8 @@ Floor {
         symbolOnTarget: true
         bodyColor: "transparent"
         edgeColor: "transparent"
-        targetWidth: 36
+        angle: bedroom.photoTilt
+        targetWidth: 46
         targetHeight: 34
         ridged: false
         symbolSize: 30
