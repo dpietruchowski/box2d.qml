@@ -168,6 +168,7 @@ Window {
             flow.ballSaveUntil = 0
             Quest.devGrant("stairs.1")
             expect(Quest.stairsOpen(1), "stairs open on 1")
+            flow.phase = "launch"
             flow.devJump(1)
             flow.phase = "play"
             root.maxCameraStep = 0
@@ -192,6 +193,7 @@ Window {
             Quest.devGrant("done.3")
             Quest.devGrant("stairs.2")
             Quest.devGrant("stairs.3")
+            flow.phase = "launch"
             flow.devJump(1)
             flow.phase = "play"
             root.maxCameraStep = 0
