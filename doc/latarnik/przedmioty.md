@@ -18,6 +18,21 @@ opus-beacon, 2026-10-19. Plan zastępuje sekcję „Proponowana kolejność” z
   5. Weryfikacja.
   6. Poprawki.
 - Wydajność mierzymy na telefonie dopiero na końcu.
+- Runda 2 (uwagi.md pkt 26):
+  - Na stole nie ma już symboli. `Objective` rysuje tylko strzałkę, a
+    `LevelSymbol`, `Insert` i `Decal` na piętrach nie występują. Obiekt, który
+    był tylko symbolem (mysz, kot, czajnik, schody, właz, wiatr), ma własne SVG.
+  - Przedmiot, który wypada (klucz, zapałki, kanister, lina, dziennik), leży
+    jako `PropPickup` w miejscu zebrania i znika po dotknięciu kulką. W
+    `floors.json` ma własny krok z `element` wskazującym na pickup.
+  - Postęp widać na obiekcie: do 3 trafień nowy obrazek na każde trafienie i
+    bez kropek. Powyżej 3 duże etapy w grafice plus rząd zwykłych kropek pod
+    obiektem. Bez liter na lampkach.
+  - Wlot ma w SVG wyraźny ciemny otwór (#120A04, co najmniej 30 szerokości) z
+    jaśniejszym obrzeżem, od strony łapek; `mouth` leży w tym otworze.
+  - Rozmiar: obiekty misji bliskie beczce (68×84), o ile miejsce pozwala.
+  - Krok pośredni (np. `f4.box`) liczy się jako zrobiony, gdy wszystkie kroki,
+    które go potrzebują, są zrobione (`QuestState::stepComplete`).
 
 ## Mechaniki
 

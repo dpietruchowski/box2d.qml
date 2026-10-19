@@ -77,6 +77,22 @@ z hashem commita.
 25. Beczka TableProp zaakceptowana (2026-10-19), tylko większa, żeby łatwiej
    trafić (2bc0267). Lampa to inny typ elementu niż beczka: piłka do niej
    wjeżdża (wlot), a nie odbija się od niej.
+26. Piętro 1 po przedmiotach (2026-10-19), dotyczy wszystkich pięter:
+   - Koniec z symbolami na stole. Przedmiot sam mówi, czym jest, więc symbol
+     lampy nad wlotem, symbol nad skrzynką, wskaźniki (LevelSymbol) i inne
+     namalowane symbole znikają; robiły tylko bałagan.
+   - Klucz po rozbiciu beczki leży jako przedmiot (SVG) w miejscu, gdzie się
+     go zbiera, i znika po zebraniu; może być interaktywny. Tak samo inne
+     przedmioty, które gdzieś wypadają.
+   - Elementy na pozostałych piętrach trochę większe (beczka jest dobra).
+   - Symbol schodów zastąpić narysowanymi schodami w SVG.
+   - Bez liter na lampkach (B-E-C-Z-K-A znika): zwykłe kropki, bo napisy
+     trudno tłumaczyć i tylko beczka miała swoje słowo.
+   - Postęp widać na samym przedmiocie: do 3 trafień każde zmienia obrazek
+     i kropek nie ma; powyżej 3 obrazek zmienia się w dużych krokach, a pod
+     przedmiotem jest mały rząd kropek.
+   - Wlot ma w SVG wyraźny otwór (ciemny, z jaśniejszym obrzeżem, od strony
+     łapek), żeby bez symbolu było jasne, że tam trzeba trafić.
 
 ## Zrobione
 
