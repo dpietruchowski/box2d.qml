@@ -245,7 +245,11 @@ Item {
                 asynchronous: !stage.syncLoad && !current
                 source: stage.floorUrl(floorNumber)
 
-                onItemChanged: stage.setItem(floorNumber, item)
+                onItemChanged: {
+                    stage.setItem(floorNumber, item)
+                    if (item)
+                        physics.setSubtreeSimulated(item, simulated)
+                }
                 onSimulatedChanged: if (item) physics.setSubtreeSimulated(item, simulated)
 
                 Binding {
