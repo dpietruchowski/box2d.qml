@@ -26,6 +26,8 @@ Item {
     property int score: 100
     property bool followNext: false
     property bool symbolOnTarget: false
+    property real readyLow: 0.3
+    property real readyHigh: 0.5
     property color bodyColor: Theme.brass
     property color edgeColor: Theme.backdrop
     property var floor: null
@@ -76,6 +78,8 @@ Item {
             }
             return
         }
+        if (followNext && pattern.indexOf(index) < progress)
+            return
         reset()
         wrongHit(index)
     }
@@ -119,6 +123,8 @@ Item {
                 owners: root.symbolOnTarget ? [plate] : []
                 paintOpacity: root.symbolOnTarget ? 0.55 : 0.3
                 lightColor: root.lightColor
+                readyLow: root.readyLow
+                readyHigh: root.readyHigh
                 insertState: root.stateOf(cell.index)
             }
 

@@ -31,12 +31,20 @@ Floor {
     readonly property vector2d cordExit: Qt.vector2d(100, 58)
     readonly property real cordHalf: 30
     readonly property vector2d chestSpot: Qt.vector2d(10, 100)
-    readonly property var photoOrder: [2, 0, 3, 1]
-    readonly property var photoSpots: [Qt.vector2d(-66, 312), Qt.vector2d(-98, 256),
-                                       Qt.vector2d(-131, 312), Qt.vector2d(-160, 256)]
-    readonly property vector2d photoCentre: Qt.vector2d(-115, 284)
-    readonly property vector2d cordTop: Qt.vector2d(100, 74)
-    readonly property vector2d cordBottom: Qt.vector2d(100, -2)
+    readonly property var photoOrder: [0, 1, 2, 3]
+    readonly property var photoSpots: [Qt.vector2d(-159, 270), Qt.vector2d(-114, 270),
+                                       Qt.vector2d(-69, 270), Qt.vector2d(-24, 270)]
+    readonly property vector2d rewardSpot: Qt.vector2d(21, 270)
+    readonly property vector2d photoCentre: Qt.vector2d(-91, 270)
+    readonly property bool photosDone: {
+        Quest.revision
+        return photosCount() >= 4
+    }
+    readonly property vector2d cordTop: Qt.vector2d(118, 98)
+    readonly property vector2d cordBottom: Qt.vector2d(105, 6)
+    readonly property real cordLength: Math.hypot(cordBottom.x - cordTop.x, cordBottom.y - cordTop.y)
+    readonly property real cordAngle: Math.atan2(cordBottom.y - cordTop.y, cordBottom.x - cordTop.x) * 180 / Math.PI
+    property real cordTug: 0
 
     function photosCount() {
         let n = 0
@@ -92,6 +100,7 @@ Floor {
             sound("chime_chord")
             haptic("item_get")
             points(500, photoCentre)
+            rewardWave.play()
             say("f4.photos.all")
         }
     }
@@ -103,9 +112,10 @@ Floor {
     }
 
     onQuestHit: function(questId) {
-        if (questId === "f4.lamp")
+        if (questId === "f4.lamp") {
+            cordTugAnimation.restart()
             lampHit()
-        else if (questId === "f4.box")
+        } else if (questId === "f4.box")
             chestHit()
     }
 
@@ -149,23 +159,40 @@ Floor {
         z: Theme.zArt + 1
 
         Rectangle {
-            x: bedroom.cordTop.x - 2
-            y: bedroom.cordBottom.y
-            width: 4
-            height: bedroom.cordTop.y - bedroom.cordBottom.y
-            color: Theme.ochre
+            x: bedroom.cordTop.x
+            y: bedroom.cordTop.y - 0.75
+            width: bedroom.cordLength + bedroom.cordTug
+            height: 1.5
+            color: Theme.imprint
+            transformOrigin: Item.Left
+            rotation: bedroom.cordAngle
         }
 
         Rectangle {
-            x: bedroom.cordBottom.x - 6
-            y: bedroom.cordBottom.y - 10
-            width: 12
-            height: 12
-            radius: 6
+            x: bedroom.cordBottom.x - 5 + bedroom.cordTug * Math.cos(bedroom.cordAngle * Math.PI / 180)
+            y: bedroom.cordBottom.y - 5 + bedroom.cordTug * Math.sin(bedroom.cordAngle * Math.PI / 180) - 4
+            width: 10
+            height: 10
+            radius: 5
             color: Theme.brass
             border.width: 2
             border.color: Theme.wood
         }
+
+        Rectangle {
+            x: bedroom.cordBottom.x - 2 + bedroom.cordTug * Math.cos(bedroom.cordAngle * Math.PI / 180)
+            y: bedroom.cordBottom.y - 13 + bedroom.cordTug * Math.sin(bedroom.cordAngle * Math.PI / 180)
+            width: 4
+            height: 6
+            radius: 2
+            color: Theme.brass
+        }
+    }
+
+    SequentialAnimation {
+        id: cordTugAnimation
+        NumberAnimation { target: bedroom; property: "cordTug"; to: 9; duration: 120; easing.type: Easing.OutQuad }
+        NumberAnimation { target: bedroom; property: "cordTug"; to: 0; duration: 380; easing.type: Easing.OutBounce }
     }
 
     Objective {
@@ -201,7 +228,7 @@ Floor {
     Objective {
         id: chestGoal
         step: "f4.box"
-        symbol: "lockbox"
+        symbol: bedroom.boxOpen ? "lockbox_open" : "lockbox"
         size: 48
         at: bedroom.chestSpot
         owners: [chestHole]
@@ -215,7 +242,7 @@ Floor {
     SequenceTargets {
         id: photoSequence
         positions: bedroom.photoSpots
-        symbols: ["photo_ice", "photo_keeper", "photo_kitten", "photo_cutter"]
+        symbols: ["photo_kitten", "photo_ice", "photo_cutter", "photo_keeper"]
         pattern: bedroom.photoOrder
         questIds: [0, 1, 2, 3].map(plate => "f4.photo" + (bedroom.photoOrder.indexOf(plate) + 1))
         followNext: true
@@ -223,9 +250,11 @@ Floor {
         bodyColor: "transparent"
         edgeColor: "transparent"
         targetWidth: 36
-        targetHeight: 36
-        ridged: true
-        symbolSize: 48
+        targetHeight: 34
+        ridged: false
+        symbolSize: 30
+        readyLow: 0.5
+        readyHigh: 1
         lightColor: bedroom.photoColor
         soundName: "bell_small"
         score: 20
@@ -233,8 +262,27 @@ Floor {
         onWrongHit: bedroom.photoWrong()
     }
 
+    Insert {
+        id: rewardFrame
+        symbol: "photo_empty"
+        size: 30
+        cx: bedroom.rewardSpot.x
+        cy: bedroom.rewardSpot.y
+        insertState: bedroom.photosDone ? "lit" : "off"
+        paintColor: bedroom.photoColor
+        lightColor: bedroom.photoColor
+        paintOpacity: 0.3
+    }
+
+    LightWave {
+        id: rewardWave
+        origin: bedroom.photoCentre
+        durationMs: 900
+        targets: [rewardFrame]
+    }
+
     ShotArrow {
-        flipperSide: -1
+        flipperSide: bedroom.photoSpots[bedroom.photoOrder[Math.min(photoSequence.progress, 3)]].x < -40 ? 1 : -1
         to: bedroom.photoSpots[bedroom.photoOrder[Math.min(photoSequence.progress, 3)]]
         along: 0.76
         tint: bedroom.photoColor
@@ -242,7 +290,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(-8, 215)
+        position: Qt.vector2d(48, 215)
         radius: 17
         soft: true
         score: 10
@@ -250,7 +298,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(88, 215)
+        position: Qt.vector2d(144, 215)
         radius: 17
         soft: true
         score: 10
@@ -260,7 +308,7 @@ Floor {
     Decal {
         symbol: "bed"
         size: 44
-        cx: 40
+        cx: 96
         cy: 215
         color: Theme.imprint
         opacity: 0.35

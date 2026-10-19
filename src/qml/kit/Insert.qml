@@ -25,6 +25,8 @@ Item {
     property color paintColor: Theme.imprint
     property real paintOpacity: disc ? 0.55 : 0.3
     property color lightColor: Theme.amber
+    property real readyLow: 0.3
+    property real readyHigh: 0.5
 
     z: disc ? Theme.zElements + 1 : Theme.zArt
     x: anchor.x - size / 2
@@ -35,7 +37,7 @@ Item {
     function applyState() {
         pulse.stop()
         if (insertState === "ready") {
-            glow.opacity = 0.3
+            glow.opacity = readyLow
             pulse.start()
         } else if (insertState === "lit") {
             glow.opacity = 0.7
@@ -87,7 +89,7 @@ Item {
     SequentialAnimation {
         id: pulse
         loops: Animation.Infinite
-        NumberAnimation { target: glow; property: "opacity"; from: 0.3; to: 0.5; duration: 600; easing.type: Easing.InOutSine }
-        NumberAnimation { target: glow; property: "opacity"; from: 0.5; to: 0.3; duration: 600; easing.type: Easing.InOutSine }
+        NumberAnimation { target: glow; property: "opacity"; from: root.readyLow; to: root.readyHigh; duration: 600; easing.type: Easing.InOutSine }
+        NumberAnimation { target: glow; property: "opacity"; from: root.readyHigh; to: root.readyLow; duration: 600; easing.type: Easing.InOutSine }
     }
 }
