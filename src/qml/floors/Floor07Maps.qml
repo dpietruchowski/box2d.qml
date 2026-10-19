@@ -137,6 +137,17 @@ Floor {
             pageHit()
     }
 
+    Component.onCompleted: register("f7.compass", compassProxy)
+
+    QtObject {
+        id: compassProxy
+
+        function simulateHit() {
+            for (let i = 0; i < maps.trackAngles.length; ++i)
+                maps.strikeTrack(maps.trackCount)
+        }
+    }
+
     CaptiveBall {
         id: lampCatch
         position: maps.catchMouth
