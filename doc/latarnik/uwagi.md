@@ -93,6 +93,12 @@ z hashem commita.
      przedmiotem jest mały rząd kropek.
    - Wlot ma w SVG wyraźny otwór (ciemny, z jaśniejszym obrzeżem, od strony
      łapek), żeby bez symbolu było jasne, że tam trzeba trafić.
+27. Ocena z perspektywy gracza (2026-10-19): każdy przedmiot ma mieć dobrą
+   wielkość i od razu mówić, czym jest. Wzorem jest beczka; skrzynka mniej
+   czytelna. Klucz po rozbiciu beczki był słabo widoczny: pojemnik po
+   rozbiciu znika, a w jego miejscu wyskakuje duży przedmiot (beczka →
+   klucz, skrzynka → zapałki). Każde piętro: czy da się je przejść
+   (PlayBot) i czy stół jest atrakcyjny, w razie potrzeby przestawić.
 
 ## Zrobione
 

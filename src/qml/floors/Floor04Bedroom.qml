@@ -31,7 +31,7 @@ Floor {
     readonly property vector2d cordExit: Qt.vector2d(100, 58)
     readonly property real cordHalf: 30
     readonly property vector2d chestSpot: Qt.vector2d(-144, 100)
-    readonly property vector2d logbookSpot: Qt.vector2d(-80, 140)
+    readonly property vector2d logbookSpot: Qt.vector2d(-68, 140)
     readonly property real photoTilt: -0.05
     readonly property var photoSpots: [Qt.vector2d(-146, 272), Qt.vector2d(-84, 268.9),
                                        Qt.vector2d(-22, 265.8), Qt.vector2d(40, 262.7)]
@@ -134,14 +134,14 @@ Floor {
             required property int modelData
             positionA: Qt.vector2d(bedroom.cordEntry.x + modelData * bedroom.cordHalf, bedroom.cordEntry.y - 10)
             positionB: Qt.vector2d(bedroom.cordEntry.x + modelData * bedroom.cordHalf, bedroom.cordExit.y + 8)
-            fillColor: Theme.iron
+            fillColor: Theme.wood
         }
     }
 
     Wall {
         positionA: Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf, bedroom.cordEntry.y - 10)
         positionB: Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf - 28, bedroom.cordEntry.y - 22)
-        fillColor: Theme.iron
+        fillColor: Theme.wood
     }
 
     LoopLane {
@@ -232,7 +232,8 @@ Floor {
         parts: [
             { points: [[-39, -34], [-18, -34], [-18, 12], [-39, 12]] },
             { points: [[18, -34], [39, -34], [39, 12], [18, 12]] },
-            { points: [[-18, -7], [18, -7], [18, 12], [-18, 12]] }
+            { points: [[-18, -7], [18, -7], [18, 12], [-18, 12]] },
+            { points: [[-39, 12], [39, 12], [35, 24], [18, 31], [0, 33], [-18, 31], [-35, 24]] }
         ]
         closedParts: [{ points: [[-18, -34], [18, -34], [18, -7], [-18, -7]] }]
         mouth: Qt.vector2d(0, -20)
@@ -261,9 +262,9 @@ Floor {
 
     PropPickup {
         position: bedroom.logbookSpot
-        artWidth: 44
-        artHeight: 32
-        radius: 22
+        artWidth: 66
+        artHeight: 48
+        radius: 28
         image: "f4_logbook"
         lightColor: bedroom.chestColor
         present: bedroom.boxOpen && !bedroom.hasLogbook
@@ -321,6 +322,7 @@ Floor {
         radius: 17
         soft: true
         score: 10
+        image: "bumper_cushion"
         soundName: "wood_creak"
     }
 
@@ -329,6 +331,7 @@ Floor {
         radius: 17
         soft: true
         score: 10
+        image: "bumper_cushion"
         soundName: "wood_creak"
     }
 }

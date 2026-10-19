@@ -25,6 +25,7 @@ Item {
     function collect() {
         if (!present || vanish.running)
             return
+        appear.stop()
         vanish.restart()
         Kit.report(pickup)
         collected()
@@ -41,7 +42,12 @@ Item {
         halo.scale = 1
     }
 
-    onPresentChanged: if (present) restore()
+    onPresentChanged: {
+        if (!present)
+            return
+        restore()
+        appear.restart()
+    }
 
     Component.onCompleted: Kit.enroll(pickup)
 
@@ -62,7 +68,7 @@ Item {
 
         onBeginContact: (own, other) => {
             if (pickup.present && Kit.isBall(other.body))
-                Qt.callLater(pickup.collect)
+                pickup.collect()
         }
     }
 
@@ -98,6 +104,14 @@ Item {
         artHeight: pickup.artHeight
         image: pickup.image
         lightColor: pickup.lightColor
+    }
+
+    ParallelAnimation {
+        id: appear
+        ScriptAction { script: art.glow() }
+        NumberAnimation { target: art; property: "scale"; from: 0.3; to: 1; duration: 520; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
+        NumberAnimation { target: art; property: "opacity"; from: 0; to: 1; duration: 200 }
+        NumberAnimation { target: halo; property: "scale"; from: 2.2; to: 1; duration: 650; easing.type: Easing.OutCubic }
     }
 
     ParallelAnimation {

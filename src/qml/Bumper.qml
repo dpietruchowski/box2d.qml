@@ -21,6 +21,8 @@ Body {
     property string soundName: "bump"
     property string questId
     property string symbol
+    property string image
+    property color lightColor: Theme.spark
     property string insertState: "off"
     property real insertSize: radius * 1.3
     property var floor: null
@@ -33,6 +35,8 @@ Body {
         FrameMeter.begin("s.pulse")
         pulse.restart()
         cooldown.restart()
+        if (bumper.image !== "")
+            art.glow()
         FrameMeter.end("s.pulse")
         FrameMeter.begin("s.sound")
         GameSound.play(soundName)
@@ -65,15 +69,24 @@ Body {
             restitution: Physics.bumperRestitution
             shape: CircleShape {
                 radius: bumper.radius
-                fillColor: bumper.color
-                strokeColor: bumper.rimColor
+                fillColor: bumper.image !== "" ? Theme.clear : bumper.color
+                strokeColor: bumper.image !== "" ? (Theme.showColliders ? "#ff00ff" : Theme.clear) : bumper.rimColor
                 strokeWidth: 2
             }
         }
     ]
 
+    PropArt {
+        id: art
+        visible: bumper.image !== ""
+        artWidth: bumper.radius * 2 + 6
+        artHeight: artWidth
+        image: bumper.image
+        lightColor: bumper.lightColor
+    }
+
     Rectangle {
-        visible: bumper.capped
+        visible: bumper.capped && bumper.image === ""
         anchors.centerIn: parent
         width: bumper.radius * 1.1
         height: width

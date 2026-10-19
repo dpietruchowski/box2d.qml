@@ -23,6 +23,7 @@ Item {
     property string counter
     property int needed: 1
     property bool breaks: true
+    property bool vanishes: false
     property bool active: true
     property int external: -1
     property string mode: "count"
@@ -58,6 +59,7 @@ Item {
     }
     readonly property bool complete: !toggle && progress >= needed
     readonly property bool solid: present && !(breaks && complete)
+    readonly property bool gone: vanishes && breaks && complete
     readonly property int stage: {
         if (toggle)
             return Math.min(on ? 1 : 0, art.length - 1)
@@ -165,7 +167,7 @@ Item {
 
     PropLamps {
         id: lampRow
-        shown: prop.showLamps
+        shown: prop.showLamps && !prop.gone
         position: prop.position
         needed: prop.needed
         progress: prop.progress
@@ -190,10 +192,10 @@ Item {
         shakeDistance: prop.shakeDistance
         swing: prop.swing
         pivot: prop.pivot
-        opacity: prop.present ? 1 : 0.22
+        opacity: prop.gone ? 0 : prop.present ? 1 : 0.22
 
         Behavior on opacity {
-            NumberAnimation { duration: 250 }
+            NumberAnimation { duration: prop.gone ? 450 : 250 }
         }
     }
 

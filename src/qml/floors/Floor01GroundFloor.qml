@@ -37,14 +37,13 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color barrelColor: Theme.spark
     readonly property color crateColor: Theme.warn
-    readonly property var crateScores: [10, 20, 100, 5]
-    readonly property vector2d crateCentre: Qt.vector2d(176, 30)
-    readonly property vector2d crateFace: Qt.vector2d(146, 30)
-    readonly property vector2d crateBox: Qt.vector2d(176, 28)
+    readonly property var crateScores: [10, 20, 100]
+    readonly property vector2d crateCentre: Qt.vector2d(138, 30)
+    readonly property vector2d crateFace: Qt.vector2d(138, -4)
     readonly property vector2d lampCentre: Qt.vector2d(130, 190)
     readonly property vector2d barrelCentre: Qt.vector2d(-62, 28)
-    readonly property vector2d keyCentre: Qt.vector2d(-62, 26)
-    readonly property vector2d matchesCentre: Qt.vector2d(166, -34)
+    readonly property vector2d keyCentre: Qt.vector2d(-62, 28)
+    readonly property vector2d matchesCentre: Qt.vector2d(138, 30)
     readonly property var bumperSpecs: [
         Qt.vector2d(-60, 165),
         Qt.vector2d(20, 135),
@@ -231,6 +230,15 @@ Floor {
         interval: 1500
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f1_rug"
+        opacity: 0.42
+    }
+
     TableProp {
         id: barrel
         position: ground.barrelCentre
@@ -240,6 +248,7 @@ Floor {
         stageAt: [3, ground.barrelNeeded]
         parts: [{ points: [[-16.2, 35.7], [16.2, 35.7], [24.8, 17.1], [24.8, -17.1], [16.2, -35.7], [-16.2, -35.7], [-24.8, -17.1], [-24.8, 17.1]] }]
         kickSpeed: 600
+        vanishes: true
         questId: "f1.barrel"
         counter: "f1.barrel"
         needed: ground.barrelNeeded
@@ -266,9 +275,9 @@ Floor {
     PropPickup {
         id: keyPickup
         position: ground.keyCentre
-        artWidth: 44
-        artHeight: 24
-        radius: 18
+        artWidth: 80
+        artHeight: 44
+        radius: 28
         image: "f1_key"
         lightColor: ground.barrelColor
         present: ground.keyOpen && !ground.hasKey
@@ -278,30 +287,28 @@ Floor {
 
     TableProp {
         id: crate
-        position: ground.crateBox
-        artWidth: 68
-        artHeight: 55
+        position: ground.crateCentre
+        artWidth: 72
+        artHeight: 67.5
         art: ["f1_crate", "f1_crate_1", "f1_crate_2", "f1_crate_open"]
         stageAt: [1, 2, ground.crateNeeded]
-        parts: [{ points: [[-29.8, 26.4], [29.8, 26.4], [33, 23.3], [33, -23.3], [29.8, -26.4], [-29.8, -26.4], [-33, -23.3], [-33, 23.3]] }]
+        parts: [{ points: [[-27, 30.4], [0, 33], [27, 30.4], [34.9, 15.8], [34.9, -32.6], [-34.9, -32.6], [-34.9, 15.8]] }]
         questId: "f1.crate"
         counter: "f1.crate"
         needed: ground.crateNeeded
-        breaks: false
-        breakSound: "wood_creak"
+        vanishes: true
         showLamps: false
         lightColor: ground.crateColor
         onStruck: count => ground.crateStruck(count)
-        onKnocked: ground.points(ground.crateScores[ground.crateNeeded], ground.crateCentre)
         onCompleted: ground.crateOpened()
     }
 
     PropPickup {
         id: matchesPickup
         position: ground.matchesCentre
-        artWidth: 50
-        artHeight: 35
-        radius: 21
+        artWidth: 64
+        artHeight: 45
+        radius: 26
         image: "f1_matches"
         lightColor: ground.crateColor
         present: ground.crateOpen && !ground.hasMatches
@@ -444,6 +451,7 @@ Floor {
             radius: 17
             soft: true
             score: 10
+            image: "bumper_rope"
             soundName: "bell_small"
         }
     }

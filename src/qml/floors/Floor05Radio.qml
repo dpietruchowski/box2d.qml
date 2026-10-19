@@ -256,13 +256,13 @@ Floor {
         z: Theme.zElements + 1
 
         Rectangle {
-            x: -11
-            y: -11
-            width: 22
-            height: 22
-            radius: 11
+            x: -16
+            y: -16
+            width: 32
+            height: 32
+            radius: 16
             color: Theme.brass
-            border.width: 2
+            border.width: 2.5
             border.color: Theme.wood
         }
 
@@ -275,21 +275,21 @@ Floor {
                 rotation: index * 30
 
                 Rectangle {
-                    x: -1
-                    y: -14
-                    width: 2
-                    height: 4
+                    x: -1.25
+                    y: -21
+                    width: 2.5
+                    height: 6
                     color: Theme.wood
                 }
             }
         }
 
         Rectangle {
-            x: -4
-            y: -4
-            width: 8
-            height: 8
-            radius: 4
+            x: -6
+            y: -6
+            width: 12
+            height: 12
+            radius: 6
             color: radio.knobColor
         }
     }
@@ -457,7 +457,7 @@ Floor {
             radius: 17
             soft: true
             score: 10
-            color: Theme.iron
+            image: "bumper_cable"
             soundName: "spark"
         }
     }

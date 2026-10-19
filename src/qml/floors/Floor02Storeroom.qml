@@ -40,8 +40,8 @@ Floor {
     readonly property vector2d pickSpot: Qt.vector2d(-105, 58)
     readonly property vector2d pulleySpot: Qt.vector2d(-105, 336)
     readonly property vector2d dropSpot: Qt.vector2d(110, 312)
-    readonly property vector2d ropeSpot: Qt.vector2d(-30, 150)
-    readonly property vector2d canSpot: Qt.vector2d(70, 178)
+    readonly property vector2d ropeSpot: Qt.vector2d(-55, 0)
+    readonly property vector2d canSpot: Qt.vector2d(55, -40)
     readonly property bool canWaiting: canCount >= canTotal && !hasKerosene
     readonly property vector2d sackSpot: Qt.vector2d(-150, 185)
     readonly property vector2d mouseCentre: Qt.vector2d(119, -4)
@@ -184,9 +184,9 @@ Floor {
 
     PropPickup {
         position: storeroom.canSpot
-        artWidth: 58
-        artHeight: 31
-        radius: 24
+        artWidth: 70
+        artHeight: 38
+        radius: 28
         image: "f2_can_fallen"
         lightColor: storeroom.cartColor
         present: storeroom.canWaiting
@@ -239,17 +239,18 @@ Floor {
 
     PropArt {
         position: storeroom.ropeSpot
-        artWidth: 56
-        artHeight: 34
-        image: "f2_rope_" + (storeroom.ropeCount >= storeroom.tripsNeeded ? 0 : storeroom.ropeCount)
+        artWidth: 66
+        artHeight: 40
+        visible: storeroom.ropeCount > 0 && storeroom.ropeCount < storeroom.tripsNeeded
+        image: visible ? "f2_rope_" + storeroom.ropeCount : ""
         lightColor: storeroom.hoistColor
     }
 
     PropPickup {
         position: storeroom.ropeSpot
-        artWidth: 56
-        artHeight: 34
-        radius: 26
+        artWidth: 66
+        artHeight: 40
+        radius: 28
         image: "f2_rope_3"
         lightColor: storeroom.hoistColor
         present: storeroom.ropeCount >= storeroom.tripsNeeded && !storeroom.hasRope
@@ -270,7 +271,7 @@ Floor {
         counter: "f2.ropes"
         needed: storeroom.tripsNeeded
         showLamps: false
-        active: storeroom.lit && !storeroom.hasRope
+        active: storeroom.lit && storeroom.ropeCount < storeroom.tripsNeeded
         lightColor: storeroom.hoistColor
         questId: "f2.loop"
         onLifted: count => storeroom.basketLifted(count)
@@ -280,7 +281,7 @@ Floor {
 
     ShotArrow {
         flipperSide: -1
-        to: Qt.vector2d(storeroom.pickSpot.x, storeroom.pickSpot.y - 38)
+        to: storeroom.ropeCount >= storeroom.tripsNeeded ? storeroom.ropeSpot : Qt.vector2d(storeroom.pickSpot.x, storeroom.pickSpot.y - 38)
         along: 0.7
         tint: storeroom.hoistColor
         wanted: storeroom.lit && !storeroom.hasRope
