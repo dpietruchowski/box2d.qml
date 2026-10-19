@@ -34,7 +34,7 @@ Floor {
     readonly property real swingHalf: 0.4
     readonly property vector2d lampSpot: Qt.vector2d(140, 114)
     readonly property vector2d hookSymbolSpot: Qt.vector2d(140, 200)
-    readonly property vector2d gaugeSpot: Qt.vector2d(-100, 322)
+    readonly property vector2d gaugeSpot: Qt.vector2d(4, 258)
     readonly property vector2d spoolSpot: Qt.vector2d(-112, 125)
     readonly property vector2d mouseCentre: Qt.vector2d(119, -4)
 
@@ -207,7 +207,7 @@ Floor {
                 inserts: false
                 glyphs: ["kerosene"]
                 glyphSize: 20
-                glyphColor: storeroom.lit ? Theme.ochre : Theme.imprint
+                glyphColor: storeroom.lit ? storeroom.shelfColor : Theme.imprint
                 questPrefix: "f2.shelf." + shelf.modelData.key
                 persistPrefix: "f2.shelf." + shelf.modelData.key
                 targetWidth: 24
