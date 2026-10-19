@@ -51,5 +51,37 @@ Window {
         Ball {
             position: Qt.vector2d(60, 200)
         }
+
+        Ramp {
+            id: ramp
+            path: [[160, 140], [160, 380], [120, 500], [20, 540], [-60, 500]]
+            minSpeed: 720
+            symbol: "lamp"
+            insertState: "ready"
+            onMade: {
+                insertState = "lit"
+                console.log("Ramp made at " + entrySpeed.toFixed(0) + " px/s")
+            }
+            onRejected: console.log("Ramp rejected at " + entrySpeed.toFixed(0) + " px/s")
+        }
+
+        Ball {
+            id: rampBall
+            position: Qt.vector2d(160, 60)
+        }
+
+        Timer {
+            property bool fast: false
+
+            interval: 2200
+            running: true
+            repeat: true
+            onTriggered: {
+                fast = !fast
+                rampBall.position = Qt.vector2d(ramp.entry.x, ramp.entry.y - 70)
+                rampBall.velocity = Qt.vector2d(0, fast ? 1000 : 700)
+                rampBall.angularVelocity = 0
+            }
+        }
     }
 }

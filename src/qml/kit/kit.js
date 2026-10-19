@@ -37,6 +37,19 @@ function worldOf(item) {
     return null
 }
 
+function physicsOffset(item) {
+    let x = 0
+    let y = 0
+    for (let p = item; p && !(p.pixelsPerMeter !== undefined && p.gravity !== undefined); p = p.parent) {
+        const offset = p.physicsOffset
+        if (offset !== undefined && offset !== null && offset.x !== undefined) {
+            x += offset.x
+            y += offset.y
+        }
+    }
+    return Qt.vector2d(x, y)
+}
+
 function enroll(item) {
     if (!item.questId)
         return

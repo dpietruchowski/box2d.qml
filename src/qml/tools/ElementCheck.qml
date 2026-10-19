@@ -101,6 +101,48 @@ Window {
         }
     }
 
+    World {
+        id: rampWorld
+
+        x: 210
+        y: 800
+        pixelsPerMeter: 100
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+        running: false
+        transform: Scale { yScale: -1 }
+
+        Ramp {
+            id: ramp
+            floor: fake
+            questId: "t.ramp"
+            minSpeed: 500
+            path: [[0, 100], [0, 250], [-40, 330], [-120, 350]]
+        }
+
+        Ball {
+            id: rampBall
+            position: Qt.vector2d(150, 40)
+        }
+    }
+
+    function rampTrial(speed) {
+        const g = ramp.geo
+        rampBall.position = Qt.vector2d(g.entry.x - g.heading.x * 40, g.entry.y - g.heading.y * 40)
+        rampBall.velocity = Qt.vector2d(g.heading.x * speed, g.heading.y * speed)
+        const made = ramp.madeCount
+        const rejected = ramp.rejectedCount
+        for (let i = 0; i < 600; ++i) {
+            rampWorld.step()
+            if (ramp.madeCount !== made)
+                return "made"
+            if (ramp.rejectedCount !== rejected)
+                return "rejected"
+        }
+        return "stuck"
+    }
+
     readonly property var steps: [
         { wait: 300, run: function() {
             expect(fake.elements["t.bumper"] === bumper && fake.elements["t.hole"] === hole
@@ -152,6 +194,22 @@ Window {
         } },
         { wait: 800, run: function() {
             expect(root.holeCaptures === 0 && !hole.holding, "inactive hole does not capture")
+        } },
+        { wait: 100, run: function() {
+            root.reported = []
+            root.pointsTotal = 0
+            expect(fake.elements["t.ramp"] === ramp, "ramp registers with the floor")
+            ramp.simulateHit()
+            expect(root.reported.join(",") === "t.ramp" && root.pointsTotal === ramp.score, "ramp simulateHit reports and scores: " + root.reported.join(",") + " " + root.pointsTotal)
+            root.reported = []
+            const fast = rampTrial(900)
+            const fixture = rampBall.fixtures[0]
+            expect(fast === "made" && root.reported.join(",") === "t.ramp", "fast ball makes the ramp: " + fast + ", entry " + ramp.entrySpeed.toFixed(0))
+            expect(fixture.categories === 1 && fixture.collidesWith === -1 && ramp.riders.length === 0, "made ball leaves the ramp layer")
+            root.reported = []
+            const slow = rampTrial(420)
+            expect(slow === "rejected" && root.reported.length === 0, "slow ball rolls back out unreported: " + slow + ", entry " + ramp.entrySpeed.toFixed(0))
+            expect(fixture.categories === 1 && fixture.collidesWith === -1 && ramp.riders.length === 0, "rejected ball leaves the ramp layer")
         } }
     ]
 

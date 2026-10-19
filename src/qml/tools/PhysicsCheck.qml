@@ -430,7 +430,57 @@ Window {
                 parts.join("; "), allSettled ? "łapie" : "ODBIJA")
         }
 
+        const rampParts = []
+        let rampFits = true
+        for (const r of [plainRamp, mirroredRamp]) {
+            const b = rampBoundary(r)
+            const off = Math.abs(b.entry - r.threshold) / r.threshold
+            const name = r.mirror < 0 ? "mirrored" : "plain"
+            expect(off < 0.05, name + " ramp made/rejected boundary at entry " + fixed(b.entry, 1) + " px/s vs threshold " + fixed(r.threshold, 1) + " (launch " + fixed(b.launch, 1) + ")")
+            expect(b.clean, name + " ramp returns the ball to the playfield layer")
+            rampFits = rampFits && off < 0.05 && b.clean
+            rampParts.push((r.mirror < 0 ? "lustrzana: " : "zwykła: ") + fixed(b.entry, 0) + " px/s = " + fixed(metres(b.entry), 2) + " m/s (" + (b.entry >= r.threshold ? "+" : "") + fixed(100 * (b.entry - r.threshold) / r.threshold, 1) + "%)")
+        }
+        row("rampa: najmniejsza prędkość wjazdu (próg " + fixed(plainRamp.threshold, 0) + " px/s = " + fixed(metres(plainRamp.threshold), 2) + " m/s)", "za wolna kulka nie przejeżdża szczytu i zjeżdża z powrotem przez wlot",
+            rampParts.join("; "), rampFits ? "zgodne z progiem" : "ROZJAZD")
+
         report()
+    }
+
+    function rampTrial(ramp, speed) {
+        const g = ramp.geo
+        park(rampBall, Qt.vector2d(g.entry.x - g.heading.x * 40, g.entry.y - g.heading.y * 40), Qt.vector2d(g.heading.x * speed, g.heading.y * speed))
+        const made = ramp.madeCount
+        const rejected = ramp.rejectedCount
+        for (let i = 0; i < 900; ++i) {
+            rampWorld.step()
+            if (ramp.madeCount !== made)
+                return true
+            if (ramp.rejectedCount !== rejected)
+                return false
+        }
+        return false
+    }
+
+    function rampBoundary(ramp) {
+        let low = 100
+        let high = 2000
+        let made = 0
+        let rejected = 0
+        let clean = true
+        for (let k = 0; k < 16; ++k) {
+            const mid = (low + high) / 2
+            if (rampTrial(ramp, mid)) {
+                high = mid
+                made = ramp.entrySpeed
+            } else {
+                low = mid
+                rejected = ramp.entrySpeed
+            }
+            const fixture = rampBall.fixtures[0]
+            clean = clean && fixture.categories === 1 && fixture.collidesWith === -1 && ramp.riders.length === 0
+        }
+        return { entry: (made + rejected) / 2, launch: (low + high) / 2, clean: clean }
     }
 
     function onFlipperTip(flipper, spec) {
@@ -558,6 +608,28 @@ Window {
             id: frameBall
             onBeginContact: (own, other) => root.countContact(other)
         }
+    }
+
+    World {
+        id: rampWorld
+        running: false
+        pixelsPerMeter: Physics.pixelsPerMeter
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+
+        Ramp {
+            id: plainRamp
+            minSpeed: 800
+            path: [[60, -300], [60, -150], [30, -60], [-40, -30]]
+        }
+        Ramp {
+            id: mirroredRamp
+            mirror: -1
+            minSpeed: 800
+            path: [[60, 100], [60, 250], [30, 340], [-40, 370]]
+        }
+        Ball { id: rampBall }
     }
 
     Timer {

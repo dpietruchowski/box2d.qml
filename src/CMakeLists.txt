@@ -176,6 +176,7 @@ qt_add_qml_module(box2d_app
         qml/kit/WireReturn.qml
         qml/kit/ArrivalWire.qml
         qml/kit/EntryLane.qml
+        qml/kit/Ramp.qml
         qml/kit/LowerPlayfield.qml
         qml/kit/RubberPost.qml
         qml/kit/SavePost.qml
