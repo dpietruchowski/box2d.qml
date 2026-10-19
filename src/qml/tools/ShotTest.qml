@@ -14,6 +14,7 @@ Window {
     readonly property var speeds: String(args.speeds || "2000/2250/2500").split("/").map(Number)
     readonly property bool openStairs: String(args.stairs || "1") !== "0"
     readonly property var grants: args.grant ? String(args.grant).split("+") : []
+    readonly property bool moveMovers: String(args.movers || "1") !== "0"
     readonly property int warmSteps: parseInt(args.warm || "0")
     readonly property int traceEvery: parseInt(args.every || "15")
     readonly property real elementShare: 10
@@ -166,6 +167,16 @@ Window {
         return false
     }
 
+    function collectMovers(item, list) {
+        if (typeof item.advance === "function" && item.heading !== undefined && item.travelled !== undefined)
+            list.push(item)
+        const kids = item.children
+        if (kids)
+            for (let i = 0; i < kids.length; ++i)
+                collectMovers(kids[i], list)
+        return list
+    }
+
     function start(data) {
         loadGuard.stop()
         if (!data) {
@@ -233,12 +244,18 @@ Window {
         let still = 0
         let outcome = "time"
         let seen = 0
+        const movers = moveMovers ? collectMovers(floor, []) : []
+        if (movers.length > 0)
+            host.world.running = true
         const trace = args.trace !== undefined && parseInt(args.trace) === shotIndex
         for (let i = 0; i < total; ++i) {
+            for (const mover of movers)
+                mover.advance(dt)
             host.world.step()
             if (trace && i % traceEvery === 0)
                 console.log("trace " + i + " pos " + Math.round(ball.position.x) + "," + Math.round(ball.position.y)
-                            + " vel " + Math.round(ball.velocity.x) + "," + Math.round(ball.velocity.y))
+                            + " vel " + Math.round(ball.velocity.x) + "," + Math.round(ball.velocity.y)
+                            + movers.map(m => " mover " + Math.round(m.position.x) + "," + Math.round(m.position.y)).join(""))
             if (climbed) { outcome = "stairs"; break }
             if (drained) { outcome = "drain"; break }
             const p = ball.position
@@ -254,6 +271,7 @@ Window {
                 break
             }
         }
+        host.world.running = false
         const hit = {}
         for (const id of floor.hitLog) {
             hit[id] = true

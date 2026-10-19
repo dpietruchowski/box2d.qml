@@ -88,7 +88,13 @@ Run one floor at 1° steps, for example floor 2:
 
     env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME=tmp/xdg QML_XHR_ALLOW_FILE_READ=1 QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/ShotTest.qml LIGHTHOUSE_ARGS=floor=2,state=lit,step=1 timeout 900 build-desktop/src/box2d_app
 
-Arguments: `speeds=a/b/c` overrides the kick speeds, `out=<path>` sets the report file, `stairs=0` closes the stairs.
+Arguments: `speeds=a/b/c` overrides the kick speeds, `out=<path>` sets the report file, `stairs=0` closes the stairs, `grant=a+b` calls `Quest.devGrant` for each name, `movers=0` freezes `Mover` bodies (they move by default; the world is stepped in a synchronous loop, so the Timer inside `Mover` never fires and ShotTest advances them itself).
+
+Reading a FAIL row:
+
+- A goal that is already done reads 0% in `state=lit` with the stairs open, because `devGrant("stairs.N")` grants steps such as `f9.rope`, `f5.headphones` and `f7.page` and the element deactivates. Use `stairs=0` or `state=dark`.
+- A goal locked by a prerequisite reads 0% until the prerequisite exists: `f1.lamp` needs `grant=item.matches`, `f2.loop` and the `f6` tools need the floor lit (`state=lit`, `stairs=0`).
+- The `stairs entry` row on odd floors counts shots, and shots that end in a hold (kettle on floor 3) stop before they can climb.
 
 ## Nagranie gry do oceny
 
