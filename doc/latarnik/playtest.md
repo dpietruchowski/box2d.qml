@@ -69,18 +69,21 @@ Run one skill (20 games), floor 2 shown:
 
 Default output directory is `tmp/playtest/lNN` (for example `tmp/playtest/l02`). Add `out=<dir>` to change it. The output folder must exist before the run: without it the report is not written, even though the log says "report written".
 
-Output: `<out>/<skill>.md` (goal table, missions, element hits, per-game rows) and `<out>/heatmap-<skill>.png` (ball positions, 20 px cells).
+Output: `<out>/<skill>.md` (goal table, progress, element hits, per-game rows with item, lamp and stairs times) and `<out>/heatmap-<skill>.png` (ball positions, 20 px cells).
 Exit code 0 is PASS, 1 is FAIL.
 
 Options: `entry=top` (default) drops each ball at the top of the floor as the hatch does, `entry=lane` places it at the stairs entry with the game's entry boost (1400 px/s), which is how a ball arrives from the floor below. `balls=N` sets the balls per game (default 3). The report has a Progress table: share of games that lit the floor, collected the floor's items, opened the stairs and climbed them, and the median time to the stairs.
 
 Limits of the bot:
 
-- The flipper policy is one rule: flip when the ball is in a band above the flippers, with a skill-based reaction delay and miss rate. It has no aim.
+- The flipper policy is one rule: flip when the ball is in a band above the flippers, with a skill-based reaction delay and miss rate. It has no aim. The band reaches 32 px above the paddle axis, because a ball rolling on the paddle sits 21–27 px above it. The ball leaves the band only past a wider margin, so a ball skimming its edge keeps one reaction and one miss roll instead of rerolling them every frame.
 - The plunger lane is driven directly: the ball is held on the plate, then given a launch velocity on release. The piston alone did not reliably launch balls.
 - A ball in the lane pit for 3 s is reset to the plate (a lane reset, as BallManager does), and is not counted as stuck.
 - The hatch exit is not measured. Stuck and escaped balls are counted.
 - Dead time is seconds with a launched ball slower than 8 px/s.
+- A ball held by a kickout hole (`held`) is neither stuck nor dead. The bot plays a whole game in one synchronous loop, so holds that wait for an animation or the narrator never end by themselves; after 10 simulated seconds the bot ejects the ball and counts a long hold.
+- On floor 10 lighting the lamp requests the finale; the bot ends that game there and counts it in the stairs column.
+- Goals are lighting the lamp, collecting the floor's item and climbing the stairs. The `first progress` check takes the earlier of the item and the lamp.
 
 ## ShotTest
 

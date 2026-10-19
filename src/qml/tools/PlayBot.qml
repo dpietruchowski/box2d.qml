@@ -29,6 +29,7 @@ Window {
     readonly property real laneBoost: 1400
     readonly property real stillSpeed: 8
     readonly property real stillSeconds: 3
+    readonly property real heldSeconds: 10
     readonly property int ballsPerGame: parseInt(args.balls || "3")
     readonly property real cell: 20
     readonly property int cols: Math.ceil(Theme.fieldWidth / cell)
@@ -40,7 +41,6 @@ Window {
 
     property var games: []
     property var elementIds: []
-    property var missionKeys: []
     property var heat: []
     property var rngState: 1
     property var currentGame: null
@@ -79,20 +79,11 @@ Window {
 
     function scanFloor(floorItem) {
         const elements = []
-        const missions = []
         walk(floorItem, function(item) {
             if (typeof item.questId === "string" && item.questId !== "" && elements.indexOf(item.questId) < 0)
                 elements.push(item.questId)
-            if (item.memberIds !== undefined && item.progress !== undefined)
-                missions.push(item)
         })
         elementIds = elements
-        missionKeys = missions.map(missionKey)
-        return missions
-    }
-
-    function missionKey(m) {
-        return String(m.questKey || m.symbol)
     }
 
     function entryPath(frame) {
@@ -113,7 +104,7 @@ Window {
         yield
         floorItem.recordHits = true
         floor = floorItem
-        const missions = scanFloor(floorItem)
+        scanFloor(floorItem)
         const frame = host.frame
         const plunger = frame.plunger
         const entry = plunger || !carryEntry ? [] : entryPath(frame)
@@ -126,7 +117,7 @@ Window {
 
         const game = {
             index: index, time: 0, drained: 0, stuck: 0, escaped: 0, dead: 0, climbs: 0,
-            firstMission: -1, missionTimes: {}, flips: 0, laneResets: 0, end: "timeout",
+            flips: 0, laneResets: 0, longHolds: 0, end: "timeout",
             launches: 0, cleared: 0, central: 0, lampTime: -1, itemTime: -1, openTime: -1
         }
         const floorItems = Object.keys(itemSources).filter(name => itemSources[name] === floorNumber)
@@ -142,6 +133,8 @@ Window {
         let cleared = false
         let drainNow = false
         let climbNow = false
+        let finaleNow = false
+        let heldFor = 0
         let carrying = false
         let carryIdx = 0
         let steps = 0
@@ -162,6 +155,8 @@ Window {
         climbHandler.target = frame
         drainHandler.game = () => drainNow = true
         climbHandler.game = () => climbNow = true
+        if (floorItem.finaleRequested !== undefined)
+            floorItem.finaleRequested.connect(() => finaleNow = true)
 
         while (true) {
             host.world.step()
@@ -263,6 +258,11 @@ Window {
                 game.end = "stairs"
                 break
             }
+            if (finaleNow) {
+                game.climbs += 1
+                game.end = "finale"
+                break
+            }
 
             if (ball && !carrying) {
                 const p = ball.position
@@ -281,7 +281,19 @@ Window {
                     ball = null
                     spawnAt = t + 1
                 } else if (launched) {
-                    if (speed < stillSpeed) {
+                    heldFor = ball.held ? heldFor + dt : 0
+                    if (heldFor >= heldSeconds) {
+                        game.longHolds += 1
+                        console.log("long hold game " + game.index + " at " + p.x.toFixed(1) + " " + p.y.toFixed(1))
+                        walk(floor, function(item) {
+                            if (item.holding === true && typeof item.eject === "function")
+                                item.eject()
+                        })
+                        heldFor = 0
+                    }
+                    if (ball.held)
+                        still = 0
+                    else if (speed < stillSpeed) {
                         game.dead += dt
                         still += dt
                     } else
@@ -320,7 +332,8 @@ Window {
                         const ry = p.y - fl.pivot.y
                         const along = rx * dx + ry * dy
                         const above = (rx * -dy + ry * dx) * sign
-                        const onPaddle = along >= 0 && along <= fl.length && above >= -4 && above <= 24
+                        const onPaddle = along >= 0 && along <= fl.length && above >= -4 && above <= 32
+                        const near = along >= -12 && along <= fl.length + 12 && above >= -8 && above <= 44
                         if (onPaddle && !zone[s]) {
                             zone[s] = true
                             const range = skill.aim
@@ -328,7 +341,7 @@ Window {
                             missed[s] = random() < skill.miss
                             reactAt[s] = t + skill.reaction
                             struck[s] = false
-                        } else if (!onPaddle)
+                        } else if (!near)
                             zone[s] = false
                         const stalled = onPaddle && speed < 60
                         stall[s] = stalled ? stall[s] + dt : 0
@@ -365,12 +378,6 @@ Window {
                     game.itemTime = t
                 if (game.openTime < 0 && Quest.stairsOpen(floorNumber))
                     game.openTime = t
-                for (const m of missions)
-                    if (m.done && game.missionTimes[missionKey(m)] === undefined) {
-                        game.missionTimes[missionKey(m)] = t
-                        if (game.firstMission < 0)
-                            game.firstMission = t
-                    }
             }
 
             if (game.drained >= ballsPerGame) {
@@ -392,8 +399,6 @@ Window {
         game.hits = {}
         for (const id of floor.hitLog)
             game.hits[id] = (game.hits[id] || 0) + 1
-        game.missionsDone = Object.keys(game.missionTimes).length
-        game.missionCount = missions.length
         if (ball)
             ball.destroy()
         frame.leftActive = false
@@ -417,37 +422,40 @@ Window {
         return values.reduce((a, b) => a + b, 0) / values.length
     }
 
+    function firstProgress(game) {
+        const times = [game.itemTime, game.lampTime].filter(time => time >= 0)
+        return times.length > 0 ? Math.min(...times) : -1
+    }
+
+    function secondsOrDash(time) {
+        return time >= 0 ? time.toFixed(0) : "-"
+    }
+
     function summary() {
         const n = games.length
         const lines = []
         const checks = []
         const lengths = games.map(g => g.time)
         const avgLength = mean(lengths)
-        const firsts = games.filter(g => g.firstMission >= 0).map(g => g.firstMission)
+        const firsts = games.map(firstProgress).filter(time => time >= 0)
         const avgFirst = mean(firsts)
         const deads = games.map(g => g.dead)
         const avgDead = mean(deads)
         const stuckTotal = games.reduce((a, g) => a + g.stuck, 0)
         const escapedTotal = games.reduce((a, g) => a + g.escaped, 0)
         const stairsGames = games.filter(g => g.climbs > 0).length
-        const allGames = games.filter(g => g.missionsDone === g.missionCount && g.climbs > 0).length
-        const allShare = percentOf(allGames, n)
-        const allNeed = skillName === "good" ? 60 : 20
+        const stairsShare = percentOf(stairsGames, n)
+        const stairsNeed = skillName === "good" ? 60 : 20
+        const lampShare = percentOf(games.filter(g => g.lampTime >= 0).length, n)
         const elementAvg = elementIds.map(id => ({
             id: id,
             avg: mean(games.map(g => g.hits[id] || 0))
         }))
-        const missionRows = missionKeys.map(key => {
-            const done = games.filter(g => g.missionTimes[key] !== undefined)
-            const share = percentOf(done.length, n)
-            return { key: key, share: share, avgTime: mean(done.map(g => g.missionTimes[key])) }
-        })
 
         checks.push(["average game length 180-360 s", avgLength >= 180 && avgLength <= 360, avgLength.toFixed(0) + " s"])
-        checks.push(["first mission average ≤ 60 s", avgFirst > 0 && avgFirst <= 60, avgFirst.toFixed(0) + " s (" + firsts.length + " games)"])
-        checks.push(["every mission in ≥ 30% of games", missionRows.every(r => r.share >= 30),
-                     missionRows.filter(r => r.share < 30).map(r => r.key + " " + r.share + "%").join(", ") || "all ≥ 30%"])
-        checks.push(["all missions + stairs in ≥ " + allNeed + "% of games", allShare >= allNeed, allShare + "%"])
+        checks.push(["first progress (item or lamp) average ≤ 60 s", avgFirst > 0 && avgFirst <= 60, avgFirst.toFixed(0) + " s (" + firsts.length + " games)"])
+        checks.push(["lamp lit in ≥ 30% of games", lampShare >= 30, lampShare + "%"])
+        checks.push(["stairs in ≥ " + stairsNeed + "% of games", stairsShare >= stairsNeed, stairsShare + "%"])
         checks.push(["average dead time ≤ 12 s", avgDead <= 12, avgDead.toFixed(1) + " s"])
         checks.push(["every element hit ≥ 1× per game on average", elementAvg.every(e => e.avg >= 1),
                      elementAvg.filter(e => e.avg < 1).map(e => e.id + " " + e.avg.toFixed(2)).join(", ") || "all ≥ 1"])
@@ -457,7 +465,6 @@ Window {
         const launchTotal = games.reduce((a, g) => a + g.launches, 0)
         const clearTotal = games.reduce((a, g) => a + g.cleared, 0)
         checks.push(["every launch clears the lane", clearTotal === launchTotal, clearTotal + "/" + launchTotal])
-        checks.push(["stairs reached in ≥ 1 game", stairsGames > 0, stairsGames + " of " + n + " games"])
 
         const pass = checks.every(c => c[1])
         lines.push("# PlayBot: floor " + floorNumber + ", skill `" + skillName + "`")
@@ -470,6 +477,7 @@ Window {
             lines.push("| " + c[0] + " | " + c[2] + " | " + (c[1] ? "PASS" : "FAIL") + " |")
         lines.push("")
         lines.push("Central drains (info, not a check): " + centralTotal + " in " + n + " games.")
+        lines.push("Long holds (ball held over " + heldSeconds + " s and ejected by the bot): " + games.reduce((a, g) => a + g.longHolds, 0) + ".")
         lines.push("")
         const lampGames = games.filter(g => g.lampTime >= 0)
         const itemGames = games.filter(g => g.itemTime >= 0)
@@ -487,13 +495,6 @@ Window {
         lines.push("Averages: lamp at " + mean(lampGames.map(g => g.lampTime)).toFixed(0) + " s, item at " + mean(itemGames.map(g => g.itemTime)).toFixed(0)
                    + " s, stairs open at " + mean(openGames.map(g => g.openTime)).toFixed(0) + " s.")
         lines.push("")
-        lines.push("## Missions")
-        lines.push("")
-        lines.push("| mission | games done % | average time |")
-        lines.push("|---|---|---|")
-        for (const r of missionRows)
-            lines.push("| " + r.key + " | " + r.share + " | " + r.avgTime.toFixed(0) + " s |")
-        lines.push("")
         lines.push("## Element hits (average per game)")
         lines.push("")
         lines.push(elementAvg.map(e => e.id + " " + e.avg.toFixed(2)).join(", "))
@@ -504,13 +505,12 @@ Window {
         lines.push("")
         lines.push("## Games")
         lines.push("")
-        lines.push("| game | length s | balls out | flips | lane resets | stuck | escaped | dead s | missions | first mission s | stairs | end |")
-        lines.push("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        lines.push("| game | length s | balls out | flips | lane resets | stuck | escaped | dead s | item s | lamp s | stairs open s | stairs | end |")
+        lines.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for (const g of games)
             lines.push("| " + g.index + " | " + g.time.toFixed(0) + " | " + g.drained + " | " + g.flips + " | " + g.laneResets + " | " + g.stuck + " | " + g.escaped
-                       + " | " + g.dead.toFixed(1) + " | " + g.missionsDone + "/" + g.missionCount + " | "
-                       + (g.firstMission >= 0 ? g.firstMission.toFixed(0) : "-") + " | "
-                       + (g.climbs > 0 ? "yes" : "no") + " | " + g.end + " |")
+                       + " | " + g.dead.toFixed(1) + " | " + secondsOrDash(g.itemTime) + " | " + secondsOrDash(g.lampTime) + " | "
+                       + secondsOrDash(g.openTime) + " | " + (g.climbs > 0 ? "yes" : "no") + " | " + g.end + " |")
         lines.push("")
         lines.push("Heatmap: " + outDir + "/heatmap-" + skillName + ".png (ball positions, 20 px cells).")
         lines.push("")
