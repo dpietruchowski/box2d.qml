@@ -26,7 +26,7 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(154, 122)
     readonly property var paneSpots: [
         Qt.vector2d(-135, 155), Qt.vector2d(-56, 92), Qt.vector2d(-128, 252),
-        Qt.vector2d(-38, 270), Qt.vector2d(118, -30), Qt.vector2d(72, 112)
+        Qt.vector2d(-38, 270), Qt.vector2d(118, -30), Qt.vector2d(60, 112)
     ]
     readonly property var paneAngles: [-0.3, -0.35, 0.2, 0.2, 0.35, 0.6]
     readonly property var railSpots: [Qt.vector2d(-20, 205), Qt.vector2d(45, 203), Qt.vector2d(105, 245)]
@@ -321,11 +321,11 @@ Floor {
         TableProp {
             required property int index
             position: gallery.paneSpots[index]
-            artWidth: 52
-            artHeight: 39
+            artWidth: 62
+            artHeight: 46
             art: ["f9_pane_salty", "f9_pane_clean"]
             stageAt: [1]
-            parts: [{ points: [[-26, -19.5], [26, -19.5], [26, 19.5], [-26, 19.5]] }]
+            parts: [{ points: [[-31, -23], [31, -23], [31, 23], [-31, 23]] }]
             angle: gallery.paneAngles[index]
             questId: "f9.pane" + (index + 1)
             counter: "f9.pane" + (index + 1)

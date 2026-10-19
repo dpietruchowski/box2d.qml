@@ -282,7 +282,7 @@ Floor {
     Rollover {
         id: wickBurner
         position: lantern.wickSpot
-        radius: 21
+        radius: 24
         questId: "f10.wick"
         score: 0
         marked: false
@@ -293,8 +293,8 @@ Floor {
         id: wickArt
         z: Theme.zArt + 1
         position: lantern.wickSpot
-        artWidth: 52
-        artHeight: 52
+        artWidth: 59
+        artHeight: 59
         image: lantern.hasWick ? "f10_burner_wick" : "f10_burner"
         lightColor: Theme.warn
     }
