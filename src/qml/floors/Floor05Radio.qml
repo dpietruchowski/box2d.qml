@@ -28,7 +28,7 @@ Floor {
     readonly property vector2d lampSpot: Qt.vector2d(-158, 100)
     readonly property vector2d knobSpot: Qt.vector2d(40, 90)
     readonly property vector2d phonesSpot: Qt.vector2d(86, 20)
-    readonly property vector2d telegraphSpot: Qt.vector2d(-45, 125)
+    readonly property vector2d telegraphSpot: Qt.vector2d(-53, 125)
     readonly property real telegraphTilt: -0.15
     readonly property var cableSpecs: [Qt.vector2d(-90, 220), Qt.vector2d(50, 222), Qt.vector2d(84, 185)]
     readonly property int shipMin: 60
