@@ -98,6 +98,10 @@ Reading a FAIL row:
 - A goal locked by a prerequisite reads 0% until the prerequisite exists: `f1.lamp` needs `grant=item.matches`, `f2.loop` and the `f6` tools need the floor lit (`state=lit`, `stairs=0`).
 - The `stairs entry` row on odd floors counts shots, and shots that end in a hold (kettle on floor 3) stop before they can climb.
 
+## GameBot
+
+`speed=N` runs N world steps per frame, and game timers follow simulation time, so `speed=20` plays the same game about 6.5x faster than `speed=1`, and `speed=50` about 8.5x. Runs are not repeatable game for game, because the game start depends on wall-clock time, so compare totals over 10 or more games.
+
 ## Nagranie gry do oceny
 
 Jedna gra prawdziwą aplikacją (`GameBot` jako korzeń okna, bot steruje tylko wejściem gracza), z której powstaje pakiet do oceny B (plansza) i C (oś czasu, tor), oraz mp4/GIF dla właścicielki.
