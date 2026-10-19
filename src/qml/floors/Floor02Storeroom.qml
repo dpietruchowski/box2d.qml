@@ -134,21 +134,25 @@ Floor {
         targets: [lampGoal.insert]
     }
 
-    Repeater {
-        model: [-54, -18, 18, 54]
+    Item {
+        id: shelfDividers
 
-        Item {
-            id: divider
+        Repeater {
+            model: [-54, -18, 18, 54]
 
-            required property real modelData
+            Item {
+                id: divider
 
-            Wall {
-                positionA: Qt.vector2d(divider.modelData, 270)
-                positionB: Qt.vector2d(divider.modelData, 284)
-            }
+                required property real modelData
 
-            RubberPost {
-                position: Qt.vector2d(divider.modelData, 286)
+                Wall {
+                    positionA: Qt.vector2d(divider.modelData, 270)
+                    positionB: Qt.vector2d(divider.modelData, 284)
+                }
+
+                RubberPost {
+                    position: Qt.vector2d(divider.modelData, 286)
+                }
             }
         }
     }
@@ -178,8 +182,8 @@ Floor {
         step: "f2.shelf"
         symbol: "shelf"
         size: 70
-        at: Qt.vector2d(0, 200)
-        owners: [shelf0, shelf1, shelf2]
+        at: Qt.vector2d(0, 238)
+        owners: [shelf0, shelf1, shelf2, shelfDividers]
         color: storeroom.shelfColor
         arrowSide: -1
         aim: Qt.vector2d(0, 254.9)

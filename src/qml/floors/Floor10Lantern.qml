@@ -187,8 +187,9 @@ Floor {
         id: tankGoal
         step: "f10.kerosene"
         symbol: "kerosene"
-        size: 46
-        at: Qt.vector2d(lantern.tankSpot.x, lantern.tankSpot.y + 50)
+        size: 58
+        at: Qt.vector2d(lantern.tankSpot.x + 2.4, lantern.tankSpot.y + 8)
+        owners: [tankHole]
         color: Theme.sea
         arrowSide: -1
         aim: lantern.tankSpot
@@ -200,8 +201,9 @@ Floor {
         id: wickGoal
         step: "f10.wick"
         symbol: "wick"
-        size: 46
-        at: Qt.vector2d(lantern.wickSpot.x + 48, lantern.wickSpot.y)
+        size: 72
+        at: Qt.vector2d(lantern.wickSpot.x + 8, lantern.wickSpot.y + 2)
+        owners: [wickHole]
         color: Theme.warn
         arrowSide: 1
         aim: lantern.wickSpot
@@ -214,7 +216,8 @@ Floor {
         step: "f10.lamp"
         symbol: "great_lamp"
         size: 56
-        at: Qt.vector2d(lantern.lampSpot.x + 56, lantern.lampSpot.y)
+        at: Qt.vector2d(lantern.lampSpot.x, lantern.lampSpot.y - 5.25)
+        owners: [lampHole]
         color: Theme.amber
         arrowSide: -1
         aim: lantern.lampSpot
@@ -223,6 +226,7 @@ Floor {
     }
 
     KickoutHole {
+        id: tankHole
         position: lantern.tankSpot
         radius: 18
         questId: "f10.tank"
@@ -231,6 +235,7 @@ Floor {
     }
 
     KickoutHole {
+        id: wickHole
         position: lantern.wickSpot
         radius: 18
         questId: "f10.wick"
@@ -239,6 +244,7 @@ Floor {
     }
 
     KickoutHole {
+        id: lampHole
         position: lantern.lampSpot
         radius: 22
         questId: "f10.lamp"

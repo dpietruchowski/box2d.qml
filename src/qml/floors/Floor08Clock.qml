@@ -217,7 +217,7 @@ Floor {
         step: "f8.crank"
         symbol: "crank"
         size: 40
-        at: Qt.vector2d(clock.crankSpot.x, clock.crankSpot.y - 46)
+        at: Qt.vector2d(clock.crankSpot.x + 11, clock.crankSpot.y + 11)
         owners: [crank]
         color: clock.crankColor
         arrowSide: 1
