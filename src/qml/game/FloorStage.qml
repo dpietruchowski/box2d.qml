@@ -35,6 +35,8 @@ Item {
     readonly property int floorCount: 10
     readonly property int settleSteps: 30
     readonly property int cameraMs: 700
+    readonly property int popupPoolSize: 12
+    property int nextPopup: 0
     readonly property var balls: ballManager
     readonly property var floorItem: items[floorIndex - 1] || null
     readonly property var frame: floorItem ? floorItem.frame : null
@@ -45,6 +47,7 @@ Item {
         "Floor06Workshop", "Floor07Maps", "Floor08Clock", "Floor09Gallery", "Floor10Lantern"
     ]
     property real cameraY: offsetOf(floorIndex)
+    readonly property bool cameraMoving: cameraY !== offsetOf(floorIndex)
 
     signal drained(var ball, int floorNumber)
     signal climbed(var ball, int floorNumber)
@@ -156,12 +159,9 @@ Item {
 
     function popup(label, pos, big) {
         FrameMeter.mark("popup")
-        const item = popupComponent.createObject(popupLayer, {
-            text: label,
-            big: big === true,
-            y: viewHeight / 2 + fieldCentre + pan - pos.y - 20
-        })
-        item.x = pos.x + tableWidth / 2 - item.width / 2
+        const item = popupRepeater.itemAt(nextPopup)
+        nextPopup = (nextPopup + 1) % popupPoolSize
+        item.show(label, big === true, pos.x + tableWidth / 2, viewHeight / 2 + fieldCentre + pan - pos.y - 20)
     }
 
     SideRail {
@@ -204,6 +204,7 @@ Item {
                 property vector2d physicsOffset: Qt.vector2d(0, stage.offsetOf(floorNumber))
 
                 y: stage.offsetOf(floorNumber)
+                visible: current || stage.cameraMoving
                 active: !stage.reloading && Math.abs(floorNumber - stage.floorIndex) <= 1
                 asynchronous: !stage.syncLoad && !current
                 source: stage.floorUrl(floorNumber)
@@ -288,10 +289,12 @@ Item {
     Item {
         id: popupLayer
         anchors.fill: parent
-    }
 
-    Component {
-        id: popupComponent
-        ScorePopup {}
+        Repeater {
+            id: popupRepeater
+            model: stage.popupPoolSize
+
+            ScorePopup {}
+        }
     }
 }
