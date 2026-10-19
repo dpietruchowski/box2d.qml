@@ -30,8 +30,6 @@ Floor {
     readonly property real compassRadius: 96
     readonly property real compassTurn: 0.46
     readonly property vector2d pageSpot: Qt.vector2d(140, -25)
-    readonly property vector2d telescopeSpot: Qt.vector2d(150, -140)
-    readonly property vector2d globeSpot: Qt.vector2d(-104, 128)
     readonly property var trackAngles: [-Math.PI / 2, Math.PI, Math.PI / 2, 0].map(a => a + compassTurn)
     readonly property var trackSpots: trackAngles.map(
         a => Qt.vector2d(compassCentre.x + compassRadius * Math.cos(a), compassCentre.y + compassRadius * Math.sin(a)))
@@ -39,6 +37,8 @@ Floor {
     readonly property vector2d compassSymbolSpot: Qt.vector2d(18, 256)
     readonly property vector2d courseTarget: Qt.vector2d(-225, 330)
     readonly property real courseAngle: Math.atan2(courseTarget.y - compassCentre.y, courseTarget.x - compassCentre.x)
+    readonly property real courseLength: Math.hypot(courseTarget.y - compassCentre.y, courseTarget.x - compassCentre.x)
+    readonly property vector2d nextTrackSpot: trackSpots[Math.min(trackCount, 3)]
     readonly property real needleAngle: compassDone ? courseAngle : (lit ? trackAngles[trackCount] : Math.PI / 2)
     readonly property color roseLit: Qt.lighter(compassColor, 1.7)
     readonly property color roseNext: Qt.lighter(compassColor, 2.3)
@@ -111,8 +111,6 @@ Floor {
             strikeTrack(Number(questId.slice(-1)) - 1)
         else if (questId === "f7.page")
             pageHit()
-        else if (questId === "f7.telescope")
-            sayLock("f7.telescope")
     }
 
     CaptiveBall {
@@ -181,7 +179,7 @@ Floor {
         id: lampGoal
         step: "f7.lamp"
         symbol: "pendant_lamp"
-        size: 44
+        size: 48
         at: maps.lampSpot
         owners: [lampCatch]
         color: maps.lampColor
@@ -300,8 +298,18 @@ Floor {
         }
     }
 
+    LightPool {
+        visible: maps.lit && !maps.compassDone
+        x: maps.nextTrackSpot.x - radius
+        y: maps.nextTrackSpot.y - radius
+        z: Theme.zArt
+        radius: 14
+        color: maps.roseNext
+        strength: 0.5 + 0.4 * maps.roseBeat
+    }
+
     Repeater {
-        model: maps.compassDone ? 9 : 0
+        model: maps.compassDone ? Math.floor((maps.courseLength - 30) / 15) : 0
 
         Rectangle {
             required property int index
@@ -336,7 +344,7 @@ Floor {
         owners: [compassMagnet]
         color: maps.compassColor
         arrowSide: 1
-        aim: maps.compassCentre
+        aim: maps.nextTrackSpot
         along: 0.532
     }
 
@@ -347,11 +355,23 @@ Floor {
 
         x: maps.compassCentre.x
         y: maps.compassCentre.y
+        property real spin: 0
+
         z: Theme.zElements + 1
-        rotation: maps.needleAngle * 180 / Math.PI
+        rotation: maps.needleAngle * 180 / Math.PI + spin
 
         Behavior on rotation {
+            enabled: !compassMagnet.holding
             RotationAnimation { duration: 700; direction: RotationAnimation.Shortest; easing.type: Easing.InOutSine }
+        }
+
+        NumberAnimation on spin {
+            running: compassMagnet.holding
+            loops: Animation.Infinite
+            from: 0
+            to: 360
+            duration: 300
+            onStopped: needle.spin = 0
         }
 
         Rectangle {
@@ -423,34 +443,6 @@ Floor {
         cy: pageGoal.insert.anchor.y
         color: Theme.imprint
         opacity: 0.6
-    }
-
-    Spinner {
-        pivotPosition: maps.globeSpot
-        length: 34
-        thickness: 6
-        score: 10
-        soundName: "wood_creak"
-        questId: "f7.globe"
-    }
-
-    KickoutHole {
-        id: telescopeHole
-        position: maps.telescopeSpot
-        radius: 12
-        questId: "f7.telescope"
-        soundName: "wood_knock"
-        score: 0
-        ejectVelocity: Qt.vector2d(-300, -200)
-    }
-
-    Insert {
-        symbol: "spyglass"
-        size: 48
-        owners: [telescopeHole]
-        insertState: "off"
-        paintColor: Theme.imprint
-        lightColor: Theme.imprint
     }
 
     Bumper {
