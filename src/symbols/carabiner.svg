@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M 16 6 L 16 58 L 32 58 C 60 58 60 6 32 6 Z"/>
-  <path d="M 32 16 C 48 16 48 48 32 48"/>
-  <path d="M 16 24 L 24 24 M 16 40 L 24 40"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(25 32 32)">
+    <path d="M 43 20 A 11 11 0 0 0 21 20 L 21 44 A 11 11 0 0 0 43 44"/>
+    <path d="M 43 44 L 35 23"/>
+    <path d="M 43 20 L 43 26"/>
+    <circle cx="43" cy="44" r="2.5" fill="currentColor"/>
+  </g>
 </svg>

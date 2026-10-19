@@ -169,13 +169,13 @@
     "stairsSide": -1,
     "steps": [
       { "id": "f9.rope", "produces": "f9.rope", "requires": ["item.rope"], "hint": "f9.hint.rope", "element": "f9.rope" },
-      { "id": "f9.lamp", "produces": "light.9", "requires": ["f9.rope", "item.matches"], "hint": "f9.hint.lamp", "element": "f9.lamp" },
       { "id": "f9.pane1", "produces": "f9.pane1", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane1" },
       { "id": "f9.pane2", "produces": "f9.pane2", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane2" },
       { "id": "f9.pane3", "produces": "f9.pane3", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane3" },
       { "id": "f9.pane4", "produces": "f9.pane4", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane4" },
       { "id": "f9.pane5", "produces": "f9.pane5", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane5" },
-      { "id": "f9.pane6", "produces": "f9.pane6", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane6" }
+      { "id": "f9.pane6", "produces": "f9.pane6", "requires": ["f9.rope"], "hint": "f9.hint.pane", "element": "f9.pane6" },
+      { "id": "f9.lamp", "produces": "light.9", "requires": ["f9.rope", "f9.pane1", "f9.pane2", "f9.pane3", "f9.pane4", "f9.pane5", "f9.pane6", "item.matches"], "hint": "f9.hint.lamp", "element": "f9.lamp" }
     ],
     "stairs": ["f9.rope", "light.9", "f9.pane1", "f9.pane2", "f9.pane3", "f9.pane4", "f9.pane5", "f9.pane6"],
     "done": ["f9.rope", "light.9", "f9.pane1", "f9.pane2", "f9.pane3", "f9.pane4", "f9.pane5", "f9.pane6"],
