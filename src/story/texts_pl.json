@@ -96,7 +96,7 @@
   "f10.hint.ship": { "text": "Statek płynie między skałami. Trafiaj go, gdy jest w snopie.", "goal": "Prowadź statek" },
 
   "f3.mug": { "text": "Herbata zaparzona. Ktoś wyszedł w pośpiechu.", "icon": "mug" },
-  "f3.kettle": { "text": "Czajnik gwiżdże! Woda się zagotowała. Każde trzy obroty ładują wybijacz przy bandzie.", "icon": "kettle" },
+  "f3.kettle": { "text": "Czajnik gwiżdże! Co trzy obroty ładuje się wybijacz.", "icon": "kettle" },
   "f3.cat": { "text": "Kot mruczy pod kulką. Zostaje z tobą.", "icon": "cat" },
   "f2.mouse": { "text": "Pisk!" },
   "f4.lock.key": { "text": "Zamknięte. Gdzieś musi być klucz..." },
