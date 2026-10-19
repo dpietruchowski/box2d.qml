@@ -244,6 +244,7 @@ Item {
                 source: stage.floorUrl(floorNumber)
 
                 onItemChanged: {
+                    FrameMeter.mark((item ? "load." : "unload.") + floorNumber)
                     stage.setItem(floorNumber, item)
                     if (item)
                         physics.setSubtreeSimulated(item, simulated)
