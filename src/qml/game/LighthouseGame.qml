@@ -50,7 +50,14 @@ Rectangle {
     }
 
     function formatNumber(value) {
-        return value.toLocaleString(Qt.locale("pl_PL"), "f", 0)
+        const digits = String(Math.round(Math.abs(value)))
+        const sign = value < 0 ? "-" : ""
+        if (digits.length < 5)
+            return sign + digits
+        let grouped = digits.slice(-3)
+        for (let end = digits.length - 3; end > 0; end -= 3)
+            grouped = digits.slice(Math.max(0, end - 3), end) + " " + grouped
+        return sign + grouped
     }
 
     Component.onCompleted: {
