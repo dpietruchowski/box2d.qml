@@ -122,7 +122,7 @@ Window {
         } },
         { wait: 150, run: function() {
             stage.hold = false
-            flow.devJump(6)
+            flow.devJump(Number(args.upper || 6))
             flow.phase = "play"
         } },
         { wait: 400, run: function() {

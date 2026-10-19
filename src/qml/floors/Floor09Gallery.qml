@@ -161,6 +161,7 @@ Floor {
     }
 
     KickoutHole {
+        id: ropeHole
         position: gallery.ropeSpot
         radius: 18
         questId: "f9.rope"
@@ -175,6 +176,7 @@ Floor {
         symbol: "carabiner"
         size: 46
         at: Qt.vector2d(gallery.ropeSpot.x + 50, gallery.ropeSpot.y)
+        owners: [ropeHole]
         color: gallery.ropeColor
         arrowSide: -1
         aim: gallery.ropeSpot

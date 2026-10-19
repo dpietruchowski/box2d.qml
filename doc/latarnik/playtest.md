@@ -88,7 +88,7 @@ Run one floor at 1° steps, for example floor 2:
 
     env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME=tmp/xdg QML_XHR_ALLOW_FILE_READ=1 QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/ShotTest.qml LIGHTHOUSE_ARGS=floor=2,state=lit,step=1 timeout 900 build-desktop/src/box2d_app
 
-Arguments: `speeds=a/b/c` overrides the kick speeds, `out=<path>` sets the report file, `stairs=0` closes the stairs, `grant=a+b` calls `Quest.devGrant` for each name, `movers=0` freezes `Mover` bodies (they move by default; the world is stepped in a synchronous loop, so the Timer inside `Mover` never fires and ShotTest advances them itself).
+Arguments: `speeds=a/b/c` overrides the kick speeds, `out=<path>` sets the report file, `stairs=0` closes the stairs, `grant=a+b` calls `Quest.devGrant` for each name, `list=<element>` prints one `hit` line per shot that touched that element, with its shot index (use it with `trace=<index>` to follow one shot), `movers=0` freezes `Mover` bodies (they move by default; the world is stepped in a synchronous loop, so the Timer inside `Mover` never fires and ShotTest advances them itself).
 
 Reading a FAIL row:
 

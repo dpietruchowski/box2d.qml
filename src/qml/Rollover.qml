@@ -15,6 +15,7 @@ Body {
     property string soundName: "tick"
     property string questId
     property var floor: null
+    readonly property bool carriesSymbol: true
 
     signal rolled(int score)
 

@@ -39,7 +39,7 @@ Item {
         return true
     }
 
-    z: Theme.zArt
+    z: icon.disc ? Theme.zElements + 1 : Theme.zArt
 
     Insert {
         id: icon

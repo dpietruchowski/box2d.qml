@@ -198,6 +198,7 @@ Floor {
     }
 
     KickoutHole {
+        id: pageHole
         position: maps.pageSpot
         radius: 18
         questId: "f7.page"
@@ -213,6 +214,7 @@ Floor {
         symbol: "torn_page"
         size: 46
         at: Qt.vector2d(maps.pageSpot.x - 44, maps.pageSpot.y)
+        owners: [pageHole]
         color: maps.pageColor
         arrowSide: 1
         aim: maps.pageSpot
@@ -243,17 +245,12 @@ Floor {
         position: maps.telescopeSpot
         radius: 12
         questId: "f7.telescope"
+        symbol: "spyglass"
+        insertSize: 40
+        insertState: "ready"
         soundName: "wood_knock"
         score: 0
         ejectVelocity: Qt.vector2d(-300, -200)
-    }
-
-    Insert {
-        symbol: "spyglass"
-        size: 40
-        cx: maps.telescopeSpot.x
-        cy: maps.telescopeSpot.y + 38
-        insertState: "ready"
     }
 
     Bumper {

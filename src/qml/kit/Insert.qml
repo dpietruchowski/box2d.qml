@@ -12,17 +12,18 @@ Item {
     property Item target: null
     property var targets: []
     property var owners: []
+    readonly property var disc: owners.length > 0 && owners[0] && owners[0].carriesSymbol === true ? owners[0] : null
     readonly property point anchor: parent && (targets.length > 0 || target)
         ? Kit.anchorOf(targets.length > 0 ? targets : [target], parent)
-        : Qt.point(cx, cy)
+        : (disc ? Qt.point(disc.position.x, disc.position.y) : Qt.point(cx, cy))
     property string insertState: "off"
     property bool inWorld: true
     property real tableScale: Theme.tableScale
     property color paintColor: Theme.imprint
-    property real paintOpacity: 0.3
+    property real paintOpacity: disc ? 0.55 : 0.3
     property color lightColor: Theme.amber
 
-    z: Theme.zArt
+    z: disc ? Theme.zElements + 1 : Theme.zArt
     x: anchor.x - size / 2
     y: anchor.y - size / 2
     width: size

@@ -23,6 +23,7 @@ Body {
     property string soundName: "metal_ding"
     property var floor: null
     readonly property bool holding: _captured !== null
+    readonly property bool carriesSymbol: true
 
     property var _captured: null
     property bool _waiting: false
@@ -89,12 +90,14 @@ Body {
     ]
 
     Insert {
+        z: Theme.zElements + 1
         visible: hole.symbol !== ""
         symbol: hole.symbol
         size: hole.insertSize
         cx: 0
         cy: 0
         insertState: hole.insertState
+        paintOpacity: 0.55
     }
 
     Text {
