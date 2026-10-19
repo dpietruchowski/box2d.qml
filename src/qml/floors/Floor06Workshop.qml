@@ -65,7 +65,7 @@ Floor {
     readonly property real toolsGap: 76
     readonly property real toolsLean: 25
     readonly property var toolNames: ["hammer", "pliers", "screwdriver"]
-    readonly property vector2d oilcanSpot: Qt.vector2d(30, 40)
+    readonly property vector2d oilcanSpot: Qt.vector2d(-85, -5)
     readonly property vector2d spoolSpot: Qt.vector2d(-25, 243)
     readonly property vector2d threadStart: Qt.vector2d(-3, 226)
     readonly property vector2d threadEnd: Qt.vector2d(55, 196)
@@ -540,8 +540,8 @@ Floor {
 
     Bumper {
         id: anvil
-        position: Qt.vector2d(110, 240)
-        radius: 20
+        position: Qt.vector2d(115, 244)
+        radius: 24
         soft: false
         score: 10
         capped: false
@@ -552,8 +552,8 @@ Floor {
 
     PropArt {
         position: anvil.position
-        artWidth: 56
-        artHeight: 40
+        artWidth: 70
+        artHeight: 50
         image: "f6_anvil"
     }
 

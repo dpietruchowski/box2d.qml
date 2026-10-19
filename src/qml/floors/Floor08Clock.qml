@@ -32,9 +32,9 @@ Floor {
     readonly property color crankTint: oiled ? crankColor : Theme.iron
     readonly property vector2d lampSpot: Qt.vector2d(0, 205)
     readonly property vector2d oilSpot: Qt.vector2d(-120, 125)
-    readonly property vector2d crankSpot: Qt.vector2d(-40, 35)
+    readonly property vector2d crankSpot: Qt.vector2d(-38, 35)
     readonly property vector2d weightSpot: Qt.vector2d(-40, -10)
-    readonly property vector2d leverSpot: Qt.vector2d(-120, -20)
+    readonly property vector2d leverSpot: Qt.vector2d(-125, -26)
     readonly property vector2d pendulumSpot: Qt.vector2d(130, 175)
     readonly property real pendulumLength: 58
     readonly property vector2d bellSpot: Qt.vector2d(pendulumSpot.x, pendulumSpot.y + pendulumLength + 35)
@@ -258,8 +258,8 @@ Floor {
     Spinner {
         id: crank
         pivotPosition: clock.crankSpot
-        length: 52
-        thickness: 8
+        length: 56
+        thickness: 10
         score: 0
         questId: "f8.crank"
         soundName: "gear_tick"
@@ -300,11 +300,11 @@ Floor {
         id: lever
         position: clock.leverSpot
         angle: clock.leverAngle
-        artWidth: 65
-        artHeight: 49
+        artWidth: 84
+        artHeight: 64
         art: ["f8_lever_up", "f8_lever_down"]
         mode: "toggle"
-        parts: [{ points: [[-30, -19.5], [30, -19.5], [32.5, -13], [32.5, 13], [30, 19.5], [-30, 19.5], [-32.5, 13], [-32.5, -13]] }]
+        parts: [{ points: [[-39, -25.4], [39, -25.4], [42.3, -16.9], [42.3, 16.9], [39, 25.4], [-39, 25.4], [-42.3, 16.9], [-42.3, -16.9]] }]
         active: brakeGoal.ready && !clock.running
         showLamps: false
         kickSpeed: 150

@@ -404,7 +404,7 @@ Floor {
     }
 
     Repeater {
-        model: [Qt.vector2d(-155, 248), Qt.vector2d(-21, 248), Qt.vector2d(-155, 220), Qt.vector2d(-21, 220)]
+        model: [Qt.vector2d(-159, 250), Qt.vector2d(-17, 250), Qt.vector2d(-159, 216), Qt.vector2d(-17, 216)]
 
         Body {
             id: rock
@@ -415,7 +415,7 @@ Floor {
                 Fixture {
                     restitution: 0.4
                     shape: CircleShape {
-                        radius: 12
+                        radius: 16
                         fillColor: Theme.clear
                         strokeColor: Theme.clear
                     }
@@ -424,8 +424,8 @@ Floor {
 
             PropArt {
                 position: Qt.vector2d(rock.width / 2, rock.height / 2)
-                artWidth: 29
-                artHeight: 29
+                artWidth: 39
+                artHeight: 39
                 image: "f10_rock"
             }
         }

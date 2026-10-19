@@ -47,8 +47,8 @@ QtObject {
         ({ floorTone: "#34312B", accent: "#D0A84A" }),
         ({ floorTone: "#3A3524", accent: "#D8C27A" }),
         ({ floorTone: "#2A2F3A", accent: "#B08D57" }),
-        ({ floorTone: "#2B3036", accent: "#9FB4C7" }),
-        ({ floorTone: "#3D3220", accent: "#FFD27A" })
+        ({ floorTone: "#21382B", accent: "#9FB4C7" }),
+        ({ floorTone: "#45301C", accent: "#FFD27A" })
     ]
 
     function tone(index) {

@@ -260,7 +260,7 @@ Floor {
         Rollover {
             required property int index
             position: maps.trackSpots[index]
-            radius: 18
+            radius: 24
             latch: false
             litMs: 700
             score: 0
@@ -298,12 +298,12 @@ Floor {
             x: maps.trackSpots[index].x - radius
             y: maps.trackSpots[index].y - radius
             z: Theme.zArt + 1
-            width: 34
-            height: 34
-            radius: 17
-            color: Theme.night
-            border.width: 2
-            border.color: Theme.brass
+            width: 48
+            height: 48
+            radius: 24
+            color: Qt.darker(maps.compassColor, 1.6)
+            border.width: 3
+            border.color: Theme.ochre
 
             Rectangle {
                 anchors.fill: parent
@@ -324,19 +324,19 @@ Floor {
             required property int index
             readonly property bool marked: index < maps.trackCount || maps.compassDone
             readonly property bool next: maps.lit && !maps.compassDone && index === maps.trackCount
-            readonly property color tint: arm.next ? maps.roseNext : (arm.marked ? maps.roseLit : Theme.imprint)
+            readonly property color tint: arm.next ? maps.roseNext : (arm.marked ? maps.roseLit : Theme.paint)
 
             x: maps.compassCentre.x
             y: maps.compassCentre.y
             z: Theme.zArt + 1
             rotation: maps.trackAngles[index] * 180 / Math.PI
             scale: 1 + 0.12 * maps.roseFlash
-            opacity: Math.min(1, (arm.next ? 0.55 + 0.45 * maps.roseBeat : (arm.marked ? 0.9 : 0.4)) + maps.roseFlash)
+            opacity: Math.min(1, (arm.next ? 0.55 + 0.45 * maps.roseBeat : (arm.marked ? 0.9 : 0.6)) + maps.roseFlash)
 
             Rectangle {
                 x: 24
                 y: -1.5
-                width: maps.compassRadius - 34
+                width: maps.compassRadius - 48
                 height: 3
                 radius: 1.5
                 color: arm.tint
@@ -344,10 +344,10 @@ Floor {
 
             Canvas {
                 property color tint: arm.tint
-                x: maps.compassRadius - 7
+                x: maps.compassRadius - 10
                 y: -height / 2
-                width: 18
-                height: 16
+                width: 24
+                height: 22
                 antialiasing: true
                 onTintChanged: requestPaint()
                 onPaint: {
@@ -370,7 +370,7 @@ Floor {
         x: maps.nextTrackSpot.x - radius
         y: maps.nextTrackSpot.y - radius
         z: Theme.zArt
-        radius: 23
+        radius: 31
         color: maps.roseNext
         strength: 0.5 + 0.4 * maps.roseBeat
     }
