@@ -19,7 +19,7 @@ Item {
     readonly property var innerWall: frame.liftPoints([[-155.4, -38], [-200, 10], [-200, 410], [-199.6, 416.3], [-198.4, 422.4], [-196.3, 428.4], [-193.6, 434.0], [-190.1, 439.2], [-185.9, 443.9], [-181.2, 448.1], [-176.0, 451.6], [-170.4, 454.3], [-164.4, 456.4], [-158.3, 457.6], [-152.0, 458.0], [-60.0, 458.0]])
     readonly property var shoulder: frame.liftPoints([[-250, -60], [-202, -135], [-188, -180], [-210, -198], [-210, -484]])
     readonly property real chaseTop: frame.fieldTop - 130
-    readonly property real climbY: 385
+    readonly property real climbY: 363
 
     StairsShaft {
         frame: lane.frame
