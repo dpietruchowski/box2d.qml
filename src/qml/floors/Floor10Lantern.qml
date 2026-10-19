@@ -38,16 +38,21 @@ Floor {
     readonly property vector2d tankSpot: Qt.vector2d(68, 45)
     readonly property vector2d wickSpot: Qt.vector2d(-86, -22)
     readonly property var fuelPipe: [Qt.vector2d(48, 30), Qt.vector2d(-4, 30), Qt.vector2d(-46, 98)]
-    readonly property vector2d shipPath: Qt.vector2d(-92, 230)
+    readonly property var wickPipe: [Qt.vector2d(-70, -22), Qt.vector2d(-42, -8), Qt.vector2d(-42, 62), Qt.vector2d(-62, 93)]
+    readonly property real shipBaseY: 230
+    readonly property real shipStep: 12
+    readonly property vector2d shipPath: Qt.vector2d(-92, shipBaseY + shipStep * Math.min(shipHits, shipNeeded - 1))
+    readonly property vector2d portSpot: Qt.vector2d(-92, 350)
+    readonly property var buoys: [Qt.vector2d(-168, 276), Qt.vector2d(-14, 288), Qt.vector2d(-168, 300),
+                                  Qt.vector2d(-14, 312), Qt.vector2d(-168, 324), Qt.vector2d(-14, 336)]
     readonly property bool shipLit: lit && !sailingAway && shipLoader.item !== null
                                     && beam.covers(shipLoader.item.position)
     readonly property bool finaleReady: lit && !calmNight && !sailingAway && shipHits < shipNeeded
     readonly property vector2d multiballPoint: lampSpot
     readonly property int multiballSaveMs: 20000
     readonly property int shipScoreFactor: telegraph ? 2 : 1
-    readonly property int bonusCooldownMs: 300
     readonly property int contactSpeed: 60
-    property real bonusAt: 0
+    property real wickFeed: hasWick ? 1 : 0
     readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-166, 53.3), length: 52,
                                            lower: -0.384, upper: 0.489 })
     readonly property var extraFlippers: [smallFlipper]
@@ -58,6 +63,15 @@ Floor {
 
     signal finaleRequested()
     signal rescued()
+
+    Behavior on wickFeed { NumberAnimation { duration: 1400; easing.type: Easing.InOutQuad } }
+
+    function pipeLength(points, upTo) {
+        let total = 0
+        for (let i = 0; i < upTo; ++i)
+            total += points[i + 1].minus(points[i]).length()
+        return total
+    }
 
     function ignite() {
         Quest.lightFloor(10)
@@ -83,20 +97,6 @@ Floor {
         say("f10.multiball.end")
     }
 
-    function beamBonus(pos) {
-        if (!lit || igniting || !beam.covers(pos))
-            return false
-        const now = SimClock.now
-        if (now - bonusAt < bonusCooldownMs)
-            return false
-        bonusAt = now
-        sound("chime")
-        haptic("hit")
-        points(100, pos)
-        say("f10.bonus")
-        return true
-    }
-
     function shipStruck(simulated) {
         shipForced = simulated
         reportHit("f10.ship")
@@ -108,7 +108,8 @@ Floor {
     }
 
     function rescue() {
-        sailFrom = shipPosition()
+        const ship = shipLoader.item
+        sailFrom = Qt.vector2d(portSpot.x, shipPosition().y + (ship ? ship.symbolClearance + ship.symbolSize / 2 : 0))
         sailingAway = true
         sound("siren")
         rescueShow.restart()
@@ -162,6 +163,7 @@ Floor {
                 return
             if (!shipForced && !shipLit) {
                 sound("hit", 0.5)
+                shake.restart()
                 return
             }
             const hits = Quest.add("f10.ship", 1, shipNeeded)
@@ -351,41 +353,60 @@ Floor {
             width: 34
             height: 34
             radius: 17
-            color: Theme.night
+            color: Qt.rgba(Theme.warn.r, Theme.warn.g, Theme.warn.b, lantern.hasWick ? 0.35 : 0.12)
             border.color: Theme.brass
-            border.width: 4
+            border.width: 2
         }
 
         Rectangle {
             x: -10
-            y: -10
-            width: 20
-            height: 20
-            radius: 10
-            color: "transparent"
-            border.color: Theme.brass
-            border.width: 1
-            opacity: 0.6
-        }
-
-        Rectangle {
-            x: -9
             y: -3
-            width: 18
+            width: 20
             height: 6
-            radius: 1
-            color: lantern.hasWick ? Theme.paint : Theme.backdrop
-            border.color: Theme.brass
+            radius: 3
+            color: lantern.hasWick ? Theme.warn : "transparent"
+            border.color: Theme.warn
             border.width: 1
         }
+    }
 
-        Rectangle {
-            x: 17
-            y: -4
-            width: 8
-            height: 8
-            radius: 4
-            color: Theme.brass
+    Repeater {
+        model: lantern.wickPipe.length - 1
+
+        Item {
+            id: wickSegment
+
+            required property int index
+            readonly property vector2d a: lantern.wickPipe[index]
+            readonly property vector2d b: lantern.wickPipe[index + 1]
+            readonly property real span: b.minus(a).length()
+            readonly property real before: lantern.pipeLength(lantern.wickPipe, index)
+            readonly property real total: lantern.pipeLength(lantern.wickPipe, lantern.wickPipe.length - 1)
+            readonly property real fill: Math.max(0, Math.min(1, (lantern.wickFeed * total - before) / span))
+            x: a.x
+            y: a.y
+            z: Theme.zArt + 1
+            rotation: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+
+            Rectangle {
+                x: -2.5
+                y: -2.5
+                width: wickSegment.span + 5
+                height: 5
+                radius: 2.5
+                color: Theme.brass
+                opacity: 0.5
+            }
+
+            Rectangle {
+                visible: wickSegment.fill > 0
+                x: -2
+                y: -2
+                width: wickSegment.span * wickSegment.fill + 4
+                height: 4
+                radius: 2
+                color: Theme.warn
+            }
         }
     }
 
@@ -438,6 +459,49 @@ Floor {
         ejectVelocity: Qt.vector2d(120, -260)
     }
 
+    Item {
+        x: lantern.lampSpot.x
+        y: lantern.lampSpot.y
+        z: Theme.zElements + 1
+
+        Item {
+            x: -19
+            y: -19
+            width: 38
+            height: lantern.hasKerosene ? 13 : 0
+            clip: true
+
+            Behavior on height { NumberAnimation { duration: 900; easing.type: Easing.OutQuad } }
+
+            Rectangle {
+                width: 38
+                height: 38
+                radius: 19
+                color: Theme.sea
+            }
+        }
+
+        Rectangle {
+            visible: lantern.hasWick
+            x: -2.5
+            y: -9
+            width: 5
+            height: 18
+            radius: 2
+            color: Theme.warn
+        }
+
+        Rectangle {
+            visible: lantern.hasWick && lantern.lit
+            x: -4
+            y: 7
+            width: 8
+            height: 10
+            radius: 4
+            color: Theme.amber
+        }
+    }
+
     Beam {
         id: beam
         origin: lantern.lampSpot
@@ -467,7 +531,7 @@ Floor {
     }
 
     Repeater {
-        model: [Qt.vector2d(-152, 255), Qt.vector2d(-32, 255), Qt.vector2d(-152, 214), Qt.vector2d(-32, 214)]
+        model: [Qt.vector2d(-152, 248), Qt.vector2d(-32, 248), Qt.vector2d(-152, 220), Qt.vector2d(-32, 220)]
 
         Body {
             required property vector2d modelData
@@ -515,27 +579,83 @@ Floor {
                 rotation: -15
                 color: "#7D838C"
             }
+        }
+    }
+
+    Repeater {
+        model: lantern.buoys
+
+        Item {
+            id: buoy
+
+            required property int index
+            required property vector2d modelData
+            readonly property bool passed: index < lantern.shipHits
+            x: modelData.x
+            y: modelData.y
+            z: Theme.zArt + 1
+
+            LightPool {
+                visible: buoy.passed
+                x: -radius
+                y: -radius
+                radius: 16
+                color: Theme.amber
+                strength: 0.7
+            }
 
             Rectangle {
-                id: glint
-                x: -12
-                y: -12
-                width: 24
-                height: 24
-                radius: 12
-                color: Theme.amber
-                opacity: 0
+                x: -1
+                y: 4
+                width: 2
+                height: 6
+                color: buoy.passed ? Theme.amber : Theme.imprint
             }
 
-            SequentialAnimation {
-                id: flash
-                NumberAnimation { target: glint; property: "opacity"; to: 0.8; duration: 40 }
-                NumberAnimation { target: glint; property: "opacity"; to: 0; duration: 220; easing.type: Easing.OutQuad }
+            Rectangle {
+                x: -6
+                y: -6
+                width: 12
+                height: 12
+                radius: 6
+                color: buoy.passed ? Theme.amber : Theme.night
+                border.color: buoy.passed ? Theme.paint : Theme.imprint
+                border.width: 2
             }
+        }
+    }
 
-            onBeginContact: (own, other) => {
-                if (Kit.isBall(other.body) && Kit.speed(other.body) >= lantern.contactSpeed && lantern.beamBonus(modelData))
-                    flash.restart()
+    Item {
+        x: lantern.portSpot.x
+        y: lantern.portSpot.y
+        z: Theme.zArt + 1
+
+        Repeater {
+            model: [-1, 1]
+
+            Item {
+                required property real modelData
+
+                Rectangle {
+                    x: modelData < 0 ? -76 : 20
+                    y: -4
+                    width: 56
+                    height: 8
+                    radius: 3
+                    color: "#59606A"
+                    border.color: "#7D838C"
+                    border.width: 1
+                }
+
+                Rectangle {
+                    x: modelData * 20 - 4
+                    y: -4
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: lantern.shipHits >= lantern.shipNeeded || lantern.calmNight ? Theme.amber : Theme.paint
+                    opacity: 0.8
+                }
             }
         }
     }
@@ -548,27 +668,30 @@ Floor {
         wanted: lantern.shipLit
     }
 
-    ProgressDots {
-        n: lantern.shipNeeded
-        count: lantern.shipHits
-        color: Theme.amber
-        x: -92 - width / 2
-        y: 295 - height / 2
-    }
-
     Loader {
         id: shipLoader
         active: !lantern.sailingAway
         sourceComponent: Mover {
-            from: Qt.vector2d(-112, 230)
-            to: Qt.vector2d(-72, 230)
+            from: Qt.vector2d(lantern.shipPath.x - 20, lantern.shipPath.y)
+            to: Qt.vector2d(lantern.shipPath.x + 20, lantern.shipPath.y)
             speed: lantern.lit ? 70 : 35
             bodyWidth: 34
             bodyHeight: 16
             symbol: "ship"
             symbolSize: 40
+            symbolColor: lantern.shipLit ? Theme.amber : Theme.imprint
             soundName: "wood_knock"
             onStruck: lantern.shipStruck(false)
+
+            LightPool {
+                z: -1
+                visible: lantern.shipLit
+                x: -radius
+                y: symbolClearance + symbolSize / 2 - radius
+                radius: 36
+                color: Theme.amber
+                strength: 0.7
+            }
 
             LightPool {
                 x: -radius
@@ -591,6 +714,14 @@ Floor {
         onTriggered: on = !on
     }
 
+    SequentialAnimation {
+        id: shake
+        NumberAnimation { target: shipLoader.item; property: "tilt"; to: -10; duration: 50 }
+        NumberAnimation { target: shipLoader.item; property: "tilt"; to: 8; duration: 70 }
+        NumberAnimation { target: shipLoader.item; property: "tilt"; to: -4; duration: 60 }
+        NumberAnimation { target: shipLoader.item; property: "tilt"; to: 0; duration: 50 }
+    }
+
     Loader {
         id: sailingLoader
         active: lantern.sailingAway
@@ -607,10 +738,10 @@ Floor {
 
             Decal {
                 symbol: "ship"
-                size: 56
+                size: 40
                 cx: 0
-                cy: -73.3
-                color: Theme.imprint
+                cy: 0
+                color: Theme.amber
             }
         }
     }
@@ -680,6 +811,8 @@ Floor {
                 wave.play()
             }
         }
+        NumberAnimation { target: sailingLoader; property: "y"; to: lantern.portSpot.y; duration: 1200; easing.type: Easing.OutQuad }
+        PauseAnimation { duration: 500 }
         ParallelAnimation {
             NumberAnimation { target: sailingLoader; property: "y"; to: 520; duration: 4000; easing.type: Easing.InQuad }
             SequentialAnimation {

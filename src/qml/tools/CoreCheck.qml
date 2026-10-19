@@ -24,7 +24,7 @@ Window {
     property int scoreBeforeBonus: 0
     property int waited: 0
     readonly property int pollMs: 250
-    readonly property real rockAngle: Math.atan2(214 - 120, -32 + 70)
+    readonly property real rockAngle: Math.atan2(220 - 120, -32 + 70)
     readonly property var flow: game.flowItem
     readonly property var stage: game.stageItem
 
@@ -365,13 +365,7 @@ Window {
             shootRock(rockAngle)
         } },
         { wait: 400, run: function() {
-            expect(flow.score - root.scoreBeforeBonus === 100, "beam bonus for a ball hitting the lit rock: " + (flow.score - root.scoreBeforeBonus) + " ship " + Quest.count("f10.ship") + " seen bonus " + Quest.seen("f10.bonus"))
-            expect(Quest.seen("f10.bonus"), "beam bonus says its line")
-            root.scoreBeforeBonus = flow.score
-            shootRock(rockAngle + Math.PI)
-        } },
-        { wait: 400, run: function() {
-            expect(flow.score === root.scoreBeforeBonus, "no bonus when the beam points away from the rock")
+            expect(flow.score === root.scoreBeforeBonus, "a rock in the beam gives no points: " + (flow.score - root.scoreBeforeBonus) + " ship " + Quest.count("f10.ship"))
         } },
         { wait: 19000, timeout: 8000, until: function() { return !flow.saveActive() && Quest.seen("f10.multiball.end") }, run: function() {
             expect(!flow.saveActive() && Quest.seen("f10.multiball.end"), "save end says its line when the timer fires, save " + flow.saveActive() + " seen " + Quest.seen("f10.multiball.end") + " phase " + flow.phase + " floor " + flow.floor + " balls " + stage.balls.regular.length)

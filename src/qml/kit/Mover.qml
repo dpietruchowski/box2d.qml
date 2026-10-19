@@ -22,6 +22,7 @@ Body {
     property real symbolSize: 56
     property bool drawBody: true
     property color symbolColor: Theme.paint
+    property real tilt: 0
     property color color: Theme.wood
     property string questId
     property string soundName: "wood_knock"
@@ -120,6 +121,7 @@ Body {
         y: mover.symbolClearance
         width: mover.symbolSize
         height: mover.symbolSize
+        rotation: mover.tilt
         transform: Scale {
             xScale: mover.arc ? 1 : (mover.to.x >= mover.from.x ? mover.heading : -mover.heading)
             origin.x: mover.symbolSize / 2
