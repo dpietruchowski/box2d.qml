@@ -29,6 +29,9 @@ Item {
     readonly property int saveMs: 10000
     readonly property int launchSaveMs: 10000
     readonly property int saveWarnMs: 2000
+    readonly property int autoServeMs: 700
+    readonly property int autoPullMs: 350
+    readonly property real autoServePower: 0.75
     property bool launchSaveReady: false
     property bool savePost: false
     property bool saveEnding: false
@@ -328,6 +331,7 @@ Item {
         Narrator.say("ball.save")
         GameSound.play("ball_save")
         GameHaptics.play("hit")
+        autoServe.restart()
     }
 
     function dropYarn() {
@@ -718,6 +722,28 @@ Item {
                 else
                     flow.endEpilog()
             }
+        }
+    }
+
+    Timer {
+        id: autoServe
+        interval: flow.autoServeMs
+        onTriggered: {
+            const plunger = flow.stage ? flow.stage.plunger : null
+            if (flow.phase === "launch" && flow.ballInLane && plunger) {
+                plunger.pull()
+                autoFire.restart()
+            }
+        }
+    }
+
+    Timer {
+        id: autoFire
+        interval: flow.autoPullMs
+        onTriggered: {
+            const plunger = flow.stage ? flow.stage.plunger : null
+            if (plunger)
+                plunger.release(flow.autoServePower)
         }
     }
 

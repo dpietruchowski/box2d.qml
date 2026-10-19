@@ -36,16 +36,29 @@ z hashem commita.
    czuje, że piłka za bardzo się odbija, trudno ją opanować i raz mocno
    przyspiesza, a raz nie. Flippery działają zero-jedynkowo, zawsze z tą samą
    prędkością — sprawdzić, jak to jest w prawdziwym automacie, i zrobić tak samo.
-8. Na koniec: stół wypełnia cały ekran każdego telefonu (stół i wyświetlacz),
-   bez pasków i bez kamery jadącej za piłką. Proporcje mogą się trochę różnić,
-   wtedy zmieniają się odległości między elementami i ścianami. Przeanalizować
-   wpływ na grę (trudność, strzały, LayoutCheck, nagrania).
-9. W innych pinballach na Androida coś zasłania drogę piłki spadającej na
-   flippery — do wyjaśnienia z właścicielem, co dokładnie i czy u nas też.
+8. Stół wypełnia cały ekran każdego telefonu (stół i wyświetlacz), bez pasków
+   i bez kamery jadącej za piłką. Na telefonie właściciela (1080×2340) paski
+   po bokach mają po 148 px, stół zajmuje 66% ekranu. Decyzja 2026-10-19:
+   robimy teraz, po fizyce, przed strojeniem pięter. Stół krótszy, szerokość
+   zostaje 436. Wysokość wynika z ekranu (na tym telefonie ok. 780 zamiast
+   1020). Dół stołu (flippery, proce, outlane'y) bez zmian, ściska się górna
+   część. Niższy wyświetlacz. Widok zostaje płaski. Nie kopiujemy innych gier
+   na siłę, tylko to, co ma sens.
+9. Napisy nie zasłaniają toru piłki: „HOLD TO PULL” stoi między flipperami
+   (w Space Cadet „Hold To Launch” też zasłania tor). Przenieść przy wyrzutnię
+   albo na wyświetlacz, po polsku.
 10. Outlane'y są zbyt odsłonięte: wystarczy odbicie od ściany obok i piłka
    przepada. W prawdziwych stołach wejście do outlane'u jest bardziej ukryte
    (wąskie wejście, słupek między inlane'em a outlane'em, gumka nad nim).
    Zmniejszyć szansę wpadnięcia geometrią, po zmianie fizyki piłki.
+12. Symbole celów muszą mówić, gdzie trafić (ocena parteru):
+   - beczka bardzo dobrze, od razu widać, co jest gdzie;
+   - skrzynia w porządku, mogłaby być lepsza;
+   - lampa: nie widać, że lampa należy do dziury i że trzeba w nią trafić;
+   - drzwi: leżą jakby losowo, nie wiadomo, co to jest i w co trafić.
+   Zasada: symbol jest częścią elementu albo wyraźnie z nim połączony (jak
+   beczka), a nie osobną ikoną obok. Przy przestawianiu pięter pod krótszy
+   stół poprawić to na wszystkich piętrach.
 11. Flipper nie jest prostokątem: prawdziwy ma grubą, okrągłą nasadę, zwęża się
    ku zaokrąglonemu czubkowi i jest otoczony gumką. Zrobić taki kształt
    (wygląd i kształt fizyczny), razem z fizyką piłki — opus-tide.

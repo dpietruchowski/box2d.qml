@@ -285,7 +285,9 @@ Window {
             flow.drain(flow.mainBall)
             expect(flow.ballsLeft === 3 && flow.phase === "launch" && flow.ballInLane && !flow.saveActive(),
                    "drain during the launch save returns the ball to the lane")
-            flow.launched()
+        } },
+        { wait: 600, timeout: 2500, until: function() { return flow.phase === "play" && !flow.ballInLane }, run: function() {
+            expect(flow.phase === "play" && !flow.ballInLane, "a saved ball is launched again by itself")
             expect(!flow.saveActive(), "a returned ball gets no second save")
             stage.balls.place(flow.mainBall, Qt.vector2d(0, 100), Qt.vector2d(0, 0))
             const yarn = stage.balls.spawn(Qt.vector2d(0, 100), Qt.vector2d(0, 0), "yarn")
