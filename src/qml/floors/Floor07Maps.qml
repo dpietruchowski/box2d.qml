@@ -25,12 +25,12 @@ Floor {
     readonly property color pageColor: Theme.warn
     readonly property vector2d catchMouth: Qt.vector2d(-125, 21)
     readonly property real catchAngle: 1.815
-    readonly property vector2d lampSpot: Qt.vector2d(catchMouth.x + 92 * Math.cos(catchAngle), catchMouth.y + 92 * Math.sin(catchAngle))
-    readonly property vector2d lampGoalSpot: Qt.vector2d(lampSpot.x, lampSpot.y + 60)
+    readonly property vector2d lampSpot: Qt.vector2d(catchMouth.x + 100 * Math.cos(catchAngle), catchMouth.y + 100 * Math.sin(catchAngle))
+    readonly property vector2d lampGoalSpot: Qt.vector2d(lampSpot.x, lampSpot.y + 70)
     readonly property vector2d compassCentre: Qt.vector2d(14, 150)
     readonly property real compassRadius: 96
     readonly property real compassTurn: 0.46
-    readonly property vector2d pageSpot: Qt.vector2d(140, -25)
+    readonly property vector2d pageSpot: Qt.vector2d(128, -25)
     readonly property var trackAngles: [-Math.PI / 2, Math.PI, Math.PI / 2, 0].map(a => a + compassTurn)
     readonly property var trackSpots: trackAngles.map(
         a => Qt.vector2d(compassCentre.x + compassRadius * Math.cos(a), compassCentre.y + compassRadius * Math.sin(a)))
@@ -147,18 +147,27 @@ Floor {
         }
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f7_inlay"
+        opacity: 0.42
+    }
+
     CaptiveBall {
         id: lampCatch
         position: maps.catchMouth
         angle: maps.catchAngle
         channelLength: 60
-        channelWidth: 26
+        channelWidth: 30
         ballRadius: 12
         startX: 8
         released: true
         rearmMs: 600
-        mouthPostRadius: 4
-        mouthPostOffset: 15.6
+        mouthPostRadius: 5
+        mouthPostOffset: 16
         questId: "f7.lamp"
         ringSound: "metal_ding"
         onRang: lampTug.restart()
@@ -167,7 +176,7 @@ Floor {
     Item {
         id: lampChain
 
-        readonly property vector2d hook: Qt.vector2d(maps.lampSpot.x, maps.lampSpot.y - 19)
+        readonly property vector2d hook: Qt.vector2d(maps.lampSpot.x, maps.lampSpot.y - 25)
         readonly property vector2d tail: lampCatch.ball.position
         readonly property real dx: hook.x - tail.x
         readonly property real dy: hook.y - tail.y
@@ -212,9 +221,9 @@ Floor {
     PropArt {
         id: pendant
         position: maps.lampSpot
-        pivot: Qt.vector2d(0, -19)
-        artWidth: 48
-        artHeight: 64
+        pivot: Qt.vector2d(0, -25)
+        artWidth: 62
+        artHeight: 83
         image: maps.lit ? "f7_pendant_lit" : "f7_pendant_dark"
         lightColor: maps.lampColor
     }
@@ -251,7 +260,7 @@ Floor {
         Rollover {
             required property int index
             position: maps.trackSpots[index]
-            radius: 14
+            radius: 18
             latch: false
             litMs: 700
             score: 0
@@ -289,9 +298,9 @@ Floor {
             x: maps.trackSpots[index].x - radius
             y: maps.trackSpots[index].y - radius
             z: Theme.zArt + 1
-            width: 26
-            height: 26
-            radius: 13
+            width: 34
+            height: 34
+            radius: 17
             color: Theme.night
             border.width: 2
             border.color: Theme.brass
@@ -361,7 +370,7 @@ Floor {
         x: maps.nextTrackSpot.x - radius
         y: maps.nextTrackSpot.y - radius
         z: Theme.zArt
-        radius: 18
+        radius: 23
         color: maps.roseNext
         strength: 0.5 + 0.4 * maps.roseBeat
     }
@@ -482,8 +491,8 @@ Floor {
     PropInlet {
         id: pageChest
         position: maps.pageSpot
-        artWidth: 76
-        artHeight: 57
+        artWidth: 99
+        artHeight: 74
         art: ["f7_chest", "f7_chest_one", "f7_chest_open"]
         stageAt: [1, 2]
         keep: true
@@ -493,15 +502,16 @@ Floor {
         needed: 2
         showLamps: false
         lightColor: maps.pageColor
-        mouth: Qt.vector2d(0, -18)
-        mouthRadius: 14
+        mouth: Qt.vector2d(0, -23)
+        mouthRadius: 21
         parts: [
-            { points: [[-38, -28.5], [-31, -28.5], [-31, 9.5], [-38, 9.5]] },
-            { points: [[31, -28.5], [38, -28.5], [38, 9.5], [31, 9.5]] },
-            { points: [[-31, 2.5], [31, 2.5], [31, 9.5], [-31, 9.5]] }
+            { points: [[-49.4, -37], [-40.3, -37], [-40.3, 12.4], [-49.4, 12.4]] },
+            { points: [[40.3, -37], [49.4, -37], [49.4, 12.4], [40.3, 12.4]] },
+            { points: [[-49.4, 12.4], [49.4, 12.4], [42.9, 24.7], [26, 33.8], [0, 37.7], [-26, 33.8], [-42.9, 24.7]] },
+            { points: [[-40.3, 3.3], [40.3, 3.3], [40.3, 12.4], [-40.3, 12.4]] }
         ]
         closedParts: [
-            { points: [[-31, -28.5], [31, -28.5], [31, -21.5], [-31, -21.5]] }
+            { points: [[-40.3, -37], [40.3, -37], [40.3, -28], [-40.3, -28]] }
         ]
         active: pageGoal.ready
         ejectVelocity: Qt.vector2d(-265, -240)
@@ -524,7 +534,7 @@ Floor {
     Bumper {
         id: globeBumper
         position: Qt.vector2d(80, 255)
-        radius: 20
+        radius: 26
         soft: true
         score: 0
         color: Theme.brass
@@ -534,15 +544,15 @@ Floor {
     PropArt {
         position: globeBumper.position
         z: Theme.zElements + 1
-        artWidth: 40
-        artHeight: 40
+        artWidth: 52
+        artHeight: 52
         image: "f7_globe"
     }
 
     Bumper {
         id: scrollBumper
         position: Qt.vector2d(-130, 225)
-        radius: 20
+        radius: 26
         soft: true
         score: 0
         color: Theme.brass
@@ -552,8 +562,8 @@ Floor {
     PropArt {
         position: scrollBumper.position
         z: Theme.zElements + 1
-        artWidth: 36
-        artHeight: 30
+        artWidth: 47
+        artHeight: 39
         image: "f7_map_scroll"
     }
 }

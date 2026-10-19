@@ -10,7 +10,7 @@ Floor {
     id: lantern
 
     index: 10
-    lampPosition: Qt.point(-70, 120)
+    lampPosition: Qt.point(lampSpot.x, lampSpot.y)
 
     readonly property int shipNeeded: 6
     readonly property int shipHits: {
@@ -41,11 +41,11 @@ Floor {
     }
     readonly property bool lampArmed: hasKerosene && hasWick
     readonly property bool lampReady: lampArmed && hasMatches
-    readonly property vector2d lampSpot: Qt.vector2d(-70, 120)
+    readonly property vector2d lampSpot: Qt.vector2d(-62, 120)
     readonly property vector2d tankSpot: Qt.vector2d(68, 45)
     readonly property vector2d wickSpot: Qt.vector2d(-86, -22)
-    readonly property var fuelPipe: [Qt.vector2d(48, 30), Qt.vector2d(-4, 30), Qt.vector2d(-32, 75)]
-    readonly property var wickPipe: [Qt.vector2d(-70, -22), Qt.vector2d(-42, -8), Qt.vector2d(-42, 75)]
+    readonly property var fuelPipe: [Qt.vector2d(42, 30), Qt.vector2d(4, 30), Qt.vector2d(-24, 75)]
+    readonly property var wickPipe: [Qt.vector2d(-66, -22), Qt.vector2d(-34, -8), Qt.vector2d(-34, 75)]
     readonly property real shipBaseY: 230
     readonly property real shipStep: 12
     readonly property vector2d shipPath: Qt.vector2d(-88, shipBaseY + shipStep * Math.min(shipHits, shipNeeded - 1))
@@ -193,6 +193,15 @@ Floor {
         function simulateHit() { lantern.shipStruck(true) }
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f10_inlay"
+        opacity: 0.42
+    }
+
     Objective {
         id: tankGoal
         step: "f10.kerosene"
@@ -229,11 +238,11 @@ Floor {
     TableProp {
         id: tank
         position: lantern.tankSpot
-        artWidth: 52
-        artHeight: 70
+        artWidth: 68
+        artHeight: 91
         art: ["f10_tank_0", "f10_tank_1", "f10_tank_2"]
         stageAt: [1, lantern.keroseneNeeded]
-        parts: [{ points: [[-19.5, 28.4], [19.5, 28.4], [21.7, 26.3], [21.7, -26.3], [19.5, -28.4], [-19.5, -28.4], [-21.7, -26.3], [-21.7, 26.3]] }]
+        parts: [{ points: [[-25.4, 36.9], [25.4, 36.9], [28.2, 34.2], [28.2, -34.2], [25.4, -36.9], [-25.4, -36.9], [-28.2, -34.2], [-28.2, 34.2]] }]
         questId: "f10.tank"
         counter: "f10.kerosene"
         needed: lantern.keroseneNeeded
@@ -273,7 +282,7 @@ Floor {
     Rollover {
         id: wickBurner
         position: lantern.wickSpot
-        radius: 16
+        radius: 21
         questId: "f10.wick"
         score: 0
         marked: false
@@ -284,8 +293,8 @@ Floor {
         id: wickArt
         z: Theme.zArt + 1
         position: lantern.wickSpot
-        artWidth: 40
-        artHeight: 40
+        artWidth: 52
+        artHeight: 52
         image: lantern.hasWick ? "f10_burner_wick" : "f10_burner"
         lightColor: Theme.warn
     }
@@ -333,18 +342,18 @@ Floor {
     PropInlet {
         id: lamp
         position: lantern.lampSpot
-        artWidth: 72
-        artHeight: 84
+        artWidth: 86
+        artHeight: 101
         art: ["f10_lamp_dark", "f10_lamp_ready", "f10_lamp_lit"]
         stageAt: [1, 2]
         parts: [
-            { points: [[-16, 42], [16, 42], [30, 24], [30, 12], [-30, 12], [-30, 24]] },
-            { points: [[-30, 12], [-20, 12], [-20, -42], [-34, -42], [-34, -20]] },
-            { points: [[20, 12], [30, 12], [34, -20], [34, -42], [20, -42]] }
+            { points: [[-16.8, 50.4], [0, 57.6], [16.8, 50.4], [36, 28.8], [36, 14.4], [-36, 14.4], [-36, 28.8]] },
+            { points: [[-36, 14.4], [-24, 14.4], [-24, -50.4], [-40.8, -50.4], [-40.8, -24]] },
+            { points: [[24, 14.4], [36, 14.4], [40.8, -24], [40.8, -50.4], [24, -50.4]] }
         ]
-        closedParts: [{ points: [[-20, -28], [20, -28], [20, -42], [-20, -42]] }]
-        mouth: Qt.vector2d(0, -26)
-        mouthRadius: 16
+        closedParts: [{ points: [[-24, -33.6], [24, -33.6], [24, -50.4], [-24, -50.4]] }]
+        mouth: Qt.vector2d(0, -31)
+        mouthRadius: 21
         questId: "f10.lamp"
         needed: 2
         external: lantern.lit ? 2 : (lantern.lampReady ? 1 : 0)
@@ -389,14 +398,16 @@ Floor {
 
     Bumper {
         position: Qt.vector2d(52, 180)
-        radius: 16
+        radius: 21
         score: 10
+        image: "bumper_buoy"
     }
 
     Repeater {
-        model: [Qt.vector2d(-152, 248), Qt.vector2d(-24, 248), Qt.vector2d(-152, 220), Qt.vector2d(-24, 220)]
+        model: [Qt.vector2d(-155, 248), Qt.vector2d(-21, 248), Qt.vector2d(-155, 220), Qt.vector2d(-21, 220)]
 
         Body {
+            id: rock
             required property vector2d modelData
             type: Body.Static
             position: modelData
@@ -404,43 +415,18 @@ Floor {
                 Fixture {
                     restitution: 0.4
                     shape: CircleShape {
-                        radius: 9
+                        radius: 12
                         fillColor: Theme.clear
                         strokeColor: Theme.clear
                     }
                 }
             ]
 
-            Rectangle {
-                x: -15
-                y: -15
-                width: 30
-                height: 30
-                radius: 15
-                color: "transparent"
-                border.color: Theme.paint
-                border.width: 2
-                opacity: 0.35
-            }
-
-            Rectangle {
-                x: -11
-                y: -9
-                width: 22
-                height: 18
-                radius: 6
-                rotation: 25
-                color: "#59606A"
-            }
-
-            Rectangle {
-                x: -7
-                y: -2
-                width: 12
-                height: 9
-                radius: 4
-                rotation: -15
-                color: "#7D838C"
+            PropArt {
+                position: Qt.vector2d(rock.width / 2, rock.height / 2)
+                artWidth: 29
+                artHeight: 29
+                image: "f10_rock"
             }
         }
     }
@@ -540,8 +526,8 @@ Floor {
             from: Qt.vector2d(lantern.shipPath.x - 12, lantern.shipPath.y)
             to: Qt.vector2d(lantern.shipPath.x + 12, lantern.shipPath.y)
             speed: lantern.lit ? 70 : 35
-            bodyWidth: 56
-            bodyHeight: 22
+            bodyWidth: 73
+            bodyHeight: 29
             drawBody: false
             solid: lantern.shipLit
             soundName: "wood_knock"
@@ -562,8 +548,8 @@ Floor {
 
             TableProp {
                 id: shipArt
-                artWidth: 64
-                artHeight: 40
+                artWidth: 84
+                artHeight: 52
                 art: ["f10_ship", "f10_ship_hit"]
                 stageAt: [1]
                 parts: []
@@ -611,8 +597,8 @@ Floor {
             }
 
             PropArt {
-                artWidth: 64
-                artHeight: 40
+                artWidth: 84
+                artHeight: 52
                 image: "f10_ship_hit"
                 lightColor: Theme.amber
             }

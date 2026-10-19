@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <circle cx="120" cy="75" r="64" fill="#E9DCC0"/>
+  <polygon points="120,19 128,75 120,75" fill="#B0432F" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="120,19 112,75 120,75" fill="#7A5434" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="176,75 120,83 120,75" fill="#C8A060" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="176,75 120,67 120,75" fill="#7A5434" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="120,131 112,75 120,75" fill="#C8A060" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="120,131 128,75 120,75" fill="#7A5434" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="64,75 120,67 120,75" fill="#C8A060" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="64,75 120,83 120,75" fill="#7A5434" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="145.5,49.5 124.2,79.2 120,75" fill="#C8A060" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="145.5,49.5 115.8,70.8 120,75" fill="#7A5434" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="145.5,100.5 115.8,79.2 120,75" fill="#C8A060" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="145.5,100.5 124.2,70.8 120,75" fill="#7A5434" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="94.5,100.5 115.8,70.8 120,75" fill="#C8A060" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="94.5,100.5 124.2,79.2 120,75" fill="#7A5434" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="94.5,49.5 124.2,70.8 120,75" fill="#C8A060" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="94.5,49.5 115.8,79.2 120,75" fill="#7A5434" stroke="#3E2A1A" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="120" cy="75" r="66" fill="none" stroke="#8A6A4A" stroke-width="4"/>
+  <circle cx="120" cy="75" r="40" fill="none" stroke="#8A6A4A" stroke-width="2.5"/>
+  <circle cx="120" cy="75" r="6" fill="#E9DCC0" stroke="#3E2A1A" stroke-width="2.5"/>
+</svg>

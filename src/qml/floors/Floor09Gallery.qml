@@ -22,13 +22,13 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color ropeColor: Theme.sea
     readonly property color glassColor: Theme.spark
-    readonly property vector2d ropeSpot: Qt.vector2d(-75, -29)
+    readonly property vector2d ropeSpot: Qt.vector2d(-60, -70)
     readonly property vector2d lampSpot: Qt.vector2d(154, 122)
     readonly property var paneSpots: [
-        Qt.vector2d(-148, 150), Qt.vector2d(-75, 105), Qt.vector2d(-118, 245),
-        Qt.vector2d(-40, 262), Qt.vector2d(125, -10), Qt.vector2d(10, 130)
+        Qt.vector2d(-135, 155), Qt.vector2d(-56, 92), Qt.vector2d(-128, 252),
+        Qt.vector2d(-38, 270), Qt.vector2d(118, -30), Qt.vector2d(72, 112)
     ]
-    readonly property var paneAngles: [0.45, -0.35, 0.2, 0.2, 0.35, 0.3]
+    readonly property var paneAngles: [-0.3, -0.35, 0.2, 0.2, 0.35, 0.6]
     readonly property var railSpots: [Qt.vector2d(-20, 205), Qt.vector2d(45, 203), Qt.vector2d(105, 245)]
     readonly property vector2d ropeStart: Qt.vector2d(ropeSpot.x, ropeSpot.y + 18)
     readonly property int ropeSteps: 22
@@ -139,6 +139,15 @@ Floor {
         }
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(55, -155)
+        artWidth: 200
+        artHeight: 125
+        image: "f9_inlay"
+        opacity: 0.42
+    }
+
     Wall {
         positionA: Qt.vector2d(95, 32)
         positionB: Qt.vector2d(203, 56)
@@ -154,18 +163,18 @@ Floor {
     TableProp {
         id: lantern
         position: gallery.lampSpot
-        artWidth: 48
-        artHeight: 72
+        artWidth: 60
+        artHeight: 88
         art: ["f9_lantern_dark", "f9_lantern_lit"]
         stageAt: [7]
-        parts: [{ points: [[-16, -28], [16, -28], [16, 26], [-16, 26]] }]
+        parts: [{ points: [[-20, -34], [20, -34], [20, 32], [-20, 32]] }]
         questId: "f9.lamp"
         needed: 7
         breaks: false
         external: gallery.lit ? 7 : gallery.cleanPanes
         lamps: ["", "", "", "", "", ""]
         lampLayout: "row"
-        lampCentre: Qt.vector2d(0, -46)
+        lampCentre: Qt.vector2d(0, -52)
         lampSize: 10
         lampSpacing: 13
         active: lampGoal.ready
@@ -200,8 +209,8 @@ Floor {
     PropInlet {
         id: carabiner
         position: gallery.ropeSpot
-        artWidth: 60
-        artHeight: 60
+        artWidth: 78
+        artHeight: 78
         art: ["f9_anchor", "f9_anchor_roped"]
         stageAt: [1]
         questId: "f9.rope"
@@ -209,15 +218,16 @@ Floor {
         needed: 1
         showLamps: false
         lightColor: gallery.ropeColor
-        mouth: Qt.vector2d(0, -19)
-        mouthRadius: 15
+        mouth: Qt.vector2d(0, -24)
+        mouthRadius: 21
         parts: [
-            { points: [[-30, -30], [-20, -30], [-20, 22.5], [-30, 22.5]] },
-            { points: [[20, -30], [30, -30], [30, 22.5], [20, 22.5]] },
-            { points: [[-20, 15], [20, 15], [20, 22.5], [-20, 22.5]] }
+            { points: [[-39, -39], [-26, -39], [-26, 29], [-39, 29]] },
+            { points: [[26, -39], [39, -39], [39, 29], [26, 29]] },
+            { points: [[-26, 19.5], [26, 19.5], [26, 29], [-26, 29]] },
+            { points: [[-39, 29], [39, 29], [28.6, 36.4], [0, 40.3], [-28.6, 36.4]] }
         ]
         closedParts: [
-            { points: [[-20, -30], [20, -30], [20, -22.5], [-20, -22.5]] }
+            { points: [[-26, -39], [26, -39], [26, -29], [-26, -29]] }
         ]
         active: ropeGoal.ready
         ejectVelocity: Qt.vector2d(150, -240)
@@ -311,11 +321,11 @@ Floor {
         TableProp {
             required property int index
             position: gallery.paneSpots[index]
-            artWidth: 48
-            artHeight: 36
+            artWidth: 52
+            artHeight: 39
             art: ["f9_pane_salty", "f9_pane_clean"]
             stageAt: [1]
-            parts: [{ points: [[-24, -18], [24, -18], [24, 18], [-24, 18]] }]
+            parts: [{ points: [[-26, -19.5], [26, -19.5], [26, 19.5], [-26, 19.5]] }]
             angle: gallery.paneAngles[index]
             questId: "f9.pane" + (index + 1)
             counter: "f9.pane" + (index + 1)

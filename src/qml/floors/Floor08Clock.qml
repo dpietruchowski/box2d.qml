@@ -9,7 +9,7 @@ Floor {
     id: clock
 
     index: 8
-    lampPosition: Qt.point(115, 60)
+    lampPosition: Qt.point(lampSpot.x, lampSpot.y)
 
     readonly property int weightsNeeded: 10
     readonly property int weights: {
@@ -30,15 +30,17 @@ Floor {
     readonly property color crankColor: Theme.ochre
     readonly property color leverColor: Theme.warn
     readonly property color crankTint: oiled ? crankColor : Theme.iron
-    readonly property vector2d lampSpot: Qt.vector2d(115, 60)
-    readonly property vector2d oilSpot: Qt.vector2d(-92, 95)
-    readonly property vector2d crankSpot: Qt.vector2d(-11, 60)
-    readonly property vector2d weightSpot: Qt.vector2d(-11, 18)
+    readonly property vector2d lampSpot: Qt.vector2d(0, 205)
+    readonly property vector2d oilSpot: Qt.vector2d(-120, 125)
+    readonly property vector2d crankSpot: Qt.vector2d(-40, 35)
+    readonly property vector2d weightSpot: Qt.vector2d(-40, -10)
     readonly property vector2d leverSpot: Qt.vector2d(-120, -20)
-    readonly property vector2d bellSpot: Qt.vector2d(40, 257)
+    readonly property vector2d pendulumSpot: Qt.vector2d(130, 175)
+    readonly property real pendulumLength: 58
+    readonly property vector2d bellSpot: Qt.vector2d(pendulumSpot.x, pendulumSpot.y + pendulumLength + 35)
     readonly property vector2d shaftEnd: Qt.vector2d(-frame.mirror * 182, 300)
-    readonly property real gearSpread: 45
-    readonly property real lampTilt: -0.3
+    readonly property real gearSpread: 52
+    readonly property real lampTilt: 0.3
     readonly property real leverAngle: 1.1
     readonly property alias catSpot: cat
     property double bellSaid: 0
@@ -144,11 +146,20 @@ Floor {
             bellHit(pendulumBall.position)
     }
 
+    PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f8_inlay"
+        opacity: 0.42
+    }
+
     Gear {
         id: gearLeft
         position: Qt.vector2d(clock.lampSpot.x - clock.gearSpread * Math.cos(clock.lampTilt), clock.lampSpot.y - clock.gearSpread * Math.sin(clock.lampTilt))
-        radius: 18
-        toothDepth: 6
+        radius: 20
+        toothDepth: 7
         angularSpeed: clock.running ? 1.6 : 0.7
         onTouched: clock.gearTouched(position)
     }
@@ -156,8 +167,8 @@ Floor {
     Gear {
         id: gearRight
         position: Qt.vector2d(clock.lampSpot.x + clock.gearSpread * Math.cos(clock.lampTilt), clock.lampSpot.y + clock.gearSpread * Math.sin(clock.lampTilt))
-        radius: 18
-        toothDepth: 6
+        radius: 20
+        toothDepth: 7
         angularSpeed: clock.running ? -1.6 : -0.7
         onTouched: clock.gearTouched(position)
     }
@@ -165,11 +176,11 @@ Floor {
     TableProp {
         position: clock.lampSpot
         angle: clock.lampTilt
-        artWidth: 36
-        artHeight: 48
+        artWidth: 54
+        artHeight: 72
         art: ["f8_lamp_dark", "f8_lamp_lit"]
         stageAt: [1]
-        parts: [{ points: [[-10, -24], [10, -24], [14, -12], [14, 12], [10, 24], [-10, 24], [-14, 12], [-14, -12]] }]
+        parts: [{ points: [[-15, -36], [15, -36], [21, -18], [21, 18], [15, 36], [-15, 36], [-21, 18], [-21, -18]] }]
         breaks: false
         needed: 1
         external: clock.lit ? 1 : 0
@@ -208,17 +219,17 @@ Floor {
     PropInlet {
         id: funnel
         position: clock.oilSpot
-        artWidth: 68
-        artHeight: 68
+        artWidth: 88
+        artHeight: 88
         art: clock.oiled ? ["f8_funnel_oiled"] : ["f8_funnel"]
         parts: [
-            { points: [[-32, -34], [-17, -34], [-7, 12], [-15, 12]] },
-            { points: [[17, -34], [32, -34], [15, 12], [7, 12]] },
-            { points: [[-10, 2], [10, 2], [10, 14], [-10, 14]] }
+            { points: [[-41.6, -44.2], [-22.1, -44.2], [-9.1, 15.6], [-19.5, 15.6]] },
+            { points: [[22.1, -44.2], [41.6, -44.2], [19.5, 15.6], [9.1, 15.6]] },
+            { points: [[-13, 2.6], [13, 2.6], [13, 18.2], [-13, 18.2]] }
         ]
-        closedParts: [{ points: [[-17, -34], [17, -34], [7, 2], [-7, 2]] }]
-        mouth: Qt.vector2d(0, -17)
-        mouthRadius: 13
+        closedParts: [{ points: [[-22.1, -44.2], [22.1, -44.2], [9.1, 2.6], [-9.1, 2.6]] }]
+        mouth: Qt.vector2d(0, -24)
+        mouthRadius: 21
         active: oilGoal.ready && !clock.oiled
         ejectVelocity: Qt.vector2d(150, -260)
         showLamps: false
@@ -247,8 +258,8 @@ Floor {
     Spinner {
         id: crank
         pivotPosition: clock.crankSpot
-        length: 40
-        thickness: 6
+        length: 52
+        thickness: 8
         score: 0
         questId: "f8.crank"
         soundName: "gear_tick"
@@ -279,8 +290,8 @@ Floor {
     PropArt {
         id: weightsArt
         position: clock.weightSpot
-        artWidth: 56
-        artHeight: 122
+        artWidth: 64
+        artHeight: 140
         image: "f8_weights_" + Math.min(4, Math.floor(clock.weights / 2))
         lightColor: clock.crankColor
     }
@@ -289,11 +300,11 @@ Floor {
         id: lever
         position: clock.leverSpot
         angle: clock.leverAngle
-        artWidth: 50
-        artHeight: 38
+        artWidth: 65
+        artHeight: 49
         art: ["f8_lever_up", "f8_lever_down"]
         mode: "toggle"
-        parts: [{ points: [[-23, -15], [23, -15], [25, -10], [25, 10], [23, 15], [-23, 15], [-25, 10], [-25, -10]] }]
+        parts: [{ points: [[-30, -19.5], [30, -19.5], [32.5, -13], [32.5, 13], [30, 19.5], [-30, 19.5], [-32.5, 13], [-32.5, -13]] }]
         active: brakeGoal.ready && !clock.running
         showLamps: false
         kickSpeed: 150
@@ -328,9 +339,9 @@ Floor {
 
     CaptiveBall {
         id: pendulumBall
-        position: Qt.vector2d(40, 175)
+        position: clock.pendulumSpot
         angle: Math.PI / 2
-        channelLength: 58
+        channelLength: clock.pendulumLength
         channelWidth: 28
         ballRadius: 12
         startX: 8
@@ -341,27 +352,39 @@ Floor {
 
     RubberPost {
         id: pendulumMouthLeft
-        position: Qt.vector2d(26, 175)
-        radius: 4
+        position: Qt.vector2d(clock.pendulumSpot.x - 16, clock.pendulumSpot.y)
+        radius: 5
     }
 
     RubberPost {
         id: pendulumMouthRight
-        position: Qt.vector2d(54, 175)
-        radius: 4
+        position: Qt.vector2d(clock.pendulumSpot.x + 16, clock.pendulumSpot.y)
+        radius: 5
+    }
+
+    Repeater {
+        model: [-1, 1]
+
+        Wall {
+            required property int modelData
+            positionA: Qt.vector2d(clock.pendulumSpot.x + modelData * 21, clock.pendulumSpot.y - 6)
+            positionB: Qt.vector2d(clock.pendulumSpot.x + modelData * 44, clock.pendulumSpot.y - 40)
+            thickness: 6
+            fillColor: Theme.iron
+        }
     }
 
     TableProp {
         position: clock.bellSpot
-        artWidth: 58
-        artHeight: 63
+        artWidth: 75
+        artHeight: 82
         art: ["f8_bell"]
-        parts: [{ points: [[-24, -24], [24, -24], [17, 0], [10, 19], [-10, 19], [-17, 0]] }]
+        parts: [{ points: [[-31, -31], [31, -31], [22, 0], [13, 25], [-13, 25], [-22, 0]] }]
         breaks: false
         needed: clock.weightsNeeded
         external: clock.weights
         swing: 14
-        pivot: Qt.vector2d(0, 31)
+        pivot: Qt.vector2d(0, 40)
         showLamps: false
         kickSpeed: 450
         lightColor: clock.crankColor

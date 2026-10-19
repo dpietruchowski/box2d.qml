@@ -276,6 +276,7 @@ Window {
                 const r = frame.ballRadius
                 if (p.x < field.x - r || p.x > field.x + field.width + r || p.y > field.y + field.height + r || p.y < field.y - r) {
                     game.escaped += 1
+                    console.log("escape game " + game.index + " at " + p.x.toFixed(1) + " " + p.y.toFixed(1) + " v " + v.x.toFixed(0) + " " + v.y.toFixed(0))
                     game.drained += 1
                     ball.destroy()
                     ball = null

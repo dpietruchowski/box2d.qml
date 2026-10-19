@@ -327,7 +327,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(100, 190)
+        position: Qt.vector2d(104, 199)
         radius: 22
         soft: true
         score: 10
@@ -336,7 +336,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(160, 232)
+        position: Qt.vector2d(166, 238)
         radius: 22
         soft: true
         score: 10

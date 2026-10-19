@@ -79,6 +79,7 @@ Body {
     PropArt {
         id: art
         visible: bumper.image !== ""
+        position: Qt.vector2d(bumper.width / 2, bumper.height / 2)
         artWidth: bumper.radius * 2 + 6
         artHeight: artWidth
         image: bumper.image

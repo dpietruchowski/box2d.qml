@@ -53,23 +53,24 @@ Floor {
     readonly property color shearsColor: Theme.spark
     readonly property color viseColor: Theme.sea
     readonly property color toolsColor: Theme.brass
-    readonly property vector2d lampSpot: Qt.vector2d(-100, 228)
-    readonly property vector2d lampGoalSpot: Qt.vector2d(-100, 300)
-    readonly property vector2d switchSpot: Qt.vector2d(-158, -44)
+    readonly property vector2d lampSpot: Qt.vector2d(-100, 244)
+    readonly property vector2d lampGoalSpot: Qt.vector2d(-100, 316)
+    readonly property vector2d switchSpot: Qt.vector2d(-158, -58)
     readonly property vector2d spoolCentre: Qt.vector2d(-25, 195)
-    readonly property vector2d shearsSpot: Qt.vector2d(115, 95)
-    readonly property vector2d viseSpot: Qt.vector2d(50, 150)
+    readonly property vector2d shearsSpot: Qt.vector2d(118, 62)
+    readonly property real shearsAngle: -0.35
+    readonly property vector2d viseSpot: Qt.vector2d(53, 168)
     readonly property vector2d toolsSpot: Qt.vector2d(-134, 82)
     readonly property real toolsTilt: 0
-    readonly property real toolsGap: 72
-    readonly property real toolsLean: 24
+    readonly property real toolsGap: 76
+    readonly property real toolsLean: 25
     readonly property var toolNames: ["hammer", "pliers", "screwdriver"]
     readonly property vector2d oilcanSpot: Qt.vector2d(30, 40)
     readonly property vector2d spoolSpot: Qt.vector2d(-25, 243)
     readonly property vector2d threadStart: Qt.vector2d(-3, 226)
-    readonly property vector2d threadEnd: Qt.vector2d(50, 166)
-    readonly property vector2d threadTail: Qt.vector2d(115, 164)
-    readonly property vector2d wickSpot: Qt.vector2d(50, 214)
+    readonly property vector2d threadEnd: Qt.vector2d(55, 196)
+    readonly property vector2d threadTail: Qt.vector2d(135, 165)
+    readonly property vector2d wickSpot: Qt.vector2d(53, 228)
     readonly property alias catSpot: cat
 
     function winding() {
@@ -216,6 +217,15 @@ Floor {
     }
 
     PropArt {
+        z: Theme.zArt
+        position: Qt.vector2d(0, -150)
+        artWidth: 250
+        artHeight: 156
+        image: "f6_inlay"
+        opacity: 0.42
+    }
+
+    PropArt {
         id: lampSwitch
         position: workshop.switchSpot
         artWidth: 48
@@ -227,8 +237,8 @@ Floor {
     PropArt {
         id: lampFixture
         position: workshop.lampSpot
-        artWidth: 56
-        artHeight: 72
+        artWidth: 78
+        artHeight: 100
         image: workshop.lit ? "f6_lamp_lit" : "f6_lamp_dark"
         lightColor: workshop.lampColor
     }
@@ -248,8 +258,8 @@ Floor {
     Spinner {
         id: spool
         pivotPosition: workshop.spoolCentre
-        length: 44
-        thickness: 6
+        length: 56
+        thickness: 8
         angularDamping: 0.2
         score: 0
         soundName: "rope_creak"
@@ -308,8 +318,9 @@ Floor {
     PropInlet {
         id: shears
         position: workshop.shearsSpot
-        artWidth: 66
-        artHeight: 66
+        angle: workshop.shearsAngle
+        artWidth: 86
+        artHeight: 86
         art: ["f6_shears_open", "f6_shears_cut"]
         stageAt: [1]
         questId: "f6.shears"
@@ -317,15 +328,15 @@ Floor {
         needed: 1
         showLamps: false
         lightColor: workshop.shearsColor
-        mouth: Qt.vector2d(0, -20)
-        mouthRadius: 14
+        mouth: Qt.vector2d(0, -24)
+        mouthRadius: 21
         parts: [
-            { points: [[-33, -30.5], [-23.5, -30.5], [-23.5, 28.5], [-33, 28.5]] },
-            { points: [[23.5, -30.5], [33, -30.5], [33, 28.5], [23.5, 28.5]] },
-            { points: [[-23.5, 21], [23.5, 21], [23.5, 28.5], [-23.5, 28.5]] }
+            { points: [[-43, -40], [-28, -40], [-28, 37], [-43, 37]] },
+            { points: [[28, -40], [43, -40], [43, 37], [28, 37]] },
+            { points: [[-28, 27], [28, 27], [28, 37], [-28, 37]] }
         ]
         closedParts: [
-            { points: [[-23.5, -30.5], [23.5, -30.5], [23.5, -21], [-23.5, -21]] }
+            { points: [[-28, -40], [28, -40], [28, -27], [-28, -27]] }
         ]
         active: shearsGoal.ready
         ejectVelocity: Qt.vector2d(-190, -260)
@@ -348,11 +359,11 @@ Floor {
     TableProp {
         id: vise
         position: workshop.viseSpot
-        artWidth: 60
-        artHeight: 46
+        artWidth: 78
+        artHeight: 60
         art: ["f6_vise_open", "f6_vise_wick"]
         stageAt: [1]
-        parts: [{ points: [[-30, -21], [30, -21], [30, 21], [-30, 21]] }]
+        parts: [{ points: [[-39, -27], [39, -27], [39, 18], [0, 30], [-39, 18]] }]
         questId: "f6.vise"
         counter: "f6.vise"
         needed: 1
@@ -389,8 +400,8 @@ Floor {
     PropArt {
         position: workshop.toolsSpot
         angle: Math.atan2(workshop.toolsGap, workshop.toolsLean)
-        artWidth: 216
-        artHeight: 64
+        artWidth: 250
+        artHeight: 74
         image: "f6_toolboard"
         lightColor: workshop.toolsColor
     }
@@ -402,8 +413,8 @@ Floor {
 
         x: start.x - width / 2
         y: start.y - height / 2
-        width: 32
-        height: 48
+        width: 48
+        height: 70
         z: Theme.zArt + 2
         visible: hammerDrop.running
 
@@ -439,8 +450,8 @@ Floor {
 
         x: start.x - width / 2
         y: start.y - height / 2
-        width: 32
-        height: 48
+        width: 48
+        height: 70
         z: Theme.zArt + 2
         visible: lastDrop.running
 
@@ -492,11 +503,11 @@ Floor {
             TableProp {
                 position: slot.spot
                 angle: workshop.toolsTilt
-                artWidth: 38
-                artHeight: 56
+                artWidth: 48
+                artHeight: 70
                 art: ["f6_tool_" + slot.modelData, "f6_tool_" + slot.modelData + "_down"]
                 stageAt: [1]
-                parts: [{ points: [[-14, -26], [14, -26], [14, 26], [-14, 26]] }]
+                parts: [{ points: [[-18, -33], [18, -33], [18, 33], [-18, 33]] }]
                 questId: "f6." + slot.modelData
                 counter: "f6." + slot.modelData
                 needed: 1
@@ -509,7 +520,7 @@ Floor {
 
             Objective {
                 step: "f6." + slot.modelData
-                at: Qt.vector2d(slot.spot.x + 54, slot.spot.y)
+                at: Qt.vector2d(slot.spot.x + 62, slot.spot.y)
                 aim: slot.spot
                 along: 0.6
                 arrowSide: -1
@@ -530,7 +541,7 @@ Floor {
     Bumper {
         id: anvil
         position: Qt.vector2d(110, 240)
-        radius: 17
+        radius: 20
         soft: false
         score: 10
         capped: false
@@ -541,8 +552,8 @@ Floor {
 
     PropArt {
         position: anvil.position
-        artWidth: 34
-        artHeight: 28
+        artWidth: 56
+        artHeight: 40
         image: "f6_anvil"
     }
 
