@@ -18,6 +18,7 @@ Item {
     readonly property var innerRail: [[-210.0, frame.lift(0, -10).y], [-210.0, -187.7], [-210.8, -190.0], [-211.2, -192.3], [-211.0, -194.9], [-210.3, -197.5], [-208.9, -200.1], [-158.5, -237.9], [-153.2, -242.7], [-148.9, -248.4], [-145.7, -254.9], [-143.7, -261.8], [-143.0, -268.6], [-143.0, -282.0]]
     readonly property vector2d boardPoint: frame.lift(-228 * m, -70)
     readonly property vector2d guardPoint: frame.lift(-228 * m, -15)
+    readonly property vector2d armPoint: Qt.vector2d(-225 * m, frame.lift(0, 40).y + 27)
     readonly property vector2d exitPoint: Qt.vector2d(-158 * m, -277)
     readonly property var track: [[-254, railTop + 8], [-136, railTop + 8], [-136, -292], [-254, -292]]
     readonly property real artLeft: m > 0 ? -258 : 128
@@ -26,10 +27,18 @@ Item {
     readonly property real artHeight: railTop + 14 - artBottom
     property var shoulder: []
     property var riders: []
+    property var armed: []
+
+    function arm(ball, down) {
+        armed = armed.filter(entry => entry !== ball)
+        if (down)
+            armed = armed.concat([ball])
+    }
 
     function board(ball) {
-        if (riders.indexOf(ball) >= 0)
+        if (riders.indexOf(ball) >= 0 || armed.indexOf(ball) < 0)
             return
+        armed = armed.filter(entry => entry !== ball)
         const fixture = ball.fixtures[0]
         fixture.categories = riderCategory
         fixture.collidesWith = railCategory
@@ -40,6 +49,8 @@ Item {
         if (!ball || riders.indexOf(ball) < 0)
             return
         riders = riders.filter(entry => entry !== ball)
+        if (!ball.fixtures)
+            return
         const fixture = ball.fixtures[0]
         fixture.categories = 1
         fixture.collidesWith = -1
@@ -248,6 +259,26 @@ Item {
         onBeginContact: (own, other) => {
             if (Kit.isBall(other.body) && other.body.velocity.y < 0)
                 wire.board(other.body)
+        }
+    }
+
+    Body {
+        type: Body.Static
+        position: wire.armPoint
+        fixtures: [
+            Fixture {
+                sensor: true
+                shape: BoxShape {
+                    width: 46
+                    height: 8
+                    fillColor: Theme.clear
+                    strokeColor: Theme.clear
+                }
+            }
+        ]
+        onBeginContact: (own, other) => {
+            if (Kit.isBall(other.body))
+                wire.arm(other.body, other.body.velocity.y < 0)
         }
     }
 

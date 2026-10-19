@@ -44,11 +44,11 @@ Item {
     }
 
     readonly property real kickbackPower: 1000
-    readonly property real kickbackDrift: 0.025
+    readonly property real kickbackDrift: 0
 
     Kickback {
         id: leftKickback
-        position: Qt.vector2d(-193, -318)
+        position: Qt.vector2d(-195.5, -318)
         angle: -lower.kickbackDrift
         power: lower.kickbackPower
         centreBall: true
@@ -57,7 +57,7 @@ Item {
 
     Kickback {
         id: rightKickback
-        position: Qt.vector2d(193, -318)
+        position: Qt.vector2d(195.5, -318)
         angle: lower.kickbackDrift
         power: lower.kickbackPower
         centreBall: true
