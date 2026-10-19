@@ -9,7 +9,7 @@ Floor {
     id: clock
 
     index: 8
-    lampPosition: Qt.point(-160, 160)
+    lampPosition: Qt.point(115, 60)
 
     readonly property int weightsNeeded: 10
     readonly property int weights: {
@@ -29,10 +29,14 @@ Floor {
     readonly property color oilColor: Theme.spark
     readonly property color crankColor: Theme.ochre
     readonly property color leverColor: Theme.warn
-    readonly property vector2d lampSpot: Qt.vector2d(-164, 160)
+    readonly property vector2d lampSpot: Qt.vector2d(115, 60)
     readonly property vector2d oilSpot: Qt.vector2d(-83, 95)
     readonly property vector2d crankSpot: Qt.vector2d(-11, 60)
     readonly property vector2d leverSpot: Qt.vector2d(-120, -20)
+    readonly property real gearSpread: 32
+    readonly property real lampTilt: -0.3
+    readonly property real drumRadius: 13
+    readonly property real leverAngle: 1.1
     readonly property alias catSpot: cat
     property double bellSaid: 0
 
@@ -40,7 +44,7 @@ Floor {
         if (!oiled || weightsFull)
             return
         const now = Quest.add("f8.weights", 1, weightsNeeded)
-        Narrator.meter(qsTr("CIĘŻARKI"), now, weightsNeeded)
+        Narrator.meter(qsTr("CIĘŻAREK"), now, weightsNeeded)
         points(score, pos)
         if (now >= weightsNeeded) {
             sound("chime_chord")
@@ -145,14 +149,34 @@ Floor {
             bellHit()
     }
 
+    Gear {
+        id: gearLeft
+        position: Qt.vector2d(clock.lampSpot.x - clock.gearSpread * Math.cos(clock.lampTilt), clock.lampSpot.y - clock.gearSpread * Math.sin(clock.lampTilt))
+        radius: 18
+        toothDepth: 6
+        angularSpeed: clock.running ? 1.6 : 0.7
+        onTouched: clock.gearTouched(position)
+    }
+
+    Gear {
+        id: gearRight
+        position: Qt.vector2d(clock.lampSpot.x + clock.gearSpread * Math.cos(clock.lampTilt), clock.lampSpot.y + clock.gearSpread * Math.sin(clock.lampTilt))
+        radius: 18
+        toothDepth: 6
+        angularSpeed: clock.running ? -1.6 : -0.7
+        onTouched: clock.gearTouched(position)
+    }
+
     StandupTarget {
         id: lampTarget
         position: clock.lampSpot
-        angle: 0
+        angle: clock.lampTilt
         targetWidth: 12
-        targetHeight: 54
+        targetHeight: 24
+        ridged: false
         score: 0
         questId: "f8.lamp"
+        bodyColor: clock.lit ? clock.lampColor : Theme.brass
         lit: clock.lit
         lightColor: clock.lampColor
         latchLight: true
@@ -169,13 +193,13 @@ Floor {
         id: lampGoal
         step: "f8.lamp"
         symbol: "lamp"
-        size: 44
-        at: Qt.vector2d(clock.lampSpot.x + 30, clock.lampSpot.y)
-        owners: [lampTarget]
+        size: 48
+        at: Qt.vector2d(clock.lampSpot.x, clock.lampSpot.y + 64)
+        owners: [lampTarget, gearLeft, gearRight]
         color: clock.lampColor
         arrowSide: -1
-        aim: Qt.vector2d(clock.lampSpot.x + 6, clock.lampSpot.y)
-        along: 0.39
+        aim: clock.lampSpot
+        along: 0.6
         lockText: "f8.lamp.dark"
     }
 
@@ -192,8 +216,7 @@ Floor {
         id: oilGoal
         step: "f8.oiled"
         symbol: "oil_drop"
-        size: 44
-        at: Qt.vector2d(clock.oilSpot.x - 50, clock.oilSpot.y)
+        size: 48
         owners: [oilHole]
         color: clock.oilColor
         arrowSide: -1
@@ -216,8 +239,8 @@ Floor {
         id: crankGoal
         step: "f8.crank"
         symbol: "crank"
-        size: 40
-        at: Qt.vector2d(clock.crankSpot.x + 11, clock.crankSpot.y + 11)
+        size: 48
+        at: Qt.vector2d(clock.crankSpot.x + 5, clock.crankSpot.y + 48)
         owners: [crank]
         color: clock.crankColor
         arrowSide: 1
@@ -226,57 +249,121 @@ Floor {
         lockText: "f8.crank.lock"
     }
 
-    ProgressDots {
-        n: clock.weightsNeeded
-        count: clock.weights
-        spacing: 14
-        color: clock.crankColor
-        x: -40 - width / 2
-        y: 135 - height / 2
+    Item {
+        id: weightShaft
+
+        readonly property color tint: clock.oiled ? clock.crankColor : Theme.iron
+        readonly property real cordX: clock.crankSpot.x - clock.drumRadius
+        readonly property real highY: clock.crankSpot.y - clock.drumRadius - 14
+        readonly property real lowY: clock.crankSpot.y - 75
+        readonly property real weightY: lowY + (highY - lowY) * Math.min(clock.weights, clock.weightsNeeded) / clock.weightsNeeded
+
+        z: Theme.zArt + 1
+
+        Rectangle {
+            x: clock.crankSpot.x - width / 2
+            y: clock.crankSpot.y - height / 2
+            width: clock.drumRadius * 2
+            height: width
+            radius: width / 2
+            color: Theme.night
+            border.width: 3
+            border.color: weightShaft.tint
+        }
+
+        Rectangle {
+            x: weightShaft.cordX - 1
+            y: weightShaft.weightY
+            width: 2
+            height: clock.crankSpot.y - weightShaft.weightY
+            color: weightShaft.tint
+        }
+
+        Rectangle {
+            x: weightShaft.cordX - 9
+            y: weightShaft.highY + 10
+            width: 18
+            height: 3
+            radius: 1.5
+            color: weightShaft.tint
+            opacity: clock.weightsFull ? 1 : 0.5
+        }
+
+        Rectangle {
+            x: weightShaft.cordX - width / 2
+            y: weightShaft.weightY - height
+            width: 14
+            height: 20
+            radius: 3
+            color: weightShaft.tint
+            border.width: 1
+            border.color: Theme.night
+
+            Behavior on y {
+                NumberAnimation { duration: 400; easing.type: Easing.OutBack }
+            }
+
+            Rectangle {
+                x: 2
+                y: 6
+                width: parent.width - 4
+                height: 2
+                color: Theme.night
+                opacity: 0.6
+            }
+        }
     }
 
     StandupTarget {
         id: brake
         position: clock.leverSpot
-        angle: 0
-        targetWidth: 32
-        targetHeight: 12
+        angle: clock.leverAngle
+        targetWidth: 40
+        targetHeight: 7
+        ridged: false
         score: 0
         questId: "f8.brake"
+        bodyColor: clock.leverColor
         lit: clock.running
         lightColor: clock.leverColor
+    }
+
+    Rectangle {
+        readonly property vector2d tip: Qt.vector2d(clock.leverSpot.x + 20 * Math.cos(clock.leverAngle), clock.leverSpot.y + 20 * Math.sin(clock.leverAngle))
+        x: tip.x - width / 2
+        y: tip.y - height / 2
+        z: Theme.zElements + 1
+        width: 12
+        height: 12
+        radius: 6
+        color: clock.leverColor
+        border.width: 2
+        border.color: Theme.paint
+    }
+
+    Rectangle {
+        readonly property vector2d foot: Qt.vector2d(clock.leverSpot.x - 20 * Math.cos(clock.leverAngle), clock.leverSpot.y - 20 * Math.sin(clock.leverAngle))
+        x: foot.x - width / 2
+        y: foot.y - height / 2
+        z: Theme.zElements + 1
+        width: 10
+        height: 10
+        radius: 5
+        color: Theme.brass
     }
 
     Objective {
         id: brakeGoal
         step: "f8.brake"
         symbol: "lever"
-        size: 40
-        at: Qt.vector2d(clock.leverSpot.x, clock.leverSpot.y + 32)
+        size: 48
+        at: Qt.vector2d(clock.leverSpot.x, clock.leverSpot.y + 54)
         owners: [brake]
         color: clock.leverColor
         arrowSide: 1
-        aim: Qt.vector2d(clock.leverSpot.x, clock.leverSpot.y - 4)
+        aim: clock.leverSpot
         along: 0.93
         lockText: "f8.brake.lock"
-    }
-
-    Gear {
-        position: Qt.vector2d(74, -85)
-        radius: 28
-        toothDepth: 4
-        angularSpeed: 1.1
-        running: clock.running
-        onTouched: clock.gearTouched(position)
-    }
-
-    Gear {
-        position: Qt.vector2d(74, -55)
-        radius: 18
-        toothDepth: 4
-        angularSpeed: -1.1
-        running: clock.running
-        onTouched: clock.gearTouched(position)
     }
 
     CaptiveBall {
@@ -308,27 +395,21 @@ Floor {
         id: bellBumper
         position: Qt.vector2d(62, 235)
         radius: 12
+        capped: false
+        color: Theme.brass
         score: 0
         soundName: "bong"
     }
 
     Insert {
         symbol: "pendulum"
-        size: 44
+        size: 48
         cx: 62
-        cy: 204
+        cy: 282
         owners: [pendulumBall, pendulumMouthLeft, pendulumMouthRight, bellBumper]
         paintColor: clock.crankColor
         lightColor: clock.crankColor
         insertState: crankGoal.insertState
-    }
-
-    Bumper {
-        position: Qt.vector2d(-14, 245)
-        radius: 17
-        soft: true
-        score: 0
-        soundName: "metal_ding"
     }
 
     CatSpot {
