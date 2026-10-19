@@ -306,13 +306,12 @@ QtObject {
         const step = DmdIcons.size + 2
         const left = panelWidth - 12 - items.length * step + 2
         for (let i = 0; i < items.length; ++i) {
-            const sprite = DmdIcons.rows[items[i].name]
-            DmdIcons.paint(grid, items[i].used ? DmdIcons.dimmed(sprite) : sprite, left + i * step, 21)
+            DmdIcons.paint(grid, DmdIcons.rows[items[i]], left + i * step, 20)
         }
         return "dmd 1\nname status\nsize " + panelWidth + "x" + panelHeight + "\n"
             + "frame\n" + grid.join("\n") + "\nend\n"
             + "text \"{floorName}\" font=" + font + " color=# x=center y=5\n"
-            + "text \"{score}\" font=3x5 color=+ x=12 y=22\n"
+            + "text \"{score}\" font=3x5 color=# x=12 y=22\n"
     }
 
     function setStatus(floorName, score, items, goal) {

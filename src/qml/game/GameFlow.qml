@@ -60,7 +60,6 @@ Item {
     readonly property var collectedItems: {
         Quest.revision
         return DmdIcons.order.filter(name => Quest.itemState(name) !== "none")
-            .map(name => ({ name: name, used: Quest.itemState(name) === "used" }))
     }
 
     readonly property string goalText: {
