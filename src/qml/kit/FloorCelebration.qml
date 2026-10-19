@@ -5,7 +5,7 @@ Item {
     id: root
 
     property Item scope: null
-    property rect field: Qt.rect(-218, -510, 436, 1020)
+    property rect field: Qt.rect(Theme.fieldLeft, Theme.fieldBottom, Theme.fieldWidth, Theme.fieldHeight)
     property real sweepSpeed: 1.3
     property real sweepReach: 1150
     property int sequenceSpanMs: 1500

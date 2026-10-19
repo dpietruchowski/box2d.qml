@@ -28,14 +28,16 @@ Item {
     readonly property bool stairsPassage: stairsSide !== 0 && stairsOpen && hasAbove
     readonly property bool leftEntry: entrySide === -1
     readonly property bool rightEntry: entrySide === 1
-    readonly property vector2d launchPoint: Qt.vector2d(200, -438)
-    readonly property vector2d entryPoint: entrySide === 0 ? launchPoint : Qt.vector2d(mirror * 198, -70)
-    readonly property vector2d stairsExit: Qt.vector2d(-mirror * 198, 500)
+    readonly property real fieldTop: Theme.fieldTop
+    readonly property vector2d launchPoint: Qt.vector2d(230, -438)
+    readonly property vector2d entryPoint: entrySide === 0 ? launchPoint : lift(mirror * 230, -70)
+    readonly property vector2d stairsExit: lift(-mirror * 230, 500)
     readonly property vector2d stairsMouth: stairsLane.mouth
     readonly property vector2d stairsIcon: stairsLane.iconSpot
-    readonly property vector2d hatchSpot: Qt.vector2d(0, 462)
+    readonly property vector2d hatchSpot: lift(0, 462)
+    readonly property vector2d hatchDrop: lift(0, 410)
 
-    readonly property rect field: Qt.rect(-218, -510, 436, 1020)
+    readonly property rect field: Qt.rect(Theme.fieldLeft, Theme.fieldBottom, Theme.fieldWidth, Theme.fieldHeight)
     readonly property real wallThickness: 4
     readonly property real entryKick: 1500
     readonly property real ballRadius: 12
@@ -44,8 +46,8 @@ Item {
         { name: "right", side: -1, pivot: Qt.vector2d(88, -405), length: 84, lower: -0.5, upper: 0.62 }
     ]
 
-    readonly property var topStairsSide: [[-169.0, 494.9], [-157.5, 500.5], [-145.4, 504.7], [-132.8, 507.2], [-120.0, 508.0], [-18, 508]]
-    readonly property var topEntrySide: [[18, 508], [120, 508], [132.8, 507.2], [145.4, 504.7], [157.5, 500.5], [169.0, 494.9], [179.7, 487.7], [189.3, 479.3], [197.7, 469.7], [204.9, 459.0]]
+    readonly property var topStairsSide: Kit.liftPoints([[-201.0, 494.9], [-189.5, 500.5], [-177.4, 504.7], [-164.8, 507.2], [-152.0, 508.0], [-18, 508]], fieldTop)
+    readonly property var topEntrySide: Kit.liftPoints([[18, 508], [152, 508], [164.8, 507.2], [177.4, 504.7], [189.5, 500.5], [201.0, 494.9], [211.7, 487.7], [221.3, 479.3], [229.7, 469.7], [236.9, 459.0]], fieldTop)
 
     signal slingFired(int score, vector2d pos)
     signal drained(var ball)
@@ -53,6 +55,14 @@ Item {
 
     function p(x, y) {
         return Qt.vector2d(x, y)
+    }
+
+    function lift(x, y) {
+        return Qt.vector2d(x, Kit.liftY(y, fieldTop))
+    }
+
+    function liftPoints(points) {
+        return Kit.liftPoints(points, fieldTop)
     }
 
     function chargeKickback() {
@@ -68,7 +78,7 @@ Item {
     }
 
     Repeater {
-        model: 18
+        model: Math.floor(frame.field.height / 55)
         Rectangle {
             required property int index
             x: frame.field.x
@@ -86,7 +96,7 @@ Item {
     Loader {
         active: frame.hasAbove
         sourceComponent: Gate {
-            hingePosition: frame.p(-18, 508)
+            hingePosition: frame.lift(-18, 508)
             side: -1
             length: 36
             restAngle: Math.PI
@@ -97,8 +107,8 @@ Item {
     Loader {
         active: !frame.hasAbove
         sourceComponent: Wall {
-            positionA: frame.p(-18, 508)
-            positionB: frame.p(18, 508)
+            positionA: frame.lift(-18, 508)
+            positionB: frame.lift(18, 508)
             thickness: frame.wallThickness
         }
     }

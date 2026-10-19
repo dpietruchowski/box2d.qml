@@ -1,5 +1,26 @@
 .pragma library
 
+const liftBand = -200
+const liftCap = 400
+const designTop = 510
+
+function liftY(y, top) {
+    if (y <= liftBand)
+        return y
+    const shift = top - designTop
+    if (y >= liftCap)
+        return y + shift
+    return liftBand + (y - liftBand) * (liftCap + shift - liftBand) / (liftCap - liftBand)
+}
+
+function lift(v, top) {
+    return Qt.vector2d(v.x, liftY(v.y, top))
+}
+
+function liftPoints(points, top) {
+    return points.map(p => [p[0], liftY(p[1], top)])
+}
+
 function floorOf(item) {
     if (item.floor)
         return item.floor

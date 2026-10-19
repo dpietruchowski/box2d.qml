@@ -9,7 +9,7 @@ Floor {
     id: maps
 
     index: 7
-    lampPosition: Qt.point(-142, 90)
+    lampPosition: Qt.point(-142, -16.3)
 
     readonly property bool pageDone: {
         Quest.revision
@@ -23,13 +23,13 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color compassColor: Theme.sea
     readonly property color pageColor: Theme.warn
-    readonly property vector2d lampSpot: Qt.vector2d(-142, 90)
-    readonly property vector2d compassCentre: Qt.vector2d(50, 300)
-    readonly property vector2d compassIcon: Qt.vector2d(-46, 192)
-    readonly property vector2d pageSpot: Qt.vector2d(82, 185)
-    readonly property vector2d telescopeSpot: Qt.vector2d(88, 40)
-    readonly property vector2d globeSpot: Qt.vector2d(-106, 245)
-    readonly property var trackSpots: [Qt.vector2d(50, 258), Qt.vector2d(8, 300), Qt.vector2d(50, 342), Qt.vector2d(92, 300)]
+    readonly property vector2d lampSpot: Qt.vector2d(-142, -16.3)
+    readonly property vector2d compassCentre: Qt.vector2d(50, 116.7)
+    readonly property vector2d compassIcon: Qt.vector2d(-46, 48.3)
+    readonly property vector2d pageSpot: Qt.vector2d(82, 43.8)
+    readonly property vector2d telescopeSpot: Qt.vector2d(88, -48)
+    readonly property vector2d globeSpot: Qt.vector2d(-106, 81.8)
+    readonly property var trackSpots: [Qt.vector2d(50, 90.1), Qt.vector2d(8, 116.7), Qt.vector2d(50, 143.3), Qt.vector2d(92, 116.7)]
     readonly property var trackLetters: ["S", "W", "N", "E"]
     readonly property var stepTexts: ["f7.step.south", "f7.step.west", "f7.step.north"]
     readonly property var releaseAngles: [-Math.PI / 2, Math.PI, Math.PI / 2, 0]
@@ -99,7 +99,7 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(-162, 90)
+        position: Qt.vector2d(-162, -16.3)
         targetWidth: 12
         targetHeight: 54
         questId: "f7.lamp"
@@ -114,10 +114,10 @@ Floor {
         step: "f7.lamp"
         symbol: "pendant_lamp"
         size: 44
-        at: Qt.vector2d(-132, 140)
+        at: Qt.vector2d(-132, 15.3)
         color: maps.lampColor
         arrowSide: -1
-        aim: Qt.vector2d(-156, 90)
+        aim: Qt.vector2d(-156, -16.3)
         along: 0.502
         lockText: "f7.lock.lamp"
     }
@@ -250,7 +250,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(8, 400)
+        position: Qt.vector2d(8, 180)
         radius: 17
         soft: true
         score: 0
@@ -259,7 +259,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(-70, 392)
+        position: Qt.vector2d(-70, 174.9)
         radius: 17
         soft: true
         score: 0

@@ -9,7 +9,7 @@ Item {
     property int maxMs: 25000
     property real peak: 0.5
     property color color: Theme.text
-    property rect area: Qt.rect(-218, -510, 436, 1020)
+    property rect area: Qt.rect(Theme.fieldLeft, Theme.fieldBottom, Theme.fieldWidth, Theme.fieldHeight)
 
     signal flashed()
     signal thundered()

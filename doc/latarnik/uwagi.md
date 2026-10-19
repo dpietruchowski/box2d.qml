@@ -44,6 +44,15 @@ z hashem commita.
    1020). Dół stołu (flippery, proce, outlane'y) bez zmian, ściska się górna
    część. Niższy wyświetlacz. Widok zostaje płaski. Nie kopiujemy innych gier
    na siłę, tylko to, co ma sens.
+   Poprawka 2026-10-19 po renderze 436×720: za krótki, dużo gorzej. Ma być
+   coś pomiędzy starym a obecnym: stół szerszy w jednostkach świata
+   („oddalić”), dzięki czemu dłuższy. Wysokość wyświetlacza LED bez zmian.
+   Render z rozjechanymi elementami nie był gotowy do pokazania: przed
+   wysłaniem screena sprawdzić go samemu i wypisać błędy.
+   Właściciel zastanawia się, czy nie zmniejszyć wyświetlacza LED, żeby stół
+   mógł być wyższy (pytanie o procent wysokości ekranu).
+13. Beczka na parterze była ładniejsza wcześniej: obrazek beczki w środku
+   grupy, beczki wokół niego.
 9. Napisy nie zasłaniają toru piłki: „HOLD TO PULL” stoi między flipperami
    (w Space Cadet „Hold To Launch” też zasłania tor). Przenieść przy wyrzutnię
    albo na wyświetlacz, po polsku.

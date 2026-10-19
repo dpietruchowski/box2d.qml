@@ -10,7 +10,7 @@ Floor {
     id: lantern
 
     index: 10
-    lampPosition: Qt.point(-70, 255)
+    lampPosition: Qt.point(-70, 88.2)
 
     readonly property int shipNeeded: 6
     readonly property int shipHits: {
@@ -34,10 +34,10 @@ Floor {
         return Quest.has("f10.wick")
     }
     readonly property bool lampArmed: hasKerosene && hasWick
-    readonly property vector2d lampSpot: Qt.vector2d(-70, 255)
-    readonly property vector2d tankSpot: Qt.vector2d(68, 150)
-    readonly property vector2d wickSpot: Qt.vector2d(-135, 105)
-    readonly property vector2d shipPath: Qt.vector2d(-92, 401)
+    readonly property vector2d lampSpot: Qt.vector2d(-70, 88.2)
+    readonly property vector2d tankSpot: Qt.vector2d(68, 21.7)
+    readonly property vector2d wickSpot: Qt.vector2d(-135, -6.8)
+    readonly property vector2d shipPath: Qt.vector2d(-92, 181)
     readonly property bool shipLit: lit && !sailingAway && shipLoader.item !== null
                                     && beam.covers(shipLoader.item.position)
     readonly property bool finaleReady: lit && !calmNight && !sailingAway && shipHits < shipNeeded
@@ -46,7 +46,7 @@ Floor {
     readonly property int bonusCooldownMs: 300
     readonly property int contactSpeed: 60
     property real bonusAt: 0
-    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-166, 200), length: 52,
+    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-166, 53.3), length: 52,
                                            lower: -0.384, upper: 0.489 })
     readonly property var extraFlippers: [smallFlipper]
     property bool igniting: false
@@ -276,7 +276,7 @@ Floor {
     }
 
     Repeater {
-        model: [Qt.vector2d(-152, 426), Qt.vector2d(-32, 426), Qt.vector2d(-152, 376), Qt.vector2d(-32, 376)]
+        model: [Qt.vector2d(-152, 206), Qt.vector2d(-32, 206), Qt.vector2d(-152, 164.8), Qt.vector2d(-32, 164.8)]
 
         Body {
             required property vector2d modelData
@@ -319,7 +319,7 @@ Floor {
     }
 
     ShotArrow {
-        origin: Qt.vector2d(-128, 214)
+        origin: Qt.vector2d(-128, 62.2)
         to: lantern.shipPath
         along: 0.5
         tint: Theme.amber
@@ -331,15 +331,15 @@ Floor {
         count: lantern.shipHits
         color: Theme.amber
         x: -92 - width / 2
-        y: 468 - height / 2
+        y: 248 - height / 2
     }
 
     Loader {
         id: shipLoader
         active: !lantern.sailingAway
         sourceComponent: Mover {
-            from: Qt.vector2d(-112, 401)
-            to: Qt.vector2d(-72, 401)
+            from: Qt.vector2d(-112, 181)
+            to: Qt.vector2d(-72, 181)
             speed: lantern.lit ? 70 : 35
             bodyWidth: 34
             bodyHeight: 16
@@ -387,7 +387,7 @@ Floor {
                 symbol: "ship"
                 size: 56
                 cx: 0
-                cy: 0
+                cy: -73.3
                 color: Theme.imprint
             }
         }
@@ -401,20 +401,20 @@ Floor {
 
     Rectangle {
         id: blackout
-        x: -218
-        y: -510
-        width: 436
-        height: 1020
+        x: Theme.fieldLeft
+        y: Theme.fieldBottom
+        width: Theme.fieldWidth
+        height: Theme.fieldHeight
         color: Theme.night
         opacity: 0
     }
 
     Rectangle {
         id: flare
-        x: -218
-        y: -510
-        width: 436
-        height: 1020
+        x: Theme.fieldLeft
+        y: Theme.fieldBottom
+        width: Theme.fieldWidth
+        height: Theme.fieldHeight
         color: Theme.amber
         opacity: 0
     }

@@ -13,18 +13,31 @@ Rectangle {
     readonly property var flowItem: flow
     readonly property var stageItem: stage
     readonly property var inputItem: input
-    readonly property real tableWidth: 436
-    readonly property real tableHeight: 1020
     readonly property real dmdAspect: 32 / 128
+    readonly property real fullHeight: availableHeight * Theme.fieldWidth / Math.max(1, safeWidth) - Theme.fieldWidth * dmdAspect
+    readonly property real tableHeight: Math.round(Math.max(Theme.designHeight, Math.min(Theme.tallestHeight, fullHeight)))
+    readonly property real railedWidth: safeWidth * tableHeight / Math.max(1, availableHeight - safeWidth * dmdAspect)
+    readonly property real tableWidth: Math.round(Math.max(Theme.fieldWidth,
+                                                           Math.min(Theme.fieldWidth + 2 * Theme.widestRail, railedWidth)))
+    readonly property real chromeHeight: tableWidth * dmdAspect
+    readonly property real widthScale: Math.max(0.01, safeWidth / tableWidth)
     property real safeTop: safeMargin("top")
     property real safeBottom: safeMargin("bottom")
     property real safeLeft: safeMargin("left")
     property real safeRight: safeMargin("right")
     readonly property real safeWidth: width - safeLeft - safeRight
     readonly property real availableHeight: height - safeTop - safeBottom - strip.height
-    readonly property real tableScale: Math.max(0.01, Math.min(safeWidth / tableWidth,
-                                                               availableHeight / (tableWidth * dmdAspect + tableHeight)))
-    readonly property real viewHeight: Math.min(tableHeight, availableHeight / tableScale - tableWidth * dmdAspect)
+    readonly property real tableScale: Math.max(0.01, Math.min(widthScale, availableHeight / (chromeHeight + tableHeight)))
+    readonly property real viewHeight: tableHeight
+    readonly property real topGap: Math.max(0, (availableHeight - (chromeHeight + tableHeight) * tableScale) / 2)
+
+    onTableHeightChanged: {
+        Theme.fieldHeight = tableHeight
+        if (flow.phase === "attract")
+            stage.reload()
+    }
+
+    onTableWidthChanged: Theme.viewWidth = tableWidth
 
     function safeMargin(side) {
         try {
@@ -39,6 +52,8 @@ Rectangle {
     }
 
     Component.onCompleted: {
+        Theme.fieldHeight = tableHeight
+        Theme.viewWidth = tableWidth
         Narrator.panel = dmd
         Quest.resetNight()
         flow.rememberDone()
@@ -50,7 +65,7 @@ Rectangle {
         id: dmd
         z: 1
         x: root.safeLeft + (root.safeWidth - width) / 2
-        y: root.safeTop
+        y: root.safeTop + root.topGap
         width: root.tableWidth * root.tableScale
         height: width * root.dmdAspect
         columns: 128
@@ -86,11 +101,17 @@ Rectangle {
     }
 
     Text {
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: strip.top; bottomMargin: 16 }
+        anchors {
+            horizontalCenter: dmd.right
+            horizontalCenterOffset: -(Theme.railWidth + Theme.fieldRight - 230) * root.tableScale
+            bottom: strip.top
+            bottomMargin: 100 * root.tableScale + (implicitWidth - implicitHeight) / 2
+        }
+        rotation: -90
         visible: flow.ballInLane
-        text: stage.plunger && stage.plunger.armed ? qsTr("RELEASE TO LAUNCH") : qsTr("HOLD TO PULL")
+        text: stage.plunger && stage.plunger.armed ? qsTr("PUŚĆ") : qsTr("TRZYMAJ")
         color: Theme.amber
-        font.pixelSize: 15
+        font.pixelSize: 12
         font.bold: true
         opacity: 0.85
     }

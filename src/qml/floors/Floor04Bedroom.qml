@@ -9,7 +9,7 @@ Floor {
     id: bedroom
 
     index: 4
-    lampPosition: Qt.point(-140, 100)
+    lampPosition: Qt.point(-140, -10)
 
     readonly property bool hasKey: {
         Quest.revision
@@ -26,8 +26,8 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color chestColor: Theme.brass
     readonly property color photoColor: Theme.sea
-    readonly property vector2d lampSpot: Qt.vector2d(-140, 100)
-    readonly property vector2d chestSpot: Qt.vector2d(92, 160)
+    readonly property vector2d lampSpot: Qt.vector2d(-140, -10)
+    readonly property vector2d chestSpot: Qt.vector2d(92, 28)
     readonly property real photoTilt: -0.2
     readonly property real alarmFastSpeed: 30
     readonly property real alarmRearmSpeed: 10
@@ -83,11 +83,11 @@ Floor {
         Quest.set(questId)
         sound("bell_small")
         haptic("hit")
-        points(50, Qt.vector2d(0, 60))
+        points(50, Qt.vector2d(0, -35.3))
         say(questId)
         if (photosCount() >= 4) {
             sound("chime_chord")
-            points(200, Qt.vector2d(0, 60))
+            points(200, Qt.vector2d(0, -35.3))
             say("f4.photos.all")
         }
     }
@@ -176,7 +176,7 @@ Floor {
         symbol: "frame"
         size: 46
         cx: bedroom.photoRow
-        cy: 245
+        cy: 81.8
         paintColor: bedroom.photoColor
         lightColor: bedroom.photoColor
         insertState: bedroom.photosCount() >= 4 ? "done" : "ready"
@@ -191,7 +191,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(-60, 374)
+        position: Qt.vector2d(-60, 163.5)
         radius: 17
         soft: true
         score: 0
@@ -200,7 +200,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(48, 374)
+        position: Qt.vector2d(48, 163.5)
         radius: 17
         soft: true
         score: 0
@@ -212,24 +212,24 @@ Floor {
         symbol: "bed"
         size: 52
         cx: -8
-        cy: 347
+        cy: 146.4
         color: Theme.imprint
         opacity: 0.6
     }
 
     Wall {
-        positionA: Qt.vector2d(12, 262)
-        positionB: Qt.vector2d(12, 318)
+        positionA: Qt.vector2d(12, 92.6)
+        positionB: Qt.vector2d(12, 128.1)
     }
 
     Wall {
-        positionA: Qt.vector2d(96, 262)
-        positionB: Qt.vector2d(96, 318)
+        positionA: Qt.vector2d(96, 92.6)
+        positionB: Qt.vector2d(96, 128.1)
     }
 
     Spinner {
         id: alarm
-        pivotPosition: Qt.vector2d(60, 290)
+        pivotPosition: Qt.vector2d(60, 110.3)
         length: 32
         thickness: 6
         score: 0
@@ -251,7 +251,7 @@ Floor {
         symbol: "alarm_clock"
         size: 30
         cx: 116
-        cy: 290
+        cy: 110.3
         color: Theme.imprint
         opacity: 0.6
     }

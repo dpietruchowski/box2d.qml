@@ -18,8 +18,8 @@ Item {
     readonly property real holeRight: lamp.x + radius
     readonly property real holeBottom: lamp.y - radius
     readonly property real holeTop: lamp.y + radius
-    readonly property real spanLeft: Math.max(-218, Math.min(218, holeLeft))
-    readonly property real spanRight: Math.max(-218, Math.min(218, holeRight))
+    readonly property real spanLeft: Math.max(Theme.fieldLeft, Math.min(Theme.fieldRight, holeLeft))
+    readonly property real spanRight: Math.max(Theme.fieldLeft, Math.min(Theme.fieldRight, holeRight))
     readonly property string key: hex(Theme.night.r) + hex(Theme.night.g) + hex(Theme.night.b)
 
     opacity: lit ? litOpacity : darkOpacity
@@ -55,34 +55,34 @@ Item {
     }
 
     Rectangle {
-        x: -218
-        y: -510
-        width: root.spanLeft > -218 ? root.spanLeft + 219 : 0
-        height: 1020
+        x: Theme.fieldLeft
+        y: Theme.fieldBottom
+        width: root.spanLeft > Theme.fieldLeft ? root.spanLeft - Theme.fieldLeft + 1 : 0
+        height: Theme.fieldHeight
         color: Theme.night
     }
 
     Rectangle {
         x: root.spanRight - 1
-        y: -510
-        width: root.spanRight < 218 ? 219 - root.spanRight : 0
-        height: 1020
+        y: Theme.fieldBottom
+        width: root.spanRight < Theme.fieldRight ? Theme.fieldRight + 1 - root.spanRight : 0
+        height: Theme.fieldHeight
         color: Theme.night
     }
 
     Rectangle {
         x: root.spanLeft
-        y: -510
+        y: Theme.fieldBottom
         width: Math.max(0, root.spanRight - root.spanLeft)
-        height: Math.max(0, root.holeBottom + 511)
+        height: Math.max(0, root.holeBottom - Theme.fieldBottom + 1)
         color: Theme.night
     }
 
     Rectangle {
         x: root.spanLeft
-        y: Math.min(510, root.holeTop) - 1
+        y: Math.min(Theme.fieldTop, root.holeTop) - 1
         width: Math.max(0, root.spanRight - root.spanLeft)
-        height: Math.max(0, 511 - root.holeTop)
+        height: Math.max(0, Theme.fieldTop + 1 - root.holeTop)
         color: Theme.night
     }
 }

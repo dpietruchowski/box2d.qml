@@ -10,7 +10,7 @@ Floor {
     id: storeroom
 
     index: 2
-    lampPosition: Qt.point(84, 182)
+    lampPosition: Qt.point(84, 41.9)
 
     readonly property bool hasKerosene: {
         Quest.revision
@@ -28,8 +28,8 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color shelfColor: Theme.spark
     readonly property color ringColor: Theme.sea
-    readonly property vector2d ringCentre: Qt.vector2d(-110, -60)
-    readonly property vector2d lampSpot: Qt.vector2d(84, 182)
+    readonly property vector2d ringCentre: Qt.vector2d(-110, -111.3)
+    readonly property vector2d lampSpot: Qt.vector2d(84, 41.9)
 
     function ringPoint(radius, degrees) {
         const a = degrees * Math.PI / 180
@@ -59,7 +59,7 @@ Floor {
             return
         const now = Quest.add("f2.kerosene", 1, letters.length)
         sound("chime_1")
-        points(20, Qt.vector2d(-6, 408))
+        points(20, Qt.vector2d(-6, 188))
         if (now < letters.length) {
             say("f2.letters." + now)
             return
@@ -67,7 +67,7 @@ Floor {
         Quest.give("kerosene")
         sound("item_get")
         haptic("item_get")
-        points(500, Qt.vector2d(-6, 370))
+        points(500, Qt.vector2d(-6, 161))
         say("f2.kerosene")
     }
 
@@ -83,7 +83,7 @@ Floor {
     }
 
     function mouseHit() {
-        points(5, Qt.vector2d(62, 258))
+        points(5, Qt.vector2d(62, 90.1))
         sayLock("f2.mouse")
     }
 
@@ -97,7 +97,7 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(121, 177)
+        position: Qt.vector2d(121, 38.8)
         angle: Math.PI / 2
         targetWidth: 54
         targetHeight: 12
@@ -111,10 +111,10 @@ Floor {
         step: "f2.lamp"
         symbol: "hook_lamp"
         size: 58
-        at: Qt.vector2d(76, 182)
+        at: Qt.vector2d(76, 41.9)
         color: storeroom.lampColor
         arrowSide: 1
-        aim: Qt.vector2d(115, 177)
+        aim: Qt.vector2d(115, 38.8)
         along: 0.76
         lockText: "f2.lamp.dark"
     }
@@ -135,12 +135,12 @@ Floor {
             required property real modelData
 
             Wall {
-                positionA: Qt.vector2d(divider.modelData, 410)
-                positionB: Qt.vector2d(divider.modelData, 424)
+                positionA: Qt.vector2d(divider.modelData, 190)
+                positionB: Qt.vector2d(divider.modelData, 204)
             }
 
             RubberPost {
-                position: Qt.vector2d(divider.modelData, 426)
+                position: Qt.vector2d(divider.modelData, 206)
             }
         }
     }
@@ -150,7 +150,7 @@ Floor {
 
         Rollover {
             required property int index
-            position: Qt.vector2d(-42 + index * 36, 408)
+            position: Qt.vector2d(-42 + index * 36, 188)
             questId: "f2.shelf." + index
             soundName: "chime_1"
         }
@@ -160,10 +160,10 @@ Floor {
         step: "f2.shelf"
         symbol: "shelf"
         size: 70
-        at: Qt.vector2d(-6, 354)
+        at: Qt.vector2d(-6, 150.9)
         color: storeroom.shelfColor
         arrowSide: -1
-        aim: Qt.vector2d(-6, 392)
+        aim: Qt.vector2d(-6, 174.9)
         along: 0.6
     }
 
@@ -175,7 +175,7 @@ Floor {
             symbol: "letter_" + storeroom.letters[index]
             size: 14
             cx: -6 + (index - 2) * 15
-            cy: 300
+            cy: 116.7
             paintColor: storeroom.shelfColor
             lightColor: storeroom.shelfColor
             insertState: index < storeroom.letterCount ? "done" : "off"
@@ -183,7 +183,7 @@ Floor {
     }
 
     Repeater {
-        model: [Qt.vector2d(-72, 314), Qt.vector2d(58, 312)]
+        model: [Qt.vector2d(-72, 125.5), Qt.vector2d(58, 124.3)]
 
         Bumper {
             required property vector2d modelData
@@ -208,8 +208,8 @@ Floor {
     }
 
     Wall {
-        positionA: Qt.vector2d(-178, 26)
-        positionB: Qt.vector2d(-104, -2)
+        positionA: Qt.vector2d(-178, -56.9)
+        positionB: Qt.vector2d(-104, -74.6)
         fillColor: storeroom.ringColor
     }
 
@@ -230,7 +230,7 @@ Floor {
         step: "f2.loop"
         symbol: "rope"
         size: 42
-        at: Qt.vector2d(storeroom.ringCentre.x, 46)
+        at: Qt.vector2d(storeroom.ringCentre.x, -44.2)
         color: storeroom.ringColor
         arrowSide: -1
         aim: storeroom.ringPoint(58, -60)
@@ -242,12 +242,12 @@ Floor {
         count: storeroom.hasRope ? ropeLoop.needed : Math.min(ropeLoop.passes, ropeLoop.needed)
         color: storeroom.ringColor
         x: storeroom.ringCentre.x - width / 2
-        y: 22 - height / 2
+        y: -59.4 - height / 2
     }
 
     Mover {
-        from: Qt.vector2d(30, 258)
-        to: Qt.vector2d(95, 258)
+        from: Qt.vector2d(30, 90.1)
+        to: Qt.vector2d(95, 90.1)
         bodyWidth: 36
         bodyHeight: 16
         symbol: "mouse_hole"

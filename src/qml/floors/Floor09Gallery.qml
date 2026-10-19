@@ -9,7 +9,7 @@ Floor {
     id: gallery
 
     index: 9
-    lampPosition: Qt.point(126, 255)
+    lampPosition: Qt.point(126, 88.2)
 
     readonly property bool roped: {
         Quest.revision
@@ -27,14 +27,14 @@ Floor {
     readonly property color ropeColor: Theme.sea
     readonly property color paneColor: Theme.warn
     readonly property color highPaneColor: Theme.spark
-    readonly property vector2d ropeSpot: Qt.vector2d(-75, 70)
-    readonly property vector2d lampSpot: Qt.vector2d(126, 255)
+    readonly property vector2d ropeSpot: Qt.vector2d(-75, -29)
+    readonly property vector2d lampSpot: Qt.vector2d(126, 88.2)
     readonly property var paneSpots: [
         paneRow(-33, 10, 160), paneRow(10, 10, 160), paneRow(53, 10, 160),
         paneRow(-73, -30, 335), paneRow(-30, -30, 335), paneRow(13, -30, 335)
     ]
-    readonly property var railSpots: [Qt.vector2d(-20, 400), Qt.vector2d(45, 395), Qt.vector2d(-90, 405)]
-    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-159, 135), length: 52, lower: -0.384, upper: 0.489 })
+    readonly property var railSpots: [Qt.vector2d(-20, 180), Qt.vector2d(45, 176.8), Qt.vector2d(-90, 185)]
+    readonly property var smallFlipper: ({ name: "small", side: 1, pivot: Qt.vector2d(-159, 12.2), length: 52, lower: -0.384, upper: 0.489 })
     readonly property var launchFlippers: [smallFlipper]
     readonly property vector2d smallTip: Qt.vector2d(
         smallFlipper.pivot.x + smallFlipper.side * smallFlipper.length * Math.cos(smallFlipper.upper),
@@ -115,7 +115,7 @@ Floor {
             return
         sound("chime_chord")
         haptic("item_get")
-        points(300, Qt.vector2d(0, 330))
+        points(300, Qt.vector2d(0, 135.7))
         say("f9.panes")
     }
 
@@ -129,7 +129,7 @@ Floor {
     }
 
     StandupTarget {
-        position: Qt.vector2d(126, 255)
+        position: Qt.vector2d(126, 88.2)
         targetWidth: 12
         targetHeight: 54
         questId: "f9.lamp"
@@ -148,14 +148,14 @@ Floor {
         at: Qt.vector2d(gallery.lampSpot.x - 48, gallery.lampSpot.y)
         color: gallery.lampColor
         arrowSide: 1
-        aim: Qt.vector2d(120, 255)
+        aim: Qt.vector2d(120, 88.2)
         along: 0.85
         lockText: "f9.lock.lamp"
     }
 
     LightWave {
         id: lampWave
-        origin: Qt.vector2d(106, 255)
+        origin: Qt.vector2d(106, 88.2)
         durationMs: 900
         targets: [lampGoal.insert, lowInsert, highInsert]
     }
@@ -239,7 +239,7 @@ Floor {
 
     ShotArrow {
         flipperSide: 1
-        to: Qt.vector2d(10, 155)
+        to: Qt.vector2d(10, 24.8)
         along: 0.908
         tint: gallery.paneColor
         wanted: gallery.roped && !gallery.lowDone
@@ -259,7 +259,7 @@ Floor {
     ShotArrow {
         flipperSide: gallery.smallFlipper.side
         origin: gallery.smallTip
-        to: Qt.vector2d(-30, 335)
+        to: Qt.vector2d(-30, 138.8)
         along: 0.5
         tint: gallery.highArrowColor
         wanted: gallery.lowDone && !gallery.highDone
@@ -293,7 +293,7 @@ Floor {
         minMs: 8000
         maxMs: 14000
         strength: gallery.roped ? 750 : 1300
-        indicator: Qt.vector2d(-126, 255)
+        indicator: Qt.vector2d(-126, 88.2)
         indicatorSize: 44
         onWarning: gallery.sayLock("f9.gust")
     }
@@ -304,7 +304,7 @@ Floor {
 
     Darkness {
         lit: gallery.roped
-        lamp: Qt.point(-75, 70)
+        lamp: Qt.point(-75, -29)
         fullRadius: 700
     }
 }

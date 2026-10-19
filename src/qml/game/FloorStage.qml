@@ -17,7 +17,7 @@ Item {
     property bool cameraAnimated: true
     property bool reloading: false
     property var items: []
-    property real viewHeight: 1020
+    property real viewHeight: floorHeight
     property real pan: 0
 
     readonly property real panLimit: Math.max(0, (floorHeight - viewHeight) / 2)
@@ -27,9 +27,10 @@ Item {
     readonly property real panRiseMs: 70
     readonly property real panFallMs: 35
     readonly property real panMaxFrame: 0.05
-    readonly property real tableWidth: 436
-    readonly property real tableHeight: 1020
-    readonly property real floorHeight: 1020
+    readonly property real tableWidth: Theme.viewWidth
+    readonly property real tableHeight: Theme.fieldHeight
+    readonly property real floorHeight: Theme.fieldHeight
+    readonly property real fieldCentre: Theme.fieldBottom + floorHeight / 2
     readonly property int floorCount: 10
     readonly property int settleSteps: 30
     readonly property int cameraMs: 700
@@ -107,9 +108,9 @@ Item {
 
     function floorAt(y, current) {
         let found = current
-        while (found < floorCount && y > offsetOf(found) + floorHeight / 2 + 15)
+        while (found < floorCount && y > offsetOf(found) + Theme.fieldTop + 15)
             found += 1
-        while (found > 1 && y < offsetOf(found) - floorHeight / 2 - 15)
+        while (found > 1 && y < offsetOf(found) + Theme.fieldBottom - 15)
             found -= 1
         return found
     }
@@ -156,15 +157,28 @@ Item {
         const item = popupComponent.createObject(popupLayer, {
             text: label,
             big: big === true,
-            y: viewHeight / 2 + pan - pos.y - 20
+            y: viewHeight / 2 + fieldCentre + pan - pos.y - 20
         })
         item.x = pos.x + tableWidth / 2 - item.width / 2
+    }
+
+    SideRail {
+        side: -1
+        width: Theme.railWidth
+        height: stage.height
+    }
+
+    SideRail {
+        side: 1
+        x: stage.width - width
+        width: Theme.railWidth
+        height: stage.height
     }
 
     World {
         id: physics
         x: stage.tableWidth / 2
-        y: stage.viewHeight / 2 + stage.cameraY + stage.pan
+        y: stage.viewHeight / 2 + stage.fieldCentre + stage.cameraY + stage.pan
         pixelsPerMeter: Physics.pixelsPerMeter
         stepsPerTick: 4
         gravity: Physics.gravity
@@ -260,7 +274,7 @@ Item {
             watching: physics.running
             plunger: stage.plunger
             lowY: stage.floorIndex <= 1 ? -520 : stage.offsetOf(stage.floorIndex - 1) - 520
-            highY: stage.offsetOf(Math.min(stage.floorCount, stage.floorIndex + 1)) + (stage.floorIndex >= stage.floorCount ? 520 : 470)
+            highY: stage.offsetOf(Math.min(stage.floorCount, stage.floorIndex + 1)) + Theme.fieldTop + (stage.floorIndex >= stage.floorCount ? 10 : -40)
         }
     }
 

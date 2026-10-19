@@ -22,6 +22,17 @@ QtObject {
     readonly property int zElements: 0
 
     property real tableScale: 1
+    readonly property real fieldWidth: 500
+    readonly property real fieldLeft: -fieldWidth / 2
+    readonly property real fieldRight: fieldWidth / 2
+    readonly property real fieldBottom: -510
+    readonly property real designHeight: 800
+    readonly property real tallestHeight: 1020
+    readonly property real widestRail: 80
+    property real fieldHeight: designHeight
+    property real viewWidth: fieldWidth
+    readonly property real railWidth: (viewWidth - fieldWidth) / 2
+    readonly property real fieldTop: fieldBottom + fieldHeight
     property real symbolScale: 1.5
 
     readonly property var floors: [

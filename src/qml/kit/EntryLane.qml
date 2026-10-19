@@ -12,25 +12,29 @@ Item {
     readonly property real m: frame.mirror
     readonly property var plunger: plungerLoader.item
 
-    readonly property var outerWall: [[204.9, 459.0], [210.5, 447.5], [214.7, 435.4], [217.2, 422.8], [218, 410], [218, -512], [178, -512], [178, -484]]
-    readonly property var innerWall: [[178, -484], [178, -185], [146, -160], [178, 0], [178, 310]]
+    readonly property var outerWall: frame.liftPoints([[236.9, 459.0], [242.5, 447.5], [246.7, 435.4], [249.2, 422.8], [250, 410], [250, -512], [210, -512], [210, -484]])
+    readonly property var innerWall: frame.liftPoints([[210, -484], [210, 310]])
+    readonly property var shoulder: frame.liftPoints([[178, -484], [178, -185], [146, -160], [210, 0]])
+    readonly property vector2d gateHinge: frame.lift(210, 330)
+    readonly property vector2d gateTip: frame.lift(250, 392)
 
     FrameChain { mirror: lane.m; points: lane.outerWall }
     FrameChain { mirror: lane.m; points: lane.innerWall }
+    FrameChain { mirror: lane.m; points: lane.shoulder }
 
     FrameGate {
         mirror: lane.m
-        hinge: Qt.vector2d(178, 330)
+        hinge: lane.gateHinge
         hingeSide: 1
-        hingeAngle: Math.atan2(62, 40)
-        length: 73.8
+        hingeAngle: Math.atan2(lane.gateTip.y - lane.gateHinge.y, lane.gateTip.x - lane.gateHinge.x)
+        length: lane.gateTip.minus(lane.gateHinge).length()
     }
 
     Loader {
         id: plungerLoader
         active: lane.plungerLane
         sourceComponent: Plunger {
-            restPosition: Qt.vector2d(200 * lane.m, -458)
+            restPosition: Qt.vector2d(230 * lane.m, -458)
             travel: 40
             launchSpeed: 18
             minLaunchSpeed: 9
@@ -41,7 +45,7 @@ Item {
         active: !lane.plungerLane
         sourceComponent: Body {
             type: Body.Static
-            position: Qt.vector2d(198 * lane.m, -470)
+            position: Qt.vector2d(230 * lane.m, -470)
             fixtures: [
                 Fixture {
                     sensor: true

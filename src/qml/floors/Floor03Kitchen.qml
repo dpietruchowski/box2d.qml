@@ -9,7 +9,7 @@ Floor {
     id: kitchen
 
     index: 3
-    lampPosition: Qt.point(-62, 90)
+    lampPosition: Qt.point(-62, -16.3)
 
     readonly property int woodNeeded: 12
     readonly property int wood: {
@@ -30,13 +30,13 @@ Floor {
     readonly property color mugColor: Theme.amber
     readonly property color kettleColor: Theme.sea
     readonly property color catColor: Theme.ochre
-    readonly property var potSpecs: [Qt.vector2d(-46, 322), Qt.vector2d(34, 354), Qt.vector2d(80, 306)]
-    readonly property vector2d potCentre: Qt.vector2d(23, 327)
-    readonly property vector2d stoveCentre: Qt.vector2d(-62, 90)
-    readonly property vector2d mugSpot: Qt.vector2d(-162, 205)
-    readonly property vector2d mugCentre: Qt.vector2d(-146, 250)
-    readonly property vector2d catCentre: Qt.vector2d(-24, 190)
-    readonly property vector2d kettleCentre: Qt.vector2d(92, 30)
+    readonly property var potSpecs: [Qt.vector2d(-46, 130.6), Qt.vector2d(34, 150.9), Qt.vector2d(80, 120.5)]
+    readonly property vector2d potCentre: Qt.vector2d(23, 133.8)
+    readonly property vector2d stoveCentre: Qt.vector2d(-62, -16.3)
+    readonly property vector2d mugSpot: Qt.vector2d(-162, 56.5)
+    readonly property vector2d mugCentre: Qt.vector2d(-146, 85)
+    readonly property vector2d catCentre: Qt.vector2d(-24, 47)
+    readonly property vector2d kettleCentre: Qt.vector2d(92, -54.3)
     property bool kettleBlown: false
 
     function addWood() {
@@ -153,7 +153,7 @@ Floor {
         step: "f3.stove"
         symbol: "stove"
         size: 64
-        at: Qt.vector2d(-122, 114)
+        at: Qt.vector2d(-122, -1.1)
         color: kitchen.stoveColor
         arrowSide: -1
         aim: kitchen.stoveCentre
@@ -183,10 +183,10 @@ Floor {
         step: "f3.mug"
         symbol: "mug"
         size: 40
-        at: Qt.vector2d(-140, 262)
+        at: Qt.vector2d(-140, 92.6)
         color: kitchen.mugColor
         arrowSide: -1
-        aim: Qt.vector2d(-156, 205)
+        aim: Qt.vector2d(-156, 56.5)
         along: 0.658
     }
 
@@ -234,7 +234,7 @@ Floor {
         step: "f3.cat"
         symbol: "cat"
         size: 44
-        at: Qt.vector2d(22, 190)
+        at: Qt.vector2d(22, 47)
         color: kitchen.catColor
         arrowSide: -1
         aim: kitchen.catCentre

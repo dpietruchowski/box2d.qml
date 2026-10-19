@@ -381,7 +381,7 @@ Item {
 
     function dropThroughHatch(ball) {
         resetCombo()
-        balls.place(ball, stage.worldPoint(Math.random() * 40 - 20, 410, floor - 1), Qt.vector2d(0, -150))
+        balls.place(ball, stage.worldPoint(Math.random() * 40 - 20, stage.frame.hatchDrop.y, floor - 1), Qt.vector2d(0, -150))
     }
 
     function ballEscaped(ball) {
@@ -396,7 +396,7 @@ Item {
         } else if (floor === 1) {
             drain(ball, 1)
         } else {
-            balls.place(ball, stage.worldPoint(0, 410), Qt.vector2d(0, -150))
+            balls.place(ball, stage.worldPoint(0, stage.frame.hatchDrop.y), Qt.vector2d(0, -150))
         }
     }
 
@@ -406,8 +406,8 @@ Item {
         const top = stage.offsetOf(from)
         const base = stage.offsetOf(to)
         return [Qt.vector2d(exit.x, top + exit.y),
-                Qt.vector2d(side * 198, base - 500),
-                Qt.vector2d(side * 198, base - 70)]
+                Qt.vector2d(side * 230, base - 500),
+                Qt.vector2d(side * 230, base + stage.frame.lift(0, -70).y)]
     }
 
     function climb(ball, index) {
@@ -569,7 +569,7 @@ Item {
             balls.place(keep, stage.frame.launchPoint)
             phase = "launch"
         } else {
-            balls.place(keep, stage.worldPoint(0, 100))
+            balls.place(keep, stage.worldPoint(0, stage.frame.lift(0, 100).y))
             phase = "play"
         }
     }

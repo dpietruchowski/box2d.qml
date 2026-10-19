@@ -9,7 +9,7 @@ Floor {
     id: workshop
 
     index: 6
-    lampPosition: Qt.point(122, 40)
+    lampPosition: Qt.point(122, -48)
 
     readonly property bool spoolDone: {
         Quest.revision
@@ -45,12 +45,12 @@ Floor {
     readonly property color shearsColor: Theme.spark
     readonly property color viseColor: Theme.sea
     readonly property color toolsColor: Theme.brass
-    readonly property vector2d lampSpot: Qt.vector2d(122, 40)
-    readonly property vector2d spoolCentre: Qt.vector2d(-85, 335)
+    readonly property vector2d lampSpot: Qt.vector2d(122, -48)
+    readonly property vector2d spoolCentre: Qt.vector2d(-85, 138.8)
     readonly property real spoolRadius: 58
-    readonly property vector2d shearsSpot: Qt.vector2d(78, 215)
-    readonly property vector2d viseSpot: Qt.vector2d(30, 262)
-    readonly property vector2d toolsSpot: Qt.vector2d(-123, 110)
+    readonly property vector2d shearsSpot: Qt.vector2d(78, 62.8)
+    readonly property vector2d viseSpot: Qt.vector2d(30, 92.6)
+    readonly property vector2d toolsSpot: Qt.vector2d(-123, -3.7)
     readonly property real toolsTilt: -0.2
     readonly property alias catSpot: cat
     property int viseIndex: 0
@@ -203,7 +203,7 @@ Floor {
         step: "f6.lamp"
         symbol: "lamp"
         size: 44
-        at: Qt.vector2d(88, 85)
+        at: Qt.vector2d(88, -19.5)
         color: workshop.lampColor
         arrowSide: 1
         aim: workshop.lampSpot
@@ -258,10 +258,10 @@ Floor {
         step: "f6.spool"
         symbol: "spool"
         size: 42
-        at: Qt.vector2d(1, 352)
+        at: Qt.vector2d(1, 149.6)
         color: workshop.spoolColor
         arrowSide: -1
-        aim: Qt.vector2d(-51.7, 287.5)
+        aim: Qt.vector2d(-51.7, 108.8)
         along: 0.59
     }
 
@@ -302,7 +302,7 @@ Floor {
             symbol: "lamp"
             size: 16
             cx: workshop.viseSpot.x + (index - 2) * 24
-            cy: 298
+            cy: 115.4
             insertState: workshop.lit && workshop.viseIndex === index ? "lit" : (workshop.lit ? "ready" : "off")
         }
     }
@@ -379,7 +379,7 @@ Floor {
     }
 
     Bumper {
-        position: Qt.vector2d(14, 400)
+        position: Qt.vector2d(14, 180)
         radius: 17
         soft: false
         score: 5
@@ -389,7 +389,7 @@ Floor {
 
     CatSpot {
         id: cat
-        position: Qt.vector2d(-146, 222)
+        position: Qt.vector2d(-146, 67.3)
         iconOffset: Qt.vector2d(64, -16)
     }
 }
