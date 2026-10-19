@@ -11,6 +11,7 @@ constexpr qint64 MinLightIntervalMs = 40;
 constexpr int PurrPulses = 6;
 constexpr int PurrIntervalMs = 120;
 constexpr int SuppressMarginMs = 100;
+constexpr int MaxPendingLight = 3;
 
 int effectDurationMs(Haptics::Effect effect)
 {
@@ -66,6 +67,17 @@ GameHaptics::GameHaptics(TapSensor *tapSensor, QObject *parent)
 {
     m_patternTimer.setSingleShot(false);
     connect(&m_patternTimer, &QTimer::timeout, this, &GameHaptics::nextInPattern);
+    if (m_available)
+    {
+        m_worker.moveToThread(&m_thread);
+        m_thread.start();
+    }
+}
+
+GameHaptics::~GameHaptics()
+{
+    m_thread.quit();
+    m_thread.wait();
 }
 
 QStringList GameHaptics::names() const
@@ -124,9 +136,15 @@ void GameHaptics::emitEffect(Haptics::Effect effect)
     {
         if (m_lastLight.isValid() && m_lastLight.elapsed() < MinLightIntervalMs)
             return;
+        if (m_pending.load() >= MaxPendingLight)
+            return;
         m_lastLight.start();
     }
     if (m_tapSensor)
         m_tapSensor->suppress(effectDurationMs(effect) + SuppressMarginMs);
-    Haptics::play(effect);
+    m_pending.fetch_add(1);
+    QMetaObject::invokeMethod(&m_worker, [this, effect] {
+        Haptics::play(effect);
+        m_pending.fetch_sub(1);
+    }, Qt::QueuedConnection);
 }
