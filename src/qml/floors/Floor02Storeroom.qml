@@ -41,7 +41,8 @@ Floor {
     readonly property vector2d pulleySpot: Qt.vector2d(-105, 336)
     readonly property vector2d dropSpot: Qt.vector2d(110, 312)
     readonly property vector2d ropeSpot: Qt.vector2d(-30, 150)
-    readonly property vector2d canSpot: Qt.vector2d(167, 252)
+    readonly property vector2d canSpot: Qt.vector2d(70, 178)
+    readonly property bool canWaiting: canCount >= canTotal && !hasKerosene
     readonly property vector2d sackSpot: Qt.vector2d(-150, 185)
     readonly property vector2d mouseCentre: Qt.vector2d(119, -4)
 
@@ -188,14 +189,14 @@ Floor {
         radius: 24
         image: "f2_can_fallen"
         lightColor: storeroom.cartColor
-        present: storeroom.canCount >= storeroom.canTotal && !storeroom.hasKerosene
+        present: storeroom.canWaiting
         questId: "f2.can"
         onCollected: storeroom.kerosenePicked()
     }
 
     ShotArrow {
         flipperSide: -1
-        to: Qt.vector2d(50, 232)
+        to: storeroom.canWaiting ? storeroom.canSpot : Qt.vector2d(50, 232)
         along: 0.6
         tint: storeroom.cartColor
         wanted: storeroom.lit && !storeroom.hasKerosene
@@ -203,7 +204,7 @@ Floor {
 
     ShotArrow {
         flipperSide: 1
-        to: Qt.vector2d(-20, 232)
+        to: storeroom.canWaiting ? storeroom.canSpot : Qt.vector2d(-20, 232)
         along: 0.6
         tint: storeroom.cartColor
         wanted: storeroom.lit && !storeroom.hasKerosene
