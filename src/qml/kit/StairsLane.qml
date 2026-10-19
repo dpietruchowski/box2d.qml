@@ -26,8 +26,8 @@ Item {
         open: lane.passage
     }
 
-    FrameChain { mirror: lane.m; points: lane.outerWall; startJoined: true; endJoined: true }
-    FrameChain { mirror: lane.m; points: lane.innerWall }
+    FrameChain { mirror: lane.m; points: lane.outerWall; friction: Physics.laneGuideFriction; startJoined: true; endJoined: true }
+    FrameChain { mirror: lane.m; points: lane.innerWall; friction: Physics.laneGuideFriction }
     FrameChain { mirror: lane.m; points: lane.shoulder; fillColor: Theme.clear; strokeColor: Theme.clear }
     FrameChain { mirror: lane.m; points: lane.arcWall; solid: !lane.passage; startJoined: true; endJoined: true }
     FrameChain { mirror: lane.m; points: lane.openWall; solid: lane.passage; startJoined: true }

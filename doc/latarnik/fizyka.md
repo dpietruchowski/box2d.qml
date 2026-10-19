@@ -177,6 +177,11 @@ Pierwsza wersja z garbem skierowanym w dół (x −182) kierowała poziome strza
 **Czubek lejka schodów.** Pierwszy punkt wewnętrznej ściany toru schodów przesunięto z (−172, −50) na (−155,4, −38), prostopadle do toru strzału 61° w stronę pola.
 Strzały 61–62° ocierały się o czubek po stronie pola; skrócenie albo obniżenie czubka nie pomagało (83 i 68 wejść), przesunięcie w bok tak.
 
+**Prowadnice toru schodów.** Ściany toru schodów mają tarcie 0,02 (`laneGuideFriction`, gładka stalowa prowadnica) zamiast 0,2 drewnianej ściany.
+Box2D miesza tarcie jako √(kulka 1,0 · ściana), więc przy 0,2 każde skośne odbicie w torze zabierało kulce 100–200 px/s prędkości w górę i większość wejść umierała w połowie toru.
+Czujnik wejścia leży poziomo w poprzek toru przy y 363, tuż pod symbolem schodów; wcześniej był pochylony przy y 429 i kula, która dojechała pod otwór (y ≈ 411), spadała 5 px przed nim.
+ShotTest, wejście na schody (piętra 1–9): wcześniej 0–2,3% strzałów (4 piętra poniżej progu), teraz 3,1–5,6%.
+
 Pomiary (przed → po):
 
 | | przed | po |

@@ -11,6 +11,7 @@ Item {
     property int category: 1
     property real mirror: 1
     property real thickness: 4
+    property real friction: Physics.wallFriction
     property color fillColor: Theme.iron
     property color strokeColor: Theme.brass
     property bool startJoined: false
@@ -64,6 +65,7 @@ Item {
             positionA: Qt.vector2d(chain.mirror * chain.points[index][0], chain.points[index][1])
             positionB: Qt.vector2d(chain.mirror * chain.points[index + 1][0], chain.points[index + 1][1])
             thickness: chain.thickness
+            friction: chain.friction
             painted: false
         }
     }

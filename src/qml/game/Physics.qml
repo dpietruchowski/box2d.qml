@@ -13,6 +13,7 @@ QtObject {
     readonly property real captiveRestitution: 0.9
 
     readonly property real wallFriction: 0.2
+    readonly property real laneGuideFriction: 0.02
     readonly property real wallRestitution: 0.4
     readonly property real rubberFriction: 0.8
     readonly property real rubberRestitution: 0.8

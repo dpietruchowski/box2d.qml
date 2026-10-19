@@ -12,6 +12,7 @@ Body {
     property color fillColor: Theme.iron
     property color strokeColor: Theme.brass
     property bool painted: true
+    property real friction: Physics.wallFriction
 
     readonly property real dx: positionB.x - positionA.x
     readonly property real dy: positionB.y - positionA.y
@@ -24,7 +25,7 @@ Body {
 
     fixtures: [
         Fixture {
-            friction: Physics.wallFriction
+            friction: wall.friction
             restitution: Physics.wallRestitution
             categories: wall.category
             shape: PolygonShape {
