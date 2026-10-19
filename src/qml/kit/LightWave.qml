@@ -20,13 +20,30 @@ Item {
     signal finished()
     signal started()
 
+    function artOf(target) {
+        if (target.artItem !== undefined)
+            return target.artItem
+        if (target.box !== undefined && typeof target.glow === "function")
+            return target
+        return null
+    }
+
     function flaresOf(list) {
         const entries = []
         for (const target of list) {
-            if (!target || !target.symbol)
+            if (!target)
+                continue
+            const art = artOf(target)
+            if (art) {
+                const box = art.box
+                const c = box.mapToItem(root, box.width / 2, box.height / 2)
+                entries.push({ x: c.x, y: c.y, size: Math.max(art.artWidth, art.artHeight) * 0.6, symbol: "", color: art.lightColor, art: art })
+                continue
+            }
+            if (!target.symbol)
                 continue
             const p = target.mapToItem(root, target.width / 2, target.height / 2)
-            entries.push({ x: p.x, y: p.y, size: target.size, symbol: target.symbol, color: target.lightColor })
+            entries.push({ x: p.x, y: p.y, size: target.size, symbol: target.symbol, color: target.lightColor, art: null })
         }
         return entries
     }
@@ -37,7 +54,7 @@ Item {
         for (let i = 0; i < a.length; ++i) {
             const p = a[i]
             const q = b[i]
-            if (p.x !== q.x || p.y !== q.y || p.size !== q.size || p.symbol !== q.symbol || !Qt.colorEqual(p.color, q.color))
+            if (p.x !== q.x || p.y !== q.y || p.size !== q.size || p.symbol !== q.symbol || p.art !== q.art || !Qt.colorEqual(p.color, q.color))
                 return false
         }
         return true
@@ -99,6 +116,8 @@ Item {
             Item {
                 id: art
 
+                visible: flare.modelData.symbol !== ""
+
                 readonly property real drawSize: flare.modelData.size * Theme.symbolScale
                 readonly property int pixels: Math.max(1, Math.ceil(drawSize * Theme.tableScale * Screen.devicePixelRatio))
 
@@ -110,7 +129,7 @@ Item {
 
                 ColoredSvgProvider {
                     id: provider
-                    icon: "qrc:/symbols/" + flare.modelData.symbol + ".svg"
+                    icon: flare.modelData.symbol !== "" ? "qrc:/symbols/" + flare.modelData.symbol + ".svg" : ""
                     color: flare.modelData.color
                     width: art.pixels
                     height: art.pixels
@@ -130,6 +149,12 @@ Item {
             SequentialAnimation {
                 id: flash
                 PauseAnimation { duration: root.delays[flare.index] || 0 }
+                ScriptAction {
+                    script: {
+                        if (flare.modelData.art)
+                            flare.modelData.art.glow()
+                    }
+                }
                 NumberAnimation { target: flare; property: "opacity"; to: 1; duration: root.flashMs * 0.3; easing.type: Easing.OutQuad }
                 NumberAnimation { target: flare; property: "opacity"; to: 0; duration: root.flashMs * 0.7; easing.type: Easing.InQuad }
             }

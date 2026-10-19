@@ -84,20 +84,41 @@ Item {
     Component.onCompleted: if (enabled) schedule()
 
     Item {
+        id: streaks
+
+        property real flow: 0
+        readonly property real drift: root.indicatorSize * 0.25
+
         x: root.indicator.x
         y: root.indicator.y
-        opacity: root.blowing ? 1 : (root.warned ? 0.7 : 0)
+        z: Theme.zArt + 1
+        opacity: root.blowing ? 1 : (root.warned ? 0.6 : 0)
         visible: opacity > 0
         transform: Scale { xScale: root.direction }
 
         Behavior on opacity { NumberAnimation { duration: 200 } }
 
-        Decal {
-            symbol: "wind_arrows"
-            size: root.indicatorSize
-            cx: 0
-            cy: 0
-            color: root.blowing ? Theme.spark : Theme.paint
+        NumberAnimation on flow {
+            from: 0
+            to: 1
+            duration: root.blowing ? 450 : 1100
+            loops: Animation.Infinite
+            running: streaks.visible
+        }
+
+        Repeater {
+            model: 2
+
+            PropArt {
+                required property int index
+                readonly property real phase: (streaks.flow + index * 0.5) % 1
+
+                position: Qt.vector2d((phase - 0.5) * 2 * streaks.drift, 0)
+                artWidth: root.indicatorSize * 1.3
+                artHeight: root.indicatorSize * 0.7
+                image: "wind"
+                opacity: Math.sin(phase * Math.PI)
+            }
         }
     }
 

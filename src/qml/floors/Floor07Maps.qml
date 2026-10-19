@@ -26,6 +26,7 @@ Floor {
     readonly property vector2d catchMouth: Qt.vector2d(-125, 21)
     readonly property real catchAngle: 1.815
     readonly property vector2d lampSpot: Qt.vector2d(catchMouth.x + 92 * Math.cos(catchAngle), catchMouth.y + 92 * Math.sin(catchAngle))
+    readonly property vector2d lampGoalSpot: Qt.vector2d(lampSpot.x, lampSpot.y + 60)
     readonly property vector2d compassCentre: Qt.vector2d(14, 150)
     readonly property real compassRadius: 96
     readonly property real compassTurn: 0.46
@@ -45,10 +46,6 @@ Floor {
     readonly property real needleAngle: courseShown ? courseAngle : (lit && !compassDone ? trackAngles[trackCount] : Math.PI / 2)
     readonly property color roseLit: Qt.lighter(compassColor, 1.7)
     readonly property color roseNext: Qt.lighter(compassColor, 2.3)
-    readonly property bool hasLogbook: {
-        Quest.revision
-        return Quest.has("item.logbook")
-    }
     property real roseBeat: 0
     property real roseFlash: 0
 
@@ -114,10 +111,12 @@ Floor {
     }
 
     function pageHit() {
-        if (pageDone)
+        if (pageDone || !pageGoal.ready)
             return
-        if (!pageGoal.ready) {
-            pageGoal.sayLock()
+        if (pageChest.progress < pageChest.needed) {
+            sound("chime_up")
+            haptic("hit")
+            points(20, pageSpot)
             return
         }
         Quest.set("f7.page")
@@ -210,13 +209,20 @@ Floor {
         }
     }
 
+    PropArt {
+        id: pendant
+        position: maps.lampSpot
+        pivot: Qt.vector2d(0, -19)
+        artWidth: 48
+        artHeight: 64
+        image: maps.lit ? "f7_pendant_lit" : "f7_pendant_dark"
+        lightColor: maps.lampColor
+    }
+
     Objective {
         id: lampGoal
         step: "f7.lamp"
-        symbol: "pendant_lamp"
-        size: 48
-        at: maps.lampSpot
-        owners: [lampCatch]
+        at: maps.lampGoalSpot
         color: maps.lampColor
         arrowSide: -1
         aim: maps.catchMouth
@@ -224,25 +230,19 @@ Floor {
         lockText: "f7.lock.lamp"
     }
 
-    Binding {
-        target: lampGoal.insert
-        property: "transformOrigin"
-        value: Item.Bottom
-    }
-
     SequentialAnimation {
         id: lampTug
-        NumberAnimation { target: lampGoal.insert; property: "rotation"; to: 9; duration: 90; easing.type: Easing.OutQuad }
-        NumberAnimation { target: lampGoal.insert; property: "rotation"; to: -6; duration: 180; easing.type: Easing.InOutQuad }
-        NumberAnimation { target: lampGoal.insert; property: "rotation"; to: 3; duration: 180; easing.type: Easing.InOutQuad }
-        NumberAnimation { target: lampGoal.insert; property: "rotation"; to: 0; duration: 220; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: pendant; property: "sway"; to: 9; duration: 90; easing.type: Easing.OutQuad }
+        NumberAnimation { target: pendant; property: "sway"; to: -6; duration: 180; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: pendant; property: "sway"; to: 3; duration: 180; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: pendant; property: "sway"; to: 0; duration: 220; easing.type: Easing.InOutQuad }
     }
 
     LightWave {
         id: lampWave
         origin: maps.lampSpot
         durationMs: 900
-        targets: [lampGoal.insert, compassGoal.insert]
+        targets: [pendant]
     }
 
     Repeater {
@@ -409,20 +409,11 @@ Floor {
     Objective {
         id: compassGoal
         step: "f7.compass"
-        symbol: "compass"
-        size: 48
         at: maps.compassSymbolSpot
-        owners: [compassMagnet]
         color: maps.roseLit
         arrowSide: 1
         aim: maps.nextTrackSpot
         along: 0.532
-    }
-
-    Binding {
-        target: compassGoal.insert
-        property: "rotation"
-        value: maps.compassTurn * 180 / Math.PI
     }
 
     Item {
@@ -488,23 +479,41 @@ Floor {
         }
     }
 
-    KickoutHole {
-        id: pageHole
+    PropInlet {
+        id: pageChest
         position: maps.pageSpot
-        radius: 18
+        artWidth: 76
+        artHeight: 57
+        art: ["f7_chest", "f7_chest_one", "f7_chest_open"]
+        stageAt: [1, 2]
+        keep: true
+        capacity: 2
         questId: "f7.page"
-        active: !maps.pageDone
-        soundName: "page_turn"
-        score: 0
+        counter: "f7.page"
+        needed: 2
+        showLamps: false
+        lightColor: maps.pageColor
+        mouth: Qt.vector2d(0, -18)
+        mouthRadius: 14
+        parts: [
+            { points: [[-38, -28.5], [-31, -28.5], [-31, 9.5], [-38, 9.5]] },
+            { points: [[31, -28.5], [38, -28.5], [38, 9.5], [31, 9.5]] },
+            { points: [[-31, 2.5], [31, 2.5], [31, 9.5], [-31, 9.5]] }
+        ]
+        closedParts: [
+            { points: [[-31, -28.5], [31, -28.5], [31, -21.5], [-31, -21.5]] }
+        ]
+        active: pageGoal.ready
         ejectVelocity: Qt.vector2d(-265, -240)
+        onBlocked: {
+            if (!maps.pageDone)
+                pageGoal.sayLock()
+        }
     }
 
     Objective {
         id: pageGoal
         step: "f7.page"
-        symbol: "torn_page"
-        size: 48
-        owners: [pageHole]
         color: maps.pageColor
         arrowSide: 1
         aim: maps.pageSpot
@@ -512,53 +521,39 @@ Floor {
         lockText: "f7.lock.page"
     }
 
-    Decal {
-        visible: !maps.hasLogbook && !maps.pageDone
-        symbol: "logbook"
-        size: 32
-        cx: pageGoal.insert.anchor.x - 58
-        cy: pageGoal.insert.anchor.y
-        color: maps.pageColor
-        opacity: 0.5
-    }
-
     Bumper {
         id: globeBumper
         position: Qt.vector2d(80, 255)
-        radius: 17
+        radius: 20
         soft: true
         score: 0
         color: Theme.brass
         capped: false
     }
 
-    Decal {
+    PropArt {
+        position: globeBumper.position
         z: Theme.zElements + 1
-        symbol: "globe"
-        size: 34
-        owners: [globeBumper]
-        cx: globeBumper.position.x
-        cy: globeBumper.position.y - 3
-        color: Theme.night
+        artWidth: 40
+        artHeight: 40
+        image: "f7_globe"
     }
 
     Bumper {
         id: scrollBumper
         position: Qt.vector2d(-130, 225)
-        radius: 17
+        radius: 20
         soft: true
         score: 0
         color: Theme.brass
         capped: false
     }
 
-    Decal {
+    PropArt {
+        position: scrollBumper.position
         z: Theme.zElements + 1
-        symbol: "map_scroll"
-        size: 30
-        owners: [scrollBumper]
-        cx: scrollBumper.position.x
-        cy: scrollBumper.position.y
-        color: Theme.night
+        artWidth: 36
+        artHeight: 30
+        image: "f7_map_scroll"
     }
 }

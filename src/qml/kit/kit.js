@@ -37,6 +37,19 @@ function worldOf(item) {
     return null
 }
 
+function ballsOf(item) {
+    const world = worldOf(item)
+    if (!world)
+        return null
+    const children = world.children
+    for (let i = 0; i < children.length; ++i) {
+        const child = children[i]
+        if (child && typeof child.spawn === "function" && child.regular !== undefined)
+            return child
+    }
+    return null
+}
+
 function physicsOffset(item) {
     let x = 0
     let y = 0

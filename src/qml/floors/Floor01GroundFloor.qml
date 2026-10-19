@@ -13,10 +13,6 @@ Floor {
     lampPosition: Qt.point(130, 190)
 
     readonly property int crateNeeded: 3
-    readonly property int crateHits: {
-        Quest.revision
-        return Quest.count("f1.crate")
-    }
     readonly property bool hasKey: {
         Quest.revision
         return Quest.has("item.key")
@@ -24,6 +20,14 @@ Floor {
     readonly property bool keyOpen: {
         Quest.revision
         return Quest.has("f1.key.open")
+    }
+    readonly property bool hasMatches: {
+        Quest.revision
+        return Quest.has("item.matches")
+    }
+    readonly property bool crateOpen: {
+        Quest.revision
+        return Quest.count("f1.crate") >= crateNeeded
     }
     readonly property int barrelNeeded: 6
     readonly property int barrelHits: {
@@ -34,13 +38,13 @@ Floor {
     readonly property color barrelColor: Theme.spark
     readonly property color crateColor: Theme.warn
     readonly property var crateScores: [10, 20, 100, 5]
-    readonly property int crateScore: crateScores[Math.min(crateHits, crateNeeded)]
     readonly property vector2d crateCentre: Qt.vector2d(176, 30)
     readonly property vector2d crateFace: Qt.vector2d(146, 30)
     readonly property vector2d crateBox: Qt.vector2d(176, 28)
     readonly property vector2d lampCentre: Qt.vector2d(130, 190)
     readonly property vector2d barrelCentre: Qt.vector2d(-62, 28)
     readonly property vector2d keyCentre: Qt.vector2d(-62, 26)
+    readonly property vector2d matchesCentre: Qt.vector2d(166, -34)
     readonly property var bumperSpecs: [
         Qt.vector2d(-60, 165),
         Qt.vector2d(20, 135),
@@ -80,8 +84,7 @@ Floor {
         say("f1.key.drop")
     }
 
-    function keyRolled() {
-        keyPlate.reset()
+    function keyCollected() {
         if (!keyOpen || hasKey)
             return
         Quest.give("key")
@@ -91,26 +94,25 @@ Floor {
         say("f1.key.found")
     }
 
-    function crateHit() {
-        const score = crateScore
-        if (crateHits >= crateNeeded) {
-            points(score, crateCentre)
-            return
-        }
-        const now = Quest.add("f1.crate", 1, crateNeeded)
-        if (now < crateNeeded) {
-            sound("wood_creak")
-            points(score, crateCentre)
-            if (now === 1)
-                sayLock("f1.hint.crate")
-            return
-        }
-        points(score, crateCentre)
+    function crateStruck(count) {
+        points(crateScores[Math.max(0, count - 1)], crateCentre)
+        if (count === 1)
+            sayLock("f1.hint.crate")
+    }
+
+    function crateOpened() {
+        points(300, crateCentre)
+        sound("chime_chord")
         say("f1.crate.open")
+    }
+
+    function matchesCollected() {
+        if (!crateOpen || hasMatches)
+            return
         Quest.give("matches")
         sound("item_get")
         haptic("item_get")
-        points(500, crateCentre)
+        points(500, matchesCentre)
         say("f1.matches.taken")
     }
 
@@ -241,10 +243,9 @@ Floor {
         questId: "f1.barrel"
         counter: "f1.barrel"
         needed: ground.barrelNeeded
-        lamps: ["letter_B", "letter_E", "letter_C", "letter_Z", "letter_K", "letter_A"]
-        lampLayout: "arc"
-        lampRadius: 66
-        lampSize: 16
+        lampCentre: Qt.vector2d(0, -artHeight / 2 - 9)
+        lampSize: 10
+        lampSpacing: 13
         lightColor: ground.barrelColor
         onStruck: (count, at) => ground.barrelStruck(count, at)
         onStageReached: stage => {
@@ -262,97 +263,95 @@ Floor {
         wanted: ground.barrelHits > 0 && !ground.hasKey
     }
 
-    Objective {
-        step: "f1.key"
-        symbol: "key"
-        size: 34
-        at: ground.keyCentre
-        owners: [keyPlate]
-        color: ground.barrelColor
-        shown: ground.keyOpen
-    }
-
-    Rollover {
-        id: keyPlate
-        visible: ground.keyOpen && !ground.hasKey
+    PropPickup {
+        id: keyPickup
         position: ground.keyCentre
-        radius: 14
-        score: 0
-        soundName: "tick"
+        artWidth: 44
+        artHeight: 24
+        radius: 18
+        image: "f1_key"
+        lightColor: ground.barrelColor
+        present: ground.keyOpen && !ground.hasKey
         questId: "f1.key"
-        onRolled: ground.keyRolled()
+        onCollected: ground.keyCollected()
     }
 
-    StandupTarget {
-        id: crateTarget
+    TableProp {
+        id: crate
         position: ground.crateBox
-        targetWidth: 64
-        targetHeight: 52
-        ridged: false
-        lightColor: ground.crateColor
-        bodyColor: Theme.clear
-        edgeColor: Theme.clear
-        soundName: "wood_knock"
+        artWidth: 68
+        artHeight: 55
+        art: ["f1_crate", "f1_crate_1", "f1_crate_2", "f1_crate_open"]
+        stageAt: [1, 2, ground.crateNeeded]
+        parts: [{ points: [[-29.8, 26.4], [29.8, 26.4], [33, 23.3], [33, -23.3], [29.8, -26.4], [-29.8, -26.4], [-33, -23.3], [-33, 23.3]] }]
         questId: "f1.crate"
-        score: ground.crateScore
-        onStruck: ground.crateHit()
+        counter: "f1.crate"
+        needed: ground.crateNeeded
+        breaks: false
+        breakSound: "wood_creak"
+        showLamps: false
+        lightColor: ground.crateColor
+        onStruck: count => ground.crateStruck(count)
+        onKnocked: ground.points(ground.crateScores[ground.crateNeeded], ground.crateCentre)
+        onCompleted: ground.crateOpened()
+    }
+
+    PropPickup {
+        id: matchesPickup
+        position: ground.matchesCentre
+        artWidth: 50
+        artHeight: 35
+        radius: 21
+        image: "f1_matches"
+        lightColor: ground.crateColor
+        present: ground.crateOpen && !ground.hasMatches
+        questId: "f1.matches"
+        onCollected: ground.matchesCollected()
     }
 
     Objective {
         id: crateGoal
         step: "f1.crate"
-        symbol: "crate"
-        size: 56
         at: ground.crateCentre
-        owners: [crateTarget]
         aim: ground.crateFace
         color: ground.crateColor
         arrowSide: 1
         along: 0.73
     }
 
-    Insert {
-        visible: ground.crateHits >= ground.crateNeeded
-        symbol: "matches"
-        size: 22
-        cx: ground.crateCentre.x
-        cy: ground.crateCentre.y - 66
-        insertState: "lit"
-        lightColor: ground.lampColor
-    }
-
-    ProgressDots {
-        n: ground.crateNeeded
-        count: Math.min(ground.crateHits, ground.crateNeeded)
-        color: ground.crateColor
-        x: ground.crateCentre.x - width / 2
-        y: ground.crateCentre.y - 42 - height / 2
-    }
-
-    Wall {
-        positionA: Qt.vector2d(150, 72)
-        positionB: Qt.vector2d(210, 94)
-        thickness: 4
-    }
-
-    KickoutHole {
-        id: lampHole
+    PropInlet {
+        id: lamp
         position: ground.lampCentre
-        radius: 22
+        artWidth: 64
+        artHeight: 80
+        art: ["f1_lamp_dark", "f1_lamp_lit"]
+        stageAt: [1]
+        parts: [
+            { points: [[-14, 40], [14, 40], [26, 22], [26, 10], [-26, 10], [-26, 22]] },
+            { points: [[-26, 10], [-18, 10], [-18, -40], [-30, -40], [-30, -20]] },
+            { points: [[18, 10], [26, 10], [30, -20], [30, -40], [18, -40]] }
+        ]
+        closedParts: [{ points: [[-18, -26], [18, -26], [18, -40], [-18, -40]] }]
+        mouth: Qt.vector2d(0, -25)
+        mouthRadius: 14
         questId: "f1.lamp"
-        locked: !lampGoal.ready
+        external: ground.lit ? 1 : 0
+        showLamps: false
+        active: {
+            Quest.revision
+            return Quest.has("item.matches")
+        }
         holdWhile: Narrator.beatActive
-        onLockedTouched: lampGoal.sayLock()
         ejectVelocity: Qt.vector2d(-310, -815)
+        lightColor: ground.lampColor
+        onBlocked: if (!ground.lit) lampGoal.sayLock()
+        onKnocked: if (!ground.lit) lampGoal.sayLock()
     }
 
     Objective {
         id: lampGoal
         step: "f1.lamp"
-        symbol: "lamp"
-        size: 48
         at: ground.lampCentre
-        owners: [lampHole]
         aim: ground.lampCentre
         color: ground.lampColor
         arrowSide: 1
@@ -364,7 +363,7 @@ Floor {
         id: lampWave
         origin: ground.lampCentre
         durationMs: 900
-        targets: [lampGoal.insert, crateGoal.insert]
+        targets: [lamp, crate]
     }
 
     Body {

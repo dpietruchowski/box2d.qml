@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Window
 import Box2D 1.0
 import Pinball 1.0
 import "../game"
@@ -9,6 +8,7 @@ Item {
     id: prop
 
     property vector2d position: Qt.vector2d(0, 0)
+    property real angle: 0
     property real artWidth: 48
     property real artHeight: 48
     property var art: []
@@ -23,6 +23,14 @@ Item {
     property string counter
     property int needed: 1
     property bool breaks: true
+    property bool active: true
+    property int external: -1
+    property string mode: "count"
+    property bool on: false
+    property bool present: true
+    property real swing: 0
+    property vector2d pivot: Qt.vector2d(0, 0)
+    property bool showLamps: true
     property var lamps: []
     property string lampLayout: "row"
     property vector2d lampCentre: Qt.vector2d(0, -artHeight / 2 - 14)
@@ -41,40 +49,40 @@ Item {
     property var floor: null
     property int hits: 0
 
+    readonly property bool toggle: mode === "toggle"
     readonly property int progress: {
         Quest.revision
+        if (external >= 0)
+            return Math.min(external, needed)
         return Math.min(counter ? Quest.count(counter) : hits, needed)
     }
-    readonly property bool complete: progress >= needed
-    readonly property bool solid: !(breaks && complete)
+    readonly property bool complete: !toggle && progress >= needed
+    readonly property bool solid: present && !(breaks && complete)
     readonly property int stage: {
+        if (toggle)
+            return Math.min(on ? 1 : 0, art.length - 1)
         let n = 0
         for (const at of stageAt)
             if (progress >= at)
                 n += 1
         return Math.min(n, art.length - 1)
     }
-    readonly property var lampPoints: layoutLamps()
-    readonly property alias artItem: artBox
+    readonly property var lampPoints: lampRow.points
+    readonly property alias artItem: artView
+    readonly property bool carriesSymbol: true
+    readonly property real symbolClearance: Math.max(Math.abs(artWidth / 2 * Math.sin(angle)) + Math.abs(artHeight / 2 * Math.cos(angle)),
+                                                     lampRow.reach) + 4
 
     signal struck(int progress, vector2d at)
     signal stageReached(int stage)
     signal completed()
     signal knocked(vector2d at)
+    signal blocked(vector2d at)
+    signal toggled(bool on)
 
-    function layoutLamps() {
-        const n = lamps.length > 0 ? lamps.length : (needed > 1 ? needed : 0)
-        const points = []
-        for (let i = 0; i < n; ++i) {
-            const symbol = lamps.length > 0 ? lamps[i] : ""
-            if (lampLayout === "arc") {
-                const a = (-90 - lampSpan / 2 + lampSpan * i / Math.max(1, n - 1)) * Math.PI / 180
-                points.push({ x: position.x + Math.cos(a) * lampRadius, y: position.y + Math.sin(a) * lampRadius, symbol: symbol })
-            } else {
-                points.push({ x: position.x + lampCentre.x + (i - (n - 1) / 2) * lampSpacing, y: position.y + lampCentre.y, symbol: symbol })
-            }
-        }
-        return points
+    function play(name) {
+        if (name)
+            GameSound.play(name)
     }
 
     function contact(part, ball) {
@@ -91,26 +99,51 @@ Item {
         if (cooldown.running)
             return
         cooldown.restart()
-        shake(at)
+        artView.hit(at)
         GameHaptics.play("hit")
+        if (!active) {
+            play(knockSound)
+            blocked(at)
+            return
+        }
+        const before = stage
+        if (toggle) {
+            on = !on
+            play(hitSound)
+            Kit.report(prop)
+            toggled(on)
+            if (stage !== before)
+                stageReached(stage)
+            return
+        }
+        if (external >= 0) {
+            const wasComplete = complete
+            play(hitSound)
+            Kit.report(prop)
+            struck(progress, at)
+            if (stage !== before)
+                stageReached(stage)
+            if (complete && !wasComplete)
+                completed()
+            return
+        }
         if (complete) {
-            GameSound.play(knockSound)
+            play(knockSound)
             Kit.report(prop)
             knocked(at)
             return
         }
-        const before = stage
         if (counter)
             Quest.add(counter, 1, needed)
         else
             hits += 1
         Kit.report(prop)
         if (complete) {
-            GameSound.play(breakSound)
+            play(breakSound)
             if (breaks)
                 debris.burst()
         } else {
-            GameSound.play(stage !== before ? stageSound : hitSound)
+            play(stage !== before ? stageSound : hitSound)
         }
         struck(progress, at)
         if (stage !== before)
@@ -120,11 +153,7 @@ Item {
     }
 
     function shake(at) {
-        const d = position.minus(at)
-        const len = d.length()
-        nudge.x = len > 0 ? d.x / len * shakeDistance : 0
-        nudge.y = len > 0 ? d.y / len * shakeDistance : 0
-        hitAnimation.restart()
+        artView.hit(at)
     }
 
     function simulateHit() {
@@ -134,81 +163,37 @@ Item {
 
     Component.onCompleted: Kit.enroll(prop)
 
-    Repeater {
-        model: prop.lampPoints
-
-        Item {
-            id: lamp
-
-            required property var modelData
-            required property int index
-            readonly property bool lit: index < prop.progress
-
-            x: modelData.x
-            y: modelData.y
-
-            onLitChanged: if (lit) pop.restart()
-
-            Insert {
-                visible: lamp.modelData.symbol !== ""
-                symbol: lamp.modelData.symbol
-                size: prop.lampSize
-                cx: 0
-                cy: 0
-                insertState: lamp.lit ? "lit" : "off"
-                lightColor: prop.lightColor
-            }
-
-            Rectangle {
-                visible: lamp.modelData.symbol === ""
-                x: -prop.lampSize / 2
-                y: -prop.lampSize / 2
-                width: prop.lampSize
-                height: width
-                radius: width / 2
-                color: lamp.lit ? prop.lightColor : Theme.iron
-                border.color: Theme.paint
-                border.width: 1
-            }
-
-            SequentialAnimation {
-                id: pop
-                NumberAnimation { target: lamp; property: "scale"; to: 1.5; duration: 70 }
-                NumberAnimation { target: lamp; property: "scale"; to: 1; duration: 260; easing.type: Easing.OutBack }
-            }
-        }
+    PropLamps {
+        id: lampRow
+        shown: prop.showLamps
+        position: prop.position
+        needed: prop.needed
+        progress: prop.progress
+        lamps: prop.lamps
+        layout: prop.lampLayout
+        centre: prop.lampCentre
+        size: prop.lampSize
+        spacing: prop.lampSpacing
+        radius: prop.lampRadius
+        span: prop.lampSpan
+        lightColor: prop.lightColor
     }
 
-    Item {
-        id: artBox
+    PropArt {
+        id: artView
+        position: prop.position
+        angle: prop.angle
+        artWidth: prop.artWidth
+        artHeight: prop.artHeight
+        image: prop.stage >= 0 ? prop.art[prop.stage] : ""
+        lightColor: prop.lightColor
+        shakeDistance: prop.shakeDistance
+        swing: prop.swing
+        pivot: prop.pivot
+        opacity: prop.present ? 1 : 0.22
 
-        x: prop.position.x - prop.artWidth / 2
-        y: prop.position.y - prop.artHeight / 2
-        width: prop.artWidth
-        height: prop.artHeight
-        transform: Translate { id: nudge }
-
-        Image {
-            id: artImage
-            anchors.fill: parent
-            visible: prop.stage >= 0
-            source: prop.stage >= 0 ? "qrc:/art/" + prop.art[prop.stage] + ".svg" : ""
-            sourceSize: Qt.size(Math.ceil(prop.artWidth * Theme.tableScale * Screen.devicePixelRatio),
-                                Math.ceil(prop.artHeight * Theme.tableScale * Screen.devicePixelRatio))
-            smooth: true
-            asynchronous: false
-            transform: Scale { yScale: -1; origin.y: artImage.height / 2 }
-        }
-
-        LightPool {
-            id: flash
-            x: prop.artWidth / 2 - radius
-            y: prop.artHeight / 2 - radius
-            radius: Math.max(prop.artWidth, prop.artHeight) * 0.75
-            color: prop.lightColor
-            strength: 0.6
-            opacity: 0
-            visible: opacity > 0
+        Behavior on opacity {
+            NumberAnimation { duration: 250 }
         }
     }
 
@@ -222,6 +207,7 @@ Item {
 
             type: Body.Static
             position: prop.position
+            angle: prop.angle
             visible: prop.solid
 
             fixtures: [
@@ -290,19 +276,5 @@ Item {
     SimTimer {
         id: cooldown
         interval: prop.cooldownMs
-    }
-
-    ParallelAnimation {
-        id: hitAnimation
-
-        SequentialAnimation {
-            NumberAnimation { target: flash; property: "opacity"; to: 0.9; duration: 40 }
-            NumberAnimation { target: flash; property: "opacity"; to: 0; duration: 280; easing.type: Easing.OutQuad }
-        }
-        SequentialAnimation {
-            NumberAnimation { target: artBox; property: "scale"; to: 1.07; duration: 50 }
-            NumberAnimation { target: artBox; property: "scale"; to: 1; duration: 240; easing.type: Easing.OutBack }
-        }
-        NumberAnimation { target: nudge; properties: "x,y"; to: 0; duration: 360; easing.type: Easing.OutElastic }
     }
 }

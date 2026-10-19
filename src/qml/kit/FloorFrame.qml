@@ -34,6 +34,7 @@ Item {
     readonly property vector2d stairsExit: lift(-mirror * 230, 500)
     readonly property vector2d stairsMouth: stairsLane.mouth
     readonly property vector2d stairsIcon: stairsLane.iconSpot
+    readonly property alias stairsArt: stairsLane.art
     readonly property var inlaneGuide: lowerPlayfield.inlaneGuide
     readonly property var flipperBodies: lowerPlayfield.flipperBodies
     readonly property bool leftKickbackCharged: lowerPlayfield.leftCharged
@@ -121,14 +122,13 @@ Item {
         }
     }
 
-    Decal {
+    PropArt {
         visible: frame.hasAbove
-        symbol: "hatch"
-        size: 38
-        cx: frame.hatchSpot.x
-        cy: frame.hatchSpot.y
-        color: Theme.imprint
-        opacity: 0.5
+        position: frame.hatchSpot
+        artWidth: 40
+        artHeight: 32
+        image: "hatch"
+        opacity: 0.85
     }
 
     StairsLane {

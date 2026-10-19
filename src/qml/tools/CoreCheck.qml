@@ -231,7 +231,9 @@ Window {
         } },
         { wait: 300, run: function() {
             skipNarrator()
-            const stove = stage.floorItem.stoveCentre
+            Quest.devGrant("f3.firewood>=12")
+            Quest.devGrant("items")
+            const stove = stage.floorItem.stoveMouth
             stage.balls.place(flow.mainBall, stage.worldPoint(stove.x, stove.y))
         } },
         { wait: 300, run: function() {
@@ -242,7 +244,7 @@ Window {
         { wait: 300, run: function() {
             skipNarrator()
             const p = flow.mainBall.position
-            const stove = stage.floorItem.stoveCentre
+            const stove = stage.floorItem.stoveMouth
             expect(!flow.mainBall.held, "a placed ball leaves the hole")
             expect(Math.abs(p.x - stove.x) > 100, "hole does not pull the placed ball back: " + p.x)
             stage.balls.place(flow.mainBall, stage.worldPoint(stove.x, stove.y))
@@ -309,7 +311,7 @@ Window {
             flow.phase = "play"
             flow.devJump(10)
             Quest.devGrant("items")
-            Quest.devGrant("f10.kerosene")
+            Quest.devGrant("f10.kerosene>=2")
             Quest.devGrant("f10.wick")
         } },
         { wait: 400, run: function() {

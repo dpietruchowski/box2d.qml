@@ -12,6 +12,7 @@ Item {
     readonly property bool passage: frame.stairsPassage
     readonly property vector2d mouth: frame.lift(-225 * m, -30)
     readonly property vector2d iconSpot: frame.lift(-225 * m, 395)
+    readonly property alias art: stairsArt
 
     readonly property var outerWall: frame.liftPoints([[-210, -484], [-250, -484], [-250, 410]])
     readonly property var arcWall: frame.liftPoints([[-250, 410], [-249.2, 422.8], [-246.7, 435.4], [-242.5, 447.5], [-236.9, 459.0], [-229.7, 469.7], [-221.3, 479.3], [-211.7, 487.7], [-201.0, 494.9]])
@@ -112,14 +113,14 @@ Item {
         }
     }
 
-    Insert {
+    PropArt {
+        id: stairsArt
         visible: lane.passage
-        symbol: "stairs"
-        size: 36
-        cx: lane.iconSpot.x
-        cy: lane.iconSpot.y
-        insertState: lane.passage ? (lane.frame.stairsAnnounce ? "ready" : "lit") : "off"
-        paintColor: Theme.stairs
+        z: Theme.zArt
+        position: lane.iconSpot
+        artWidth: 44
+        artHeight: 44
+        image: "stairs"
         lightColor: Theme.stairs
     }
 

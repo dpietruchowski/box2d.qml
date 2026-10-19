@@ -32,6 +32,9 @@ Window {
         host.prepareQuest(index, floorState, floorState === "all")
         if (args.items)
             Quest.devGrant("items")
+        if (args.grant)
+            for (const flag of String(args.grant).split("+"))
+                Quest.devGrant(flag)
         if (!host.load()) {
             console.log("FAIL floor " + host.floorName + " did not load")
             return

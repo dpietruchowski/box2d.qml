@@ -7,15 +7,11 @@ Item {
     id: root
 
     property string step
-    property string symbol
-    property real size: 40
     property vector2d at: Qt.vector2d(0, 0)
     property color color: Theme.amber
     property int arrowSide: 0
     property vector2d aim: at
-    property var owners: []
     property real along: 0.8
-    property int discSide: 1
     property bool shown: true
     property string lockText: info.hint || ""
     property int lockRepeatMs: 20000
@@ -27,8 +23,6 @@ Item {
     readonly property bool done: info.done === true
     readonly property bool ready: info.ready === true
     readonly property bool wanted: ready && !done
-    readonly property string insertState: done ? "lit" : (ready ? "ready" : "off")
-    readonly property alias insert: icon
 
     function sayLock() {
         if (ready || lockText === "")
@@ -41,21 +35,7 @@ Item {
         return true
     }
 
-    z: icon.disc ? Theme.zElements + 1 : Theme.zArt
-
-    Insert {
-        id: icon
-        visible: root.shown
-        symbol: root.symbol
-        size: root.size
-        owners: root.owners
-        discSide: root.discSide
-        cx: root.at.x
-        cy: root.at.y
-        insertState: root.insertState
-        paintColor: root.color
-        lightColor: root.color
-    }
+    z: Theme.zArt
 
     ShotArrow {
         visible: root.arrowSide !== 0 && root.shown && !root.done

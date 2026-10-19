@@ -11,7 +11,8 @@ Item {
     property vector2d position: Qt.vector2d(0, 0)
     property real radius: 26
     property bool present: Quest.revision >= 0 && Quest.has("f3.cat")
-    property string symbol: "cat_sit"
+    property string image: "cat_sit"
+    readonly property alias artItem: art
     property vector2d iconOffset: Qt.vector2d(0, 0)
     property int yarnCooldownMs: 120000
     property var floor: null
@@ -23,6 +24,7 @@ Item {
     function touch() {
         if (!present)
             return
+        art.glow()
         GameSound.play("purr")
         GameHaptics.play("purr")
         if (CatSpot.takeYarn(SimClock.now, yarnCooldownMs))
@@ -35,18 +37,14 @@ Item {
 
     Component.onCompleted: Kit.enroll(root)
 
-    Item {
-        x: root.position.x + root.iconOffset.x
-        y: root.position.y + root.iconOffset.y
-
-        Insert {
-            symbol: root.symbol
-            owners: [root]
-            size: root.radius * 2.4
-            cx: 0
-            cy: 0
-            insertState: "ready"
-        }
+    PropArt {
+        id: art
+        z: Theme.zArt
+        position: root.position.plus(root.iconOffset)
+        artWidth: root.radius * 2.1
+        artHeight: root.radius * 2.5
+        image: root.image
+        lightColor: Theme.amber
     }
 
     Body {

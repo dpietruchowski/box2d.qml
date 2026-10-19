@@ -207,15 +207,16 @@ void TstQuestState::stepState()
     QCOMPARE(lamp.value("hint").toString(), QStringLiteral("f1.hint.lamp"));
     QVERIFY(!lamp.value("ready").toBool());
     QVERIFY(!lamp.value("done").toBool());
-    quest->give("matches");
-    QVERIFY(quest->step("f1.lamp").value("ready").toBool());
-    quest->lightFloor(1);
-    QVERIFY(quest->step("f1.lamp").value("done").toBool());
     QVERIFY(quest->step("f1.crate").value("ready").toBool());
     quest->add("f1.crate", 2);
     QVERIFY(!quest->step("f1.crate").value("done").toBool());
     quest->add("f1.crate");
     QVERIFY(quest->step("f1.crate").value("done").toBool());
+    QVERIFY(!quest->step("f1.matches").value("done").toBool());
+    quest->give("matches");
+    QVERIFY(quest->step("f1.lamp").value("ready").toBool());
+    quest->lightFloor(1);
+    QVERIFY(quest->step("f1.lamp").value("done").toBool());
 }
 
 void TstQuestState::stairsOpenedOnce()
@@ -251,7 +252,7 @@ void TstQuestState::finalFloorCompletes()
 {
     auto quest = create();
     QVERIFY(quest);
-    quest->set("f10.kerosene");
+    quest->add("f10.kerosene", 2);
     quest->set("f10.wick");
     quest->lightFloor(10);
     QCOMPARE(quest->nextStep(10).value("id").toString(), QStringLiteral("f10.ship"));
@@ -273,6 +274,9 @@ void TstQuestState::optionalStepsComeLast()
     quest->lightFloor(4);
     QCOMPARE(quest->nextStep(4).value("id").toString(), QStringLiteral("f4.photo1"));
     QVERIFY(quest->floorDone(4));
+    QVERIFY(quest->step("f4.box").value("done").toBool());
+    QVERIFY(quest->step("f1.crate").value("done").toBool());
+    QVERIFY(!quest->step("f2.lamp").value("done").toBool());
 }
 
 void TstQuestState::debouncedSave()

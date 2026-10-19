@@ -49,6 +49,8 @@ Window {
     }
 
     World {
+        id: elementWorld
+
         x: 210
         y: 800
         pixelsPerMeter: 100
@@ -157,6 +159,142 @@ Window {
             id: propBall
             position: Qt.vector2d(150, 40)
         }
+    }
+
+    QtObject {
+        id: kitLog
+
+        property int blocked: 0
+        property int struck: 0
+        property int toggles: 0
+        property bool lastToggle: false
+        property int entered: 0
+        property int ejected: 0
+        property int stored: 0
+        property int released: 0
+        property int plugHits: 0
+        property int slideBlocked: 0
+        property int slideDone: 0
+        property int lifted: 0
+        property int hoistDone: 0
+        property var first: null
+        property var second: null
+        property var third: null
+    }
+
+    World {
+        id: kitWorld
+
+        x: 210
+        y: 800
+        pixelsPerMeter: 100
+        stepsPerTick: 4
+        gravity: Physics.gravity
+        materialMixing: World.ProductMixing
+        running: false
+        transform: Scale { yScale: -1 }
+
+        Wall { positionA: Qt.vector2d(-200, 0); positionB: Qt.vector2d(200, 0) }
+
+        BallManager {
+            id: kitBalls
+        }
+
+        TableProp {
+            id: angled
+            floor: fake
+            questId: "t.angled"
+            position: Qt.vector2d(-120, 150)
+            angle: 0.5
+            artWidth: 60
+            artHeight: 20
+            art: ["f1_crate"]
+            parts: [{ points: [[-28, 8], [28, 8], [28, -8], [-28, -8]] }]
+            needed: 2
+            active: false
+            showLamps: false
+            onBlocked: kitLog.blocked += 1
+            onStruck: kitLog.struck += 1
+        }
+
+        TableProp {
+            id: lever
+            floor: fake
+            questId: "t.lever"
+            mode: "toggle"
+            position: Qt.vector2d(120, 150)
+            artWidth: 64
+            artHeight: 80
+            art: ["f1_lamp_dark", "f1_lamp_lit"]
+            parts: []
+            onToggled: on => {
+                kitLog.toggles += 1
+                kitLog.lastToggle = on
+            }
+        }
+
+        PropInlet {
+            id: inlet
+            floor: fake
+            balls: kitBalls
+            questId: "t.inlet"
+            position: Qt.vector2d(0, 300)
+            artWidth: 64
+            artHeight: 80
+            art: ["f1_lamp_dark", "f1_lamp_lit"]
+            stageAt: [1]
+            parts: [
+                { points: [[-14, 40], [14, 40], [26, 22], [26, 10], [-26, 10], [-26, 22]] },
+                { points: [[-26, 10], [-18, 10], [-18, -40], [-30, -40], [-30, -20]] },
+                { points: [[18, 10], [26, 10], [30, -20], [30, -40], [18, -40]] }
+            ]
+            closedParts: [{ points: [[-18, -26], [18, -26], [18, -40], [-18, -40]] }]
+            mouth: Qt.vector2d(0, -12)
+            needed: 2
+            holdMs: 600
+            capacity: 2
+            servePoint: Qt.vector2d(150, 60)
+            ejectVelocity: Qt.vector2d(0, -300)
+            showLamps: false
+            onEntered: kitLog.entered += 1
+            onEjected: kitLog.ejected += 1
+            onStored: kitLog.stored += 1
+            onReleased: kitLog.released += 1
+            onBlocked: kitLog.plugHits += 1
+        }
+
+        PropSlide {
+            id: slide
+            floor: fake
+            questId: "t.slide"
+            from: Qt.vector2d(-150, 500)
+            to: Qt.vector2d(-50, 500)
+            steps: 4
+            stepMs: 200
+            artWidth: 48
+            artHeight: 48
+            art: ["f1_crate"]
+            parts: [{ points: [[-20, 20], [20, 20], [20, -20], [-20, -20]] }]
+            onBlocked: kitLog.slideBlocked += 1
+            onCompleted: kitLog.slideDone += 1
+        }
+
+        PropHoist {
+            id: hoist
+            floor: fake
+            questId: "t.hoist"
+            anchor: Qt.vector2d(120, 650)
+            pick: Qt.vector2d(120, 450)
+            path: [Qt.vector2d(60, 600)]
+            travelMs: 400
+            art: ["f1_crate"]
+            onLifted: kitLog.lifted += 1
+            onCompleted: kitLog.hoistDone += 1
+        }
+    }
+
+    function near(a, b, tolerance) {
+        return a.minus(b).length() <= tolerance
     }
 
     function propTrial(steps) {
@@ -272,6 +410,95 @@ Window {
             expect(prop.stage === 2 && !prop.solid, "last hit breaks the prop")
             const through = propTrial(400)
             expect(through.hits === 0 && through.lowest < 150, "ball falls through the broken prop: " + through.lowest.toFixed(1))
+        } },
+        { wait: 100, run: function() {
+            elementWorld.running = false
+            kitWorld.running = true
+            root.reported = []
+            expect(Math.abs(angled.artItem.rotation - 0.5 * 180 / Math.PI) < 0.01, "angled prop rotates its art: " + angled.artItem.rotation.toFixed(2))
+            const clearance = 30 * Math.sin(0.5) + 10 * Math.cos(0.5) + 4
+            expect(Math.abs(angled.symbolClearance - clearance) < 0.01, "angled prop symbol clearance: " + angled.symbolClearance.toFixed(2))
+            angled.simulateHit()
+            expect(kitLog.blocked === 1 && angled.progress === 0 && root.reported.length === 0, "inactive prop only reports blocked")
+            angled.active = true
+            angled.external = 1
+            angled.simulateHit()
+            expect(angled.progress === 1 && angled.hits === 0 && kitLog.struck === 1 && root.reported.join(",") === "t.angled", "external prop reports without counting")
+            angled.present = false
+            expect(!angled.solid, "absent prop is not solid")
+            root.reported = []
+            lever.simulateHit()
+            expect(lever.on && lever.stage === 1 && kitLog.toggles === 1 && kitLog.lastToggle && root.reported.join(",") === "t.lever", "toggle prop switches on")
+            lever.simulateHit()
+            expect(!lever.on && lever.stage === 0 && kitLog.toggles === 2 && !lever.complete, "toggle prop switches off")
+            root.reported = []
+            kitLog.first = kitBalls.spawn(inlet.mouthPosition, Qt.vector2d(0, 0))
+        } },
+        { wait: 400, run: function() {
+            const ball = kitLog.first
+            expect(inlet.holding && ball.held && kitLog.entered === 1, "inlet pulls the ball in")
+            expect(inlet.progress === 1 && inlet.stage === 1 && root.reported.join(",") === "t.inlet", "inlet counts and reports: " + root.reported.join(","))
+            expect(ball.opacity < 0.05, "captured ball fades out: " + ball.opacity.toFixed(2))
+        } },
+        { wait: 700, run: function() {
+            const ball = kitLog.first
+            expect(!inlet.holding && !ball.held && kitLog.ejected === 1, "inlet ejects after holdMs")
+        } },
+        { wait: 600, run: function() {
+            const ball = kitLog.first
+            expect(ball.opacity > 0.99 && ball.fixtures[0].collidesWith === -1, "ejected ball is solid and visible again")
+            kitBalls.remove(ball)
+            inlet.active = false
+            kitLog.second = kitBalls.spawn(Qt.vector2d(0, 230), Qt.vector2d(0, 500))
+        } },
+        { wait: 400, run: function() {
+            expect(inlet.plugged && kitLog.plugHits >= 1 && kitLog.entered === 1 && !inlet.holding, "closed inlet blocks the ball: " + kitLog.plugHits)
+            kitBalls.remove(kitLog.second)
+            inlet.active = true
+            inlet.keep = true
+            kitLog.first = kitBalls.spawn(inlet.mouthPosition, Qt.vector2d(0, 0))
+        } },
+        { wait: 400, run: function() {
+            expect(kitLog.stored === 1 && inlet.storedCount === 1 && !inlet.holding, "inlet stores the first ball")
+            expect(kitBalls.count === 1 && kitBalls.balls[0] !== kitLog.first, "stored ball is replaced by a served one: " + kitBalls.count)
+            expect(inlet.complete, "second entry completes the inlet")
+            kitLog.second = kitBalls.spawn(inlet.mouthPosition, Qt.vector2d(0, 0))
+        } },
+        { wait: 800, run: function() {
+            expect(kitLog.stored === 2 && inlet.storedCount === 0 && kitLog.released === 1, "full inlet releases: " + kitLog.stored + " " + kitLog.released)
+            expect(kitBalls.count === 3 && !inlet.holding && !inlet.releasing, "stored ball comes back with the last one: " + kitBalls.count)
+            inlet.keep = false
+            root.reported = []
+            expect(near(slide.position, slide.from, 1) && slide.progress === 0, "slide starts at its first step")
+            slide.simulateHit()
+            expect(slide.progress === 1 && root.reported.join(",") === "t.slide", "slide hit counts and reports")
+        } },
+        { wait: 400, run: function() {
+            expect(near(slide.position, Qt.vector2d(-125, 500), 2), "slide moves one step: " + slide.position.x.toFixed(1))
+            for (let i = 0; i < 3; ++i)
+                slide.simulateHit()
+            expect(slide.complete && kitLog.slideDone === 1, "slide completes at the last step")
+        } },
+        { wait: 500, run: function() {
+            expect(near(slide.position, slide.to, 2), "slide reaches its end: " + slide.position.x.toFixed(1))
+            slide.active = false
+            slide.simulateHit()
+            expect(kitLog.slideBlocked === 1, "inactive slide reports blocked")
+            root.reported = []
+            kitLog.third = kitBalls.spawn(hoist.pick, Qt.vector2d(0, 0))
+        } },
+        { wait: 300, run: function() {
+            expect(hoist.loaded && kitLog.third.held && kitLog.lifted === 0, "hoist picks the ball up")
+        } },
+        { wait: 600, run: function() {
+            const ball = kitLog.third
+            expect(!hoist.loaded && !ball.held && kitLog.lifted === 1 && kitLog.hoistDone === 1, "hoist drops the ball at the end")
+            expect(root.reported.join(",") === "t.hoist" && ball.position.y < 600 && ball.position.x < 70, "hoist reports and drops at the path end: " + ball.position.x.toFixed(0) + "," + ball.position.y.toFixed(0))
+        } },
+        { wait: 600, run: function() {
+            expect(hoist.travelled < 0.5 && !hoist.busy, "hoist returns to the pick point: " + hoist.travelled.toFixed(1))
+            expect(kitLog.third.fixtures[0].collidesWith === -1, "dropped ball collides again")
+            kitWorld.running = false
         } }
     ]
 

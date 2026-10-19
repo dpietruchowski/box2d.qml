@@ -8,7 +8,7 @@
     "stairsSide": -1,
     "steps": [
       { "id": "f1.crate", "produces": "f1.crate", "requires": [], "hint": "f1.hint.crate", "element": "f1.crate" },
-      { "id": "f1.matches", "produces": "item.matches", "requires": ["f1.crate>=3"], "hint": "f1.hint.matches", "element": "f1.crate" },
+      { "id": "f1.matches", "produces": "item.matches", "requires": ["f1.crate>=3"], "hint": "f1.hint.matches", "element": "f1.matches" },
       { "id": "f1.lamp", "produces": "light.1", "requires": ["item.matches"], "hint": "f1.hint.lamp", "element": "f1.lamp" },
       { "id": "f1.barrel", "produces": "f1.barrel", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel" },
       { "id": "f1.key", "produces": "item.key", "requires": ["f1.barrel>=6"], "hint": "f1.hint.key", "element": "f1.key" }
@@ -27,9 +27,9 @@
     "steps": [
       { "id": "f2.lamp", "produces": "light.2", "requires": ["item.matches"], "hint": "f2.hint.lamp", "element": "f2.lamp" },
       { "id": "f2.shelf", "produces": "f2.kerosene", "requires": ["light.2"], "hint": "f2.hint.shelf", "element": "f2.shelf" },
-      { "id": "f2.kerosene", "produces": "item.kerosene", "requires": ["f2.kerosene>=5"], "hint": "f2.hint.kerosene", "element": "f2.shelf" },
+      { "id": "f2.kerosene", "produces": "item.kerosene", "requires": ["f2.kerosene>=5"], "hint": "f2.hint.kerosene", "element": "f2.can" },
       { "id": "f2.loop", "produces": "f2.ropes", "requires": ["light.2"], "hint": "f2.hint.loop", "element": "f2.loop" },
-      { "id": "f2.rope", "produces": "item.rope", "requires": ["f2.ropes>=3"], "hint": "f2.hint.rope", "element": "f2.loop" }
+      { "id": "f2.rope", "produces": "item.rope", "requires": ["f2.ropes>=3"], "hint": "f2.hint.rope", "element": "f2.rope" }
     ],
     "stairs": ["light.2", "item.kerosene", "item.rope"],
     "done": ["light.2", "item.kerosene", "item.rope"],
@@ -62,7 +62,8 @@
     "stairsSide": 1,
     "steps": [
       { "id": "f4.lamp", "produces": "light.4", "requires": ["item.matches"], "hint": "f4.hint.lamp", "element": "f4.lamp" },
-      { "id": "f4.box", "produces": "item.logbook", "requires": ["item.key", "light.4"], "hint": "f4.hint.box", "element": "f4.box" },
+      { "id": "f4.box", "produces": "f4.box", "requires": ["item.key", "light.4"], "hint": "f4.hint.box", "element": "f4.box" },
+      { "id": "f4.logbook", "produces": "item.logbook", "requires": ["f4.box"], "hint": "f4.hint.logbook", "element": "f4.logbook" },
       { "id": "f4.photo1", "produces": "f4.photo1", "requires": [], "hint": "f4.hint.photo", "element": "f4.photo1" },
       { "id": "f4.photo2", "produces": "f4.photo2", "requires": [], "hint": "f4.hint.photo", "element": "f4.photo2" },
       { "id": "f4.photo3", "produces": "f4.photo3", "requires": [], "hint": "f4.hint.photo", "element": "f4.photo3" },
@@ -183,7 +184,7 @@
       {
         "id": "f10.lamp",
         "produces": "light.10",
-        "requires": ["f10.kerosene", "f10.wick", "item.matches"],
+        "requires": ["f10.kerosene>=2", "f10.wick", "item.matches"],
         "hint": "f10.hint.lamp",
         "element": "f10.lamp"
       },

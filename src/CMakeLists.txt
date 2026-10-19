@@ -197,6 +197,12 @@ qt_add_qml_module(box2d_app
         qml/kit/CaptiveBall.qml
         qml/kit/Kickback.qml
         qml/kit/TableProp.qml
+        qml/kit/PropArt.qml
+        qml/kit/PropLamps.qml
+        qml/kit/PropInlet.qml
+        qml/kit/PropSlide.qml
+        qml/kit/PropHoist.qml
+        qml/kit/PropPickup.qml
         qml/kit/ProgressDots.qml
         qml/kit/LevelSymbol.qml
         qml/kit/RopeWall.qml

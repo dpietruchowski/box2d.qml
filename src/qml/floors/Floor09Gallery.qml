@@ -9,7 +9,7 @@ Floor {
     id: gallery
 
     index: 9
-    lampPosition: Qt.point(176, 122)
+    lampPosition: Qt.point(154, 122)
 
     readonly property bool roped: {
         Quest.revision
@@ -22,21 +22,13 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color ropeColor: Theme.sea
     readonly property color glassColor: Theme.spark
-    readonly property color saltyGlass: "#7D838C"
-    readonly property color frameColor: Theme.paint
     readonly property vector2d ropeSpot: Qt.vector2d(-75, -29)
-    readonly property vector2d lampSpot: Qt.vector2d(176, 122)
+    readonly property vector2d lampSpot: Qt.vector2d(154, 122)
     readonly property var paneSpots: [
         Qt.vector2d(-148, 150), Qt.vector2d(-75, 105), Qt.vector2d(-118, 245),
         Qt.vector2d(-40, 262), Qt.vector2d(125, -10), Qt.vector2d(10, 130)
     ]
     readonly property var paneAngles: [0.45, -0.35, 0.2, 0.2, 0.35, 0.3]
-    readonly property var saltStreaks: [
-        { x: -9, y: -7, length: 10, turn: -18 },
-        { x: 8, y: -6, length: 7, turn: 14 },
-        { x: -7, y: 5, length: 6, turn: 32 },
-        { x: 9, y: 4, length: 9, turn: -9 }
-    ]
     readonly property var railSpots: [Qt.vector2d(-20, 205), Qt.vector2d(45, 203), Qt.vector2d(105, 245)]
     readonly property vector2d ropeStart: Qt.vector2d(ropeSpot.x, ropeSpot.y + 18)
     readonly property int ropeSteps: 22
@@ -48,10 +40,6 @@ Floor {
     readonly property vector2d smallTip: Qt.vector2d(
         smallFlipper.pivot.x + smallFlipper.side * smallFlipper.length * Math.cos(smallFlipper.upper),
         smallFlipper.pivot.y + smallFlipper.side * smallFlipper.length * Math.sin(smallFlipper.upper))
-
-    function waveTargets() {
-        return [lampGoal.insert]
-    }
 
     function paneClean(number) {
         Quest.revision
@@ -87,12 +75,8 @@ Floor {
     }
 
     function ropeHit() {
-        if (roped)
+        if (roped || !ropeGoal.ready)
             return
-        if (!ropeGoal.ready) {
-            ropeGoal.sayLock()
-            return
-        }
         Quest.set("f9.rope")
         Quest.use("rope")
         sound("rope_creak")
@@ -102,32 +86,19 @@ Floor {
     }
 
     function lampHit() {
-        if (lit)
+        if (lit || !lampGoal.ready)
             return
-        if (!roped) {
-            sayLock("f9.lock.rope")
-            return
-        }
-        if (!lampGoal.ready) {
-            lampGoal.sayLock()
-            return
-        }
         Quest.lightFloor(9)
         sound("match_strike")
         sound("chime_chord")
         haptic("light_on")
-        lampWave.targets = waveTargets()
         lampWave.play()
         points(500, lampSpot)
         say("f9.lamp.lit")
     }
 
     function paneHit(number) {
-        if (!roped) {
-            sayLock("f9.lock.rope")
-            return
-        }
-        if (paneClean(number))
+        if (!roped || paneClean(number))
             return
         Quest.set("f9.pane" + number)
         sound("glass_wipe")
@@ -153,19 +124,6 @@ Floor {
             paneHit(Number(questId.slice(-1)))
     }
 
-    StandupTarget {
-        position: gallery.lampSpot
-        targetWidth: 30
-        targetHeight: 52
-        ridged: false
-        questId: "f9.lamp"
-        score: 0
-        lightColor: "transparent"
-        bodyColor: "transparent"
-        edgeColor: "transparent"
-        soundName: "glass_wipe"
-    }
-
     Item {
         x: gallery.lampSpot.x
         y: gallery.lampSpot.y
@@ -178,74 +136,6 @@ Floor {
             radius: 44
             color: gallery.lampColor
             strength: 0.5
-        }
-
-        Rectangle {
-            x: -16
-            y: -23
-            width: 32
-            height: 46
-            radius: 14
-            color: Theme.night
-            border.color: Theme.brass
-            border.width: 3
-        }
-
-        Rectangle {
-            x: -6
-            y: 28
-            width: 12
-            height: 10
-            radius: 6
-            color: "transparent"
-            border.color: Theme.brass
-            border.width: 2
-        }
-
-        Rectangle {
-            x: -11
-            y: 22
-            width: 22
-            height: 7
-            radius: 3
-            color: Theme.brass
-        }
-
-        Rectangle {
-            x: -13
-            y: -28
-            width: 26
-            height: 7
-            radius: 2
-            color: Theme.brass
-        }
-
-        Repeater {
-            model: 6
-
-            Rectangle {
-                required property int index
-                readonly property bool clean: gallery.paneClean(index + 1)
-                x: index % 2 === 0 ? -11 : 1
-                y: 8 - Math.floor(index / 2) * 13
-                width: 10
-                height: 11
-                radius: 1
-                color: gallery.lit ? gallery.lampColor : (clean ? Qt.rgba(0.62, 0.84, 1, 0.35) : gallery.saltyGlass)
-                border.color: Theme.brass
-                border.width: 1
-
-                Rectangle {
-                    visible: !parent.clean
-                    x: 2
-                    y: 4
-                    width: 6
-                    height: 2
-                    radius: 1
-                    rotation: -20
-                    color: Theme.paint
-                }
-            }
         }
     }
 
@@ -261,12 +151,32 @@ Floor {
         fillColor: Theme.iron
     }
 
+    TableProp {
+        id: lantern
+        position: gallery.lampSpot
+        artWidth: 48
+        artHeight: 72
+        art: ["f9_lantern_dark", "f9_lantern_lit"]
+        stageAt: [7]
+        parts: [{ points: [[-16, -28], [16, -28], [16, 26], [-16, 26]] }]
+        questId: "f9.lamp"
+        needed: 7
+        breaks: false
+        external: gallery.lit ? 7 : gallery.cleanPanes
+        lamps: ["", "", "", "", "", ""]
+        lampLayout: "row"
+        lampCentre: Qt.vector2d(0, -46)
+        lampSize: 10
+        lampSpacing: 13
+        active: lampGoal.ready
+        lightColor: gallery.lampColor
+        onBlocked: lampGoal.sayLock()
+    }
+
     Objective {
         id: lampGoal
         step: "f9.lamp"
-        symbol: "storm_lantern"
-        size: 48
-        at: Qt.vector2d(150, 212)
+        at: Qt.vector2d(112, 122)
         color: gallery.lampColor
         lockText: gallery.cleanPanes < 6 ? "f9.lock.salt" : "f9.lock.lamp"
     }
@@ -284,24 +194,42 @@ Floor {
         id: lampWave
         origin: gallery.lampSpot
         durationMs: 900
+        targets: [lantern]
     }
 
-    KickoutHole {
-        id: ropeHole
+    PropInlet {
+        id: carabiner
         position: gallery.ropeSpot
-        radius: 18
+        artWidth: 60
+        artHeight: 60
+        art: ["f9_anchor", "f9_anchor_roped"]
+        stageAt: [1]
         questId: "f9.rope"
-        active: !gallery.roped
-        score: 0
+        counter: "f9.rope"
+        needed: 1
+        showLamps: false
+        lightColor: gallery.ropeColor
+        mouth: Qt.vector2d(0, -19)
+        mouthRadius: 15
+        parts: [
+            { points: [[-30, -30], [-20, -30], [-20, 22.5], [-30, 22.5]] },
+            { points: [[20, -30], [30, -30], [30, 22.5], [20, 22.5]] },
+            { points: [[-20, 15], [20, 15], [20, 22.5], [-20, 22.5]] }
+        ]
+        closedParts: [
+            { points: [[-20, -30], [20, -30], [20, -22.5], [-20, -22.5]] }
+        ]
+        active: ropeGoal.ready
         ejectVelocity: Qt.vector2d(150, -240)
+        onBlocked: {
+            if (!gallery.roped)
+                ropeGoal.sayLock()
+        }
     }
 
     Objective {
         id: ropeGoal
         step: "f9.rope"
-        symbol: "carabiner"
-        size: 48
-        owners: [ropeHole]
         color: gallery.ropeColor
         arrowSide: -1
         aim: gallery.ropeSpot
@@ -380,100 +308,23 @@ Floor {
     Repeater {
         model: 6
 
-        StandupTarget {
+        TableProp {
             required property int index
             position: gallery.paneSpots[index]
-            targetWidth: 34
-            targetHeight: 26
-            ridged: false
-            questId: "f9.pane" + (index + 1)
+            artWidth: 48
+            artHeight: 36
+            art: ["f9_pane_salty", "f9_pane_clean"]
+            stageAt: [1]
+            parts: [{ points: [[-24, -18], [24, -18], [24, 18], [-24, 18]] }]
             angle: gallery.paneAngles[index]
-            score: 0
-            lit: gallery.paneClean(index + 1)
+            questId: "f9.pane" + (index + 1)
+            counter: "f9.pane" + (index + 1)
+            needed: 1
+            showLamps: false
+            breaks: false
+            active: gallery.roped
             lightColor: gallery.glassColor
-            bodyColor: gallery.paneClean(index + 1) ? Qt.rgba(0.62, 0.84, 1, 0.18) : gallery.saltyGlass
-            edgeColor: gallery.frameColor
-            soundName: "tick"
-        }
-    }
-
-    Repeater {
-        model: 6
-
-        Item {
-            id: pane
-            required property int index
-            readonly property bool clean: gallery.paneClean(index + 1)
-            x: gallery.paneSpots[index].x
-            y: gallery.paneSpots[index].y
-            z: Theme.zElements + 1
-            rotation: gallery.paneAngles[index] * 180 / Math.PI
-
-            Rectangle {
-                x: -1
-                y: -13
-                width: 2
-                height: 26
-                color: gallery.frameColor
-            }
-
-            Rectangle {
-                x: -17
-                y: -1
-                width: 34
-                height: 2
-                color: gallery.frameColor
-            }
-
-            Repeater {
-                model: gallery.saltStreaks
-
-                Rectangle {
-                    required property var modelData
-                    visible: !pane.clean
-                    x: modelData.x - width / 2
-                    y: modelData.y - height / 2
-                    width: modelData.length
-                    height: 2
-                    radius: 1
-                    rotation: modelData.turn
-                    color: Theme.paint
-                    opacity: 0.8
-                }
-            }
-
-            Rectangle {
-                visible: !pane.clean
-                x: -15
-                y: 9
-                width: 30
-                height: 3
-                radius: 1.5
-                color: Theme.paint
-                opacity: 0.55
-            }
-
-            Rectangle {
-                visible: pane.clean
-                x: -6
-                y: -11
-                width: 3
-                height: 22
-                rotation: 30
-                color: "white"
-                opacity: 0.6
-            }
-
-            Rectangle {
-                visible: pane.clean
-                x: 4
-                y: -9
-                width: 2
-                height: 14
-                rotation: 30
-                color: "white"
-                opacity: 0.4
-            }
+            onBlocked: gallery.sayLock("f9.lock.rope")
         }
     }
 

@@ -29,14 +29,15 @@ Floor {
         Quest.revision
         return Quest.has("f3.kettle")
     }
-    readonly property color potColor: Theme.ochre
+    readonly property color woodColor: Theme.ochre
     readonly property color stoveColor: Theme.warn
     readonly property color mugColor: Theme.amber
     readonly property color kettleColor: Qt.lighter(Theme.sea, 1.7)
     readonly property color catColor: Theme.paint
-    readonly property var potSpecs: [Qt.vector2d(-70, 190), Qt.vector2d(-15, 235), Qt.vector2d(135, 190)]
-    readonly property vector2d potCentre: Qt.vector2d(-15, 205)
+    readonly property var basketSpots: [Qt.vector2d(-85, 190), Qt.vector2d(-20, 248), Qt.vector2d(135, 190)]
+    readonly property vector2d basketCentre: Qt.vector2d(-10, 215)
     readonly property vector2d stoveCentre: Qt.vector2d(-70, -40)
+    readonly property vector2d stoveMouth: stove.mouthPosition
     readonly property vector2d woodSpot: Qt.vector2d(-72, 57)
     readonly property real woodSize: 13
     readonly property real woodStep: 14
@@ -48,26 +49,20 @@ Floor {
     readonly property int kettleBoil: 3
     property int kettleTurns: 0
 
-    function addWood() {
-        if (woodFull)
-            return
-        const now = Quest.add("f3.firewood", 1, woodNeeded)
-        Narrator.meter(qsTr("DREWNO"), now, woodNeeded)
-        if (now < woodNeeded)
+    function woodAdded(count, at) {
+        points(10, at)
+        Narrator.meter(qsTr("DREWNO"), count, woodNeeded)
+        if (count < woodNeeded)
             return
         sound("chime_chord")
         haptic("item_get")
-        points(200, potCentre)
+        points(200, basketCentre)
         say("f3.wood.full")
     }
 
     function stoveHit() {
-        if (lit)
+        if (lit || !stoveGoal.ready)
             return
-        if (!stoveGoal.ready) {
-            stoveGoal.sayLock()
-            return
-        }
         Quest.lightFloor(3)
         sound("chime_chord")
         haptic("light_on")
@@ -77,12 +72,8 @@ Floor {
     }
 
     function mugHit() {
-        if (mugSeen)
+        if (mugSeen || !kettleBlown)
             return
-        if (!kettleBlown) {
-            sayLock("f3.mug.cold")
-            return
-        }
         Quest.set("f3.mug")
         sound("chime_chord")
         haptic("item_get")
@@ -116,13 +107,7 @@ Floor {
     }
 
     onQuestHit: function(questId) {
-        if (questId === "f3.pots")
-            addWood()
-        else if (questId === "f3.stove")
-            stoveHit()
-        else if (questId === "f3.mug")
-            mugHit()
-        else if (questId === "f3.kettle")
+        if (questId === "f3.kettle")
             kettleHit()
         else if (questId === "f3.cat" && lit)
             catHit()
@@ -131,49 +116,23 @@ Floor {
     Repeater {
         model: 3
 
-        Bumper {
+        TableProp {
             required property int index
 
-            position: kitchen.potSpecs[index]
-            radius: 17
-            soft: true
-            capped: false
-            score: 10
-            color: Theme.ochre
+            position: kitchen.basketSpots[index]
+            artWidth: 62
+            artHeight: 62
+            art: ["f3_woodbasket", "f3_woodbasket_1", "f3_woodbasket_2", "f3_woodbasket_3"]
+            stageAt: [4, 8, kitchen.woodNeeded]
+            parts: [{ points: [[-12, -29], [12, -29], [29, -12], [29, 12], [12, 29], [-12, 29], [-29, 12], [-29, -12]] }]
+            kickSpeed: 500
+            breaks: false
+            showLamps: false
             questId: "f3.pots"
-            soundName: "bump"
-        }
-    }
-
-    Repeater {
-        model: 3
-
-        Item {
-            required property int index
-
-            z: 1
-
-            Rectangle {
-                x: kitchen.potSpecs[index].x - 12
-                y: kitchen.potSpecs[index].y - 12
-                width: 24
-                height: 24
-                radius: 12
-                color: "transparent"
-                border.width: 2
-                border.color: Theme.wood
-            }
-
-            Rectangle {
-                x: kitchen.potSpecs[index].x - 6
-                y: kitchen.potSpecs[index].y - 6
-                width: 12
-                height: 12
-                radius: 6
-                color: "transparent"
-                border.width: 1.5
-                border.color: Theme.wood
-            }
+            counter: "f3.firewood"
+            needed: kitchen.woodNeeded
+            lightColor: kitchen.woodColor
+            onStruck: (count, at) => kitchen.woodAdded(count, at)
         }
     }
 
@@ -181,7 +140,7 @@ Floor {
         radius: 48
         x: kitchen.woodSpot.x - radius
         y: kitchen.woodSpot.y + kitchen.woodRise - radius
-        color: kitchen.potColor
+        color: kitchen.woodColor
         strength: 0.5
         visible: kitchen.woodFull
     }
@@ -204,10 +163,10 @@ Floor {
                 radius: width / 2
                 x: kitchen.woodSpot.x + (index - rowStart - (rowCount - 1) / 2) * kitchen.woodStep - width / 2
                 y: kitchen.woodSpot.y + row * kitchen.woodRise - height / 2
-                color: filled ? kitchen.potColor : "transparent"
+                color: filled ? kitchen.woodColor : "transparent"
                 opacity: filled ? 0.95 : 0.5
                 border.width: 1.5
-                border.color: kitchen.potColor
+                border.color: kitchen.woodColor
 
                 Behavior on opacity { NumberAnimation { duration: 250 } }
 
@@ -218,7 +177,7 @@ Floor {
                     radius: width / 2
                     color: "transparent"
                     border.width: 1.2
-                    border.color: filled ? Theme.wood : kitchen.potColor
+                    border.color: filled ? Theme.wood : kitchen.woodColor
                 }
 
                 Rectangle {
@@ -228,7 +187,7 @@ Floor {
                     radius: width / 2
                     color: "transparent"
                     border.width: 1
-                    border.color: filled ? Theme.wood : kitchen.potColor
+                    border.color: filled ? Theme.wood : kitchen.woodColor
                 }
             }
         }
@@ -236,28 +195,38 @@ Floor {
 
     ShotArrow {
         flipperSide: 1
-        to: kitchen.potSpecs[1]
+        to: kitchen.basketSpots[1]
         along: 0.76
-        tint: kitchen.potColor
+        tint: kitchen.woodColor
         wanted: !kitchen.woodFull
     }
 
-    KickoutHole {
-        id: stoveHole
+    PropInlet {
+        id: stove
         position: kitchen.stoveCentre
-        radius: 22
-        questId: "f3.stove"
-        score: 0
+        artWidth: 86
+        artHeight: 96
+        art: kitchen.lit ? ["f3_stove_lit"] : (stoveGoal.ready ? ["f3_stove_open"] : ["f3_stove_closed"])
+        parts: [
+            { points: [[-41, -48], [-24, -48], [-24, 29], [-42, 29]] },
+            { points: [[24, -48], [41, -48], [42, 29], [24, 29]] },
+            { points: [[-24, -10], [24, -10], [24, 29], [-24, 29]] }
+        ]
+        closedParts: [{ points: [[-24, -48], [24, -48], [24, -10], [-24, -10]] }]
+        mouth: Qt.vector2d(0, -29)
+        mouthRadius: 19
+        active: stoveGoal.ready
         ejectVelocity: Qt.vector2d(38, -250)
+        showLamps: false
+        lightColor: kitchen.stoveColor
+        questId: "f3.stove"
+        onEntered: kitchen.stoveHit()
+        onBlocked: stoveGoal.sayLock()
     }
 
     Objective {
         id: stoveGoal
         step: "f3.stove"
-        symbol: "stove"
-        size: 48
-        at: kitchen.stoveCentre
-        owners: [stoveHole]
         color: kitchen.stoveColor
         arrowSide: -1
         aim: kitchen.stoveCentre
@@ -269,76 +238,41 @@ Floor {
         id: stoveWave
         origin: kitchen.stoveCentre
         durationMs: 900
-        targets: [stoveGoal.insert, kettleGauge.insert, catGoal.insert]
+        targets: [kettleArt, catArt]
     }
 
-    StandupTarget {
-        id: mugTarget
-        position: Qt.vector2d(kitchen.mugSpot.x - 3.4, kitchen.mugSpot.y - 6.8)
-        targetWidth: 38
-        targetHeight: 45
-        ridged: true
-        bodyColor: Theme.clear
-        edgeColor: Theme.clear
+    TableProp {
+        id: mug
+        position: kitchen.mugSpot
+        artWidth: 52
+        artHeight: 52
+        art: ["f3_mug_empty", "f3_mug_full"]
+        stageAt: [1]
+        parts: [{ points: [[-15, -22], [15, -22], [24, -13], [24, 13], [15, 22], [-15, 22], [-24, 13], [-24, -13]] }]
+        breaks: false
+        needed: 1
+        external: kitchen.mugSeen ? 1 : 0
+        active: kitchen.kettleBlown
+        showLamps: false
+        kickSpeed: 250
+        lightColor: kitchen.mugColor
         questId: "f3.mug"
-        score: 150
-        lightColor: kitchen.mugColor
-        soundName: "wood_knock"
-    }
-
-    Insert {
-        id: mugIcon
-        symbol: kitchen.mugSeen ? "mug_full" : "mug"
-        size: 48
-        cx: kitchen.mugSpot.x
-        cy: kitchen.mugSpot.y
-        owners: [mugTarget]
-        insertState: kitchen.mugSeen ? "lit" : (kitchen.kettleBlown ? "ready" : "off")
-        paintColor: kitchen.mugColor
-        lightColor: kitchen.mugColor
+        onStruck: kitchen.mugHit()
+        onBlocked: kitchen.sayLock("f3.mug.cold")
     }
 
     LightWave {
         id: kettleWave
         origin: kitchen.kettleSpot
         durationMs: 700
-        targets: [mugIcon]
-    }
-
-    Item {
-        id: stairsFlare
-
-        readonly property string symbol: "stairs"
-        readonly property real size: 36
-        readonly property color lightColor: Theme.stairs
-
-        x: kitchen.frame.stairsIcon.x
-        y: kitchen.frame.stairsIcon.y
+        targets: [mug]
     }
 
     LightWave {
         id: mugWave
         origin: kitchen.mugSpot
         durationMs: 900
-        targets: [stairsFlare]
-    }
-
-    Repeater {
-        model: 2
-
-        Insert {
-            required property int index
-            readonly property bool charged: index === 0 ? kitchen.frame.leftKickbackCharged : kitchen.frame.rightKickbackCharged
-
-            visible: kitchen.kettleBlown
-            symbol: "kettle"
-            size: 20
-            cx: index === 0 ? -195.5 : 195.5
-            cy: -290
-            insertState: charged ? "lit" : "off"
-            paintColor: kitchen.kettleColor
-            lightColor: kitchen.kettleColor
-        }
+        targets: [kitchen.frame.stairsArt]
     }
 
     ShotArrow {
@@ -361,16 +295,13 @@ Floor {
         questId: "f3.kettle"
     }
 
-    LevelSymbol {
-        id: kettleGauge
-        symbol: "kettle"
-        size: 48
-        at: kitchen.kettleSpot
-        color: kitchen.kettleColor
-        steps: kitchen.kettleBoil
-        count: kitchen.kettleBlown ? kitchen.kettleBoil : kitchen.kettleTurns % kitchen.kettleBoil
-        region: Qt.rect(14, 30, 36, 24)
-        insertState: kitchen.kettleBlown ? "lit" : (kitchen.lit ? "ready" : "off")
+    PropArt {
+        id: kettleArt
+        position: kitchen.kettleSpot
+        artWidth: 56
+        artHeight: 58
+        image: "f3_kettle_" + (kitchen.kettleBlown ? kitchen.kettleBoil : kitchen.kettleTurns % kitchen.kettleBoil)
+        lightColor: kitchen.kettleColor
     }
 
     ShotArrow {
@@ -384,7 +315,7 @@ Floor {
     Rollover {
         id: catPad
         position: kitchen.catCentre
-        radius: 18
+        radius: 22
         questId: "f3.cat"
         latch: false
         marked: false
@@ -392,13 +323,18 @@ Floor {
         score: 0
     }
 
+    PropArt {
+        id: catArt
+        position: kitchen.catCentre
+        artWidth: 56
+        artHeight: 52
+        image: kitchen.catFound ? "f3_cat_found" : (kitchen.lit ? "f3_cat_sit" : "f3_cat_sleep")
+        lightColor: kitchen.catColor
+    }
+
     Objective {
         id: catGoal
         step: "f3.cat"
-        symbol: kitchen.lit ? "cat_sit" : "cat"
-        size: 48
-        at: kitchen.catCentre
-        owners: [catPad]
         color: kitchen.catColor
         arrowSide: -1
         aim: kitchen.catCentre

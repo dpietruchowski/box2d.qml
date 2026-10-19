@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import Box2D 1.0
 import Pinball 1.0
 import "../kit"
@@ -45,12 +46,16 @@ Floor {
         return Quest.has("f6.screwdriver")
     }
     readonly property bool toolsReady: hammerDone && pliersDone && screwdriverDone
+    property bool switchOn: false
+    property bool oilcanTipped: false
     readonly property color lampColor: Theme.amber
     readonly property color spoolColor: Theme.sea
     readonly property color shearsColor: Theme.spark
     readonly property color viseColor: Theme.sea
     readonly property color toolsColor: Theme.brass
     readonly property vector2d lampSpot: Qt.vector2d(-100, 228)
+    readonly property vector2d lampGoalSpot: Qt.vector2d(-100, 300)
+    readonly property vector2d switchSpot: Qt.vector2d(-158, -44)
     readonly property vector2d spoolCentre: Qt.vector2d(-25, 195)
     readonly property vector2d shearsSpot: Qt.vector2d(115, 95)
     readonly property vector2d viseSpot: Qt.vector2d(50, 150)
@@ -58,7 +63,8 @@ Floor {
     readonly property real toolsTilt: 0
     readonly property real toolsGap: 72
     readonly property real toolsLean: 24
-    readonly property vector2d oilcanSpot: Qt.vector2d(-80, 6)
+    readonly property var toolNames: ["hammer", "pliers", "screwdriver"]
+    readonly property vector2d oilcanSpot: Qt.vector2d(30, 40)
     readonly property vector2d spoolSpot: Qt.vector2d(-25, 243)
     readonly property vector2d threadStart: Qt.vector2d(-3, 226)
     readonly property vector2d threadEnd: Qt.vector2d(50, 166)
@@ -99,15 +105,23 @@ Floor {
         lampWave.play()
         points(500, lampSpot)
         say("f6.lamp.lit")
+        tipOilcan()
+    }
+
+    function tipOilcan() {
+        if (oilcanDone || !lit || !toolsReady)
+            return
+        Quest.give("oilcan")
+        oilcanTip.restart()
+        sound("item_get")
+        haptic("item_get")
+        points(500, oilcanSpot)
+        say("f6.tools.done")
     }
 
     function shearsHit() {
-        if (shearsDone)
+        if (shearsDone || !shearsGoal.ready)
             return
-        if (!shearsGoal.ready) {
-            shearsGoal.sayLock()
-            return
-        }
         Quest.set("f6.shears")
         sound("rope_creak")
         haptic("hit")
@@ -116,11 +130,7 @@ Floor {
     }
 
     function strikeVise() {
-        if (!viseGoal.ready) {
-            viseGoal.sayLock()
-            return
-        }
-        if (wickDone)
+        if (wickDone || !viseGoal.ready)
             return
         Quest.give("wick")
         sound("item_get")
@@ -129,57 +139,58 @@ Floor {
         say("f6.vise.wick")
     }
 
-    function toolFall(questId) {
-        if (!lit && !lampGoal.ready) {
-            lampGoal.sayLock()
-            return false
-        }
-        reportHit(questId)
-        reportHit("f6.lamp")
-        return true
+    function toolSpot(name) {
+        const index = toolNames.indexOf(name)
+        return Qt.vector2d(toolsSpot.x + (index - 1) * toolsLean, toolsSpot.y + (index - 1) * toolsGap)
     }
 
-    function toolHit(questId) {
-        if (Quest.has(questId))
-            return
-        Quest.set(questId)
-        sound("metal_ding")
+    function toolHit(name) {
+        Quest.set("f6." + name)
         haptic("hit")
         points(20, toolsSpot)
-        if (!lit)
-            return
-        if (Quest.has("f6.hammer") && Quest.has("f6.pliers") && Quest.has("f6.screwdriver") && !oilcanDone) {
-            Quest.give("oilcan")
-            sound("item_get")
-            haptic("item_get")
-            points(500, toolsSpot)
-            say("f6.tools.done")
-            return
+        if (name === "hammer") {
+            hammerDrop.restart()
+            switchDrop.restart()
+            lampHit()
         }
-        const left = ["f6.hammer", "f6.pliers", "f6.screwdriver"].filter(id => !Quest.has(id)).length
-        say("f6.tools.left." + left)
+        const left = toolNames.filter(tool => !Quest.has("f6." + tool)).length
+        if (left === 0) {
+            lastFall.tool = name
+            lastDrop.restart()
+            tipOilcan()
+        } else if (name !== "hammer") {
+            say("f6.tools.left." + left)
+        }
     }
 
     onQuestHit: function(questId) {
-        if (questId === "f6.lamp")
-            lampHit()
-        else if (questId === "f6.spool")
+        if (questId === "f6.spool")
             winding()
         else if (questId === "f6.shears")
             shearsHit()
         else if (questId === "f6.vise")
             strikeVise()
-        else if (questId === "f6.hammer" || questId === "f6.pliers" || questId === "f6.screwdriver")
-            toolHit(questId)
+        else if (toolNames.some(name => questId === "f6." + name))
+            toolHit(questId.slice(3))
     }
 
     Component.onCompleted: {
+        switchOn = hammerDone
+        oilcanTipped = oilcanDone
         register("f6.spool", spoolProxy)
         register("f6.lamp", lampProxy)
-        register("f6.vise", viseProxy)
-        register("f6.hammer", hammerProxy)
-        register("f6.pliers", pliersProxy)
-        register("f6.screwdriver", screwdriverProxy)
+    }
+
+    SimTimer {
+        id: switchDrop
+        interval: 400
+        onTriggered: workshop.switchOn = true
+    }
+
+    SimTimer {
+        id: oilcanTip
+        interval: 400
+        onTriggered: workshop.oilcanTipped = true
     }
 
     QtObject {
@@ -194,55 +205,44 @@ Floor {
     QtObject {
         id: lampProxy
 
-        function simulateHit() {
-            const tools = ["f6.hammer", "f6.pliers", "f6.screwdriver"]
-            const free = tools.find(questId => !Quest.has(questId))
-            if (free)
-                workshop.toolFall(free)
-            else
-                workshop.lampHit()
-        }
-    }
-
-    QtObject {
-        id: viseProxy
-
-        function simulateHit() { workshop.strikeVise() }
-    }
-
-    QtObject {
-        id: hammerProxy
-
-        function simulateHit() { workshop.toolHit("f6.hammer") }
-    }
-
-    QtObject {
-        id: pliersProxy
-
-        function simulateHit() { workshop.toolHit("f6.pliers") }
-    }
-
-    QtObject {
-        id: screwdriverProxy
-
-        function simulateHit() { workshop.toolHit("f6.screwdriver") }
+        function simulateHit() { workshop.lampHit() }
     }
 
     LightWave {
         id: lampWave
         origin: workshop.lampSpot
         durationMs: 900
-        targets: [lampGoal.insert, shearsGoal.insert, viseGoal.insert]
+        targets: [lampFixture, shears, vise]
+    }
+
+    PropArt {
+        id: lampSwitch
+        position: workshop.switchSpot
+        artWidth: 48
+        artHeight: 48
+        image: workshop.switchOn ? "f6_switch_on" : "f6_switch_off"
+        lightColor: workshop.lampColor
+    }
+
+    PropArt {
+        id: lampFixture
+        position: workshop.lampSpot
+        artWidth: 56
+        artHeight: 72
+        image: workshop.lit ? "f6_lamp_lit" : "f6_lamp_dark"
+        lightColor: workshop.lampColor
     }
 
     Objective {
         id: lampGoal
         step: "f6.lamp"
-        symbol: "lamp"
-        size: 48
-        at: workshop.lampSpot
+        at: workshop.lampGoalSpot
         color: workshop.lampColor
         lockText: "f6.lamp.dark"
+        onReadyChanged: {
+            if (ready && workshop.hammerDone)
+                workshop.lampHit()
+        }
     }
 
     Spinner {
@@ -298,8 +298,6 @@ Floor {
 
     Objective {
         step: "f6.spool"
-        symbol: "spool"
-        size: 48
         at: workshop.spoolSpot
         color: workshop.spoolColor
         arrowSide: -1
@@ -307,22 +305,39 @@ Floor {
         along: 0.59
     }
 
-    KickoutHole {
-        id: shearsHole
+    PropInlet {
+        id: shears
         position: workshop.shearsSpot
-        radius: 18
-        score: 0
+        artWidth: 66
+        artHeight: 66
+        art: ["f6_shears_open", "f6_shears_cut"]
+        stageAt: [1]
         questId: "f6.shears"
+        counter: "f6.shears"
+        needed: 1
+        showLamps: false
+        lightColor: workshop.shearsColor
+        mouth: Qt.vector2d(0, -20)
+        mouthRadius: 14
+        parts: [
+            { points: [[-33, -30.5], [-23.5, -30.5], [-23.5, 28.5], [-33, 28.5]] },
+            { points: [[23.5, -30.5], [33, -30.5], [33, 28.5], [23.5, 28.5]] },
+            { points: [[-23.5, 21], [23.5, 21], [23.5, 28.5], [-23.5, 28.5]] }
+        ]
+        closedParts: [
+            { points: [[-23.5, -30.5], [23.5, -30.5], [23.5, -21], [-23.5, -21]] }
+        ]
+        active: shearsGoal.ready
         ejectVelocity: Qt.vector2d(-190, -260)
+        onBlocked: {
+            if (!workshop.shearsDone)
+                shearsGoal.sayLock()
+        }
     }
 
     Objective {
         id: shearsGoal
         step: "f6.shears"
-        symbol: "shears"
-        size: 48
-        at: workshop.shearsSpot
-        owners: [shearsHole]
         color: workshop.shearsColor
         arrowSide: 1
         aim: workshop.shearsSpot
@@ -330,108 +345,30 @@ Floor {
         lockText: "f6.shears.lock"
     }
 
-    StandupTarget {
-        id: visePlate
+    TableProp {
+        id: vise
         position: workshop.viseSpot
-        angle: 0
-        targetWidth: 44
-        targetHeight: 30
-        bodyColor: Theme.clear
-        edgeColor: Theme.clear
-        score: 0
+        artWidth: 60
+        artHeight: 46
+        art: ["f6_vise_open", "f6_vise_wick"]
+        stageAt: [1]
+        parts: [{ points: [[-30, -21], [30, -21], [30, 21], [-30, 21]] }]
         questId: "f6.vise"
+        counter: "f6.vise"
+        needed: 1
+        showLamps: false
+        breaks: false
+        active: viseGoal.ready
         lightColor: workshop.viseColor
-    }
-
-    Item {
-        x: workshop.viseSpot.x
-        y: workshop.viseSpot.y
-        z: Theme.zElements + 1
-
-        Rectangle {
-            x: -24
-            y: -15
-            width: 48
-            height: 8
-            radius: 2
-            color: Theme.iron
-            border.color: Theme.brass
-            border.width: 1.5
-        }
-
-        Repeater {
-            model: [-22, 3]
-
-            Rectangle {
-                required property real modelData
-
-                x: modelData
-                y: -7
-                width: 19
-                height: 22
-                radius: 2
-                color: Theme.iron
-                border.color: Theme.brass
-                border.width: 1.5
-
-                Rectangle {
-                    x: 0
-                    y: parent.height - 4
-                    width: parent.width
-                    height: 4
-                    color: Theme.brass
-                }
-            }
-        }
-
-        Rectangle {
-            x: -1.5
-            y: 0
-            width: 3
-            height: 21
-            radius: 1.5
-            color: workshop.viseColor
-            visible: workshop.spoolDone && !workshop.wickDone
-        }
-
-        Rectangle {
-            x: -36
-            y: 1
-            width: 14
-            height: 4
-            color: Theme.brass
-        }
-
-        Rectangle {
-            x: -39
-            y: -9
-            width: 3
-            height: 24
-            radius: 1.5
-            color: Theme.brass
-        }
-
-        Repeater {
-            model: [-11, 14]
-
-            Rectangle {
-                required property real modelData
-
-                x: -40.5
-                y: modelData
-                width: 6
-                height: 6
-                radius: 3
-                color: Theme.brass
-            }
+        onBlocked: {
+            if (!workshop.wickDone)
+                viseGoal.sayLock()
         }
     }
 
     Objective {
         id: viseGoal
         step: "f6.vise"
-        symbol: "wick"
-        size: 48
         at: workshop.wickSpot
         color: workshop.viseColor
         arrowSide: -1
@@ -440,88 +377,146 @@ Floor {
         lockText: "f6.vise.lock"
     }
 
-    Rectangle {
-        x: workshop.toolsSpot.x - width / 2
-        y: workshop.toolsSpot.y - height / 2
-        width: Math.hypot(workshop.toolsGap, workshop.toolsLean) * 2 + 64
-        height: 64
-        rotation: Math.atan2(workshop.toolsGap, workshop.toolsLean) * 180 / Math.PI
-        radius: 6
-        color: Qt.alpha(workshop.toolsColor, 0.12)
-        border.color: Qt.alpha(workshop.toolsColor, 0.5)
-        border.width: 2
-        z: Theme.zArt
+    PropArt {
+        id: oilcan
+        position: workshop.oilcanSpot
+        artWidth: 56
+        artHeight: 56
+        image: workshop.oilcanTipped ? "f6_oilcan_tipped" : "f6_oilcan"
+        lightColor: workshop.toolsColor
+    }
+
+    PropArt {
+        position: workshop.toolsSpot
+        angle: Math.atan2(workshop.toolsGap, workshop.toolsLean)
+        artWidth: 216
+        artHeight: 64
+        image: "f6_toolboard"
+        lightColor: workshop.toolsColor
+    }
+
+    Item {
+        id: hammerFall
+
+        readonly property vector2d start: workshop.toolSpot("hammer")
+
+        x: start.x - width / 2
+        y: start.y - height / 2
+        width: 32
+        height: 48
+        z: Theme.zArt + 2
+        visible: hammerDrop.running
+
+        Image {
+            anchors.fill: parent
+            source: "qrc:/art/f6_tool_hammer_down.svg"
+            sourceSize: Qt.size(Math.ceil(width * Theme.tableScale * Screen.devicePixelRatio),
+                                Math.ceil(height * Theme.tableScale * Screen.devicePixelRatio))
+            smooth: true
+            transform: Scale { yScale: -1; origin.y: height / 2 }
+        }
+
+        ParallelAnimation {
+            id: hammerDrop
+
+            NumberAnimation {
+                target: hammerFall
+                property: "y"
+                from: hammerFall.start.y - hammerFall.height / 2
+                to: workshop.switchSpot.y - hammerFall.height / 2
+                duration: 400
+                easing.type: Easing.InQuad
+            }
+            NumberAnimation { target: hammerFall; property: "rotation"; from: 0; to: 20; duration: 400 }
+        }
+    }
+
+    Item {
+        id: lastFall
+
+        property string tool: "hammer"
+        readonly property vector2d start: workshop.toolSpot(tool)
+
+        x: start.x - width / 2
+        y: start.y - height / 2
+        width: 32
+        height: 48
+        z: Theme.zArt + 2
+        visible: lastDrop.running
+
+        Image {
+            anchors.fill: parent
+            source: "qrc:/art/f6_tool_" + lastFall.tool + "_down.svg"
+            sourceSize: Qt.size(Math.ceil(width * Theme.tableScale * Screen.devicePixelRatio),
+                                Math.ceil(height * Theme.tableScale * Screen.devicePixelRatio))
+            smooth: true
+            transform: Scale { yScale: -1; origin.y: height / 2 }
+        }
+
+        ParallelAnimation {
+            id: lastDrop
+
+            NumberAnimation {
+                target: lastFall
+                property: "x"
+                from: lastFall.start.x - lastFall.width / 2
+                to: workshop.oilcanSpot.x - lastFall.width / 2
+                duration: 400
+                easing.type: Easing.InQuad
+            }
+            NumberAnimation {
+                target: lastFall
+                property: "y"
+                from: lastFall.start.y - lastFall.height / 2
+                to: workshop.oilcanSpot.y - lastFall.height / 2
+                duration: 400
+                easing.type: Easing.InQuad
+            }
+            NumberAnimation { target: lastFall; property: "rotation"; from: 0; to: -30; duration: 400 }
+        }
     }
 
     Repeater {
-        model: ["hammer", "pliers", "screwdriver"]
+        model: workshop.toolNames
 
         Item {
             id: slot
 
-            required property int index
             required property string modelData
-            readonly property vector2d spot: Qt.vector2d(
-                workshop.toolsSpot.x + (index - 1) * workshop.toolsLean,
-                workshop.toolsSpot.y + (index - 1) * workshop.toolsGap)
+            readonly property vector2d spot: workshop.toolSpot(modelData)
             readonly property bool taken: {
                 Quest.revision
                 return Quest.has("f6." + modelData)
             }
 
-            DropTarget {
-                id: drop
-
-                readonly property string questId: "f6." + slot.modelData
-
+            TableProp {
                 position: slot.spot
                 angle: workshop.toolsTilt
-                targetWidth: 30
-                targetHeight: 30
-                drawBody: false
-                score: 0
-                down: slot.taken
-
-                onKnockedDown: {
-                    if (!workshop.toolFall(questId))
-                        reset()
-                }
-            }
-
-            Rectangle {
-                x: slot.spot.x - 17
-                y: slot.spot.y - 17
-                width: 34
-                height: 34
-                radius: 5
-                color: "transparent"
-                border.color: Qt.alpha(workshop.toolsColor, 0.5)
-                border.width: 2
-                rotation: workshop.toolsTilt * 180 / Math.PI
-                visible: slot.taken
-                z: Theme.zArt
+                artWidth: 38
+                artHeight: 56
+                art: ["f6_tool_" + slot.modelData, "f6_tool_" + slot.modelData + "_down"]
+                stageAt: [1]
+                parts: [{ points: [[-14, -26], [14, -26], [14, 26], [-14, 26]] }]
+                questId: "f6." + slot.modelData
+                counter: "f6." + slot.modelData
+                needed: 1
+                showLamps: false
+                breaks: true
+                hitSound: "metal_ding"
+                breakSound: "metal_ding"
+                lightColor: workshop.toolsColor
             }
 
             Objective {
                 step: "f6." + slot.modelData
-                symbol: slot.modelData
-                size: 48
-                at: slot.spot
-                owners: [drop]
+                at: Qt.vector2d(slot.spot.x + 54, slot.spot.y)
+                aim: slot.spot
+                along: 0.6
+                arrowSide: -1
                 shown: !slot.taken
                 color: workshop.toolsColor
             }
         }
-    }
-
-    Insert {
-        symbol: "oilcan"
-        size: 48
-        cx: workshop.oilcanSpot.x
-        cy: workshop.oilcanSpot.y
-        insertState: workshop.oilcanDone ? "lit" : (workshop.toolsReady ? "ready" : "off")
-        paintColor: workshop.toolsColor
-        lightColor: workshop.toolsColor
     }
 
     ShotArrow {
@@ -544,18 +539,11 @@ Floor {
         soundName: "metal_ding"
     }
 
-    Item {
-        z: 1
-
-        Decal {
-            symbol: "anvil"
-            size: 30
-            owners: [anvil]
-            cx: 110
-            cy: 240
-            color: Theme.imprint
-            opacity: 0.85
-        }
+    PropArt {
+        position: anvil.position
+        artWidth: 34
+        artHeight: 28
+        image: "f6_anvil"
     }
 
     CatSpot {

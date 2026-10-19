@@ -25,20 +25,27 @@ Floor {
         Quest.revision
         return Quest.has("f5.telegraph")
     }
-    readonly property bool hasKerosene: {
+    readonly property int keroseneNeeded: 2
+    readonly property int keroseneLevel: {
         Quest.revision
-        return Quest.has("f10.kerosene")
+        return Quest.count("f10.kerosene")
     }
+    readonly property bool hasKerosene: keroseneLevel >= keroseneNeeded
     readonly property bool hasWick: {
         Quest.revision
         return Quest.has("f10.wick")
     }
+    readonly property bool hasMatches: {
+        Quest.revision
+        return Quest.has("item.matches")
+    }
     readonly property bool lampArmed: hasKerosene && hasWick
+    readonly property bool lampReady: lampArmed && hasMatches
     readonly property vector2d lampSpot: Qt.vector2d(-70, 120)
     readonly property vector2d tankSpot: Qt.vector2d(68, 45)
     readonly property vector2d wickSpot: Qt.vector2d(-86, -22)
-    readonly property var fuelPipe: [Qt.vector2d(48, 30), Qt.vector2d(-4, 30), Qt.vector2d(-46, 98)]
-    readonly property var wickPipe: [Qt.vector2d(-70, -22), Qt.vector2d(-42, -8), Qt.vector2d(-42, 62), Qt.vector2d(-62, 93)]
+    readonly property var fuelPipe: [Qt.vector2d(48, 30), Qt.vector2d(-4, 30), Qt.vector2d(-32, 75)]
+    readonly property var wickPipe: [Qt.vector2d(-70, -22), Qt.vector2d(-42, -8), Qt.vector2d(-42, 75)]
     readonly property real shipBaseY: 230
     readonly property real shipStep: 12
     readonly property vector2d shipPath: Qt.vector2d(-88, shipBaseY + shipStep * Math.min(shipHits, shipNeeded - 1))
@@ -107,9 +114,23 @@ Floor {
         return shipLoader.item ? shipLoader.item.position : shipPath
     }
 
+    function tankStruck(count) {
+        if (count >= keroseneNeeded)
+            return
+        points(100, tankSpot)
+        say("f10.kerosene.half")
+    }
+
+    function tankFilled() {
+        Quest.use("kerosene")
+        sound("chime")
+        haptic("item_get")
+        points(200, tankSpot)
+        say("f10.kerosene")
+    }
+
     function rescue() {
-        const ship = shipLoader.item
-        sailFrom = Qt.vector2d(portSpot.x, shipPosition().y + (ship ? ship.symbolClearance + ship.symbolSize / 2 : 0))
+        sailFrom = Qt.vector2d(portSpot.x, shipPosition().y)
         sailingAway = true
         sound("siren")
         rescueShow.restart()
@@ -117,22 +138,7 @@ Floor {
     }
 
     onQuestHit: function(questId) {
-        if (questId === "f10.tank") {
-            if (hasKerosene)
-                return
-            if (tankGoal.ready) {
-                Quest.set("f10.kerosene")
-                Quest.use("kerosene")
-                sound("chime")
-                haptic("item_get")
-                points(200, tankSpot)
-                say("f10.kerosene")
-            } else {
-                sound("hit")
-                haptic("hit")
-                tankGoal.sayLock()
-            }
-        } else if (questId === "f10.wick") {
+        if (questId === "f10.wick") {
             if (hasWick)
                 return
             if (wickGoal.ready) {
@@ -162,7 +168,8 @@ Floor {
                 return
             if (!shipForced && !shipLit) {
                 sound("hit", 0.5)
-                shake.restart()
+                if (shipLoader.item)
+                    shipLoader.item.art.shake(Qt.vector2d(0, 20))
                 return
             }
             const hits = Quest.add("f10.ship", 1, shipNeeded)
@@ -189,9 +196,7 @@ Floor {
     Objective {
         id: tankGoal
         step: "f10.kerosene"
-        symbol: "kerosene"
-        size: 48
-        at: Qt.vector2d(lantern.tankSpot.x, lantern.tankSpot.y + 70)
+        at: lantern.tankSpot
         color: Theme.sea
         arrowSide: -1
         aim: lantern.tankSpot
@@ -202,9 +207,7 @@ Floor {
     Objective {
         id: wickGoal
         step: "f10.wick"
-        symbol: "wick"
-        size: 48
-        owners: [wickBurner]
+        at: lantern.wickSpot
         color: Theme.warn
         arrowSide: 1
         aim: lantern.wickSpot
@@ -215,10 +218,7 @@ Floor {
     Objective {
         id: lampGoal
         step: "f10.lamp"
-        symbol: "great_lamp"
-        size: 48
-        at: Qt.vector2d(lantern.lampSpot.x, lantern.lampSpot.y - 5.25)
-        owners: [lampHole]
+        at: lantern.lampSpot
         color: Theme.amber
         arrowSide: -1
         aim: lantern.lampSpot
@@ -226,90 +226,29 @@ Floor {
         lockText: lantern.lampArmed ? "f10.lock.lamp" : "f10.lamp.cold"
     }
 
-    StandupTarget {
+    TableProp {
+        id: tank
         position: lantern.tankSpot
-        targetWidth: 40
-        targetHeight: 50
-        ridged: false
+        artWidth: 52
+        artHeight: 70
+        art: ["f10_tank_0", "f10_tank_1", "f10_tank_2"]
+        stageAt: [1, lantern.keroseneNeeded]
+        parts: [{ points: [[-19.5, 28.4], [19.5, 28.4], [21.7, 26.3], [21.7, -26.3], [19.5, -28.4], [-19.5, -28.4], [-21.7, -26.3], [-21.7, 26.3]] }]
         questId: "f10.tank"
-        score: 0
-        lit: lantern.hasKerosene
-        bodyColor: Theme.iron
-        edgeColor: Theme.brass
+        counter: "f10.kerosene"
+        needed: lantern.keroseneNeeded
+        breaks: false
+        active: {
+            Quest.revision
+            return Quest.has("item.kerosene")
+        }
+        hitSound: "metal_ding"
+        stageSound: "chime_up"
+        showLamps: false
         lightColor: Theme.sea
-        soundName: "wood_knock"
-    }
-
-    Item {
-        x: lantern.tankSpot.x
-        y: lantern.tankSpot.y
-        z: Theme.zElements + 1
-
-        Rectangle {
-            x: -20
-            y: -27
-            width: 40
-            height: 4
-            radius: 2
-            color: Theme.brass
-        }
-
-        Rectangle {
-            x: -20
-            y: 23
-            width: 40
-            height: 4
-            radius: 2
-            color: Theme.brass
-        }
-
-        Rectangle {
-            x: -14
-            y: 27
-            width: 8
-            height: 6
-            color: Theme.brass
-        }
-
-        Rectangle {
-            x: -17
-            y: 32
-            width: 14
-            height: 4
-            radius: 2
-            color: Theme.brass
-        }
-
-        Rectangle {
-            x: -20
-            y: -1
-            width: 40
-            height: 2
-            color: Theme.brass
-            opacity: 0.6
-        }
-
-        Rectangle {
-            x: 6
-            y: -20
-            width: 9
-            height: 40
-            radius: 2
-            color: Theme.night
-            border.color: Theme.brass
-            border.width: 1
-
-            Rectangle {
-                x: 2
-                y: 2
-                width: 5
-                height: lantern.hasKerosene ? 36 : 5
-                radius: 1
-                color: Theme.sea
-
-                Behavior on height { NumberAnimation { duration: 900; easing.type: Easing.OutQuad } }
-            }
-        }
+        onStruck: count => lantern.tankStruck(count)
+        onCompleted: lantern.tankFilled()
+        onBlocked: tankGoal.sayLock()
     }
 
     Repeater {
@@ -341,32 +280,14 @@ Floor {
         soundName: "tick"
     }
 
-    Item {
-        x: lantern.wickSpot.x
-        y: lantern.wickSpot.y
+    PropArt {
+        id: wickArt
         z: Theme.zArt + 1
-
-        Rectangle {
-            x: -17
-            y: -17
-            width: 34
-            height: 34
-            radius: 17
-            color: Qt.rgba(Theme.warn.r, Theme.warn.g, Theme.warn.b, lantern.hasWick ? 0.35 : 0.12)
-            border.color: Theme.brass
-            border.width: 2
-        }
-
-        Rectangle {
-            x: -10
-            y: -3
-            width: 20
-            height: 6
-            radius: 3
-            color: lantern.hasWick ? Theme.warn : "transparent"
-            border.color: Theme.warn
-            border.width: 1
-        }
+        position: lantern.wickSpot
+        artWidth: 40
+        artHeight: 40
+        image: lantern.hasWick ? "f10_burner_wick" : "f10_burner"
+        lightColor: Theme.warn
     }
 
     Repeater {
@@ -409,96 +330,33 @@ Floor {
         }
     }
 
-    Item {
-        x: lantern.lampSpot.x
-        y: lantern.lampSpot.y
-        z: Theme.zArt + 1
-
-        Repeater {
-            model: [26, 32]
-
-            Rectangle {
-                required property real modelData
-                x: -modelData
-                y: -modelData
-                width: modelData * 2
-                height: modelData * 2
-                radius: modelData
-                color: "transparent"
-                border.color: lantern.lit ? Theme.amber : Theme.brass
-                border.width: 2
-                opacity: lantern.lit ? 0.9 : 0.6
-            }
-        }
-
-        Repeater {
-            model: 12
-
-            Rectangle {
-                required property int index
-                readonly property real turn: index * Math.PI / 6
-                x: Math.cos(turn) * 29 - width / 2
-                y: Math.sin(turn) * 29 - height / 2
-                width: 6
-                height: 2
-                rotation: turn * 180 / Math.PI
-                color: lantern.lit ? Theme.amber : Theme.brass
-                opacity: lantern.lit ? 0.9 : 0.6
-            }
-        }
-    }
-
-    KickoutHole {
-        id: lampHole
+    PropInlet {
+        id: lamp
         position: lantern.lampSpot
-        radius: 22
+        artWidth: 72
+        artHeight: 84
+        art: ["f10_lamp_dark", "f10_lamp_ready", "f10_lamp_lit"]
+        stageAt: [1, 2]
+        parts: [
+            { points: [[-16, 42], [16, 42], [30, 24], [30, 12], [-30, 12], [-30, 24]] },
+            { points: [[-30, 12], [-20, 12], [-20, -42], [-34, -42], [-34, -20]] },
+            { points: [[20, 12], [30, 12], [34, -20], [34, -42], [20, -42]] }
+        ]
+        closedParts: [{ points: [[-20, -28], [20, -28], [20, -42], [-20, -42]] }]
+        mouth: Qt.vector2d(0, -26)
+        mouthRadius: 16
         questId: "f10.lamp"
+        needed: 2
+        external: lantern.lit ? 2 : (lantern.lampReady ? 1 : 0)
+        showLamps: false
+        active: lantern.lampReady
         holdWhile: lantern.igniting
         score: 0
         ejectVelocity: Qt.vector2d(120, -260)
-    }
-
-    Item {
-        x: lantern.lampSpot.x
-        y: lantern.lampSpot.y
-        z: Theme.zElements + 1
-
-        Item {
-            x: -19
-            y: -19
-            width: 38
-            height: lantern.hasKerosene ? 13 : 0
-            clip: true
-
-            Behavior on height { NumberAnimation { duration: 900; easing.type: Easing.OutQuad } }
-
-            Rectangle {
-                width: 38
-                height: 38
-                radius: 19
-                color: Theme.sea
-            }
-        }
-
-        Rectangle {
-            visible: lantern.hasWick
-            x: -2.5
-            y: -9
-            width: 5
-            height: 18
-            radius: 2
-            color: Theme.warn
-        }
-
-        Rectangle {
-            visible: lantern.hasWick && lantern.lit
-            x: -4
-            y: 7
-            width: 8
-            height: 10
-            radius: 4
-            color: Theme.amber
-        }
+        stageSound: "metal_ding"
+        lightColor: Theme.amber
+        onBlocked: if (!lantern.lit) lampGoal.sayLock()
+        onKnocked: if (!lantern.lit) lampGoal.sayLock()
     }
 
     Beam {
@@ -677,25 +535,44 @@ Floor {
         id: shipLoader
         active: !lantern.sailingAway
         sourceComponent: Mover {
+            property alias art: shipArt
+
             from: Qt.vector2d(lantern.shipPath.x - 12, lantern.shipPath.y)
             to: Qt.vector2d(lantern.shipPath.x + 12, lantern.shipPath.y)
             speed: lantern.lit ? 70 : 35
-            bodyWidth: 34
-            bodyHeight: 16
-            symbol: "ship"
-            symbolSize: 40
-            symbolColor: lantern.shipLit ? Theme.amber : Theme.imprint
+            bodyWidth: 56
+            bodyHeight: 22
+            drawBody: false
+            solid: lantern.shipLit
             soundName: "wood_knock"
-            onStruck: lantern.shipStruck(false)
+            onStruck: {
+                shipArt.shake(Qt.vector2d(0, 20))
+                lantern.shipStruck(false)
+            }
 
             LightPool {
                 z: -1
                 visible: lantern.shipLit
                 x: -radius
-                y: symbolClearance + symbolSize / 2 - radius
-                radius: 36
+                y: -radius
+                radius: 40
                 color: Theme.amber
                 strength: 0.7
+            }
+
+            TableProp {
+                id: shipArt
+                artWidth: 64
+                artHeight: 40
+                art: ["f10_ship", "f10_ship_hit"]
+                stageAt: [1]
+                parts: []
+                needed: lantern.shipNeeded
+                external: lantern.shipHits
+                breaks: false
+                present: lantern.shipLit
+                showLamps: false
+                lightColor: Theme.amber
             }
 
             LightPool {
@@ -719,14 +596,6 @@ Floor {
         onTriggered: on = !on
     }
 
-    SequentialAnimation {
-        id: shake
-        NumberAnimation { target: shipLoader.item; property: "tilt"; to: -10; duration: 50 }
-        NumberAnimation { target: shipLoader.item; property: "tilt"; to: 8; duration: 70 }
-        NumberAnimation { target: shipLoader.item; property: "tilt"; to: -4; duration: 60 }
-        NumberAnimation { target: shipLoader.item; property: "tilt"; to: 0; duration: 50 }
-    }
-
     Loader {
         id: sailingLoader
         active: lantern.sailingAway
@@ -741,12 +610,11 @@ Floor {
                 strength: 0.5
             }
 
-            Decal {
-                symbol: "ship"
-                size: 40
-                cx: 0
-                cy: 0
-                color: Theme.amber
+            PropArt {
+                artWidth: 64
+                artHeight: 40
+                image: "f10_ship_hit"
+                lightColor: Theme.amber
             }
         }
     }
@@ -754,7 +622,7 @@ Floor {
     LightWave {
         id: wave
         origin: lantern.lampSpot
-        targets: [lampGoal.insert, tankGoal.insert, wickGoal.insert]
+        targets: [lamp, tank, wickArt]
     }
 
     Rectangle {

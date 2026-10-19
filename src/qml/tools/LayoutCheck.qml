@@ -189,7 +189,7 @@ Window {
                 const fixtures = item.fixtures
                 for (let f = 0; f < fixtures.length; ++f) {
                     const shape = fixtures[f].shape
-                    if (!shape)
+                    if (!shape || fixtures[f].sensor)
                         continue
                     let pts = null
                     let contains = null

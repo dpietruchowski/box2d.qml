@@ -21,6 +21,7 @@ Body {
     property string symbol
     property real symbolSize: 56
     property bool drawBody: true
+    property bool solid: true
     property color symbolColor: Theme.paint
     property real tilt: 0
     property color color: Theme.wood
@@ -99,6 +100,7 @@ Body {
         Fixture {
             friction: 0.3
             restitution: 0.4
+            collidesWith: mover.solid ? -1 : 0
             shape: PolygonShape {
                 vertices: [
                     Qt.point(-mover.bodyWidth / 2 + mover.bodyHeight / 3, -mover.bodyHeight / 2),

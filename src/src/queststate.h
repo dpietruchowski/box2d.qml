@@ -112,7 +112,7 @@ signals:
 private:
     bool conditionMet(const Condition &condition) const;
     bool allMet(const std::vector<Condition> &conditions) const;
-    bool stepComplete(const Step &step) const;
+    bool stepComplete(const Floor &floor, const Step &step) const;
     int counterTarget(const QString &name) const;
     const Floor *floorAt(int index) const;
     void grant(const Condition &condition);

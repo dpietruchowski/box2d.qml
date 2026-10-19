@@ -260,12 +260,23 @@ int QuestState::counterTarget(const QString &name) const
     return m_targets.value(name);
 }
 
-bool QuestState::stepComplete(const Step &step) const
+bool QuestState::stepComplete(const Floor &floor, const Step &step) const
 {
     const int target = counterTarget(step.produces);
-    if (target > 0)
-        return count(step.produces) >= target;
-    return has(step.produces);
+    if (target > 0 ? count(step.produces) >= target : has(step.produces))
+        return true;
+    const auto named = [&step](const Condition &condition) { return condition.name == step.produces; };
+    if (std::any_of(floor.stairs.begin(), floor.stairs.end(), named) || std::any_of(floor.done.begin(), floor.done.end(), named))
+        return false;
+    bool consumed = false;
+    for (const Step &other : floor.steps) {
+        if (&other == &step || std::none_of(other.needs.begin(), other.needs.end(), named))
+            continue;
+        if (!stepComplete(floor, other))
+            return false;
+        consumed = true;
+    }
+    return consumed;
 }
 
 bool QuestState::stairsOpen(int floor) const
@@ -317,7 +328,7 @@ QVariantMap QuestState::nextStep(int floor) const
     for (const bool mandatory : { true, false }) {
         const Step *blocked = nullptr;
         for (const Step &step : info->steps) {
-            if (required.contains(step.produces) != mandatory || stepComplete(step))
+            if (required.contains(step.produces) != mandatory || stepComplete(*info, step))
                 continue;
             if (allMet(step.needs)) {
                 chosen = &step;
@@ -342,7 +353,7 @@ QVariantMap QuestState::step(const QString &id) const
         for (const Step &step : floor.steps)
             if (step.id == id)
                 return { { "id", step.id }, { "produces", step.produces }, { "hint", step.hint }, { "element", step.element },
-                         { "floor", floor.index }, { "ready", allMet(step.needs) }, { "done", stepComplete(step) } };
+                         { "floor", floor.index }, { "ready", allMet(step.needs) }, { "done", stepComplete(floor, step) } };
     return {};
 }
 

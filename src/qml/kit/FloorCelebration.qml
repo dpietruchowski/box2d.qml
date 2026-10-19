@@ -21,6 +21,11 @@ Item {
                 const child = children[i]
                 if (!child || child === root || child.visible === false)
                     continue
+                if (child.box !== undefined && typeof child.glow === "function") {
+                    if (child.image)
+                        found.push(child)
+                    continue
+                }
                 if (child.paintOpacity !== undefined && child.insertState !== undefined && child.symbol)
                     found.push(child)
                 visit(child)
