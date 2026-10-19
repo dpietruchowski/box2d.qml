@@ -54,7 +54,7 @@ Floor {
         Qt.vector2d(-148, 105),
         Qt.vector2d(-135, 185)
     ]
-    readonly property var sparkDividers: [-54, -18, 18, 54]
+    readonly property var sparkDividers: [-54, 54]
     property var sparkLit: [false, false, false]
     property int blinkLane: -1
     property bool blinkOn: false

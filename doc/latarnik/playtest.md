@@ -20,6 +20,22 @@ Checks:
 
 Overlay colours: green is a clear sightline, red marks a failing element or symbol.
 
+## HatchCheck
+
+Physics check of the hatch landing column of one floor at one table height. `GameFlow.dropThroughHatch` places a ball at x in -20..20, y `frame.hatchDrop.y`, falling at 150 px/s. The frame lifts that point with the table height (floor y 270 at 880, 410 at 1020), but floor content stays bottom-anchored, so the same shelf, bumper pair or post can lie in the landing column at one height and not at another.
+
+Run:
+
+    env QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME=tmp/xdg QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml/tools/HatchCheck.qml LIGHTHOUSE_ARGS=floor=2,height=950 timeout 300 build-desktop/src/box2d_app
+
+Args: `floor`, `height` (table height, 880 to 1020), `step` (drop spacing, 0.5), `offset` (0.13, keeps drops off exact symmetry points), `seconds` (6 per ball), `out`.
+
+Output: `tmp/hatch/f<N>.md` (give `out=tmp/hatch/h950-f2.md` to keep several heights). The directory must exist. Every drop is released with the flippers down. A drop that stays below 8 px/s for 2 s above floor y -300 is FAIL when it rests within |x| 44 of the centre line (the landing column plus a ball diameter on each side); the report names the rest spot and the bodies within 2 px of the ball. A rest farther out (a corner or a side pocket) is only WARN. Exit code 0 is PASS, 1 is FAIL.
+
+Run it for floors 1 to 9 at 880, 950 and 1020 after any change to a floor's top 150 px or to the hatch geometry. Floor 10 has no hatch above it.
+
+Fixes: no divider, post or bumper pair whose gap is narrower than about 28 px inside |x| < 32 near the drop height; avoid flat tops and V cradles between two round bodies.
+
 ## ShotMap
 
 Where each flipper sends the ball, from every point on the paddle. Floor
