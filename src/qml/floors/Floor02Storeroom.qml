@@ -103,6 +103,20 @@ Floor {
             mouseHit()
     }
 
+    readonly property var canIds: ["f2.shelf.l.0", "f2.shelf.l.1", "f2.shelf.r.0", "f2.shelf.r.1", "f2.shelf.r.2"]
+
+    Component.onCompleted: register("f2.shelf", shelfProxy)
+
+    QtObject {
+        id: shelfProxy
+
+        function simulateHit() {
+            const next = storeroom.canIds.find(id => !Quest.has(id))
+            if (next)
+                storeroom.simulate(next)
+        }
+    }
+
     Mover {
         id: lampSwing
         arc: true
