@@ -173,7 +173,7 @@ Floor {
             Rectangle {
                 x: shelf.centre.x + Math.sin(shelf.modelData.tilt) * 20 - width / 2
                 y: shelf.centre.y - Math.cos(shelf.modelData.tilt) * 20 - height / 2
-                width: shelf.span
+                width: shelf.span + 16
                 height: 7
                 radius: 2
                 color: Theme.wood

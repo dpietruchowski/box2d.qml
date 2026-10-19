@@ -9,7 +9,7 @@ Floor {
     id: bedroom
 
     index: 4
-    lampPosition: Qt.point(115, 30)
+    lampPosition: Qt.point(100, 100)
 
     readonly property bool hasKey: {
         Quest.revision
@@ -26,9 +26,13 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color chestColor: Theme.brass
     readonly property color photoColor: Theme.sea
-    readonly property vector2d lampSpot: Qt.vector2d(115, 30)
+    readonly property vector2d lampSpot: Qt.vector2d(100, 100)
+    readonly property vector2d cordEntry: Qt.vector2d(100, -8)
+    readonly property vector2d cordExit: Qt.vector2d(100, 58)
+    readonly property real cordHalf: 30
     readonly property vector2d chestSpot: Qt.vector2d(10, 100)
     readonly property real photoTilt: -0.2
+    readonly property var photoOrder: [2, 0, 3, 1]
     readonly property real alarmFastSpeed: 30
     readonly property real alarmRearmSpeed: 10
     property bool alarmArmed: true
@@ -77,7 +81,8 @@ Floor {
         say("f4.box.open")
     }
 
-    function photoHit(questId) {
+    function photoStep(step) {
+        const questId = "f4.photo" + step
         if (Quest.has(questId))
             return
         Quest.set(questId)
@@ -92,34 +97,64 @@ Floor {
         }
     }
 
+    function photoWrong() {
+        sound("bump")
+        haptic("hit")
+        say("f4.photo.wrong")
+    }
+
     onQuestHit: function(questId) {
         if (questId === "f4.lamp")
             lampHit()
         else if (questId === "f4.box")
             chestHit()
-        else if (questId.startsWith("f4.photo"))
-            photoHit(questId)
     }
 
-    KickoutHole {
-        id: lampHole
-        position: bedroom.lampSpot
-        radius: 18
-        score: 0
+    Component.onCompleted: {
+        if (photosCount() >= 4)
+            photoSequence.progress = photoOrder.length
+    }
+
+    Repeater {
+        model: [-1, 1]
+
+        Wall {
+            required property int modelData
+            positionA: Qt.vector2d(bedroom.cordEntry.x + modelData * bedroom.cordHalf, bedroom.cordEntry.y - 10)
+            positionB: Qt.vector2d(bedroom.cordEntry.x + modelData * bedroom.cordHalf, bedroom.cordExit.y + 8)
+            fillColor: Theme.iron
+        }
+    }
+
+    Wall {
+        positionA: Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf, bedroom.cordEntry.y - 10)
+        positionB: Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf - 28, bedroom.cordEntry.y - 28)
+        fillColor: Theme.iron
+    }
+
+    LoopLane {
+        id: lampCord
+        entry: bedroom.cordEntry
+        exit: bedroom.cordExit
+        sensorRadius: 20
+        passMs: 1500
+        windowMs: 0
+        needed: 1
         questId: "f4.lamp"
-        ejectVelocity: Qt.vector2d(-250, -260)
+        soundName: "wood_creak"
+        score: 0
     }
 
     Objective {
         id: lampGoal
         step: "f4.lamp"
         symbol: "bedside_lamp"
-        size: 64
+        size: 56
         at: bedroom.lampSpot
-        owners: [lampHole]
+        owners: [lampCord]
         color: bedroom.lampColor
         arrowSide: -1
-        aim: bedroom.lampSpot
+        aim: Qt.vector2d(bedroom.cordEntry.x, bedroom.cordEntry.y + 16)
         along: 0.7
         lockText: "f4.lamp.dark"
     }
@@ -128,7 +163,7 @@ Floor {
         id: lampWave
         origin: bedroom.lampSpot
         durationMs: 900
-        targets: [lampGoal.insert, frameInsert, chestGoal.insert]
+        targets: [lampGoal.insert, chestGoal.insert]
     }
 
     KickoutHole {
@@ -154,34 +189,23 @@ Floor {
         lockText: bedroom.hasKey ? "" : "f4.lock.key"
     }
 
-    Repeater {
-        model: bedroom.photoSpots
-
-        StandupTarget {
-            required property int index
-            required property vector2d modelData
-            position: modelData
-            angle: bedroom.photoTilt
-            targetWidth: 32
-            targetHeight: 12
-            ridged: false
-            questId: "f4.photo" + (index + 1)
-            lightColor: bedroom.photoColor
-            latchLight: true
-            lit: Quest.revision && Quest.has(questId)
-            soundName: "bell_small"
-        }
-    }
-
-    Insert {
-        id: frameInsert
-        symbol: "frame"
-        size: 46
-        cx: bedroom.photoRow
-        cy: 220
-        paintColor: bedroom.photoColor
+    SequenceTargets {
+        id: photoSequence
+        positions: bedroom.photoSpots
+        symbols: ["frame", "frame", "frame", "frame"]
+        pattern: bedroom.photoOrder
+        questIds: [0, 1, 2, 3].map(plate => "f4.photo" + (bedroom.photoOrder.indexOf(plate) + 1))
+        angle: bedroom.photoTilt
+        targetWidth: 28
+        targetHeight: 12
+        ridged: false
+        symbolSize: 26
+        symbolOffset: 24
         lightColor: bedroom.photoColor
-        insertState: bedroom.photosCount() >= 4 ? "done" : "ready"
+        soundName: "bell_small"
+        score: 20
+        onStepped: function(index, step) { bedroom.photoStep(step) }
+        onWrongHit: bedroom.photoWrong()
     }
 
     ShotArrow {

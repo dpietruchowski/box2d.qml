@@ -1,6 +1,7 @@
 import QtQuick
 import Pinball 1.0
 import "../game"
+import ".."
 import "kit.js" as Kit
 
 Item {
@@ -11,7 +12,17 @@ Item {
     property var pattern: [0, 1, 2]
     property string questPrefix
     property string questId
+    property var questIds: []
     property int blinkMs: 450
+    property real angle: 0
+    property real targetWidth: 44
+    property real targetHeight: 10
+    property bool ridged: true
+    property real symbolSize: 44
+    property real symbolOffset: 0
+    property color lightColor: Theme.amber
+    property string soundName: "wood_knock"
+    property int score: 100
     property var floor: null
     property int progress: 0
     property int blinkStep: 0
@@ -24,6 +35,7 @@ Item {
 
     signal completed()
     signal wrongHit(int index)
+    signal stepped(int index, int step)
 
     function targetAt(index) {
         return repeater.itemAt(index)
@@ -45,6 +57,7 @@ Item {
             return
         if (index === pattern[progress]) {
             progress += 1
+            stepped(index, progress)
             if (complete) {
                 blinkStep = 0
                 blink.stop()
@@ -79,15 +92,40 @@ Item {
         id: repeater
         model: root.count
 
-        StandupTarget {
-            required property int index
+        Item {
+            id: cell
 
-            position: root.positions[index]
-            symbol: root.symbols[index] !== undefined ? root.symbols[index] : ""
-            questId: root.questPrefix ? root.questPrefix + "." + index : ""
-            insertState: root.stateOf(index)
-            active: !root.complete
-            onStruck: root.hit(index)
+            required property int index
+            readonly property vector2d at: root.positions[index]
+
+            function simulateHit() { plate.simulateHit() }
+
+            Insert {
+                visible: root.symbols[cell.index] !== undefined
+                symbol: root.symbols[cell.index] !== undefined ? root.symbols[cell.index] : ""
+                size: root.symbolSize
+                cx: cell.at.x - Math.sin(root.angle) * root.symbolOffset
+                cy: cell.at.y + Math.cos(root.angle) * root.symbolOffset
+                lightColor: root.lightColor
+                insertState: root.stateOf(cell.index)
+            }
+
+            StandupTarget {
+                id: plate
+
+                position: cell.at
+                angle: root.angle
+                targetWidth: root.targetWidth
+                targetHeight: root.targetHeight
+                ridged: root.ridged
+                lightColor: root.lightColor
+                soundName: root.soundName
+                score: root.score
+                questId: root.questIds[cell.index] !== undefined ? root.questIds[cell.index]
+                         : root.questPrefix ? root.questPrefix + "." + cell.index : ""
+                active: !root.complete
+                onStruck: root.hit(cell.index)
+            }
         }
     }
 }
