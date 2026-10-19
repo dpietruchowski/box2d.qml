@@ -8,4 +8,5 @@ BallManager 1.0 BallManager.qml
 FlipperInput 1.0 FlipperInput.qml
 StatusStrip 1.0 StatusStrip.qml
 SideRail 1.0 SideRail.qml
+DmdSide 1.0 DmdSide.qml
 DevPanel 1.0 DevPanel.qml

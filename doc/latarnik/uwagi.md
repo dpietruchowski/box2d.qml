@@ -53,6 +53,12 @@ z hashem commita.
    mógł być wyższy (pytanie o procent wysokości ekranu).
 13. Beczka na parterze była ładniejsza wcześniej: obrazek beczki w środku
    grupy, beczki wokół niego.
+14. Wyświetlacz na całą szerokość, niższy, z większą liczbą kropek i
+   podzielony na sekcje: piętro i kulki też na wyświetlaczu (bez dolnego paska).
+15. Czy po poszerzeniu stołu da się trafić w schody? Ewentualnie obniżyć lub
+   poszerzyć wejście do schodów.
+16. Piłka zjeżdżająca po krawędzi na opuszczony flipper nie może podskakiwać
+   (przejście inlane → flipper ma być gładkie) — opus-tide.
 9. Napisy nie zasłaniają toru piłki: „HOLD TO PULL” stoi między flipperami
    (w Space Cadet „Hold To Launch” też zasłania tor). Przenieść przy wyrzutnię
    albo na wyświetlacz, po polsku.

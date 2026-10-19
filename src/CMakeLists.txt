@@ -144,6 +144,7 @@ qt_add_qml_module(box2d_app
         qml/game/FlipperInput.qml
         qml/game/StatusStrip.qml
         qml/game/SideRail.qml
+        qml/game/DmdSide.qml
         qml/game/DevPanel.qml
         qml/kit/Decal.qml
         qml/kit/Insert.qml

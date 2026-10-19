@@ -1,19 +1,26 @@
 import QtQuick
 import Pinball 1.0
-import "../kit"
 import "."
 
 Item {
     id: root
 
     property var flow: null
+    property real sideWidth: 60
     property real now: Date.now()
+    property bool blinkOn: true
 
     readonly property int revision: Quest.revision
     readonly property real saveFraction: flow && flow.ballSaveUntil > now
         ? Math.min(1, (flow.ballSaveUntil - now) / flow.saveSpan) : 0
     readonly property string phase: flow ? flow.phase : ""
+    readonly property int floor: flow ? flow.floor : 1
+    readonly property int ballsLeft: flow ? flow.ballsLeft : 0
+    readonly property int ballsPerShift: flow ? flow.ballsPerShift : 0
     property int wave: 0
+
+    readonly property var ballOn: [".###.", "#####", "#####", "#####", ".###."]
+    readonly property var ballOff: [".+++.", "+...+", "+...+", "+...+", ".+++."]
 
     onPhaseChanged: {
         if (phase === "finale") {
@@ -24,128 +31,75 @@ Item {
         }
     }
 
-    height: 30
-
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.night
-        opacity: 0.85
+    function header(number) {
+        return "dmd 1\nsize 28x32\ntext \"" + number + "\" font=5x7 color=# x=center y=3\n"
     }
 
-    Rectangle {
-        anchors { left: parent.left; top: parent.top }
-        height: 2
-        width: root.width * root.saveFraction
-        color: Theme.amber
+    function sprite(x, y, lines) {
+        return "frame x=" + x + " y=" + y + "\n" + lines.join("\n") + "\nend\n"
     }
 
-    Row {
-        anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-        spacing: 5
-
-        Repeater {
-            model: 10
-
-            Item {
-                id: cell
-
-                required property int index
-                readonly property bool lit: root.revision >= 0
-                                            && (Quest.lightOn(index + 1) || index < root.wave)
-                readonly property bool done: root.revision >= 0 && Quest.floorDone(index + 1)
-                readonly property bool here: root.flow !== null && root.flow.floor === index + 1
-
-                onLitChanged: if (lit) litPop.restart()
-                onDoneChanged: if (done) donePop.restart()
-
-                width: 9
-                height: 9
-
-                Rectangle {
-                    id: halo
-                    anchors.centerIn: parent
-                    width: 17
-                    height: 17
-                    radius: width / 2
-                    color: Theme.amber
-                    opacity: cell.done ? 0.45 : 0.28
-                    visible: cell.lit
+    function floorScene() {
+        if (revision < 0)
+            return ""
+        const rows = []
+        for (let r = 0; r < 8; ++r)
+            rows.push([])
+        for (let i = 0; i < 10; ++i) {
+            const lit = Quest.lightOn(i + 1) || i < wave
+            const done = Quest.floorDone(i + 1)
+            const here = floor === i + 1
+            const fill = here && !blinkOn ? "." : lit ? "#" : done ? "+" : null
+            const top = (i < 5 ? 0 : 5)
+            for (let dy = 0; dy < 3; ++dy) {
+                let cell = ""
+                for (let dx = 0; dx < 3; ++dx) {
+                    const edge = dx !== 1 || dy !== 1
+                    cell += fill !== null ? fill : (edge ? "+" : ".")
                 }
-
-                Rectangle {
-                    id: ring
-                    anchors.centerIn: parent
-                    width: 14
-                    height: 14
-                    radius: width / 2
-                    color: Theme.clear
-                    border.width: 1.5
-                    border.color: Theme.paint
-                    visible: cell.done
-                }
-
-                Rectangle {
-                    id: dot
-                    anchors.centerIn: parent
-                    width: 9
-                    height: 9
-                    radius: 4.5
-                    color: cell.lit ? Theme.amber : Theme.iron
-                    border.width: cell.here && !cell.lit ? 2 : 0
-                    border.color: Theme.paint
-                    opacity: cell.lit || cell.here ? 1 : 0.6
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 3
-                        height: 3
-                        radius: 1.5
-                        color: Theme.paint
-                        visible: cell.done
-                    }
-                }
-
-                Rectangle {
-                    anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: 4 }
-                    width: 9
-                    height: 2
-                    radius: 1
-                    color: Theme.paint
-                    visible: cell.here
-                }
-
-                ParallelAnimation {
-                    id: litPop
-                    NumberAnimation { target: dot; property: "scale"; from: 2.2; to: 1; duration: 650; easing.type: Easing.OutBack }
-                    NumberAnimation { target: halo; property: "scale"; from: 2.6; to: 1; duration: 900; easing.type: Easing.OutCubic }
-                }
-
-                ParallelAnimation {
-                    id: donePop
-                    NumberAnimation { target: ring; property: "scale"; from: 3; to: 1; duration: 800; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: ring; property: "opacity"; from: 0; to: 1; duration: 400 }
-                    NumberAnimation { target: dot; property: "scale"; from: 1.8; to: 1; duration: 700; easing.type: Easing.OutBack }
-                }
+                rows[top + dy].push(cell)
             }
         }
+        const lines = rows.map(parts => parts.length ? parts.join("..") : ".".repeat(23))
+        return header(floor) + sprite(3, 16, lines)
     }
 
-    Row {
-        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-        spacing: 5
-
-        Repeater {
-            model: root.flow ? root.flow.ballsPerShift : 0
-
-            Rectangle {
-                required property int index
-                width: 10
-                height: 10
-                radius: 5
-                color: root.flow && index < root.flow.ballsLeft ? Theme.text : Theme.iron
-                opacity: root.flow && index < root.flow.ballsLeft ? 1 : 0.5
-            }
+    function ballScene() {
+        const count = Math.max(1, ballsPerShift)
+        const lines = []
+        for (let dy = 0; dy < 5; ++dy) {
+            const parts = []
+            for (let i = 0; i < count; ++i)
+                parts.push(i < ballsLeft ? ballOn[dy] : ballOff[dy])
+            lines.push(parts.join(".."))
         }
+        const width = lines[0].length
+        let scene = header(ballsLeft) + sprite(Math.max(0, Math.floor((28 - width) / 2)), 16, lines)
+        const bar = Math.round(saveFraction * 24)
+        if (bar > 0)
+            scene += sprite(2, 26, ["#".repeat(bar)])
+        return scene
+    }
+
+    DmdSide {
+        width: root.sideWidth
+        height: root.height
+        scene: root.floorScene()
+    }
+
+    DmdSide {
+        x: root.width - width
+        width: root.sideWidth
+        height: root.height
+        scene: root.ballScene()
+    }
+
+    Timer {
+        interval: 450
+        repeat: true
+        running: root.phase === "play" || root.phase === "launch"
+        onTriggered: root.blinkOn = !root.blinkOn
+        onRunningChanged: root.blinkOn = true
     }
 
     Timer {
