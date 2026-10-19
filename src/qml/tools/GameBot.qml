@@ -33,6 +33,7 @@ Window {
     readonly property string shotmapPath: String(args.shotmap || "")
     readonly property bool cradleOn: String(args.cradle || "0") === "1"
     readonly property real deadSpeed: 60
+    readonly property real arrivalSpeed: 1500
     readonly property real settleSpeed: 30
     readonly property real settleSeconds: 0.3
     readonly property real stuckSeconds: 3
@@ -51,6 +52,14 @@ Window {
     readonly property int contactDepth: 3
     readonly property var plainTypes: ["Body", "Item", "Rectangle", "Floor", "FloorFrame", "FrameChain", "Wall", "QQuickItem"]
     readonly property var sidedTypes: ["Slingshot", "Kickback"]
+    readonly property var carriedFlags: [
+        { floor: 1, flags: ["item.matches", "item.key", "used.matches"] },
+        { floor: 2, flags: ["item.kerosene", "item.rope"] },
+        { floor: 4, flags: ["item.logbook", "used.key"] },
+        { floor: 6, flags: ["item.wick", "item.oilcan"] },
+        { floor: 8, flags: ["used.oilcan"] },
+        { floor: 9, flags: ["used.rope"] }
+    ]
     readonly property real aimSwing: 0.3
     readonly property real aimRoll: 150
     readonly property real aimFirst: 0.1
@@ -984,11 +993,11 @@ Window {
 
     function startOnFloor(index) {
         const flow = game.flowItem
-        flow.devJump(index)
+        const stage = game.stageItem
+        flow.devJump(index - 1)
         flow.ballSaveUntil = 0
-        const spot = game.stageItem.frame.entryPoint
-        flow.balls.place(flow.mainBall, game.stageItem.worldPoint(spot.x, spot.y))
-        flow.enterFloor(flow.mainBall)
+        const spot = stage.frame.stairsIcon
+        flow.balls.place(flow.mainBall, stage.worldPoint(spot.x, spot.y, index - 1), Qt.vector2d(0, arrivalSpeed))
     }
 
     function beginGame() {
@@ -1039,6 +1048,10 @@ Window {
             Quest.devGrant("done." + n)
             Quest.devGrant("stairs." + n)
         }
+        for (const entry of carriedFlags)
+            if (entry.floor < startFloor)
+                for (const flag of entry.flags)
+                    Quest.devGrant(flag)
         if (startFloor > 1)
             startOnFloor(startFloor)
         starting = false
