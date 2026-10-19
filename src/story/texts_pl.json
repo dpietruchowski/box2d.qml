@@ -36,7 +36,7 @@
   "f3.hint.kettle": { "text": "Piec płonie. Zakręć czajnikiem trzy razy, niech woda się zagotuje.", "goal": "Zagotuj wodę" },
   "f3.hint.mug": { "text": "Woda gotowa. Trafisz kubek z lewego flippera, herbata sama się zaparzy.", "goal": "Zalej herbatę" },
   "f3.mug.cold": { "text": "Kubek pusty. Najpierw zagotuj wodę w czajniku." },
-  "f3.hint.cat": { "text": "Przy ciepłym piecu ktoś mruczy.", "goal": "Znajdź kota" },
+  "f3.hint.cat": { "text": "Gdzieś w kuchni ktoś mruczy.", "goal": "Znajdź kota" },
   "f3.wood.full": { "text": "Drewna dość. Piec czeka na ogień." },
   "f3.stove.dark": { "text": "Piec gotowy. Nie ma czym zapalić." },
   "f3.stove.lit": { "text": "Piec płonie. W kuchni robi się ciepło." },

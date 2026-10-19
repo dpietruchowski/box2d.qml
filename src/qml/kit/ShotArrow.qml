@@ -33,6 +33,7 @@ Item {
             required property int index
             readonly property real offset: (index - (root.chevronCount - 1) / 2) * root.spacing
 
+            visible: root.wanted
             symbol: "chevron"
             size: 26
             cx: root.centre.x + Math.cos(root.directionRad) * offset

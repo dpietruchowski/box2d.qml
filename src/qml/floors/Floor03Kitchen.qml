@@ -29,16 +29,16 @@ Floor {
         Quest.revision
         return Quest.has("f3.kettle")
     }
-    readonly property color potColor: Theme.spark
+    readonly property color potColor: Theme.ochre
     readonly property color stoveColor: Theme.warn
     readonly property color mugColor: Theme.amber
-    readonly property color kettleColor: Theme.sea
-    readonly property color catColor: Theme.ochre
+    readonly property color kettleColor: Qt.lighter(Theme.sea, 1.7)
+    readonly property color catColor: Theme.paint
     readonly property var potSpecs: [Qt.vector2d(-70, 190), Qt.vector2d(-15, 235), Qt.vector2d(135, 190)]
     readonly property vector2d potCentre: Qt.vector2d(-15, 205)
     readonly property vector2d stoveCentre: Qt.vector2d(-83, -40)
     readonly property vector2d woodSpot: Qt.vector2d(-83, 95)
-    readonly property vector2d mugSpot: Qt.vector2d(-165, 110)
+    readonly property vector2d mugSpot: Qt.vector2d(-148, 110)
     readonly property vector2d catCentre: Qt.vector2d(20, 100)
     readonly property vector2d kettleCentre: Qt.vector2d(160, 60)
     readonly property vector2d kettleSpot: Qt.vector2d(160, 126)
@@ -94,10 +94,12 @@ Floor {
             return
         frame.chargeKickback()
         haptic("item_get")
+        kickbackFlash.restart()
         if (kettleBlown)
             return
         Quest.set("f3.kettle")
         points(200, kettleCentre)
+        kettleWave.play()
         say("f3.kettle")
     }
 
@@ -172,15 +174,40 @@ Floor {
         }
     }
 
-    LevelSymbol {
-        id: woodGauge
+    Insert {
         symbol: "firewood"
         size: 48
-        at: kitchen.woodSpot
-        color: kitchen.potColor
-        steps: kitchen.woodNeeded
-        count: kitchen.wood
-        region: Qt.rect(12, 32, 40, 24)
+        cx: kitchen.woodSpot.x
+        cy: kitchen.woodSpot.y
+        insertState: kitchen.woodFull ? "lit" : "off"
+        paintColor: kitchen.potColor
+        lightColor: kitchen.potColor
+    }
+
+    Item {
+        z: Theme.zArt + 1
+
+        Repeater {
+            model: kitchen.woodNeeded
+
+            Rectangle {
+                required property int index
+                readonly property real unit: 48 * Theme.symbolScale / 64
+                readonly property bool filled: index < kitchen.wood
+
+                width: 7.5 * unit
+                height: width
+                radius: width / 2
+                x: kitchen.woodSpot.x - 24 * Theme.symbolScale + (20 + (index % 4) * 8) * unit - width / 2
+                y: kitchen.woodSpot.y - 24 * Theme.symbolScale + (64 - (50 - Math.floor(index / 4) * 10)) * unit - height / 2
+                color: filled ? kitchen.potColor : "transparent"
+                opacity: filled ? 0.85 : 0.4
+                border.width: 1.5
+                border.color: kitchen.potColor
+
+                Behavior on opacity { NumberAnimation { duration: 250 } }
+            }
+        }
     }
 
     ShotArrow {
@@ -226,9 +253,8 @@ Floor {
         position: kitchen.mugSpot
         targetWidth: 30
         targetHeight: 40
-        ridged: false
         bodyColor: "transparent"
-        edgeColor: "transparent"
+        edgeColor: kitchen.mugSeen ? kitchen.mugColor : Qt.alpha(kitchen.mugColor, 0.4)
         questId: "f3.mug"
         score: 150
         lightColor: kitchen.mugColor
@@ -236,7 +262,8 @@ Floor {
     }
 
     Insert {
-        symbol: "mug"
+        id: mugIcon
+        symbol: kitchen.mugSeen ? "mug_full" : "mug"
         size: 48
         cx: kitchen.mugSpot.x
         cy: kitchen.mugSpot.y
@@ -244,6 +271,43 @@ Floor {
         insertState: kitchen.mugSeen ? "lit" : (kitchen.kettleBlown ? "ready" : "off")
         paintColor: kitchen.mugColor
         lightColor: kitchen.mugColor
+    }
+
+    LightWave {
+        id: kettleWave
+        origin: kitchen.kettleSpot
+        durationMs: 700
+        targets: [mugIcon]
+    }
+
+    Item {
+        id: kickbackFlash
+
+        function restart() { flash.restart() }
+
+        z: Theme.zArt + 1
+        opacity: 0
+
+        Repeater {
+            model: [-195.5, 195.5]
+
+            LightPool {
+                required property real modelData
+
+                radius: 40
+                x: modelData - radius
+                y: -318 - radius
+                color: kitchen.kettleColor
+                strength: 0.6
+            }
+        }
+
+        SequentialAnimation {
+            id: flash
+            NumberAnimation { target: kickbackFlash; property: "opacity"; to: 1; duration: 150 }
+            PauseAnimation { duration: 500 }
+            NumberAnimation { target: kickbackFlash; property: "opacity"; to: 0; duration: 700 }
+        }
     }
 
     ShotArrow {
