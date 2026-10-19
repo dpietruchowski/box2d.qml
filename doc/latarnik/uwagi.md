@@ -8,18 +8,20 @@ z hashem commita.
 
 1. Trudność rozwiązuje geometria, a nie sztuczne ratowanie piłki. Pierwszy
    krok zrobiony: skosy nad outlane'ami (61c7648), bo outlane'y brały
-   większość strat. Teraz najwięcej piłek ginie środkiem: spadają obok
-   gumki na procę, a jej skos i kopnięcie kierują je w szczelinę między
-   flipperami. Dłuższe flippery (88 zamiast 84) nie pomogły i psuły strzały
-   na szpulę (6. piętro), więc zostały cofnięte. Proca i kieszeń pod
-   podniesionym flipperem (żeby dało się złapać piłkę) — sonnet-sedge.
+   większość strat. Teraz najwięcej piłek ginie środkiem. Pomiar opus-tide
+   (zadanie J, 2026-10-19): flippery 88 zamiast 84 (szczelina 1,4 piłki),
+   gumka flippera sprężystość 0,5 zamiast 0,8, skrajne 15% ściany procy nie
+   kopie. Strat na minutę 0,574 zamiast 0,735, outlane'y 7,8% zamiast 13,5%,
+   piłkę z inlane'u da się złapać do 680 px/s (wcześniej do 366). Lżejsza
+   łopatka flippera odrzucona (+20% strat). Wchodzi do kodu.
    Trudność pięter 1–10 bot mierzy osobno (haiku-wren).
 2. Bot gra jak człowiek: widzi piłkę, macha flipperami i celuje. Każdy tor
    piłki jest zapisany. Na podstawie analizy torów przestawiamy elementy tak,
    żeby gra była jak najprzyjemniejsza. Myślimy jak projektant gry, bez
    leczenia objawów. Wyższe piętra mogą być trudniejsze, ale bez przesady.
    Ktoś osobno ocenia przyjemność z gry: rytm nagród, straty
-   niesprawiedliwe i zasłużone, kontrola, różnorodność.
+   niesprawiedliwe i zasłużone, kontrola, różnorodność. Rytm nagród
+   pięter 1–10 — sonnet-sedge (doc/latarnik/rytm-nagrod.md).
 3. Testujemy to, co widzi gracz, a nie same statystyki bota. Nagranie
    prawdziwej gry od pierwszego uruchomienia, cztery niezależne oceny (czujki,
    Haiku ogląda nagranie i pisze swoją ocenę, Sonnet analizuje zdarzenia i tor
@@ -36,56 +38,19 @@ z hashem commita.
    czuje, że piłka za bardzo się odbija, trudno ją opanować i raz mocno
    przyspiesza, a raz nie. Flippery działają zero-jedynkowo, zawsze z tą samą
    prędkością — sprawdzić, jak to jest w prawdziwym automacie, i zrobić tak samo.
-8. Stół wypełnia cały ekran każdego telefonu (stół i wyświetlacz), bez pasków
-   i bez kamery jadącej za piłką. Na telefonie właściciela (1080×2340) paski
-   po bokach mają po 148 px, stół zajmuje 66% ekranu. Decyzja 2026-10-19:
-   robimy teraz, po fizyce, przed strojeniem pięter. Stół krótszy, szerokość
-   zostaje 436. Wysokość wynika z ekranu (na tym telefonie ok. 780 zamiast
-   1020). Dół stołu (flippery, proce, outlane'y) bez zmian, ściska się górna
-   część. Niższy wyświetlacz. Widok zostaje płaski. Nie kopiujemy innych gier
-   na siłę, tylko to, co ma sens.
-   Poprawka 2026-10-19 po renderze 436×720: za krótki, dużo gorzej. Ma być
-   coś pomiędzy starym a obecnym: stół szerszy w jednostkach świata
-   („oddalić”), dzięki czemu dłuższy. Wysokość wyświetlacza LED bez zmian.
-   Render z rozjechanymi elementami nie był gotowy do pokazania: przed
-   wysłaniem screena sprawdzić go samemu i wypisać błędy.
-   Właściciel zastanawia się, czy nie zmniejszyć wyświetlacza LED, żeby stół
-   mógł być wyższy (pytanie o procent wysokości ekranu).
-   Decyzja 2026-10-19: proporcja 19,5:9 (telefon właściciela) jest minimalna,
-   stół ma co najmniej 880 jednostek wysokości. Dłuższe telefony dostają
-   wyższy stół, krótsze pokazują boczne listwy. Beczki mogą zostać, resztę
-   elementów rozsunąć w górę i ładniej ułożyć ikony.
-13. Beczka na parterze była ładniejsza wcześniej: obrazek beczki w środku
-   grupy, beczki wokół niego.
-14. Wyświetlacz na całą szerokość, niższy, z większą liczbą kropek i
-   podzielony na sekcje: piętro i kulki też na wyświetlaczu (bez dolnego paska).
-15. Czy po poszerzeniu stołu da się trafić w schody? Ewentualnie obniżyć lub
-   poszerzyć wejście do schodów. Pomiar: przed poszerzeniem 5–11 na 102
-   strzały, po poszerzeniu 0–4. Wcięcie po lewej pod schodami (martwy obszar)
-   jest niepotrzebne: dół stołu poszerzyć na całe 500, flippery trochę
-   rozsunąć/wydłużyć, żeby łatwiej trafiać w schody — opus-tide.
-17. Dłuższe i krótsze telefony: sprawdzać kilka proporcji (16:9, 18:9,
-   19,5:9, 20:9, 21:9, ekran zewnętrzny Folda, tablet) — tmp/beacon_phones.sh.
-16. Piłka zjeżdżająca po krawędzi na opuszczony flipper nie może podskakiwać
-   (przejście inlane → flipper ma być gładkie) — opus-tide.
+   Pomiary wpisane w 59c8471; łapanie piłki — punkt 1.
 9. Napisy nie zasłaniają toru piłki: „HOLD TO PULL” stoi między flipperami
    (w Space Cadet „Hold To Launch” też zasłania tor). Przenieść przy wyrzutnię
    albo na wyświetlacz, po polsku.
-10. Outlane'y są zbyt odsłonięte: wystarczy odbicie od ściany obok i piłka
-   przepada. W prawdziwych stołach wejście do outlane'u jest bardziej ukryte
-   (wąskie wejście, słupek między inlane'em a outlane'em, gumka nad nim).
-   Zmniejszyć szansę wpadnięcia geometrią, po zmianie fizyki piłki.
-12. Symbole celów muszą mówić, gdzie trafić (ocena parteru):
-   - beczka bardzo dobrze, od razu widać, co jest gdzie;
-   - skrzynia w porządku, mogłaby być lepsza;
-   - lampa: nie widać, że lampa należy do dziury i że trzeba w nią trafić;
-   - drzwi: leżą jakby losowo, nie wiadomo, co to jest i w co trafić.
-   Zasada: symbol jest częścią elementu albo wyraźnie z nim połączony (jak
-   beczka), a nie osobną ikoną obok. Przy przestawianiu pięter pod krótszy
-   stół poprawić to na wszystkich piętrach.
 11. Flipper nie jest prostokątem: prawdziwy ma grubą, okrągłą nasadę, zwęża się
    ku zaokrąglonemu czubkowi i jest otoczony gumką. Zrobić taki kształt
    (wygląd i kształt fizyczny), razem z fizyką piłki — opus-tide.
+13. Beczka na parterze była ładniejsza wcześniej: obrazek beczki w środku
+   grupy, beczki wokół niego.
+18. Piłka wjeżdżająca na nowe piętro musi trafić tam, gdzie gracz ją
+   kontroluje. Na 5. piętrze piłka z 4. odbija się od ścian i po ok. 2 s
+   spada środkiem z powrotem (10 gier na 10). Przegląd pięter 2–10 —
+   haiku-wren, poprawka — opus-tide.
 
 ## Zrobione
 
@@ -109,3 +74,18 @@ z hashem commita.
 - Ratowanie piłki nie wygląda jak błąd: zamiast wyrzutu z dołu niewidzialną
   siłą jest widoczny bolec między flipperami, a piłka z outlane'u na parterze
   wraca do wyrzutni.
+- Stół wypełnia ekran: pole 500 szerokości (d91964c), proporcja 19,5:9
+  (telefon właściciela) jest minimalna, stół ma co najmniej 880 wysokości,
+  dłuższe telefony dostają wyższy stół, krótsze pokazują boczne listwy
+  (0ef6941). Piętra rozsunięte pod 880: a02dc59, 5d335b9, 66ef155, a0c289d.
+- Wyświetlacz na całą szerokość, podzielony na sekcje: piętro, komunikat,
+  kulki (5607d7a).
+- Dół stołu poszerzony na całe 500, bez wcięcia po lewej, przejście inlane →
+  flipper bez podskoku (2a8f250). Trafienia w schody: 18 → 108 na sesję
+  ShotTest. Piłka ze schodów wraca drutem nad outlane'em na inlane
+  (35e47a1, 29c4059).
+- Outlane'y mniej odsłonięte: krawędź schodów i kickbacki przestawione,
+  udział outlane'ów w stratach bota 34% → 16,5% (35e47a1, f36dbd6).
+- Symbole celów połączone z elementami: półka, korba, lampa, zbiornik,
+  knot (cdfd77a).
+- Kilka proporcji ekranu sprawdzanych naraz: tmp/beacon_phones.sh (8 ekranów).
