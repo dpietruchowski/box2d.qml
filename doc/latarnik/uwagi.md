@@ -106,6 +106,14 @@ z hashem commita.
    z otworem). Elementy są miniaturowe: wszystkie większe o około 30%.
    Dywan na parterze się podoba: wypełnia pustą przestrzeń i jest przytulnie,
    każde piętro dostaje taki motyw na podłodze.
+29. Zewnętrzne recenzje stołów przekazane przez właściciela (2026-10-19).
+   Przyjęte: większe małe cele (gwiazdozbiór F7, kowadło F6, dźwignie F8,
+   skały F10), jaśniejsze ciemne elementy, inny odcień F9 niż F8, luźniejsza
+   góra F5. Ścianki mają wyglądać jak bandy: grubsze, drewno z mosiężną
+   krawędzią i cieniem, słupek na każdym wolnym końcu, deski w tle
+   przygaszone, srebro tylko dla torów drucianych. Odrzucone: kickback
+   (brak sztucznych ratunków), przebudowa F4–F6 od zera, upraszczanie zdjęć.
+   Na później: różne wejścia torów lub dodatkowy flipper na późnych piętrach.
 
 ## Zrobione
 

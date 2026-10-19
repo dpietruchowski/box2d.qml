@@ -93,7 +93,7 @@ Item {
             width: frame.field.width
             height: 2
             color: Theme.night
-            opacity: 0.22
+            opacity: 0.12
         }
     }
 

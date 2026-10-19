@@ -12,21 +12,25 @@ Item {
     property real mirror: 1
     property real thickness: 4
     property real friction: Physics.wallFriction
-    property color fillColor: Theme.iron
+    property color fillColor: Theme.wood
     property color strokeColor: Theme.brass
     property bool startJoined: false
     property bool endJoined: false
 
     readonly property var path: points.map(p => [mirror * p[0], p[1]])
     readonly property bool painted: solid && path.length > 1 && (fillColor.a > 0 || strokeColor.a > 0)
+    readonly property real artThickness: Math.max(thickness, 7)
+    readonly property real postRadius: artThickness / 2 + 1.5
+    readonly property vector2d shadowOffset: Qt.vector2d(1.5, -2.5)
     readonly property var bounds: {
         const xs = path.map(p => p[0])
         const ys = path.map(p => p[1])
+        const pad = postRadius + 4
         return {
-            minX: Math.min(...xs) - thickness,
-            minY: Math.min(...ys) - thickness,
-            maxX: Math.max(...xs) + thickness,
-            maxY: Math.max(...ys) + thickness
+            minX: Math.min(...xs) - pad,
+            minY: Math.min(...ys) - pad,
+            maxX: Math.max(...xs) + pad,
+            maxY: Math.max(...ys) + pad
         }
     }
 
@@ -102,14 +106,40 @@ Item {
             ctx.lineJoin = "miter"
             ctx.lineCap = "butt"
 
-            const body = chain.offsets(chain.thickness / 2)
+            const body = chain.offsets(chain.artThickness / 2)
+            const outline = body.left.concat(body.right.slice().reverse())
+            const freeEnds = []
+            if (!chain.startJoined)
+                freeEnds.push(chain.path[0])
+            if (!chain.endJoined)
+                freeEnds.push(chain.path[chain.path.length - 1])
+
+            ctx.save()
+            ctx.translate(chain.shadowOffset.x, chain.shadowOffset.y)
             ctx.beginPath()
-            trace(ctx, body.left.concat(body.right.slice().reverse()))
+            trace(ctx, outline)
+            ctx.closePath()
+            for (const end of freeEnds) {
+                ctx.moveTo(end[0] + chain.postRadius, end[1])
+                ctx.arc(end[0], end[1], chain.postRadius, 0, 2 * Math.PI)
+            }
+            ctx.fillStyle = Qt.rgba(0, 0, 0, 0.3)
+            ctx.fill()
+            ctx.restore()
+
+            ctx.beginPath()
+            trace(ctx, outline)
             ctx.closePath()
             ctx.fillStyle = chain.fillColor
             ctx.fill()
 
-            const edge = chain.offsets(chain.thickness / 2 - 0.5)
+            ctx.beginPath()
+            trace(ctx, chain.path)
+            ctx.strokeStyle = Qt.rgba(1, 0.93, 0.8, chain.fillColor.a * 0.3)
+            ctx.lineWidth = 1.5
+            ctx.stroke()
+
+            const edge = chain.offsets(chain.artThickness / 2 - 0.8)
             const back = edge.right.slice().reverse()
             ctx.beginPath()
             if (!chain.startJoined && !chain.endJoined) {
@@ -124,8 +154,22 @@ Item {
                 trace(ctx, back)
             }
             ctx.strokeStyle = chain.strokeColor
-            ctx.lineWidth = 1
+            ctx.lineWidth = 1.6
             ctx.stroke()
+
+            for (const end of freeEnds) {
+                ctx.beginPath()
+                ctx.arc(end[0], end[1], chain.postRadius, 0, 2 * Math.PI)
+                ctx.fillStyle = chain.strokeColor
+                ctx.fill()
+                ctx.lineWidth = 1.2
+                ctx.strokeStyle = chain.fillColor
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.arc(end[0], end[1], chain.postRadius * 0.4, 0, 2 * Math.PI)
+                ctx.fillStyle = chain.fillColor
+                ctx.fill()
+            }
         }
 
         Connections {

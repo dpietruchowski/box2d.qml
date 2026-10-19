@@ -27,7 +27,7 @@ Floor {
     readonly property real wireSpeed: 700
     readonly property vector2d lampSpot: Qt.vector2d(-158, 112)
     readonly property vector2d knobSpot: Qt.vector2d(58, 90)
-    readonly property vector2d phonesSpot: Qt.vector2d(86, 20)
+    readonly property vector2d phonesSpot: Qt.vector2d(84, -24)
     readonly property vector2d telegraphSpot: Qt.vector2d(-34, 146)
     readonly property real telegraphTilt: -0.15
     readonly property var cableSpecs: [Qt.vector2d(-90, 222), Qt.vector2d(40, 228), Qt.vector2d(112, 215)]
@@ -367,9 +367,9 @@ Floor {
         artHeight: 83
         art: radio.phonesDone ? ["f5_headphones_on"] : ["f5_headphones"]
         parts: [
-            { points: [[-46, -35], [-23, -35], [-23, 7], [-46, 7]] },
-            { points: [[23, -35], [46, -35], [46, 7], [23, 7]] },
-            { points: [[-23, -3], [23, -3], [23, 16], [-23, 16]] }
+            { points: [[-46, -35], [-23, -35], [-23, 14], [-46, -4]] },
+            { points: [[23, -35], [46, -35], [46, -4], [23, 14]] },
+            { points: [[-23, -3], [23, -3], [23, 14], [0, 26], [-23, 14]] }
         ]
         closedParts: [{ points: [[-23, -35], [23, -35], [23, -3], [-23, -3]] }]
         mouth: Qt.vector2d(0, -20)
