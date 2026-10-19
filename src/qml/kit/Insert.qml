@@ -13,13 +13,12 @@ Item {
     property var targets: []
     property var owners: []
     readonly property var disc: owners.length > 0 && owners[0] && owners[0].carriesSymbol === true ? owners[0] : null
-    property point discOffset: Qt.point(0, 0)
     readonly property real drawSize: size * Theme.symbolScale
+    property int discSide: 1
+    readonly property real discLift: disc ? disc.symbolClearance + drawSize * 0.4 : 0
     readonly property point anchor: parent && (targets.length > 0 || target)
         ? Kit.anchorOf(targets.length > 0 ? targets : [target], parent)
-        : (disc
-            ? Qt.point(disc.position.x - discOffset.x * drawSize, disc.position.y + discOffset.y * drawSize)
-            : Qt.point(cx, cy))
+        : (disc ? Qt.point(disc.position.x, disc.position.y + discSide * discLift) : Qt.point(cx, cy))
     property string insertState: "off"
     property bool inWorld: true
     property real tableScale: Theme.tableScale

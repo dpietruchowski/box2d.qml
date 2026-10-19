@@ -16,6 +16,7 @@ Body {
     property string questId
     property var floor: null
     readonly property bool carriesSymbol: true
+    readonly property real symbolClearance: radius + 4
 
     signal rolled(int score)
 

@@ -47,19 +47,38 @@ z hashem commita.
    (wygląd i kształt fizyczny), razem z fizyką piłki — opus-tide.
 13. Beczka na parterze była ładniejsza wcześniej: obrazek beczki w środku
    grupy, beczki wokół niego.
-21. Zamknięte schody: w lewym górnym rogu wystarczy zaokrąglenie ściany.
-   Kiedy schody się otwierają, zaokrąglenie znika i pojawia się wejście
-   („dziura”) do góry. Dziś przy otwartych zostaje sama przerwa w ścianie;
-   pytanie do właściciela, czy ma to być ciemne przejście w górę. Łuki
-   ścian wyglądają na przerywane (każdy odcinek ma własną obwódkę).
 23. Używać bardziej różnorodnych elementów interaktywnych. Dziś piętra
    składają się głównie z dziur, bumperów, tarcz i rolloverów; w zestawie
    leżą nieużywane rampa, bramka, bank tarcz, sekwencja tarcz, pokrętło.
    „Za dużo się powtarza, żeby gracz nie myślał: o, znowu to samo.” Przy
    10 piętrach to trudne, nie na siłę, ale starać się. Plan:
    doc/latarnik/roznorodnosc.md.
+24. Przegląd pięter ze screenami (2026-10-19, numery jak na
+   tmp/beacon/levelmap/poziom_NN.png):
+   - Piętro 1, 1b: symbol klucza ma stać nad rolloverem, a nie na nim.
+   - Piętro 1, 1d: symbol lampy ma stać nad dołkiem, a nie wokół niego,
+     i być tej samej wielkości co obrazek beczki w środku grupy 1a.
+   - Piętro 1, 1c: osobna płytka obok skrzyni znika; trafia się w samą
+     skrzynię (X na skrzyni jest celem). Bez pękania, bez odskakiwania
+     wieka, skrzynia zostaje taka, jaka jest.
+   - Wszystkie piętra, R5/R6: symbol schodów przenieść z wjazdu (R5) do
+     rogu z otworem (R6) i pokazywać go dopiero wtedy, gdy schody są
+     otwarte; przy zamkniętych schodach symbolu nie ma.
+   - Wszystkie piętra: symbol nigdy nie nachodzi na element interaktywny.
+     Stoi tylko nad nim albo pod nim (jak 1b, 1d). Wyjątek: grupa kilku
+     elementów, jak beczki 1a, może mieć symbol pomiędzy nimi, byle
+     jednoznacznie było widać, że do nich należy.
+   - Piętro 2, 2a: symbol lampy nad lampą na haku.
+   - Piętro 2, 2e: symbol mysiej nory nad ruchomym celem.
+   - Piętro 2, 2b: półki z naftą są niezrozumiałe. Litery N-A i F-T-A oraz
+     rysunki na pudłach (worek mąki, garnek, oliwiarka…) wyglądają losowo i
+     nie wiadomo, że zbija się je po naftę. Do przeprojektowania.
+   - Piętro 2, 2d: niejasne, jak działa spirala z liną i do czego służy.
 
 ## Zrobione
+
+- Otwarte schody to zwykła ciemna dziura w lewym górnym rogu: zaokrąglenie
+  znika, ściana idzie prosto w górę, bez stopni i strzałek (0a639f7, b31a33f).
 
 - Zebrane przedmioty widać na wyświetlaczu obok punktów.
 - Ikony świecą w kolorze swojego elementu, kiedy są aktywne.

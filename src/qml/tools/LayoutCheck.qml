@@ -228,8 +228,7 @@ Window {
             if (typeof item.symbol === "string" && item.symbol !== "" && item.targets !== undefined && !insideSymbol(item) && !hiddenChevron) {
                 const size = item.size !== undefined ? item.size : 48
                 const centre = worldCentre(item, item.width > 0 ? item.width : size)
-                const disc = item.disc ? { x: item.disc.position.x, y: item.disc.position.y } : null
-                symbolList.push({ item: item, symbol: item.symbol, x: centre.x, y: centre.y, size: size, disc: disc, members: item.owners ? item.targets.concat(item.owners) : item.targets, fail: false })
+                symbolList.push({ item: item, symbol: item.symbol, x: centre.x, y: centre.y, size: size, members: item.owners ? item.targets.concat(item.owners) : item.targets, fail: false })
             }
         })
         return { bodies: bodyList, elements: elementList, symbols: symbolList, extra: extra }
@@ -359,8 +358,8 @@ Window {
             if (/^arrow/.test(s.symbol) || isFrameChevron(s))
                 continue
             const half = s.size * Theme.symbolScale * artFill / 2 - iconMargin
-            const ax = s.disc ? s.disc.x : s.x
-            const ay = s.disc ? s.disc.y : s.y
+            const ax = s.x
+            const ay = s.y
             const grid = []
             for (let gx = -3; gx <= 3; ++gx)
                 for (let gy = -3; gy <= 3; ++gy)

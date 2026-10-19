@@ -13,8 +13,8 @@ Item {
     property int arrowSide: 0
     property vector2d aim: at
     property var owners: []
-    property point discOffset: Qt.point(0, 0)
     property real along: 0.8
+    property int discSide: 1
     property bool shown: true
     property string lockText: info.hint || ""
     property int lockRepeatMs: 20000
@@ -48,7 +48,7 @@ Item {
         symbol: root.symbol
         size: root.size
         owners: root.owners
-        discOffset: root.discOffset
+        discSide: root.discSide
         cx: root.at.x
         cy: root.at.y
         insertState: root.insertState

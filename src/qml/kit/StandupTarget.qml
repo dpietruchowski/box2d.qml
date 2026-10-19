@@ -20,6 +20,7 @@ Item {
     property real insertSize: 44
     property color lightColor: Theme.amber
     property color bodyColor: Theme.brass
+    property color edgeColor: Theme.backdrop
     property bool latchLight: false
     property bool lit: false
     property string soundName: "wood_knock"
@@ -105,6 +106,7 @@ Item {
 
         Rectangle {
             id: shadow
+            visible: root.bodyColor.a > 0
             x: -root.targetWidth / 2
             y: -root.targetHeight / 2 + 4
             width: root.targetWidth
@@ -187,7 +189,7 @@ Item {
                 shape: PolygonShape {
                     vertices: root.outline
                     fillColor: root.bodyColor
-                    strokeColor: Theme.backdrop
+                    strokeColor: root.edgeColor
                     strokeWidth: 3
                 }
             }

@@ -201,9 +201,10 @@ Floor {
         id: wickGoal
         step: "f10.wick"
         symbol: "wick"
-        size: 72
+        size: 48
         at: Qt.vector2d(lantern.wickSpot.x + 8, lantern.wickSpot.y + 2)
         owners: [wickHole]
+        discSide: -1
         color: Theme.warn
         arrowSide: 1
         aim: lantern.wickSpot
@@ -215,7 +216,7 @@ Floor {
         id: lampGoal
         step: "f10.lamp"
         symbol: "great_lamp"
-        size: 56
+        size: 48
         at: Qt.vector2d(lantern.lampSpot.x, lantern.lampSpot.y - 5.25)
         owners: [lampHole]
         color: Theme.amber

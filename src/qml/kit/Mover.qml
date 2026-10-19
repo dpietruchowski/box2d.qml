@@ -28,6 +28,7 @@ Body {
     property int cooldownMs: 300
     property var floor: null
     readonly property bool carriesSymbol: true
+    readonly property real symbolClearance: bodyHeight / 2 + 4
     property real travelled: 0
     property int heading: 1
     readonly property real length: arc ? Math.abs(arcTo - arcFrom) * arcRadius
@@ -113,7 +114,8 @@ Body {
 
     Item {
         visible: mover.symbol !== ""
-        anchors.centerIn: parent
+        x: -mover.symbolSize / 2
+        y: mover.symbolClearance
         width: mover.symbolSize
         height: mover.symbolSize
         transform: Scale {

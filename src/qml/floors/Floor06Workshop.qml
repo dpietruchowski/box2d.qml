@@ -285,9 +285,10 @@ Floor {
         id: shearsGoal
         step: "f6.shears"
         symbol: "shears"
-        size: 50
+        size: 48
         at: workshop.shearsSpot
         owners: [shearsHole]
+        discSide: -1
         color: workshop.shearsColor
         arrowSide: 1
         aim: workshop.shearsSpot

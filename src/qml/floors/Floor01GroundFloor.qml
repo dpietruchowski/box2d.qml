@@ -36,6 +36,7 @@ Floor {
     readonly property int crateScore: crateScores[Math.min(crateHits, crateNeeded)]
     readonly property vector2d crateCentre: Qt.vector2d(176, 30)
     readonly property vector2d crateFace: Qt.vector2d(146, 30)
+    readonly property vector2d crateBox: Qt.vector2d(176, 28)
     readonly property vector2d lampCentre: Qt.vector2d(130, 190)
     readonly property vector2d keyCentre: Qt.vector2d(-68, 60)
     readonly property real letterGap: 28
@@ -310,7 +311,6 @@ Floor {
         size: 34
         at: ground.keyCentre
         owners: [keyPlate]
-        discOffset: Qt.point(-0.219, -0.219)
         color: ground.barrelColor
     }
 
@@ -326,13 +326,13 @@ Floor {
 
     StandupTarget {
         id: crateTarget
-        position: ground.crateFace
-        angle: Math.PI / 2
-        targetWidth: 42
-        targetHeight: 10
+        position: ground.crateBox
+        targetWidth: 64
+        targetHeight: 52
+        ridged: false
         lightColor: ground.crateColor
-        bodyColor: ground.crateColor
-        latchLight: true
+        bodyColor: Theme.clear
+        edgeColor: Theme.clear
         soundName: "wood_knock"
         questId: "f1.crate"
         score: ground.crateScore
@@ -391,7 +391,7 @@ Floor {
         id: lampGoal
         step: "f1.lamp"
         symbol: "lamp"
-        size: 96
+        size: 48
         at: ground.lampCentre
         owners: [lampHole]
         aim: ground.lampCentre

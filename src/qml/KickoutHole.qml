@@ -24,6 +24,7 @@ Body {
     property var floor: null
     readonly property bool holding: _captured !== null
     readonly property bool carriesSymbol: true
+    readonly property real symbolClearance: radius + 4
 
     property var _captured: null
     property bool _waiting: false
