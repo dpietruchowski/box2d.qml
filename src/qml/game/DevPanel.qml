@@ -110,6 +110,8 @@ Item {
         case Qt.Key_J: flow.jackpot(); break
         case Qt.Key_H: hitBumpers(); break
         case Qt.Key_X: toggleStress(); break
+        case Qt.Key_U: flow.climb(flow.mainBall, floor); break
+        case Qt.Key_D: if (flow.mainBall) flow.dropThroughHatch(flow.mainBall); break
         default: return false
         }
         return true
