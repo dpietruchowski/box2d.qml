@@ -1,8 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <ellipse cx="22" cy="43" rx="21" ry="4.4" fill="#4A3220" stroke="#D9C39A" stroke-width="1.4"/>
-  <path d="M6 10 L34 10 L31 42 L9 42 Z" fill="#E9DCC0" stroke="#D9C39A" stroke-width="1.6" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="mugBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF4E2"/>
+      <stop offset="1" stop-color="#BBAE8E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="22" cy="43" rx="21" ry="4.4" fill="#4A3220" stroke="#E9D8B4" stroke-width="2"/>
+  <path d="M6 10 L34 10 L31 42 L9 42 Z" fill="url(#mugBody)" stroke="#E9D8B4" stroke-width="2" stroke-linejoin="round"/>
   <path d="M34 17 Q46 17 46 26 Q46 35 32 35" fill="none" stroke="#D9C39A" stroke-width="3.4" stroke-linejoin="round"/>
-  <ellipse cx="20" cy="10" rx="14" ry="3.8" fill="#B8722E" stroke="#D9C39A" stroke-width="1.4"/>
+  <ellipse cx="20" cy="10" rx="14" ry="3.8" fill="#B8722E" stroke="#E9D8B4" stroke-width="2"/>
   <path d="M9 20 L11 36" fill="none" stroke="#E9DCC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.7"/>
   <path d="M8 27 L32 27" fill="none" stroke="#FFB547" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M15 6 Q12 3.5 15 1.5 M24 6 Q27 3.5 24 1.5" fill="none" stroke="#E9DCC0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.7"/>

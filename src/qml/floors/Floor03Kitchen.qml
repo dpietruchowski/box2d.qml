@@ -32,7 +32,7 @@ Floor {
     readonly property color woodColor: Theme.ochre
     readonly property color stoveColor: Theme.warn
     readonly property color mugColor: Theme.amber
-    readonly property color kettleColor: Qt.lighter(Theme.sea, 1.7)
+    readonly property color kettleColor: "#E0953A"
     readonly property color catColor: Theme.paint
     readonly property var basketSpots: [Qt.vector2d(-100, 182), Qt.vector2d(-15, 244), Qt.vector2d(135, 190)]
     readonly property vector2d basketCentre: Qt.vector2d(-10, 215)
@@ -43,7 +43,7 @@ Floor {
     readonly property real woodStep: 17
     readonly property real woodRise: 15
     readonly property vector2d mugSpot: Qt.vector2d(-140, 110)
-    readonly property vector2d catCentre: Qt.vector2d(20, 100)
+    readonly property vector2d catCentre: Qt.vector2d(50, 100)
     readonly property vector2d kettleCentre: Qt.vector2d(160, 60)
     readonly property vector2d kettleSpot: Qt.vector2d(160, 126)
     readonly property int kettleBoil: 3
@@ -205,7 +205,7 @@ Floor {
     ShotArrow {
         flipperSide: 1
         to: kitchen.basketSpots[1]
-        along: 0.76
+        along: 0.83
         tint: kitchen.woodColor
         wanted: !kitchen.woodFull
     }
@@ -287,7 +287,7 @@ Floor {
     ShotArrow {
         flipperSide: 1
         to: kitchen.mugSpot
-        along: 0.85
+        along: 0.88
         tint: kitchen.mugColor
         wanted: kitchen.kettleBlown && !kitchen.mugSeen
     }
@@ -295,6 +295,7 @@ Floor {
     Spinner {
         id: kettleSpinner
         pivotPosition: kitchen.kettleCentre
+        color: "#C48A3C"
         length: 50
         thickness: 7
         angularDamping: 0.2
@@ -316,7 +317,7 @@ Floor {
     ShotArrow {
         flipperSide: 1
         to: kitchen.kettleCentre
-        along: 0.692
+        along: 0.9
         tint: kitchen.kettleColor
         wanted: kitchen.lit && !kitchen.kettleBlown
     }

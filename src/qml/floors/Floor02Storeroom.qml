@@ -120,7 +120,7 @@ Floor {
         artWidth: 250
         artHeight: 156
         image: "f2_inlay"
-        opacity: 0.42
+        opacity: 0.6
     }
 
     TableProp {
@@ -169,6 +169,25 @@ Floor {
         image: "f2_railstop"
     }
 
+    Item {
+        x: storeroom.railFrom.x
+        y: storeroom.railFrom.y
+
+        Repeater {
+            model: [-1, 1]
+
+            Rectangle {
+                required property int modelData
+                x: -cart.artWidth * 0.2
+                y: modelData * cart.railGap - height / 2
+                width: 105
+                height: 2
+                radius: 1
+                color: Theme.iron
+            }
+        }
+    }
+
     PropSlide {
         id: cart
         from: storeroom.railFrom
@@ -179,8 +198,9 @@ Floor {
         art: ["f2_cart", "f2_cart_tilted", "f2_cart_empty"]
         stageAt: [3, storeroom.canTotal]
         parts: [{ points: [[-38, -43], [38, -43], [47, -31], [47, 31], [38, 43], [-38, 43], [-47, 31], [-47, -31]] }]
-        lampCentre: Qt.vector2d(0, -56)
+        lampCentre: Qt.vector2d(-59, -56)
         lampSize: 11
+        rail: false
         kickSpeed: 350
         questId: "f2.shelf"
         counter: "f2.kerosene"
@@ -291,17 +311,17 @@ Floor {
     ShotArrow {
         flipperSide: -1
         to: storeroom.ropeCount >= storeroom.tripsNeeded ? storeroom.ropeSpot : Qt.vector2d(storeroom.pickSpot.x, storeroom.pickSpot.y - 38)
-        along: 0.7
+        along: 0.87
         tint: storeroom.hoistColor
         wanted: storeroom.lit && !storeroom.hasRope
     }
 
     Mover {
         id: mouse
-        from: Qt.vector2d(127, -4)
-        to: Qt.vector2d(97, -4)
-        bodyWidth: 42
-        bodyHeight: 22
+        from: Qt.vector2d(120, -4)
+        to: Qt.vector2d(90, -4)
+        bodyWidth: 55
+        bodyHeight: 29
         drawBody: false
         questId: "f2.mouse"
         soundName: "chime_2"
@@ -321,8 +341,8 @@ Floor {
         transform: Scale { xScale: -mouse.heading }
 
         PropArt {
-            artWidth: 46
-            artHeight: 28
+            artWidth: 60
+            artHeight: 36
             image: "f2_mouse"
         }
     }

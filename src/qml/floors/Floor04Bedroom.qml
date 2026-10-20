@@ -32,10 +32,10 @@ Floor {
     readonly property real cordHalf: 34
     readonly property vector2d chestSpot: Qt.vector2d(-132, 100)
     readonly property vector2d logbookSpot: Qt.vector2d(-52, 148)
-    readonly property real photoTilt: -0.05
-    readonly property var photoSpots: [Qt.vector2d(-146, 272), Qt.vector2d(-84, 268.9),
-                                       Qt.vector2d(-22, 265.8), Qt.vector2d(40, 262.7)]
-    readonly property vector2d photoCentre: Qt.vector2d(-53, 267)
+    readonly property real photoTilt: 0
+    readonly property var photoSpots: [Qt.vector2d(-151.5, 269), Qt.vector2d(-82.5, 269),
+                                       Qt.vector2d(-14, 269), Qt.vector2d(55, 269)]
+    readonly property vector2d photoCentre: Qt.vector2d(-48.25, 269)
     readonly property int photoCount: {
         Quest.revision
         return photosCount()
@@ -45,6 +45,8 @@ Floor {
     readonly property vector2d cordBottom: Qt.vector2d(105, 6)
     readonly property real cordLength: Math.hypot(cordBottom.x - cordTop.x, cordBottom.y - cordTop.y)
     readonly property real cordAngle: Math.atan2(cordBottom.y - cordTop.y, cordBottom.x - cordTop.x) * 180 / Math.PI
+    readonly property vector2d cordTip: Qt.vector2d(cordBottom.x + cordTug * Math.cos(cordAngle * Math.PI / 180),
+                                                    cordBottom.y + cordTug * Math.sin(cordAngle * Math.PI / 180))
     property real cordTug: 0
 
     function photosCount() {
@@ -133,7 +135,7 @@ Floor {
         artWidth: 290
         artHeight: 181
         image: "f4_inlay"
-        opacity: 0.55
+        opacity: 0.275
     }
 
     Repeater {
@@ -181,8 +183,8 @@ Floor {
         }
 
         Rectangle {
-            x: bedroom.cordBottom.x - 5 + bedroom.cordTug * Math.cos(bedroom.cordAngle * Math.PI / 180)
-            y: bedroom.cordBottom.y - 5 + bedroom.cordTug * Math.sin(bedroom.cordAngle * Math.PI / 180) - 4
+            x: bedroom.cordTip.x - 5
+            y: bedroom.cordTip.y - 10
             width: 10
             height: 10
             radius: 5
@@ -192,12 +194,46 @@ Floor {
         }
 
         Rectangle {
-            x: bedroom.cordBottom.x - 2 + bedroom.cordTug * Math.cos(bedroom.cordAngle * Math.PI / 180)
-            y: bedroom.cordBottom.y - 13 + bedroom.cordTug * Math.sin(bedroom.cordAngle * Math.PI / 180)
-            width: 4
-            height: 6
-            radius: 2
+            x: bedroom.cordTip.x - 3
+            y: bedroom.cordTip.y - 15
+            width: 6
+            height: 5
+            radius: 1.5
             color: Theme.brass
+            border.width: 1.2
+            border.color: Theme.wood
+        }
+
+        Repeater {
+            model: 3
+
+            Rectangle {
+                required property int index
+
+                x: bedroom.cordTip.x - 2.2 + index * 2.2
+                y: bedroom.cordTip.y - 22
+                width: 1.2
+                height: 7
+                color: Theme.brass
+            }
+        }
+
+        Repeater {
+            model: [
+                Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf, bedroom.cordEntry.y - 10),
+                Qt.vector2d(bedroom.cordEntry.x + bedroom.cordHalf, bedroom.cordEntry.y - 10),
+                Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf, bedroom.cordExit.y + 8),
+                Qt.vector2d(bedroom.cordEntry.x + bedroom.cordHalf, bedroom.cordExit.y + 8),
+                Qt.vector2d(bedroom.cordEntry.x - bedroom.cordHalf - 28, bedroom.cordEntry.y - 22)
+            ]
+
+            PostDot {
+                required property vector2d modelData
+
+                x: modelData.x - radius
+                y: modelData.y - radius
+                radius: 4.5
+            }
         }
     }
 
@@ -322,7 +358,7 @@ Floor {
         flipperSide: bedroom.photoSpots[Math.min(bedroom.photoCount, 3)].x < -40 ? 1 : -1
         to: bedroom.photoSpots[Math.min(bedroom.photoCount, 3)]
         along: 0.88
-        tint: bedroom.photoColor
+        tint: Theme.amber
         wanted: !bedroom.photosDone
     }
 
