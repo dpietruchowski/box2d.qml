@@ -12,6 +12,7 @@ Item {
     readonly property bool passage: frame.stairsPassage
     readonly property vector2d mouth: frame.lift(-225 * m, -30)
     readonly property vector2d iconSpot: frame.lift(-225 * m, 395)
+    readonly property vector2d flightSpot: frame.lift(-225 * m, 418)
     readonly property alias art: stairsArt
 
     readonly property var outerWall: frame.liftPoints([[-210, -484], [-250, -484], [-250, 410]])
@@ -115,13 +116,17 @@ Item {
 
     PropArt {
         id: stairsArt
-        visible: lane.passage
-        z: Theme.zArt
-        position: lane.iconSpot
-        artWidth: 44
-        artHeight: 44
-        image: "stairs"
+        visible: lane.frame.hasAbove
+        opacity: lane.passage ? 1 : 0.45
+        z: Theme.zArt - 1
+        position: lane.flightSpot
+        artWidth: 40
+        artHeight: 176
+        image: "stairs_flight"
+        shadow: false
         lightColor: Theme.stairs
+
+        Behavior on opacity { NumberAnimation { duration: 260 } }
     }
 
     LightPool {
