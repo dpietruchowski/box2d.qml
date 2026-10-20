@@ -13,8 +13,6 @@ Item {
     readonly property real topY: frame.lift(0, 510).y
     readonly property var outline: frame.liftPoints([[-250, 380], [-250, 510], [-200, 510], [-200, 380]]).map(p => [m * p[0], p[1]])
     readonly property vector2d glowSpot: frame.lift(-226 * m, 482)
-    readonly property vector2d rimFrom: frame.lift(-205.3 * m, 465.1)
-    readonly property vector2d rimTo: frame.lift(-195.5 * m, 467)
 
     z: Theme.zArt - 1
 
@@ -53,23 +51,16 @@ Item {
                 ctx.reset()
                 ctx.scale(sharp, sharp)
                 ctx.translate(-minX, -shaft.floorY)
-                const dark = Theme.backdrop
+                const light = Theme.amber
                 const fade = ctx.createLinearGradient(0, shaft.floorY, 0, shaft.topY)
-                fade.addColorStop(0, Qt.rgba(dark.r, dark.g, dark.b, 0))
-                fade.addColorStop(0.45, Qt.rgba(dark.r, dark.g, dark.b, 0.6))
-                fade.addColorStop(1, Qt.rgba(dark.r, dark.g, dark.b, 0.97))
+                fade.addColorStop(0, Qt.rgba(light.r, light.g, light.b, 0))
+                fade.addColorStop(1, Qt.rgba(light.r, light.g, light.b, 0.16))
                 ctx.beginPath()
                 ctx.moveTo(shaft.outline[0][0], shaft.outline[0][1])
                 for (let i = 1; i < shaft.outline.length; ++i)
                     ctx.lineTo(shaft.outline[i][0], shaft.outline[i][1])
                 ctx.closePath()
                 ctx.fillStyle = fade
-                ctx.fill()
-                const rim = ctx.createLinearGradient(shaft.rimFrom.x, shaft.rimFrom.y, shaft.rimTo.x, shaft.rimTo.y)
-                rim.addColorStop(0, Qt.rgba(0, 0, 0, 0))
-                rim.addColorStop(1, Qt.rgba(0, 0, 0, 0.9))
-                ctx.globalCompositeOperation = "destination-out"
-                ctx.fillStyle = rim
                 ctx.fill()
             }
 
