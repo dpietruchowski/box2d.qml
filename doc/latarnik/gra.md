@@ -301,7 +301,7 @@ Wstęp: „Mechanizm obrotu stoi. Nikt go nie nakręcał.”
 | Lampa przy mechanizmie | tabliczka | lampa | z zapałkami światło | `light.8` |
 | Smarowanie | dziurka aktywna z oliwiarką; bez: „Mechanizm zgrzyta. Trzeba go naoliwić…” | kropla oleju | naoliwia | `f8.oiled` (oliwiarka → użyta) |
 | Korba | spinner po naoliwieniu; obroty napełniają pasek ciężarków | korba | pełny przy 10 | `f8.weights` (licznik 0..10) |
-| Wskazówki | 3 płytki na prawej krawędzi tarczy (ok. 1, 3, 4), po kolei, aktywne przy pełnym pasku; zła kolejność cofa | SequenceTargets | nastawia zegar, rusza mechanizm | `f8.mechanism` |
+| Wskazówki | 3 płytki na lewej krawędzi tarczy (9, 10, 11), zgodnie z ruchem wskazówek, aktywne przy pełnym pasku; zła kolejność cofa | SequenceTargets | nastawia zegar, rusza mechanizm | `f8.mechanism` |
 | Zębatki | 2–3 kinematyczne koła zębate kręcące się po uruchomieniu; wejście na Schody jest między nimi | koło zębate | jedyne piętro, które zmienia układ | — |
 | Wahadło i dzwon **[nowe]** | uwięziona kulka w krótkim kanale; mocne trafienie wybija ją w dzwon, „bong” | wahadło | smaczek; każdy „bong” dokłada 1 do paska ciężarków | — |
 

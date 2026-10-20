@@ -34,9 +34,13 @@ Floor {
     readonly property vector2d oilSpot: Qt.vector2d(-120, 125)
     readonly property vector2d crankSpot: Qt.vector2d(-38, 35)
     readonly property vector2d weightSpot: Qt.vector2d(-40, -10)
+    readonly property vector2d shelfSpot: Qt.vector2d(-125, -26)
+    readonly property real shelfAngle: 1.1
+    readonly property real shelfLength: 84
+    readonly property real shelfDepth: 50
     readonly property vector2d dialCentre: Qt.vector2d(0, -150)
     readonly property real handsRadius: 70
-    readonly property var handsAngles: [70 * Math.PI / 180, 15 * Math.PI / 180, -20 * Math.PI / 180]
+    readonly property var handsAngles: [Math.PI, 5 * Math.PI / 6, 2 * Math.PI / 3]
     readonly property var handsSpots: handsAngles.map(
         a => Qt.vector2d(dialCentre.x + handsRadius * Math.cos(a), dialCentre.y + handsRadius * Math.sin(a)))
     readonly property int handsSet: running ? handsAngles.length : hands.progress
@@ -414,6 +418,24 @@ Floor {
         aim: clock.handsNext
         along: (clock.handsArrowY - clock.flipperArrowY) / (clock.handsNext.y - clock.flipperArrowY)
         lockText: "f8.hands.lock"
+    }
+
+    Wall {
+        positionA: Qt.vector2d(clock.shelfSpot.x - clock.shelfLength / 2 * Math.cos(clock.shelfAngle),
+                               clock.shelfSpot.y - clock.shelfLength / 2 * Math.sin(clock.shelfAngle))
+        positionB: Qt.vector2d(clock.shelfSpot.x + clock.shelfLength / 2 * Math.cos(clock.shelfAngle),
+                               clock.shelfSpot.y + clock.shelfLength / 2 * Math.sin(clock.shelfAngle))
+        thickness: clock.shelfDepth
+        painted: false
+    }
+
+    PropArt {
+        position: clock.shelfSpot
+        angle: clock.shelfAngle
+        artWidth: clock.shelfLength
+        artHeight: clock.shelfDepth
+        image: "f8_shelf"
+        lightColor: Theme.brass
     }
 
     CaptiveBall {
