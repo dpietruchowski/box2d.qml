@@ -6,6 +6,7 @@ Body {
     id: post
 
     property real radius: 5
+    property real artRadius: radius + 1
 
     type: Body.Static
     fixtures: [
@@ -14,10 +15,15 @@ Body {
             restitution: Physics.rubberRestitution
             shape: CircleShape {
                 radius: post.radius
-                fillColor: Theme.iron
-                strokeColor: Theme.paint
-                strokeWidth: 1
+                fillColor: Theme.clear
+                strokeColor: Theme.clear
             }
         }
     ]
+
+    PostDot {
+        x: post.radius - radius
+        y: post.radius - radius
+        radius: post.artRadius
+    }
 }

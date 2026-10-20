@@ -1,0 +1,7 @@
+file(READ "${IN}" svg)
+string(REPLACE "fill=\"none\"" "fillkeep=\"none\"" svg "${svg}")
+string(REPLACE "stroke=\"none\"" "strokekeep=\"none\"" svg "${svg}")
+string(REGEX REPLACE "([ \t\r\n])(fill|stroke)=\"[^\"]*\"" "\\1\\2=\"#000000\"" svg "${svg}")
+string(REPLACE "fillkeep=" "fill=" svg "${svg}")
+string(REPLACE "strokekeep=" "stroke=" svg "${svg}")
+file(WRITE "${OUT}" "${svg}")

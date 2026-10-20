@@ -33,14 +33,13 @@ Item {
             required property int index
             readonly property real offset: (index - (root.chevronCount - 1) / 2) * root.spacing
 
-            visible: root.wanted
             symbol: "chevron"
             size: 26
             cx: root.centre.x + Math.cos(root.directionRad) * offset
             cy: root.centre.y + Math.sin(root.directionRad) * offset
             rotation: root.directionDeg - 90
-            paintColor: root.tint
-            lightColor: root.tint
+            paintColor: Theme.amber
+            lightColor: Theme.amber
             insertState: !root.wanted ? "off" : (index === root.litChevron ? "lit" : "ready")
         }
     }

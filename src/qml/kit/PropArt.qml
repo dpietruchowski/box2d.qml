@@ -12,6 +12,8 @@ Item {
     property real artHeight: 48
     property string image
     property color lightColor: Theme.amber
+    property bool shadow: !/(_inlay|_rug)$/.test(image)
+    property real shadowDistance: 4
     property real shakeDistance: 3
     property real swing: 0
     property vector2d pivot: Qt.vector2d(0, 0)
@@ -54,6 +56,22 @@ Item {
             width: view.artWidth
             height: view.artHeight
             transform: Translate { id: nudge }
+
+            Image {
+                id: shadowImage
+                readonly property vector2d offset: Kit.rotate(view.shadowDistance, -view.shadowDistance, -view.angle)
+                x: offset.x
+                y: offset.y
+                width: parent.width
+                height: parent.height
+                visible: view.shadow && view.image !== ""
+                opacity: 0.4
+                source: visible ? "qrc:/art/shadow/" + view.image + ".svg" : ""
+                sourceSize: artImage.sourceSize
+                smooth: true
+                asynchronous: false
+                transform: Scale { yScale: -1; origin.y: shadowImage.height / 2 }
+            }
 
             Image {
                 id: artImage

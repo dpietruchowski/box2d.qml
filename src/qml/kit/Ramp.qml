@@ -34,6 +34,8 @@ Item {
     readonly property int railCategory: 64
     readonly property int riderCategory: 128
     readonly property real railThickness: 3
+    readonly property real shadowDistance: 5
+    readonly property real tieSpacing: 28
     readonly property real shadowLift: 7
     readonly property real exitSlack: 3
     readonly property real centring: 6
@@ -396,11 +398,8 @@ Item {
             ctx.fill()
         }
 
-        function dropped(points, from) {
-            return points.map((p, i) => {
-                const lift = 2 + ramp.shadowLift * ramp.geo.heights[from + i]
-                return [p[0] + lift * ramp.mirror, p[1] - lift]
-            })
+        function dropped(points) {
+            return points.map(p => [p[0] + ramp.shadowDistance, p[1] - ramp.shadowDistance])
         }
 
         function shade(alpha) {
@@ -464,14 +463,19 @@ Item {
             const deckLeft = left.slice(t)
             const deckRight = right.slice(t)
             const ties = []
-            for (let i = t + 3; i < left.length - 2; i += 5)
-                ties.push(i)
+            let nextTie = g.along[t] + ramp.tieSpacing
+            for (let i = t + 1; i < left.length - 2; ++i) {
+                if (g.along[i] >= nextTie) {
+                    ties.push(i)
+                    nextTie += ramp.tieSpacing
+                }
+            }
 
-            fill(ctx, dropped(deckLeft, t).concat(dropped(deckRight, t).reverse()), shade(0.28))
+            fill(ctx, dropped(deckLeft).concat(dropped(deckRight).reverse()), shade(0.28))
             for (const i of ties)
-                stroke(ctx, dropped([left[i], right[i]], i), shade(0.35), 3)
-            stroke(ctx, dropped(left, 0), shade(0.45), 3.5)
-            stroke(ctx, dropped(right, 0), shade(0.45), 3.5)
+                stroke(ctx, dropped([left[i], right[i]]), shade(0.35), 3)
+            stroke(ctx, dropped(left), shade(0.35), 3.5)
+            stroke(ctx, dropped(right), shade(0.35), 3.5)
 
             const throatLeft = left.slice(0, t + 1)
             const throatRight = right.slice(0, t + 1)
@@ -482,7 +486,7 @@ Item {
             ctx.lineCap = "round"
 
             for (const i of ties)
-                stroke(ctx, [left[i], right[i]], Theme.iron, 2)
+                stroke(ctx, [left[i], right[i]], Qt.darker(Theme.text, 2.2), 2)
 
             const lit = ramp.insertState !== "off"
             for (const s of [g.along[t] + 10, g.along[t] + 26, g.along[t] + 42])
@@ -548,7 +552,7 @@ Item {
             readonly property real lift: spot ? 2 + ramp.shadowLift * spot.h : 0
 
             visible: spot !== null
-            x: spot ? spot.x + lift * ramp.mirror - 12 : 0
+            x: spot ? spot.x + lift - 12 : 0
             y: spot ? spot.y - lift - 12 : 0
             width: 24
             height: 24

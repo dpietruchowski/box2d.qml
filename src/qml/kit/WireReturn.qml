@@ -148,6 +148,38 @@ Item {
             return points.map(point => [point[0] + dx * wire.m, point[1] + dy])
         }
 
+        function railLength(rail) {
+            let total = 0
+            for (let i = 1; i < rail.length; ++i)
+                total += Math.hypot(rail[i][0] - rail[i - 1][0], rail[i][1] - rail[i - 1][1])
+            return total
+        }
+
+        function pointAt(rail, distance) {
+            let left = distance
+            for (let i = 1; i < rail.length; ++i) {
+                const len = Math.hypot(rail[i][0] - rail[i - 1][0], rail[i][1] - rail[i - 1][1])
+                if (left <= len || i === rail.length - 1) {
+                    const u = len > 0 ? Math.min(1, left / len) : 0
+                    return [rail[i - 1][0] + (rail[i][0] - rail[i - 1][0]) * u, rail[i - 1][1] + (rail[i][1] - rail[i - 1][1]) * u]
+                }
+                left -= len
+            }
+            return rail[rail.length - 1]
+        }
+
+        function sleepers(outer, inner, spacing) {
+            const outerLength = railLength(outer)
+            const innerLength = railLength(inner)
+            const count = Math.floor((outerLength + innerLength) / 2 / spacing)
+            const result = []
+            for (let k = 1; k <= count; ++k) {
+                const f = (k - 0.5) / count
+                result.push([pointAt(outer, f * outerLength), pointAt(inner, f * innerLength)])
+            }
+            return result
+        }
+
         function shade(alpha) {
             return Qt.rgba(0, 0, 0, alpha)
         }
@@ -209,14 +241,13 @@ Item {
 
             const outer = wire.outerRail
             const inner = wire.innerRail
-            const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-            const ties = [[[-250, -150], [-210, -150]], [outer[4], inner[4]], [middle(outer[6], outer[7]), middle(inner[6], inner[7])]]
+            const ties = sleepers(outer, inner, 28)
             for (const tie of ties)
-                stroke(ctx, shifted(tie, 2.5, -2.5), shade(0.4), 3, 0)
+                stroke(ctx, shifted(tie, 5, -5), shade(0.35), 3, 0)
             for (const rail of [outer, inner])
-                stroke(ctx, shifted(rail, 2.5, -2.5), shade(0.45), 3.5, 4)
+                stroke(ctx, shifted(rail, 5, -5), shade(0.35), 3.5, 4)
             for (const tie of ties)
-                stroke(ctx, tie, Theme.iron, 2, 0)
+                stroke(ctx, tie, Qt.darker(Theme.text, 2.2), 2, 0)
             for (const rail of [outer, inner]) {
                 stroke(ctx, rail, Qt.darker(Theme.text, 1.5), 3.4, 4)
                 stroke(ctx, shifted(rail, -0.6, 0.6), Theme.text, 1.3, 4)

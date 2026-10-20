@@ -117,6 +117,7 @@ Item {
                 artWidth: root.indicatorSize * 1.3
                 artHeight: root.indicatorSize * 0.7
                 image: "wind"
+                shadow: false
                 opacity: Math.sin(phase * Math.PI)
             }
         }

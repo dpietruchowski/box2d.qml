@@ -40,6 +40,27 @@ qt_add_resources(box2d_app art
     FILES ${art_files}
 )
 
+set(shadow_dir ${CMAKE_CURRENT_BINARY_DIR}/art_shadow)
+set(shadow_files)
+foreach(art_file ${art_files})
+    get_filename_component(art_name ${art_file} NAME)
+    add_custom_command(
+        OUTPUT ${shadow_dir}/${art_name}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${shadow_dir}
+        COMMAND ${CMAKE_COMMAND} -DIN=${art_file} -DOUT=${shadow_dir}/${art_name}
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/silhouette.cmake
+        DEPENDS ${art_file} ${CMAKE_CURRENT_SOURCE_DIR}/cmake/silhouette.cmake
+        VERBATIM
+    )
+    list(APPEND shadow_files ${shadow_dir}/${art_name})
+endforeach()
+target_sources(box2d_app PRIVATE ${shadow_files})
+qt_add_resources(box2d_app art_shadow
+    PREFIX /art/shadow
+    BASE ${shadow_dir}
+    FILES ${shadow_files}
+)
+
 qt_add_resources(box2d_app sounds
     PREFIX /
     FILES
@@ -192,6 +213,7 @@ qt_add_qml_module(box2d_app
         qml/kit/EntryLane.qml
         qml/kit/Ramp.qml
         qml/kit/LowerPlayfield.qml
+        qml/kit/PostDot.qml
         qml/kit/RubberPost.qml
         qml/kit/SavePost.qml
         qml/kit/Objective.qml

@@ -1,6 +1,7 @@
 import QtQuick
 import Box2D 1.0
 import "game"
+import "kit"
 import "kit/kit.js" as Kit
 
 Body {
@@ -12,6 +13,8 @@ Body {
     property real kickSpeed: Physics.slingKickSpeed
     property real faceMargin: Physics.slingFaceMargin
     property int score: 10
+    property color rubberColor: "#EFE3C4"
+    property real rubberFlash: 0
     property var shape: [[-baseWidth / 2, -legHeight / 2], [baseWidth / 2, -legHeight / 2], [-baseWidth / 2, legHeight / 2]]
     property var outline: shape.map(v => Qt.point(side * v[0], v[1]))
 
@@ -64,11 +67,42 @@ Body {
             shape: PolygonShape {
                 vertices: sling.outline
                 fillColor: Theme.wood
-                strokeColor: Theme.amber
-                strokeWidth: 2
+                strokeColor: Qt.darker(Theme.wood, 1.6)
+                strokeWidth: 1.5
             }
         }
     ]
+
+    Item {
+        x: -Math.min(...sling.outline.map(p => p.x))
+        y: -Math.min(...sling.outline.map(p => p.y))
+
+        Rectangle {
+            readonly property point from: sling.outline[1]
+            readonly property point to: sling.outline[2]
+            readonly property real span: Math.hypot(to.x - from.x, to.y - from.y)
+
+            x: (from.x + to.x) / 2 - span / 2
+            y: (from.y + to.y) / 2 - height / 2
+            width: span
+            height: 3.2
+            radius: height / 2
+            rotation: Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI
+            color: Qt.lighter(sling.rubberColor, 1 + 0.6 * sling.rubberFlash)
+            antialiasing: true
+        }
+
+        Repeater {
+            model: sling.outline
+
+            PostDot {
+                required property point modelData
+                x: modelData.x - radius
+                y: modelData.y - radius
+                radius: 5
+            }
+        }
+    }
 
     onBeginContact: (own, other) => {
         if (cooldown.running || !Kit.isBall(other.body))
@@ -86,7 +120,7 @@ Body {
 
     SequentialAnimation {
         id: flash
-        NumberAnimation { target: sling; property: "opacity"; to: 0.4; duration: 40 }
-        NumberAnimation { target: sling; property: "opacity"; to: 1.0; duration: 120 }
+        NumberAnimation { target: sling; property: "rubberFlash"; to: 1; duration: 20 }
+        NumberAnimation { target: sling; property: "rubberFlash"; to: 0; duration: 100 }
     }
 }

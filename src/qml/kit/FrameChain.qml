@@ -19,7 +19,7 @@ Item {
 
     readonly property var path: points.map(p => [mirror * p[0], p[1]])
     readonly property bool painted: solid && path.length > 1 && (fillColor.a > 0 || strokeColor.a > 0)
-    readonly property real artThickness: Math.max(thickness, 7)
+    readonly property real artThickness: Math.max(thickness, 9)
     readonly property real postRadius: artThickness / 2 + 1.5
     readonly property vector2d shadowOffset: Qt.vector2d(1.5, -2.5)
     readonly property var bounds: {
