@@ -29,7 +29,7 @@ Item {
         }
     ]
     readonly property var chapter: chapters[chapterIndex]
-    readonly property real unit: Math.min(content.width / 360, content.height / 780)
+    readonly property real unit: Math.min(content.width / 360, (content.height - content.width * 32 / 128) / 660)
     readonly property bool startLocked: flow ? flow.startLocked : false
     readonly property int score: flow ? flow.score : 0
     readonly property bool newRecord: flow ? flow.newRecord : false
@@ -140,54 +140,60 @@ Item {
         anchors.rightMargin: menu.rightInset
     }
 
-    Column {
+    Rectangle {
+        x: 0
+        y: 0
+        width: parent.width
+        height: header.y + header.height
+        color: "#0A0705"
+    }
+
+    DotMatrixDisplay {
+        id: header
+        x: content.x
+        y: content.y
+        width: content.width
+        height: width * 32 / 128
+        columns: 128
+        rows: 32
+        tint: Theme.amber
+        dotGap: 0.2
+    }
+
+    Row {
+        id: dots
         anchors.horizontalCenter: content.horizontalCenter
-        anchors.verticalCenter: content.verticalCenter
-        spacing: 16 * menu.unit
+        anchors.top: header.bottom
+        anchors.topMargin: 8 * menu.unit
+        spacing: 6 * menu.unit
+        height: 8 * menu.unit
 
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 336 * menu.unit
-            height: header.height + dots.height + 22 * menu.unit
-            radius: 6 * menu.unit
-            color: menu.chapter.frame
-            border.width: Math.max(1, 1.5 * menu.unit)
-            border.color: menu.chapter.line
+        Repeater {
+            model: Math.max(3, menu.chapters.length)
 
-            DotMatrixDisplay {
-                id: header
-                x: 10 * menu.unit
-                y: 8 * menu.unit
-                width: parent.width - 20 * menu.unit
-                height: width * 32 / 128
-                columns: 128
-                rows: 32
-                tint: menu.chapter.accent
-                dotGap: 0.2
-            }
-
-            Row {
-                id: dots
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: header.bottom
-                anchors.topMargin: 6 * menu.unit
-                spacing: 6 * menu.unit
-                height: 8 * menu.unit
-
-                Repeater {
-                    model: Math.max(3, menu.chapters.length)
-
-                    Rectangle {
-                        required property int index
-                        width: 7 * menu.unit
-                        height: width
-                        radius: width / 2
-                        color: index === menu.chapterIndex ? menu.chapter.accent : menu.chapter.line
-                        opacity: index < menu.chapters.length ? 1 : 0.6
-                    }
-                }
+            Rectangle {
+                required property int index
+                width: 7 * menu.unit
+                height: width
+                radius: width / 2
+                color: index === menu.chapterIndex ? menu.chapter.accent : menu.chapter.line
+                opacity: index < menu.chapters.length ? 1 : 0.6
             }
         }
+    }
+
+    Item {
+        id: below
+        anchors.left: content.left
+        anchors.right: content.right
+        anchors.top: dots.bottom
+        anchors.bottom: content.bottom
+    }
+
+    Column {
+        anchors.horizontalCenter: below.horizontalCenter
+        anchors.verticalCenter: below.verticalCenter
+        spacing: 16 * menu.unit
 
         Item {
             id: card
