@@ -103,6 +103,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     app.setOrganizationName(QStringLiteral("box2dqml"));
     app.setApplicationName(QStringLiteral("Pinball"));
+    app.setApplicationDisplayName(QStringLiteral("Pinball Tales"));
 
     QB2QmlModule::registerTypes();
     DmdQmlModule::registerTypes();

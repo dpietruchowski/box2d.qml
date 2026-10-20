@@ -7,7 +7,7 @@ Window {
     height: 840
     visible: true
     color: Theme.backdrop
-    title: qsTr("Latarnik")
+    title: "Pinball Tales"
 
     Component.onCompleted: {
         if (Qt.platform.os === "android")
