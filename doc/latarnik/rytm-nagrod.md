@@ -123,14 +123,14 @@ Brak kroków opcjonalnych, które wypełniłyby wspinaczkę.
 
 ### F8 Zegar
 
-Do schodów: lampa → olej (potrzebny oilcan z F6) → korba (≥10 ciężarków) → hamulec.
+Do schodów: lampa → olej (potrzebny oilcan z F6) → korba (≥10 ciężarków) → wskazówki.
 
 | krok | zasięg % | s (model) | s (cal) | sygnał końca |
 |---|---|---|---|---|
 | lampa | 21,5 | 21 | 9 | `match_strike`, `chime_chord`, `light_on`, haptyka, „f8.lamp.lit" |
 | olej | 19,0 | 24 | 11 | `chime_chord`, haptyka, 200 pkt, „f8.oil.done"; bez oilcana `gear_grind` |
 | korba ×10 | 14,9 (klaster ×3) | 91 | 41 | `hit` + haptyka; po 10: `chime_chord`, haptyka, 200 pkt, „f8.weights.full" |
-| hamulec | 21,0 | 21 | 10 | `chime_chord`, haptyka `light_on`, 300 pkt, „f8.mechanism" |
+| wskazówki (3 płytki po kolei, zamiast hamulca) | do zmierzenia | – | – | `gear_tick` + 50 pkt za płytkę; po trzeciej `chime_chord`, haptyka `light_on`, 300 pkt, „f8.mechanism" |
 | wspinaczka | 0,0 (0 z 390 strzałów) | brak | brak | jw. |
 
 ### F9 Galeria

@@ -89,8 +89,12 @@ Floor {
     }
 
     function lampHit() {
-        if (lit || !lampGoal.ready)
+        if (lit)
             return
+        if (!lampGoal.ready) {
+            lampGoal.sayLock()
+            return
+        }
         Quest.lightFloor(9)
         sound("match_strike")
         sound("chime_chord")
@@ -173,7 +177,6 @@ Floor {
         art: ["f9_lantern_dark", "f9_lantern_lit"]
         stageAt: [7]
         parts: [{ points: [[-20, -34], [20, -34], [20, 32], [-20, 32]] }]
-        questId: "f9.lamp"
         needed: 7
         breaks: false
         external: gallery.lit ? 7 : gallery.cleanPanes
@@ -209,6 +212,14 @@ Floor {
         origin: gallery.lampSpot
         durationMs: 900
         targets: [lantern]
+    }
+
+    Rollover {
+        id: lampGate
+        position: Qt.vector2d(110, 100)
+        latch: false
+        score: 0
+        questId: "f9.lamp"
     }
 
     PropInlet {

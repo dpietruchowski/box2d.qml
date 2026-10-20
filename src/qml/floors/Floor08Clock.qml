@@ -28,20 +28,28 @@ Floor {
     readonly property color lampColor: Theme.amber
     readonly property color oilColor: Theme.olive
     readonly property color crankColor: Theme.ochre
-    readonly property color leverColor: Theme.warn
+    readonly property color handsColor: Theme.warn
     readonly property color crankTint: oiled ? crankColor : Theme.iron
     readonly property vector2d lampSpot: Qt.vector2d(0, 205)
     readonly property vector2d oilSpot: Qt.vector2d(-120, 125)
     readonly property vector2d crankSpot: Qt.vector2d(-38, 35)
     readonly property vector2d weightSpot: Qt.vector2d(-40, -10)
-    readonly property vector2d leverSpot: Qt.vector2d(-125, -26)
+    readonly property vector2d dialCentre: Qt.vector2d(0, -150)
+    readonly property real handsRadius: 70
+    readonly property var handsAngles: [70 * Math.PI / 180, 15 * Math.PI / 180, -20 * Math.PI / 180]
+    readonly property var handsSpots: handsAngles.map(
+        a => Qt.vector2d(dialCentre.x + handsRadius * Math.cos(a), dialCentre.y + handsRadius * Math.sin(a)))
+    readonly property int handsSet: running ? handsAngles.length : hands.progress
+    readonly property vector2d handsNext: handsSpots[Math.min(hands.progress, handsAngles.length - 1)]
+    readonly property real flipperArrowY: -442.4
+    readonly property real handsArrowY: -250
+    property double handsSaid: 0
     readonly property vector2d pendulumSpot: Qt.vector2d(130, 175)
     readonly property real pendulumLength: 58
     readonly property vector2d bellSpot: Qt.vector2d(pendulumSpot.x, pendulumSpot.y + pendulumLength + 35)
     readonly property vector2d shaftEnd: Qt.vector2d(-frame.mirror * 182, 300)
     readonly property real gearSpread: 52
     readonly property real lampTilt: 0.3
-    readonly property real leverAngle: 1.1
     readonly property alias catSpot: cat
     property double bellSaid: 0
     property real shaftShown: 0
@@ -104,13 +112,54 @@ Floor {
         addWeight(crankSpot, 5)
     }
 
-    function brakeHit() {
-        if (running || !brakeGoal.ready)
+    function handsLocked() {
+        hands.reset()
+        sound("gear_grind")
+        haptic("hit")
+        const now = SimClock.now
+        if (now - handsSaid > 4000) {
+            handsSaid = now
+            handsGoal.sayLock()
+        }
+    }
+
+    function handStepped(index) {
+        if (running)
             return
+        if (!handsGoal.ready) {
+            handsLocked()
+            return
+        }
+        points(50, handsSpots[index])
+    }
+
+    function handsWrong() {
+        if (running)
+            return
+        if (!handsGoal.ready) {
+            handsLocked()
+            return
+        }
+        sound("gear_grind")
+        haptic("hit")
+        const now = SimClock.now
+        if (now - handsSaid > 4000) {
+            handsSaid = now
+            say("f8.hands.wrong")
+        }
+    }
+
+    function handsDone() {
+        if (running)
+            return
+        if (!handsGoal.ready) {
+            handsLocked()
+            return
+        }
         Quest.set("f8.mechanism")
         sound("chime_chord")
         haptic("light_on")
-        points(300, leverSpot)
+        points(300, dialCentre)
         say("f8.mechanism")
     }
 
@@ -203,7 +252,7 @@ Floor {
         id: lampWave
         origin: clock.lampSpot
         durationMs: 900
-        targets: [funnel, weightsArt, lever]
+        targets: [funnel, weightsArt]
     }
 
     Objective {
@@ -296,45 +345,75 @@ Floor {
         lightColor: clock.crankColor
     }
 
-    TableProp {
-        id: lever
-        position: clock.leverSpot
-        angle: clock.leverAngle
-        artWidth: 84
-        artHeight: 64
-        art: ["f8_lever_up", "f8_lever_down"]
-        mode: "toggle"
-        parts: [{ points: [[-39, -25.4], [39, -25.4], [42.3, -16.9], [42.3, 16.9], [39, 25.4], [-39, 25.4], [-42.3, 16.9], [-42.3, -16.9]] }]
-        active: brakeGoal.ready && !clock.running
-        showLamps: false
-        kickSpeed: 150
-        lightColor: clock.leverColor
-        questId: "f8.brake"
-        onToggled: isOn => {
-            if (isOn)
-                clock.brakeHit()
-        }
-        onBlocked: {
-            if (!clock.running) {
-                sound("hit")
-                haptic("hit")
-                brakeGoal.sayLock()
-            }
-        }
+    SequenceTargets {
+        id: hands
+
+        readonly property vector2d position: clock.handsNext
+
+        positions: clock.handsSpots
+        pattern: [0, 1, 2]
+        questId: "f8.hands"
+        questPrefix: "f8.hands"
+        followNext: true
+        targetWidth: 40
+        score: 0
+        soundName: "gear_tick"
+        lightColor: clock.handsColor
+        onStepped: index => clock.handStepped(index)
+        onWrongHit: clock.handsWrong()
+        onCompleted: clock.handsDone()
         Component.onCompleted: {
             if (clock.running)
-                on = true
+                progress = pattern.length
+        }
+    }
+
+    Repeater {
+        model: clock.handsAngles.length
+
+        Rectangle {
+            required property int index
+            readonly property real reach: clock.handsRadius - 28
+            readonly property bool set: index < clock.handsSet
+            readonly property bool next: !set && index === clock.handsSet && handsGoal.ready
+            x: clock.dialCentre.x + reach * Math.cos(clock.handsAngles[index]) - width / 2
+            y: clock.dialCentre.y + reach * Math.sin(clock.handsAngles[index]) - height / 2
+            z: Theme.zArt + 1
+            width: 10
+            height: 10
+            radius: 5
+            color: set || next ? clock.handsColor : Theme.iron
+            border.width: 1.5
+            border.color: Theme.backdrop
+            opacity: set ? 0.95 : next ? (hands.blinkStep % 2 ? 0.95 : 0.35) : 0.5
+        }
+    }
+
+    Rectangle {
+        readonly property real handAngle: clock.handsSet > 0 ? clock.handsAngles[clock.handsSet - 1] : -Math.PI / 2
+        x: clock.dialCentre.x
+        y: clock.dialCentre.y - height / 2
+        z: Theme.zArt + 1
+        width: 40
+        height: 4
+        radius: 2
+        transformOrigin: Item.Left
+        rotation: handAngle * 180 / Math.PI
+        visible: clock.handsSet > 0
+        color: clock.handsColor
+        Behavior on rotation {
+            NumberAnimation { duration: 260; easing.type: Easing.OutBack }
         }
     }
 
     Objective {
-        id: brakeGoal
-        step: "f8.brake"
-        color: clock.leverColor
-        arrowSide: 1
-        aim: clock.leverSpot
-        along: 0.72
-        lockText: "f8.brake.lock"
+        id: handsGoal
+        step: "f8.hands"
+        color: clock.handsColor
+        arrowSide: clock.handsNext.x > 0 ? 1 : -1
+        aim: clock.handsNext
+        along: (clock.handsArrowY - clock.flipperArrowY) / (clock.handsNext.y - clock.flipperArrowY)
+        lockText: "f8.hands.lock"
     }
 
     CaptiveBall {

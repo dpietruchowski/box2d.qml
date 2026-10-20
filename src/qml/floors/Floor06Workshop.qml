@@ -65,6 +65,10 @@ Floor {
     readonly property real toolsTilt: 0
     readonly property real toolsGap: 76
     readonly property real toolsLean: 25
+    readonly property real toolsSpacing: Math.hypot(toolsLean, toolsGap)
+    readonly property real toolsAngle: Math.atan2(toolsGap, toolsLean)
+    readonly property real toolsBackDepth: 9
+    readonly property real toolsBackHalf: 110
     readonly property var toolNames: ["hammer", "pliers", "screwdriver"]
     readonly property vector2d oilcanSpot: Qt.vector2d(-85, -5)
     readonly property vector2d spoolSpot: Qt.vector2d(-25, 243)
@@ -146,10 +150,15 @@ Floor {
         return Qt.vector2d(toolsSpot.x + (index - 1) * toolsLean, toolsSpot.y + (index - 1) * toolsGap)
     }
 
-    function toolHit(name) {
+    function toolsBackPoint(side) {
+        const along = side * toolsBackHalf
+        return Qt.vector2d(toolsSpot.x + along * Math.cos(toolsAngle) - toolsBackDepth * Math.sin(toolsAngle),
+                           toolsSpot.y + along * Math.sin(toolsAngle) + toolsBackDepth * Math.cos(toolsAngle))
+    }
+
+    function toolDown(index) {
+        const name = toolNames[index]
         Quest.set("f6." + name)
-        haptic("hit")
-        points(20, toolsSpot)
         if (name === "hammer") {
             hammerDrop.restart()
             switchDrop.restart()
@@ -172,8 +181,6 @@ Floor {
             shearsHit()
         else if (questId === "f6.vise")
             strikeVise()
-        else if (toolNames.some(name => questId === "f6." + name))
-            toolHit(questId.slice(3))
     }
 
     Component.onCompleted: {
@@ -419,7 +426,7 @@ Floor {
 
     PropArt {
         position: workshop.toolsSpot
-        angle: Math.atan2(workshop.toolsGap, workshop.toolsLean)
+        angle: workshop.toolsAngle
         artWidth: 250
         artHeight: 74
         image: "f6_toolboard"
@@ -507,6 +514,30 @@ Floor {
         }
     }
 
+    TargetBank {
+        id: toolBank
+
+        position: workshop.toolsSpot
+        angle: workshop.toolsAngle
+        spacing: workshop.toolsSpacing
+        symbols: workshop.toolNames
+        persistPrefix: "f6.tool"
+        questPrefix: "f6.tool"
+        inserts: false
+        drawTargets: false
+        targetWidth: 50
+        targetHeight: 10
+        score: 20
+        soundName: "metal_ding"
+        onTargetDown: index => workshop.toolDown(index)
+    }
+
+    Wall {
+        positionA: workshop.toolsBackPoint(-1)
+        positionB: workshop.toolsBackPoint(1)
+        painted: false
+    }
+
     Repeater {
         model: workshop.toolNames
 
@@ -514,27 +545,23 @@ Floor {
             id: slot
 
             required property string modelData
+            required property int index
             readonly property vector2d spot: workshop.toolSpot(modelData)
+            readonly property bool down: {
+                Quest.revision
+                return Quest.has(toolBank.flagOf(index))
+            }
             readonly property bool taken: {
                 Quest.revision
                 return Quest.has("f6." + modelData)
             }
 
-            TableProp {
+            PropArt {
                 position: slot.spot
                 angle: workshop.toolsTilt
                 artWidth: 60
                 artHeight: 88
-                art: ["f6_tool_" + slot.modelData, "f6_tool_" + slot.modelData + "_down"]
-                stageAt: [1]
-                parts: [{ points: [[-21, -38], [21, -38], [21, 38], [-21, 38]] }]
-                questId: "f6." + slot.modelData
-                counter: "f6." + slot.modelData
-                needed: 1
-                showLamps: false
-                breaks: true
-                hitSound: "metal_ding"
-                breakSound: "metal_ding"
+                image: slot.down ? "f6_tool_" + slot.modelData + "_down" : "f6_tool_" + slot.modelData
                 lightColor: workshop.toolsColor
             }
 

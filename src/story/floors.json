@@ -102,15 +102,15 @@
       { "id": "f6.spool", "produces": "f6.spool", "requires": ["light.6"], "hint": "f6.hint.spool", "element": "f6.spool" },
       { "id": "f6.shears", "produces": "f6.shears", "requires": ["f6.spool"], "hint": "f6.hint.shears", "element": "f6.shears" },
       { "id": "f6.vise", "produces": "item.wick", "requires": ["f6.shears"], "hint": "f6.hint.vise", "element": "f6.vise" },
-      { "id": "f6.hammer", "produces": "f6.hammer", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.hammer" },
-      { "id": "f6.pliers", "produces": "f6.pliers", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.pliers" },
-      { "id": "f6.screwdriver", "produces": "f6.screwdriver", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.screwdriver" },
+      { "id": "f6.hammer", "produces": "f6.hammer", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.tool.0" },
+      { "id": "f6.pliers", "produces": "f6.pliers", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.tool.1" },
+      { "id": "f6.screwdriver", "produces": "f6.screwdriver", "requires": ["light.6"], "hint": "f6.hint.tools", "element": "f6.tool.2" },
       {
         "id": "f6.oilcan",
         "produces": "item.oilcan",
         "requires": ["f6.hammer", "f6.pliers", "f6.screwdriver"],
         "hint": "f6.hint.tools",
-        "element": "f6.screwdriver"
+        "element": "f6.tool.2"
       }
     ],
     "stairs": ["light.6", "item.wick", "item.oilcan"],
@@ -144,7 +144,7 @@
       { "id": "f8.lamp", "produces": "light.8", "requires": ["item.matches"], "hint": "f8.hint.lamp", "element": "f8.lamp" },
       { "id": "f8.oiled", "produces": "f8.oiled", "requires": ["item.oilcan"], "hint": "f8.hint.oil", "element": "f8.oil" },
       { "id": "f8.crank", "produces": "f8.weights", "requires": ["f8.oiled"], "hint": "f8.hint.crank", "element": "f8.crank" },
-      { "id": "f8.brake", "produces": "f8.mechanism", "requires": ["f8.weights>=10"], "hint": "f8.hint.brake", "element": "f8.brake" }
+      { "id": "f8.hands", "produces": "f8.mechanism", "requires": ["f8.weights>=10"], "hint": "f8.hint.hands", "element": "f8.hands" }
     ],
     "stairs": ["light.8", "f8.mechanism"],
     "done": ["light.8", "f8.mechanism"],
