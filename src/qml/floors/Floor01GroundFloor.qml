@@ -269,7 +269,7 @@ Floor {
     ShotArrow {
         flipperSide: 1
         to: Qt.vector2d(ground.barrelCentre.x, ground.barrelCentre.y - 38)
-        along: 0.78
+        along: 0.885
         tint: ground.barrelColor
         wanted: ground.barrelHits > 0 && !ground.hasKey
     }
@@ -362,7 +362,7 @@ Floor {
         aim: ground.drawerFace
         color: ground.drawerColor
         arrowSide: 1
-        along: 0.73
+        along: 0.92
     }
 
     PropInlet {
