@@ -11,6 +11,6 @@
   <g transform="rotate(25 208 36)">
     <rect x="203" y="18" width="3.5" height="12" fill="#D9C39A"/>
     <rect x="210" y="18" width="3.5" height="12" fill="#D9C39A"/>
-    <rect x="199" y="29" width="18" height="16" rx="3" fill="#3A2A20" stroke="#D9C39A" stroke-width="2.5"/>
+    <rect x="199" y="29" width="18" height="16" rx="3" fill="#3A2A20"/>
   </g>
 </svg>

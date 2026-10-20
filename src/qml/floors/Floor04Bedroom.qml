@@ -257,7 +257,7 @@ Floor {
         color: bedroom.lampColor
         arrowSide: -1
         aim: Qt.vector2d(bedroom.cordEntry.x, bedroom.cordEntry.y + 16)
-        along: 0.7
+        along: 0.88
         lockText: "f4.lamp.dark"
     }
 
@@ -301,7 +301,7 @@ Floor {
         color: bedroom.chestColor
         arrowSide: 1
         aim: bedroom.chestSpot
-        along: 0.9
+        along: 0.84
         lockText: bedroom.hasKey ? "" : "f4.lock.key"
     }
 

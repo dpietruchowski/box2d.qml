@@ -20,9 +20,9 @@ Floor {
         return Quest.has("f5.telegraph")
     }
     readonly property color lampColor: Theme.amber
-    readonly property color knobColor: Theme.sea
-    readonly property color phonesColor: Theme.warn
-    readonly property color telegraphColor: Theme.spark
+    readonly property color knobColor: Theme.brass
+    readonly property color phonesColor: Theme.brass
+    readonly property color telegraphColor: Theme.brass
     readonly property var wirePath: [[-105, -14], [-123, 30], [-143, 72]]
     readonly property real wireSpeed: 700
     readonly property vector2d lampSpot: Qt.vector2d(-158, 112)
@@ -204,7 +204,7 @@ Floor {
         artWidth: 290
         artHeight: 181
         image: "f5_inlay"
-        opacity: 0.55
+        opacity: 0.3
     }
 
     Ramp {
@@ -237,7 +237,7 @@ Floor {
         color: radio.lampColor
         arrowSide: -1
         aim: wireRamp.entry
-        along: 0.7
+        along: 0.85
         lockText: "f5.lock.lamp"
     }
 
@@ -299,7 +299,7 @@ Floor {
             width: 18
             height: 18
             radius: 9
-            color: radio.knobColor
+            color: Theme.wood
         }
     }
 
@@ -318,7 +318,7 @@ Floor {
         color: radio.knobColor
         arrowSide: -1
         aim: Qt.vector2d(radio.knobSpot.x, radio.knobSpot.y - 22)
-        along: 0.928
+        along: 0.94
     }
 
     Item {
@@ -392,7 +392,7 @@ Floor {
         color: radio.phonesColor
         arrowSide: 1
         aim: radio.phonesSpot
-        along: 0.7
+        along: 0.83
         lockText: "f5.phones.miss"
     }
 
@@ -406,8 +406,8 @@ Floor {
 
             position: radio.keyAt(index)
             angle: radio.telegraphTilt
-            artWidth: 58
-            artHeight: 44
+            artWidth: 50
+            artHeight: 38
             art: ["f5_key_up", "f5_key_down"]
             mode: "toggle"
             parts: [{ points: [[-25, -20], [25, -20], [28, -14], [28, 14], [25, 20], [-25, 20], [-28, 14], [-28, -14]] }]

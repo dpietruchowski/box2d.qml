@@ -5,7 +5,7 @@
   <path d="M3 28 Q3 22 9 22 L19 22 L19 49 L9 49 Q3 49 3 43 Z" fill="#4B525E" stroke="#D9C39A" stroke-width="1.6" stroke-linejoin="round"/>
   <path d="M61 28 Q61 22 55 22 L45 22 L45 49 L55 49 Q61 49 61 43 Z" fill="#4B525E" stroke="#D9C39A" stroke-width="1.6" stroke-linejoin="round"/>
   <path d="M19 25 L19 46 M45 25 L45 46" fill="none" stroke="#22160C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M7 28 L7 43 M57 28 L57 43" fill="none" stroke="#FF7043" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M7 28 L7 43 M57 28 L57 43" fill="none" stroke="#B08D57" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M5.5 26 L11 24" fill="none" stroke="#E9DCC0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.4"/>
   <path d="M16 50 L16 39 Q32 25 48 39 L48 50 Z" fill="#120A04" stroke="#C8A060" stroke-width="2.6" stroke-linejoin="round"/>
 </svg>
