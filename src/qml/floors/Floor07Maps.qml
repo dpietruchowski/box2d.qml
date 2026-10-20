@@ -43,6 +43,8 @@ Floor {
     readonly property real courseStart: compassRadius + 16
     readonly property bool courseShown: compassDone && stairsOpen
     readonly property vector2d nextTrackSpot: trackSpots[Math.min(trackCount, 3)]
+    readonly property real flipperArrowY: -442.4
+    readonly property real arrowRowY: -50
     readonly property real needleAngle: courseShown ? courseAngle : (lit && !compassDone ? trackAngles[trackCount] : Math.PI / 2)
     readonly property color roseLit: Qt.lighter(compassColor, 1.7)
     readonly property color roseNext: Qt.lighter(compassColor, 2.3)
@@ -181,7 +183,7 @@ Floor {
         readonly property real dx: hook.x - tail.x
         readonly property real dy: hook.y - tail.y
         readonly property real span: Math.hypot(dx, dy)
-        readonly property real pitch: 5.5
+        readonly property real pitch: 6.5
 
         z: Theme.zElements + 1
 
@@ -196,25 +198,25 @@ Floor {
                 visible: reach <= lampChain.span - 2
                 x: lampChain.tail.x + lampChain.dx * reach / lampChain.span - width / 2
                 y: lampChain.tail.y + lampChain.dy * reach / lampChain.span - height / 2
-                width: 7
-                height: flat ? 1.6 : 4.2
+                width: 9
+                height: flat ? 3 : 6
                 radius: height / 2
                 rotation: Math.atan2(lampChain.dy, lampChain.dx) * 180 / Math.PI
-                color: flat ? Theme.brass : "transparent"
-                border.width: flat ? 0 : 1.2
-                border.color: Theme.brass
+                color: flat ? Theme.ochre : "transparent"
+                border.width: flat ? 0.8 : 2
+                border.color: flat ? Qt.darker(Theme.brass, 1.6) : Theme.ochre
             }
         }
 
         Rectangle {
             x: lampChain.hook.x - width / 2
             y: lampChain.hook.y - height / 2
-            width: 6
-            height: 6
-            radius: 3
+            width: 8
+            height: 8
+            radius: 4
             color: "transparent"
-            border.width: 1.4
-            border.color: Theme.brass
+            border.width: 2
+            border.color: Theme.ochre
         }
     }
 
@@ -235,7 +237,7 @@ Floor {
         color: maps.lampColor
         arrowSide: -1
         aim: maps.catchMouth
-        along: 0.502
+        along: 0.85
         lockText: "f7.lock.lamp"
     }
 
@@ -306,11 +308,46 @@ Floor {
             border.color: Theme.ochre
 
             Rectangle {
+                x: 3
+                y: -3
+                z: -1
+                width: parent.width
+                height: parent.height
+                radius: width / 2
+                color: Theme.backdrop
+                opacity: 0.4
+            }
+
+            Rectangle {
                 anchors.fill: parent
                 anchors.margins: 3
                 radius: width / 2
                 color: maps.compassColor
                 opacity: parent.marked ? 1 : (parent.next ? 0.3 + 0.6 * maps.roseBeat : 0)
+            }
+
+            Canvas {
+                anchors.fill: parent
+                antialiasing: true
+                onPaint: {
+                    const ctx = getContext("2d")
+                    const r = width / 2
+                    ctx.reset()
+                    const shade = ctx.createRadialGradient(r * 0.62, r * 1.38, 0, r, r, r)
+                    shade.addColorStop(0, "rgba(255, 244, 220, 0.55)")
+                    shade.addColorStop(0.3, "rgba(255, 244, 220, 0.12)")
+                    shade.addColorStop(0.7, "rgba(0, 0, 0, 0)")
+                    shade.addColorStop(1, "rgba(0, 0, 0, 0.45)")
+                    ctx.fillStyle = shade
+                    ctx.beginPath()
+                    ctx.arc(r, r, r - 2, 0, Math.PI * 2)
+                    ctx.fill()
+                    ctx.strokeStyle = "rgba(255, 244, 220, 0.5)"
+                    ctx.lineWidth = 1.5
+                    ctx.beginPath()
+                    ctx.arc(r, r, r - 1.5, Math.PI * 0.55, Math.PI * 0.95)
+                    ctx.stroke()
+                }
             }
         }
     }
@@ -422,7 +459,7 @@ Floor {
         color: maps.roseLit
         arrowSide: 1
         aim: maps.nextTrackSpot
-        along: 0.532
+        along: (maps.arrowRowY - maps.flipperArrowY) / (maps.nextTrackSpot.y - maps.flipperArrowY)
     }
 
     Item {
@@ -527,7 +564,7 @@ Floor {
         color: maps.pageColor
         arrowSide: 1
         aim: maps.pageSpot
-        along: 0.689
+        along: 0.83
         lockText: "f7.lock.page"
     }
 
@@ -555,15 +592,16 @@ Floor {
         radius: 26
         soft: true
         score: 0
-        color: Theme.brass
+        color: Theme.clear
+        rimColor: Theme.clear
         capped: false
     }
 
     PropArt {
         position: scrollBumper.position
         z: Theme.zElements + 1
-        artWidth: 47
-        artHeight: 39
+        artWidth: 68
+        artHeight: 48
         image: "f7_map_scroll"
     }
 }

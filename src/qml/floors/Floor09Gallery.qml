@@ -25,10 +25,13 @@ Floor {
     readonly property vector2d ropeSpot: Qt.vector2d(-60, -70)
     readonly property vector2d lampSpot: Qt.vector2d(154, 122)
     readonly property var paneSpots: [
-        Qt.vector2d(-135, 155), Qt.vector2d(-56, 92), Qt.vector2d(-128, 252),
-        Qt.vector2d(-38, 270), Qt.vector2d(118, -30), Qt.vector2d(60, 112)
+        Qt.vector2d(-130, 152), Qt.vector2d(-50, 88), Qt.vector2d(-127, 256),
+        Qt.vector2d(-34, 268), Qt.vector2d(122, -33), Qt.vector2d(65, 112)
     ]
-    readonly property var paneAngles: [-0.3, -0.35, 0.2, 0.2, 0.35, 0.6]
+    readonly property real paneAngle: 0.14
+    readonly property real feederAngle: 0.6
+    readonly property color beamColor: Theme.brass
+    readonly property color wireColor: Qt.hsla(0.6, 0.06, 0.75, 1)
     readonly property var railSpots: [Qt.vector2d(-20, 205), Qt.vector2d(45, 203), Qt.vector2d(105, 245)]
     readonly property vector2d ropeStart: Qt.vector2d(ropeSpot.x, ropeSpot.y + 18)
     readonly property int ropeSteps: 22
@@ -145,19 +148,21 @@ Floor {
         artWidth: 200
         artHeight: 125
         image: "f9_inlay"
-        opacity: 0.42
+        opacity: 0.3
     }
 
     Wall {
         positionA: Qt.vector2d(95, 32)
         positionB: Qt.vector2d(203, 56)
-        fillColor: Theme.iron
+        fillColor: gallery.beamColor
+        strokeColor: Qt.darker(gallery.beamColor, 1.6)
     }
 
     Wall {
         positionA: Qt.vector2d(203, 172)
         positionB: Qt.vector2d(120, 160)
-        fillColor: Theme.iron
+        fillColor: gallery.beamColor
+        strokeColor: Qt.darker(gallery.beamColor, 1.6)
     }
 
     TableProp {
@@ -193,8 +198,8 @@ Floor {
     ShotArrow {
         flipperSide: gallery.smallFlipper.side
         origin: gallery.smallTip
-        to: Qt.vector2d(gallery.lampSpot.x - 30, gallery.lampSpot.y - 6)
-        along: 0.4
+        to: Qt.vector2d(gallery.lampSpot.x - 24, gallery.lampSpot.y - 28)
+        along: 0.5
         tint: gallery.lampColor
         wanted: lampGoal.wanted
     }
@@ -243,7 +248,7 @@ Floor {
         color: gallery.ropeColor
         arrowSide: -1
         aim: gallery.ropeSpot
-        along: 0.902
+        along: 0.85
         lockText: "f9.lock.rope"
     }
 
@@ -261,7 +266,9 @@ Floor {
             radius: height / 2
             rotation: segment.angle * 180 / Math.PI
             color: Theme.ochre
-            opacity: gallery.roped ? 1 : 0.45
+            border.width: 0.8
+            border.color: Qt.darker(Theme.wood, 1.4)
+            opacity: gallery.roped ? 1 : 0.72
 
             Rectangle {
                 x: parent.width / 2 - 1
@@ -269,7 +276,7 @@ Floor {
                 width: 1.5
                 height: parent.height
                 rotation: 40
-                color: Theme.wood
+                color: Qt.darker(Theme.wood, 1.3)
             }
         }
     }
@@ -291,14 +298,14 @@ Floor {
                 width: parent.width
                 height: 3
                 radius: 1.5
-                color: Theme.iron
+                color: gallery.wireColor
             }
 
             Rectangle {
                 y: 8
                 width: parent.width
                 height: 2
-                color: Theme.iron
+                color: gallery.wireColor
             }
         }
     }
@@ -311,7 +318,7 @@ Floor {
         height: 10
         radius: 5
         color: "transparent"
-        border.color: Theme.iron
+        border.color: gallery.wireColor
         border.width: 2
     }
 
@@ -326,7 +333,7 @@ Floor {
             art: ["f9_pane_salty", "f9_pane_clean"]
             stageAt: [1]
             parts: [{ points: [[-31, -23], [31, -23], [31, 23], [-31, 23]] }]
-            angle: gallery.paneAngles[index]
+            angle: index === 5 ? gallery.feederAngle : gallery.paneAngle
             questId: "f9.pane" + (index + 1)
             counter: "f9.pane" + (index + 1)
             needed: 1
@@ -358,7 +365,7 @@ Floor {
             targetHeight: 20
             ridged: false
             score: 0
-            bodyColor: Theme.iron
+            bodyColor: gallery.wireColor
             edgeColor: Theme.backdrop
             lightColor: "transparent"
             soundName: "rain_iron"

@@ -152,7 +152,7 @@ Floor {
         artWidth: 250
         artHeight: 156
         image: "f8_inlay"
-        opacity: 0.42
+        opacity: 0.3
     }
 
     Gear {
@@ -212,7 +212,7 @@ Floor {
         color: clock.lampColor
         arrowSide: -1
         aim: clock.lampSpot
-        along: 0.6
+        along: 0.8
         lockText: "f8.lamp.dark"
     }
 
@@ -251,7 +251,7 @@ Floor {
         color: clock.oilColor
         arrowSide: -1
         aim: clock.oilSpot
-        along: 0.68
+        along: 0.88
         lockText: "f8.lock.oil"
     }
 
@@ -281,9 +281,9 @@ Floor {
         id: crankGoal
         step: "f8.crank"
         color: clock.crankColor
-        arrowSide: 1
-        aim: Qt.vector2d(clock.crankSpot.x, clock.crankSpot.y - 22)
-        along: 0.66
+        arrowSide: -1
+        aim: Qt.vector2d(clock.crankSpot.x + 24, clock.crankSpot.y)
+        along: 0.83
         lockText: "f8.crank.lock"
     }
 
@@ -333,7 +333,7 @@ Floor {
         color: clock.leverColor
         arrowSide: 1
         aim: clock.leverSpot
-        along: 0.93
+        along: 0.72
         lockText: "f8.brake.lock"
     }
 
@@ -368,7 +368,7 @@ Floor {
         Wall {
             required property int modelData
             positionA: Qt.vector2d(clock.pendulumSpot.x + modelData * 21, clock.pendulumSpot.y - 6)
-            positionB: Qt.vector2d(clock.pendulumSpot.x + modelData * 44, clock.pendulumSpot.y - 40)
+            positionB: Qt.vector2d(clock.pendulumSpot.x + modelData * 38, clock.pendulumSpot.y - 33)
             thickness: 6
             fillColor: Theme.iron
         }

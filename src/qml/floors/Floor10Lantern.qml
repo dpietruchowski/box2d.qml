@@ -46,6 +46,11 @@ Floor {
     readonly property vector2d wickSpot: Qt.vector2d(-86, -22)
     readonly property var fuelPipe: [Qt.vector2d(42, 30), Qt.vector2d(4, 30), Qt.vector2d(-24, 75)]
     readonly property var wickPipe: [Qt.vector2d(-66, -22), Qt.vector2d(-34, -8), Qt.vector2d(-34, 75)]
+    readonly property real pipeWidth: 9
+    readonly property color pipeEdge: Qt.darker(Theme.brass, 1.9)
+    readonly property var pipeFlanges: flanges(fuelPipe).concat(flanges(wickPipe))
+    readonly property var chainLines: [{ x: -168, from: 346, to: 276 }, { x: -14, from: 346, to: 288 }]
+    readonly property real chainPitch: 6.5
     readonly property real shipBaseY: 230
     readonly property real shipStep: 12
     readonly property vector2d shipPath: Qt.vector2d(-88, shipBaseY + shipStep * Math.min(shipHits, shipNeeded - 1))
@@ -78,6 +83,20 @@ Floor {
         for (let i = 0; i < upTo; ++i)
             total += points[i + 1].minus(points[i]).length()
         return total
+    }
+
+    function flanges(points) {
+        const out = []
+        for (let i = 1; i < points.length - 1; ++i) {
+            const span = points[i + 1].minus(points[i - 1])
+            out.push({ x: points[i].x, y: points[i].y, angle: Math.atan2(span.y, span.x) })
+        }
+        for (let i = 0; i < points.length - 1; ++i) {
+            const span = points[i + 1].minus(points[i])
+            if (span.length() > 45)
+                out.push({ x: points[i].x + span.x / 2, y: points[i].y + span.y / 2, angle: Math.atan2(span.y, span.x) })
+        }
+        return out
     }
 
     function ignite() {
@@ -195,11 +214,57 @@ Floor {
 
     PropArt {
         z: Theme.zArt
-        position: Qt.vector2d(0, -150)
+        position: Qt.vector2d(0, -158)
         artWidth: 250
         artHeight: 156
         image: "f10_inlay"
-        opacity: 0.42
+        opacity: 0.3
+    }
+
+    Item {
+        id: sealedLane
+
+        readonly property real sealBottom: lantern.frame.lift(0, 0).y
+        readonly property real sealTop: lantern.frame.lift(0, 410).y
+        readonly property real course: 13
+        readonly property real brick: 21
+
+        x: lantern.frame.mirror > 0 ? -246 : 204
+        y: sealBottom
+        z: Theme.zArt
+        width: 42
+        height: sealTop - sealBottom
+        clip: true
+
+        Repeater {
+            model: Math.ceil(sealedLane.height / sealedLane.course)
+
+            Item {
+                id: courseRow
+
+                required property int index
+
+                y: index * sealedLane.course
+                width: sealedLane.width
+                height: sealedLane.course
+
+                Repeater {
+                    model: 3
+
+                    Rectangle {
+                        required property int index
+                        x: index * sealedLane.brick - (courseRow.index % 2) * sealedLane.brick / 2 + 1
+                        y: 1
+                        width: sealedLane.brick - 2
+                        height: sealedLane.course - 2
+                        radius: 1.5
+                        color: Qt.darker(Theme.wood, 1.35)
+                        border.width: 1
+                        border.color: Qt.darker(Theme.wood, 2.2)
+                    }
+                }
+            }
+        }
     }
 
     Objective {
@@ -209,7 +274,7 @@ Floor {
         color: Theme.sea
         arrowSide: -1
         aim: lantern.tankSpot
-        along: 0.62
+        along: 0.8
         lockText: "f10.lock.tank"
     }
 
@@ -220,7 +285,7 @@ Floor {
         color: Theme.warn
         arrowSide: 1
         aim: lantern.wickSpot
-        along: 0.863
+        along: 0.89
         lockText: "f10.lock.wick"
     }
 
@@ -231,7 +296,7 @@ Floor {
         color: Theme.amber
         arrowSide: -1
         aim: lantern.lampSpot
-        along: 0.606
+        along: 0.7
         lockText: lantern.lampArmed ? "f10.lock.lamp" : "f10.lamp.cold"
     }
 
@@ -263,19 +328,38 @@ Floor {
     Repeater {
         model: lantern.fuelPipe.length - 1
 
-        Rectangle {
+        Item {
+            id: fuelSegment
+
             required property int index
             readonly property vector2d a: lantern.fuelPipe[index]
             readonly property vector2d b: lantern.fuelPipe[index + 1]
-            x: (a.x + b.x) / 2 - width / 2
-            y: (a.y + b.y) / 2 - height / 2
+            readonly property real span: b.minus(a).length()
+            x: a.x
+            y: a.y
             z: Theme.zArt + 1
-            width: b.minus(a).length() + 5
-            height: 5
-            radius: 2.5
             rotation: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
-            color: lantern.hasKerosene ? Theme.sea : Theme.brass
-            opacity: lantern.hasKerosene ? 0.9 : 0.5
+
+            Rectangle {
+                x: -lantern.pipeWidth / 2
+                y: -lantern.pipeWidth / 2
+                width: fuelSegment.span + lantern.pipeWidth
+                height: lantern.pipeWidth
+                radius: lantern.pipeWidth / 2
+                color: Theme.brass
+                border.width: 1.5
+                border.color: lantern.pipeEdge
+            }
+
+            Rectangle {
+                visible: lantern.hasKerosene
+                x: -2
+                y: -2
+                width: fuelSegment.span + 4
+                height: 4
+                radius: 2
+                color: Theme.sea
+            }
         }
     }
 
@@ -318,13 +402,14 @@ Floor {
             rotation: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
 
             Rectangle {
-                x: -2.5
-                y: -2.5
-                width: wickSegment.span + 5
-                height: 5
-                radius: 2.5
+                x: -lantern.pipeWidth / 2
+                y: -lantern.pipeWidth / 2
+                width: wickSegment.span + lantern.pipeWidth
+                height: lantern.pipeWidth
+                radius: lantern.pipeWidth / 2
                 color: Theme.brass
-                opacity: 0.5
+                border.width: 1.5
+                border.color: lantern.pipeEdge
             }
 
             Rectangle {
@@ -336,6 +421,24 @@ Floor {
                 radius: 2
                 color: Theme.warn
             }
+        }
+    }
+
+    Repeater {
+        model: lantern.pipeFlanges
+
+        Rectangle {
+            required property var modelData
+            x: modelData.x - width / 2
+            y: modelData.y - height / 2
+            z: Theme.zArt + 2
+            width: 6
+            height: lantern.pipeWidth + 6
+            radius: 1.5
+            rotation: modelData.angle * 180 / Math.PI
+            color: Qt.darker(Theme.brass, 1.15)
+            border.width: 1.5
+            border.color: lantern.pipeEdge
         }
     }
 
@@ -432,6 +535,38 @@ Floor {
     }
 
     Repeater {
+        model: lantern.chainLines
+
+        Item {
+            id: chainLine
+
+            required property var modelData
+            readonly property real span: modelData.from - modelData.to
+
+            x: modelData.x
+            y: modelData.to
+            z: Theme.zArt + 1
+
+            Repeater {
+                model: Math.floor(chainLine.span / lantern.chainPitch) + 1
+
+                Rectangle {
+                    required property int index
+                    readonly property bool flat: index % 2 === 1
+                    x: -width / 2
+                    y: index * lantern.chainPitch - height / 2
+                    width: flat ? 3 : 6
+                    height: 9
+                    radius: width / 2
+                    color: flat ? Theme.ochre : "transparent"
+                    border.width: flat ? 0.8 : 2
+                    border.color: flat ? Qt.darker(Theme.brass, 1.6) : Theme.ochre
+                }
+            }
+        }
+    }
+
+    Repeater {
         model: lantern.buoys
 
         Item {
@@ -451,14 +586,6 @@ Floor {
                 radius: 16
                 color: Theme.amber
                 strength: 0.7
-            }
-
-            Rectangle {
-                x: -1
-                y: 4
-                width: 2
-                height: 6
-                color: buoy.passed ? Theme.amber : Theme.imprint
             }
 
             Rectangle {
@@ -512,7 +639,7 @@ Floor {
     ShotArrow {
         origin: Qt.vector2d(-128, 62.2)
         to: lantern.shipPath
-        along: 0.5
+        along: 0.2
         tint: Theme.amber
         wanted: lantern.shipLit
     }
