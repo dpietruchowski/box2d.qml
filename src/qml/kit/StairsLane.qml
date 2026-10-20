@@ -116,8 +116,8 @@ Item {
 
     PropArt {
         id: stairsArt
-        visible: lane.frame.hasAbove
-        opacity: lane.passage ? 1 : 0.45
+        visible: opacity > 0
+        opacity: lane.frame.hasAbove && lane.passage ? 1 : 0
         z: Theme.zArt - 1
         position: lane.flightSpot
         artWidth: 40
@@ -126,7 +126,7 @@ Item {
         shadow: false
         lightColor: Theme.stairs
 
-        Behavior on opacity { NumberAnimation { duration: 260 } }
+        Behavior on opacity { NumberAnimation { duration: 500; easing.type: Easing.OutQuad } }
     }
 
     LightPool {
