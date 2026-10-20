@@ -8,7 +8,7 @@ Rectangle {
 
     color: Theme.backdrop
     focus: true
-    Keys.forwardTo: [menu, input, dev]
+    Keys.forwardTo: [summary, menu, input, dev]
 
     readonly property var flowItem: flow
     readonly property var stageItem: stage
@@ -148,6 +148,27 @@ Rectangle {
         flow: flow
         formatNumber: root.formatNumber
         shown: flow.phase === "attract"
+    }
+
+    ShiftSummary {
+        id: summary
+        z: 1.6
+        anchors.fill: parent
+        topInset: root.safeTop
+        bottomInset: root.safeBottom
+        leftInset: root.safeLeft
+        rightInset: root.safeRight
+        flow: flow
+        formatNumber: root.formatNumber
+    }
+
+    Connections {
+        target: flow
+        function onShiftEnded(score) { summary.shown = true }
+        function onPhaseChanged() {
+            if (flow.phase !== "attract")
+                summary.shown = false
+        }
     }
 
     DevPanel {

@@ -11,3 +11,4 @@ SideRail 1.0 SideRail.qml
 DmdSide 1.0 DmdSide.qml
 DevPanel 1.0 DevPanel.qml
 ChapterMenu 1.0 ChapterMenu.qml
+ShiftSummary 1.0 ShiftSummary.qml

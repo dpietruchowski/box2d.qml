@@ -188,6 +188,7 @@ qt_add_qml_module(box2d_app
         qml/game/DmdSide.qml
         qml/game/DevPanel.qml
         qml/game/ChapterMenu.qml
+        qml/game/ShiftSummary.qml
         qml/kit/Decal.qml
         qml/kit/Insert.qml
         qml/kit/LightPool.qml

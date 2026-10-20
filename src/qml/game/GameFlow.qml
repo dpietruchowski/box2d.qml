@@ -12,6 +12,7 @@ Item {
 
     property string phase: "attract"
     property int floor: 1
+    property int topFloor: 1
     property int ballsLeft: 0
     property int score: 0
     property real ballSaveUntil: 0
@@ -23,6 +24,8 @@ Item {
     property bool finaleSuspended: false
     property int climbTarget: 0
     readonly property real entryBoost: 1400
+
+    onFloorChanged: topFloor = Math.max(topFloor, floor)
 
     readonly property int fallMs: 20000
     readonly property var stairsUpTexts: ({ 6: "f6.stairs.up", 7: "f7.stairs.up", 8: "f8.stairs.up", 9: "f9.stairs.up" })
@@ -264,6 +267,7 @@ Item {
         kettleCharge = false
         ballSaveUntil = 0
         newRecord = false
+        topFloor = 1
         finaleSuspended = false
         nightMode = false
         Quest.resetNight()
