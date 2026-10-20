@@ -22,6 +22,7 @@ Item {
     property real symbolSize: 30
     property real symbolOffset: 26
     property var glyphs: []
+    property bool drawTargets: glyphs.length === 0
     property real glyphSize: 18
     property color glyphColor: Theme.ochre
     property int fallMs: 380
@@ -154,7 +155,7 @@ Item {
                 angle: root.angle
                 targetWidth: root.targetWidth
                 targetHeight: root.targetHeight
-                drawBody: root.glyphs.length === 0
+                drawBody: root.drawTargets
                 score: root.score
                 minHitSpeed: root.active || root.announceBlocked ? 100 : 1e9
 

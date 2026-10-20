@@ -81,8 +81,8 @@ void TstQuestState::counters()
     QCOMPARE(quest->add("f3.firewood", 5, 12), 12);
     QCOMPARE(spy.count(), 3);
     QCOMPARE(spy.last().at(1).toInt(), 12);
-    QCOMPARE(quest->add("f1.crate"), 1);
-    QCOMPARE(quest->add("f1.crate", -5), 0);
+    QCOMPARE(quest->add("f1.drawers"), 1);
+    QCOMPARE(quest->add("f1.drawers", -5), 0);
 }
 
 void TstQuestState::items()
@@ -175,8 +175,8 @@ void TstQuestState::nextStep()
 {
     auto quest = create();
     QVERIFY(quest);
-    QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.crate"));
-    quest->add("f1.crate", 3);
+    QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.drawers"));
+    quest->add("f1.drawers", 3);
     QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.matches"));
     quest->give("matches");
     QCOMPARE(quest->nextStep(1).value("id").toString(), QStringLiteral("f1.lamp"));
@@ -207,11 +207,11 @@ void TstQuestState::stepState()
     QCOMPARE(lamp.value("hint").toString(), QStringLiteral("f1.hint.lamp"));
     QVERIFY(!lamp.value("ready").toBool());
     QVERIFY(!lamp.value("done").toBool());
-    QVERIFY(quest->step("f1.crate").value("ready").toBool());
-    quest->add("f1.crate", 2);
-    QVERIFY(!quest->step("f1.crate").value("done").toBool());
-    quest->add("f1.crate");
-    QVERIFY(quest->step("f1.crate").value("done").toBool());
+    QVERIFY(quest->step("f1.drawers").value("ready").toBool());
+    quest->add("f1.drawers", 2);
+    QVERIFY(!quest->step("f1.drawers").value("done").toBool());
+    quest->add("f1.drawers");
+    QVERIFY(quest->step("f1.drawers").value("done").toBool());
     QVERIFY(!quest->step("f1.matches").value("done").toBool());
     quest->give("matches");
     QVERIFY(quest->step("f1.lamp").value("ready").toBool());
@@ -275,7 +275,7 @@ void TstQuestState::optionalStepsComeLast()
     QCOMPARE(quest->nextStep(4).value("id").toString(), QStringLiteral("f4.photo1"));
     QVERIFY(quest->floorDone(4));
     QVERIFY(quest->step("f4.box").value("done").toBool());
-    QVERIFY(quest->step("f1.crate").value("done").toBool());
+    QVERIFY(quest->step("f1.drawers").value("done").toBool());
     QVERIFY(!quest->step("f2.lamp").value("done").toBool());
 }
 
@@ -311,7 +311,7 @@ void TstQuestState::persistence()
         auto quest = create();
         QVERIFY(quest);
         quest->set("item.matches");
-        quest->add("f1.crate", 2);
+        quest->add("f1.drawers", 2);
         quest->markSeen("f1.intro");
         quest->markVisited(3);
         quest->setHighScore(4200);
@@ -323,7 +323,7 @@ void TstQuestState::persistence()
     auto quest = create();
     QVERIFY(quest);
     QVERIFY(quest->has("item.matches"));
-    QCOMPARE(quest->count("f1.crate"), 2);
+    QCOMPARE(quest->count("f1.drawers"), 2);
     QVERIFY(quest->seen("f1.intro"));
     QVERIFY(!quest->seen("f2.intro"));
     QVERIFY(quest->visited(3));
@@ -358,7 +358,7 @@ void TstQuestState::resetNight()
     auto quest = create();
     QVERIFY(quest);
     quest->set("item.key");
-    quest->add("f1.crate", 2);
+    quest->add("f1.drawers", 2);
     quest->markSeen("f1.intro");
     quest->setHighScore(100);
     quest->setFinaleDone(true);
@@ -366,7 +366,7 @@ void TstQuestState::resetNight()
     quest->resetNight();
     QVERIFY(quest->revision() > revision);
     QVERIFY(!quest->has("item.key"));
-    QCOMPARE(quest->count("f1.crate"), 0);
+    QCOMPARE(quest->count("f1.drawers"), 0);
     QVERIFY(!quest->seen("f1.intro"));
     QVERIFY(!quest->finaleDone());
     QCOMPARE(quest->highScore(), 100);

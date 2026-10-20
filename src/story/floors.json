@@ -7,8 +7,8 @@
     "entrySide": 0,
     "stairsSide": -1,
     "steps": [
-      { "id": "f1.crate", "produces": "f1.crate", "requires": [], "hint": "f1.hint.crate", "element": "f1.crate" },
-      { "id": "f1.matches", "produces": "item.matches", "requires": ["f1.crate>=3"], "hint": "f1.hint.matches", "element": "f1.matches" },
+      { "id": "f1.drawers", "produces": "f1.drawers", "requires": [], "hint": "f1.hint.drawers", "element": "f1.drawers" },
+      { "id": "f1.matches", "produces": "item.matches", "requires": ["f1.drawers>=3"], "hint": "f1.hint.matches", "element": "f1.drawers" },
       { "id": "f1.lamp", "produces": "light.1", "requires": ["item.matches"], "hint": "f1.hint.lamp", "element": "f1.lamp" },
       { "id": "f1.barrel", "produces": "f1.barrel", "requires": [], "hint": "f1.hint.barrels", "element": "f1.barrel" },
       { "id": "f1.key", "produces": "item.key", "requires": ["f1.barrel>=6"], "hint": "f1.hint.key", "element": "f1.key" }

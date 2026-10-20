@@ -81,7 +81,7 @@ Window {
     readonly property real raisedLiftRatio: 0.5
     readonly property int stairsFloors: 9
     readonly property var barrelLetters: ["B", "E", "C", "Z", "K", "A"]
-    readonly property int crateNeeded: 3
+    readonly property int drawersNeeded: 3
     readonly property real flipperLineY: -420
     readonly property real outlaneX: game.stageItem && game.stageItem.frame
         ? Math.abs(game.stageItem.frame.inlaneGuide[game.stageItem.frame.inlaneGuide.length - 1][0]) + 6 : 182
@@ -1219,7 +1219,7 @@ Window {
         const barrelHits = Quest.count("f1.barrel")
         barrelLetters.forEach((letter, index) => barrels[letter] = barrelHits > index)
         return {
-            crate: Quest.count("f1.crate"),
+            drawers: Quest.count("f1.drawers"),
             matches: Quest.has("item.matches"),
             lamp: Quest.lightOn(1),
             stairs: Quest.stairsOpen(1),
@@ -1245,8 +1245,8 @@ Window {
                     logEvent(type, questId)
             }
         }
-        for (let n = 1; n <= crateNeeded; ++n)
-            check("crate hit " + n, state.crate >= n, "item", "f1.crate " + n)
+        for (let n = 1; n <= drawersNeeded; ++n)
+            check("drawer shut " + n, state.drawers >= n, "item", "f1.drawers " + n)
         check("matches", state.matches, "item", "item.matches")
         check("lamp lit", state.lamp)
         check("stairs open", state.stairs)
@@ -1632,12 +1632,12 @@ Window {
         lines.push("")
         for (const line of formatLines())
             lines.push(line)
-        lines.push("| game | time s | score | highest floor | balls lost | kickback fires | crate hits | matches | lamp | stairs | barrels | fell down | climbed stairs | end |")
+        lines.push("| game | time s | score | highest floor | balls lost | kickback fires | drawers shut | matches | lamp | stairs | barrels | fell down | climbed stairs | end |")
         lines.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for (const g of results) {
             const q = g.quest
             lines.push("| " + (g.index + 1) + " | " + g.time.toFixed(0) + " | " + g.score + " | " + g.maxFloor + " | " + g.lost
-                       + " | " + g.kickbacks + " | " + q.crate + "/" + crateNeeded + " | " + yesNo(q.matches) + " | " + yesNo(q.lamp)
+                       + " | " + g.kickbacks + " | " + q.drawers + "/" + drawersNeeded + " | " + yesNo(q.matches) + " | " + yesNo(q.lamp)
                        + " | " + yesNo(q.stairs) + " | " + brokenBarrels(q).length + "/" + barrelLetters.length
                        + " | " + g.falls + " | " + g.climbs + " | " + g.reason + " |")
         }
@@ -1645,7 +1645,7 @@ Window {
             const mean = field => results.reduce((sum, g) => sum + field(g), 0) / results.length
             lines.push("")
             lines.push("Mean game length " + mean(g => g.time).toFixed(1) + " s, mean score " + mean(g => g.score).toFixed(0)
-                       + ", mean kickback fires " + mean(g => g.kickbacks).toFixed(1) + ", mean crate hits " + mean(g => g.quest.crate).toFixed(1)
+                       + ", mean kickback fires " + mean(g => g.kickbacks).toFixed(1) + ", mean drawers shut " + mean(g => g.quest.drawers).toFixed(1)
                        + ", mean barrels broken " + mean(g => brokenBarrels(g.quest).length).toFixed(1) + ".")
         }
         const allDrains = []
@@ -1695,7 +1695,7 @@ Window {
             lines.push("- kickback fires " + g.kickbacks)
             lines.push("- " + lampLine([g]))
             const q = g.quest
-            lines.push("- floor 1 quest at end: crate hits " + q.crate + "/" + crateNeeded + ", matches " + yesNo(q.matches) + ", lamp lit " + yesNo(q.lamp)
+            lines.push("- floor 1 quest at end: drawers shut " + q.drawers + "/" + drawersNeeded + ", matches " + yesNo(q.matches) + ", lamp lit " + yesNo(q.lamp)
                        + ", stairs open " + yesNo(q.stairs) + ", barrels " + brokenBarrels(q).join("") + " (" + brokenBarrels(q).length + "/" + barrelLetters.length
                        + "), key dropped " + yesNo(q.keyOpen) + ", key taken " + yesNo(q.key))
             const marks = Object.keys(g.milestones).sort((a, b) => g.milestones[a] - g.milestones[b])

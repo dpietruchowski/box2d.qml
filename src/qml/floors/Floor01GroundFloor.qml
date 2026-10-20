@@ -12,7 +12,7 @@ Floor {
     index: 1
     lampPosition: Qt.point(130, 190)
 
-    readonly property int crateNeeded: 3
+    readonly property int drawersNeeded: 3
     readonly property bool hasKey: {
         Quest.revision
         return Quest.has("item.key")
@@ -25,9 +25,9 @@ Floor {
         Quest.revision
         return Quest.has("item.matches")
     }
-    readonly property bool crateOpen: {
+    readonly property int drawersShut: {
         Quest.revision
-        return Quest.count("f1.crate") >= crateNeeded
+        return Quest.count("f1.drawers")
     }
     readonly property int barrelNeeded: 6
     readonly property int barrelHits: {
@@ -36,14 +36,14 @@ Floor {
     }
     readonly property color lampColor: Theme.amber
     readonly property color barrelColor: Theme.spark
-    readonly property color crateColor: Theme.warn
-    readonly property var crateScores: [10, 20, 100]
-    readonly property vector2d crateCentre: Qt.vector2d(130, 30)
-    readonly property vector2d crateFace: Qt.vector2d(130, -12)
+    readonly property color drawerColor: Theme.warn
+    readonly property vector2d dresserCentre: Qt.vector2d(28, 38)
+    readonly property real drawerY: -4
+    readonly property vector2d drawerFace: Qt.vector2d(dresserCentre.x, drawerY - 6)
+    readonly property real drawerSpacing: 29
     readonly property vector2d lampCentre: Qt.vector2d(130, 190)
-    readonly property vector2d barrelCentre: Qt.vector2d(-62, 28)
-    readonly property vector2d keyCentre: Qt.vector2d(-62, 28)
-    readonly property vector2d matchesCentre: Qt.vector2d(130, 30)
+    readonly property vector2d barrelCentre: Qt.vector2d(-92, 28)
+    readonly property vector2d keyCentre: barrelCentre
     readonly property var bumperSpecs: [
         Qt.vector2d(-60, 165),
         Qt.vector2d(20, 135),
@@ -93,26 +93,28 @@ Floor {
         say("f1.key.found")
     }
 
-    function crateStruck(count) {
-        points(crateScores[Math.max(0, count - 1)], crateCentre)
+    function drawerShut(index) {
+        const count = Quest.add("f1.drawers", 1, drawersNeeded)
+        drawerArt.itemAt(index).hit(drawerArt.itemAt(index).position)
         if (count === 1)
-            sayLock("f1.hint.crate")
+            say("f1.drawer.empty")
+        else if (count === 2)
+            say("f1.drawer.empty2")
     }
 
-    function crateOpened() {
-        points(300, crateCentre)
-        sound("chime_chord")
-        say("f1.crate.open")
-    }
-
-    function matchesCollected() {
-        if (!crateOpen || hasMatches)
+    function matchesFound() {
+        if (hasMatches)
             return
         Quest.give("matches")
-        sound("item_get")
+        sound("chime_chord")
         haptic("item_get")
-        points(500, matchesCentre)
+        points(500, dresserCentre)
         say("f1.matches.taken")
+    }
+
+    function drawerOpen(index) {
+        Quest.revision
+        return !Quest.has("f1.drawer." + index) && drawersShut < drawersNeeded
     }
 
     function lightLamp() {
@@ -286,42 +288,79 @@ Floor {
     }
 
     TableProp {
-        id: crate
-        position: ground.crateCentre
-        artWidth: 94
-        artHeight: 88
-        art: ["f1_crate", "f1_crate_1", "f1_crate_2", "f1_crate_open"]
-        stageAt: [1, 2, ground.crateNeeded]
-        parts: [{ points: [[-35, 39.5], [0, 43], [35, 39.5], [45.4, 20.5], [45.4, -42.4], [-45.4, -42.4], [-45.4, 20.5]] }]
-        questId: "f1.crate"
-        counter: "f1.crate"
-        needed: ground.crateNeeded
-        vanishes: true
+        id: dresser
+        position: ground.dresserCentre
+        artWidth: 92
+        artHeight: 72
+        art: ["f1_dresser"]
+        parts: [{ points: [[-46, -36], [46, -36], [46, 24], [0, 36], [-46, 24]] }]
+        breaks: false
         showLamps: false
-        lightColor: ground.crateColor
-        onStruck: count => ground.crateStruck(count)
-        onCompleted: ground.crateOpened()
+        lightColor: ground.drawerColor
     }
 
-    PropPickup {
-        id: matchesPickup
-        position: ground.matchesCentre
-        artWidth: 83
-        artHeight: 58
-        radius: 30
-        image: "f1_matches"
-        lightColor: ground.crateColor
-        present: ground.crateOpen && !ground.hasMatches
-        questId: "f1.matches"
-        onCollected: ground.matchesCollected()
+    Repeater {
+        id: drawerArt
+        model: ground.drawersNeeded
+
+        PropArt {
+            required property int index
+            readonly property bool open: ground.drawerOpen(index)
+
+            position: Qt.vector2d(ground.dresserCentre.x + (index - 1) * ground.drawerSpacing, open ? ground.drawerY + 6 : ground.drawerY + 12)
+            artWidth: 26
+            artHeight: open ? 24 : 12
+            image: open ? "f1_drawer_open" : "f1_drawer_shut"
+            lightColor: ground.drawerColor
+        }
     }
+
+    TargetBank {
+        id: drawers
+        position: Qt.vector2d(ground.dresserCentre.x, ground.drawerY)
+        spacing: ground.drawerSpacing
+        letters: "SZU"
+        persistPrefix: "f1.drawer"
+        questPrefix: "f1.drawer"
+        inserts: false
+        drawTargets: false
+        targetWidth: 26
+        targetHeight: 12
+        score: 100
+        lightColor: ground.drawerColor
+        onTargetDown: index => ground.drawerShut(index)
+        onCompleted: ground.matchesFound()
+    }
+
+    QtObject {
+        id: drawerProxy
+
+        readonly property vector2d position: {
+            for (let i = 0; i < ground.drawersNeeded; ++i)
+                if (ground.drawerOpen(i))
+                    return Qt.vector2d(ground.dresserCentre.x + (i - 1) * ground.drawerSpacing, ground.drawerY)
+            return ground.drawerFace
+        }
+
+        function simulateHit() {
+            for (let i = 0; i < ground.drawersNeeded; ++i)
+                if (ground.drawerOpen(i)) {
+                    drawers.knock(i)
+                    return
+                }
+            if (ground.drawersShut >= ground.drawersNeeded)
+                ground.matchesFound()
+        }
+    }
+
+    Component.onCompleted: register("f1.drawers", drawerProxy)
 
     Objective {
-        id: crateGoal
-        step: "f1.crate"
-        at: ground.crateCentre
-        aim: ground.crateFace
-        color: ground.crateColor
+        id: drawerGoal
+        step: "f1.drawers"
+        at: ground.dresserCentre
+        aim: ground.drawerFace
+        color: ground.drawerColor
         arrowSide: 1
         along: 0.73
     }
@@ -370,7 +409,7 @@ Floor {
         id: lampWave
         origin: ground.lampCentre
         durationMs: 900
-        targets: [lamp, crate]
+        targets: [lamp, dresser]
     }
 
     Body {
