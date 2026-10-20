@@ -155,6 +155,9 @@ QStringList GameSound::names() const
 
 void GameSound::play(const QString &name, qreal volume)
 {
+    static const bool silent = qEnvironmentVariable("QT_QPA_PLATFORM") == QLatin1String("offscreen");
+    if (silent)
+        return;
     Voice *voice = find(name);
     if (!voice || throttled(*voice))
         return;
