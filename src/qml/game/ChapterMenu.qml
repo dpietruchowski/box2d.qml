@@ -62,17 +62,17 @@ Item {
         const prevColor = chapterIndex > 0 ? "#" : "+"
         const nextColor = chapterIndex < count - 1 ? "#" : "+"
         let script = "dmd 1\nsize 128x32\nloop 0\n"
-        script += "text " + quote(qsTr("ROZDZIAŁ %1 / %2").arg(chapterIndex + 1).arg(count)) + " font=5x7 color=+ x=center y=1\n"
-        script += "text " + quote(chapter.title) + " font=8x8 color=# x=center y=11\n"
+        script += "text " + quote(qsTr("ROZDZIAŁ %1 / %2").arg(chapterIndex + 1).arg(count)) + " font=3x5 color=+ x=center y=1\n"
+        script += "text " + quote(chapter.title) + " font=10x14 color=# x=center y=9\n"
         script += "text \"<\" font=5x7 color=" + prevColor + " x=2 y=12\n"
-        script += "text \">\" font=5x7 color=" + nextColor + " x=121 y=12\n"
+        script += "text \">\" font=5x7 color=" + nextColor + " x=122 y=12\n"
         const recordLine = record > 0 ? qsTr("REKORD %1").arg(formatNumber(record)) : qsTr("PIERWSZA WACHTA")
         if (score > 0) {
             const scoreLine = (newRecord ? qsTr("NOWY REKORD %1") : qsTr("WYNIK %1")).arg(formatNumber(score))
-            script += "text " + quote(scoreLine) + " font=5x7 color=# x=center y=23 from=0 to=2500\n"
-            script += "text " + quote(recordLine) + " font=5x7 color=+ x=center y=23 from=2500 to=5000\n"
+            script += "text " + quote(scoreLine) + " font=3x5 color=# x=center y=26 from=0 to=2500\n"
+            script += "text " + quote(recordLine) + " font=3x5 color=+ x=center y=26 from=2500 to=5000\n"
         } else {
-            script += "text " + quote(recordLine) + " font=5x7 color=+ x=center y=23\n"
+            script += "text " + quote(recordLine) + " font=3x5 color=# x=center y=26\n"
         }
         return script
     }

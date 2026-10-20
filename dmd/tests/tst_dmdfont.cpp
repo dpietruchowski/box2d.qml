@@ -49,6 +49,7 @@ void TstDmdFont::builtInFonts_data()
     QTest::newRow("3x5") << "3x5" << 3 << 5;
     QTest::newRow("5x7") << "5x7" << 5 << 7;
     QTest::newRow("8x8") << "8x8" << 8 << 8;
+    QTest::newRow("10x14") << "10x14" << 10 << 14;
 }
 
 void TstDmdFont::builtInFonts()
@@ -73,7 +74,7 @@ void TstDmdFont::builtInFonts()
             QVERIFY2(b.bits.contains('\1'), qPrintable(QStringLiteral("glyph %1 is blank").arg(code)));
         }
     }
-    if (name == QLatin1String("5x7"))
+    if (name == QLatin1String("5x7") || name == QLatin1String("10x14"))
         return;
     for (char c = 'a'; c <= 'z'; ++c) {
         const QString lower = QString(1, QLatin1Char(c));
@@ -87,6 +88,7 @@ void TstDmdFont::glyphsAreDistinct_data()
     QTest::newRow("3x5") << "3x5";
     QTest::newRow("5x7") << "5x7";
     QTest::newRow("8x8") << "8x8";
+    QTest::newRow("10x14") << "10x14";
 }
 
 void TstDmdFont::glyphsAreDistinct()
@@ -174,7 +176,7 @@ void TstDmdFont::fontErrors()
 
     QString error;
     QVERIFY(!DmdFont::load(QStringLiteral("bogus"), QString(), &error));
-    QCOMPARE(error, QStringLiteral("unknown font 'bogus' (built-in: 3x5, 5x7, 8x8, or the path of a .dmd font file)"));
+    QCOMPARE(error, QStringLiteral("unknown font 'bogus' (built-in: 3x5, 5x7, 8x8, 10x14, or the path of a .dmd font file)"));
 
     QVERIFY(!DmdFont::load(QStringLiteral("scene.dmd"), dir.filePath("x.dmd"), &error));
     QCOMPARE(error, QStringLiteral("'scene.dmd' is not a font file (it has no 'font' line)"));
@@ -198,14 +200,15 @@ void TstDmdFont::textUsesFontValidation()
 void TstDmdFont::polishLetters()
 {
     const QString sample = QStringLiteral("Zażółć gęślą jaźń ŻÓŁW");
-    for (const QString &name : { QStringLiteral("3x5"), QStringLiteral("5x7"), QStringLiteral("8x8") }) {
+    for (const QString &name : { QStringLiteral("3x5"), QStringLiteral("5x7"), QStringLiteral("8x8"),
+                                 QStringLiteral("10x14") }) {
         const auto font = DmdFont::load(name, QString(), nullptr);
         QVERIFY(font);
         const QStringList unknown = rowsOf(font->render(QStringLiteral("?")));
         for (const QChar c : sample) {
             if (c.isSpace())
                 continue;
-            if (name != QLatin1String("5x7"))
+            if (name != QLatin1String("5x7") && name != QLatin1String("10x14"))
                 QCOMPARE(rowsOf(font->render(QString(c.toLower()))), rowsOf(font->render(QString(c.toUpper()))));
             QVERIFY2(rowsOf(font->render(QString(c))) != unknown,
                      qPrintable(QStringLiteral("%1: '%2' is drawn as '?'").arg(name, QString(c))));

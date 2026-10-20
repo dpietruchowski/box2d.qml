@@ -11,7 +11,8 @@ namespace {
 
 const QStringList &builtIns()
 {
-    static const QStringList names{ QStringLiteral("3x5"), QStringLiteral("5x7"), QStringLiteral("8x8") };
+    static const QStringList names{ QStringLiteral("3x5"), QStringLiteral("5x7"), QStringLiteral("8x8"),
+                                    QStringLiteral("10x14") };
     return names;
 }
 

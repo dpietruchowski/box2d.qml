@@ -23,6 +23,7 @@ qt_add_resources(dmd_lib dmd_fonts
         fonts/3x5.dmd
         fonts/5x7.dmd
         fonts/8x8.dmd
+        fonts/10x14.dmd
 )
 
 target_include_directories(dmd_lib PUBLIC
