@@ -6,6 +6,8 @@ qt_add_executable(box2d_app
     src/gamehaptics.cpp
     src/gamesound.h
     src/gamesound.cpp
+    src/gamemusic.h
+    src/gamemusic.cpp
     src/framemeter.h
     src/framemeter.cpp
     src/devcommands.h
@@ -117,6 +119,12 @@ qt_add_resources(box2d_app sounds
         sounds/chime_7.wav
         sounds/chime_8.wav
         sounds/chime_chord.wav
+)
+
+qt_add_resources(box2d_app music
+    PREFIX /
+    FILES
+        music/night_watch.ogg
 )
 
 qt_add_resources(box2d_app dmd_scenes

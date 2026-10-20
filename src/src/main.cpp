@@ -16,6 +16,7 @@
 #include "framemeter.h"
 #include "gamesettings.h"
 #include "gamehaptics.h"
+#include "gamemusic.h"
 #include "gamesound.h"
 #include "glowimageprovider.h"
 #include "queststate.h"
@@ -125,6 +126,10 @@ int main(int argc, char *argv[])
 
     GameSound gameSound;
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameSound", &gameSound);
+
+    GameMusic gameMusic;
+    qmlRegisterSingletonInstance("Pinball", 1, 0, "GameMusic", &gameMusic);
+    gameMusic.play(QStringLiteral("night_watch"));
 
     QuestState quest;
     if (!quest.loadData(QStringLiteral(":/story/floors.json"), QStringLiteral(":/story/texts_pl.json")))
