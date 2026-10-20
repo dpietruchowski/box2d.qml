@@ -114,6 +114,17 @@ z hashem commita.
    przygaszone, srebro tylko dla torów drucianych. Odrzucone: kickback
    (brak sztucznych ratunków), przebudowa F4–F6 od zera, upraszczanie zdjęć.
    Na później: różne wejścia torów lub dodatkowy flipper na późnych piętrach.
+30. Menu rozdziałów (2026-10-20): wyświetlacz LED na całą szerokość ekranu,
+   dosunięty do góry bez ramek, jak w grze. Tytuł rozdziału dużą czcionką,
+   numer rozdziału i rekord małą.
+31. Jedno piętro, jedna mechanika danego rodzaju (2026-10-20). Na parterze
+   beczka i skrzynka działają tak samo (rozbij, w środku coś jest). Beczka i
+   lampa zostają, skrzynka dostaje inną mechanikę albo ustępuje innemu
+   przedmiotowi. Przejrzeć resztę pięter i poprawić tak samo, gdzie trzeba.
+32. PDF od projektanta (2026-10-20, tmp/beacon/design/): menu (wariant A),
+   osiem wspólnych zasad dla stołów (cień pod przeszkodą, podłoga to nie
+   przeszkoda, procy, ściany, rampy z drutu, strzałki, fartuch, jeden styl
+   obiektów) i uwagi do każdego piętra. Właściciel: poprawić to, co słuszne.
 
 ## Zrobione
 

@@ -127,8 +127,17 @@ Item {
     }
 
     MouseArea {
+        property real pressX: 0
+
         anchors.fill: parent
-        onClicked: function(mouse) { menu.step(mouse.x < width / 2 ? -1 : 1) }
+        onPressed: function(mouse) { pressX = mouse.x }
+        onReleased: function(mouse) {
+            const dx = mouse.x - pressX
+            if (Math.abs(dx) > 40 * menu.unit)
+                menu.step(dx < 0 ? 1 : -1)
+            else
+                menu.step(mouse.x < width / 2 ? -1 : 1)
+        }
     }
 
     Item {
@@ -328,7 +337,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTr("Lewa / prawa połowa ekranu: zmiana rozdziału")
+            text: qsTr("Przesuń palcem lub stuknij bok ekranu, by zmienić rozdział")
             color: "#8D96A3"
             font.pixelSize: 11 * menu.unit
         }
