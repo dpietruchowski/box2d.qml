@@ -3,8 +3,16 @@
 #include <QStringList>
 
 #if !defined(Q_OS_ANDROID) && defined(HAVE_QT_MULTIMEDIA)
-#include <QSoundEffect>
-#include <QUrl>
+#include <QAudioFormat>
+#include <QAudioSink>
+#include <QDebug>
+#include <QFile>
+#include <QIODevice>
+#include <QMediaDevices>
+#include <QMutex>
+#include <QtEndian>
+
+#include <algorithm>
 #endif
 
 namespace
@@ -106,7 +114,123 @@ QString resolveAlias(const QString &name)
     return name;
 }
 
+#if !defined(Q_OS_ANDROID) && defined(HAVE_QT_MULTIMEDIA)
+
+constexpr int SampleRate = 44100;
+constexpr qsizetype SinkBufferBytes = SampleRate * 2 * 40 / 1000;
+constexpr size_t MaxClips = 24;
+
+std::vector<qint16> readWav(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    const QByteArray bytes = file.readAll();
+    if (bytes.size() < 12 || !bytes.startsWith("RIFF") || bytes.mid(8, 4) != "WAVE")
+        return {};
+    qsizetype offset = 12;
+    bool pcm16Mono = false;
+    while (offset + 8 <= bytes.size())
+    {
+        const char *chunk = bytes.constData() + offset;
+        const qsizetype size = qFromLittleEndian<quint32>(chunk + 4);
+        const char *body = chunk + 8;
+        const qsizetype available = std::min(size, bytes.size() - offset - 8);
+        if (bytes.mid(offset, 4) == "fmt " && available >= 16)
+        {
+            pcm16Mono = qFromLittleEndian<quint16>(body) == 1
+                && qFromLittleEndian<quint16>(body + 2) == 1
+                && qFromLittleEndian<quint32>(body + 4) == quint32(SampleRate)
+                && qFromLittleEndian<quint16>(body + 14) == 16;
+        }
+        else if (bytes.mid(offset, 4) == "data" && pcm16Mono)
+        {
+            std::vector<qint16> samples(size_t(available / 2));
+            for (size_t i = 0; i < samples.size(); ++i)
+                samples[i] = qFromLittleEndian<qint16>(body + 2 * i);
+            return samples;
+        }
+        offset += 8 + size + (size & 1);
+    }
+    return {};
+}
+
+#endif
+
 }  // namespace
+
+#if !defined(Q_OS_ANDROID) && defined(HAVE_QT_MULTIMEDIA)
+
+class SoundMixer : public QIODevice
+{
+public:
+    void trigger(const std::vector<qint16> *samples, int limit, float gain)
+    {
+        QMutexLocker lock(&m_lock);
+        Clip *oldest = nullptr;
+        int playing = 0;
+        for (Clip &clip : m_clips)
+        {
+            if (clip.samples != samples)
+                continue;
+            ++playing;
+            if (!oldest || clip.position > oldest->position)
+                oldest = &clip;
+        }
+        if (oldest && playing >= limit)
+        {
+            oldest->position = 0;
+            oldest->gain = gain;
+            return;
+        }
+        if (m_clips.size() < MaxClips)
+            m_clips.push_back({ samples, 0, gain });
+    }
+
+    bool isSequential() const override { return true; }
+    qint64 bytesAvailable() const override { return SinkBufferBytes + QIODevice::bytesAvailable(); }
+
+protected:
+    qint64 readData(char *data, qint64 maxSize) override
+    {
+        const size_t frames = size_t(maxSize / qint64(sizeof(qint16)));
+        m_mix.assign(frames, 0.0f);
+        {
+            QMutexLocker lock(&m_lock);
+            for (Clip &clip : m_clips)
+            {
+                const std::vector<qint16> &samples = *clip.samples;
+                const size_t count = std::min(frames, samples.size() - clip.position);
+                for (size_t i = 0; i < count; ++i)
+                    m_mix[i] += float(samples[clip.position + i]) * clip.gain;
+                clip.position += count;
+            }
+            m_clips.erase(std::remove_if(m_clips.begin(), m_clips.end(),
+                                         [](const Clip &clip) { return clip.position >= clip.samples->size(); }),
+                          m_clips.end());
+        }
+        auto *out = reinterpret_cast<qint16 *>(data);
+        for (size_t i = 0; i < frames; ++i)
+            out[i] = qint16(std::clamp(m_mix[i], -32768.0f, 32767.0f));
+        return qint64(frames * sizeof(qint16));
+    }
+
+    qint64 writeData(const char *, qint64) override { return -1; }
+
+private:
+    struct Clip
+    {
+        const std::vector<qint16> *samples = nullptr;
+        size_t position = 0;
+        float gain = 1.0f;
+    };
+
+    QMutex m_lock;
+    std::vector<Clip> m_clips;
+    std::vector<float> m_mix;
+};
+
+#endif
 
 struct GameSound::Voice
 {
@@ -116,8 +240,8 @@ struct GameSound::Voice
 #if defined(Q_OS_ANDROID)
     int soundId = 0;
 #elif defined(HAVE_QT_MULTIMEDIA)
-    std::vector<std::unique_ptr<QSoundEffect>> copies;
-    size_t next = 0;
+    std::vector<qint16> samples;
+    int copies = 1;
 #endif
 };
 
@@ -129,6 +253,22 @@ GameSound::GameSound(QObject *parent)
 #if defined(Q_OS_ANDROID)
     m_worker.moveToThread(&m_thread);
     m_thread.start();
+#elif defined(HAVE_QT_MULTIMEDIA)
+    if (qEnvironmentVariable("QT_QPA_PLATFORM") == QLatin1String("offscreen"))
+        return;
+    m_mixer = new SoundMixer;
+    m_mixer->moveToThread(&m_thread);
+    m_thread.start();
+    QMetaObject::invokeMethod(m_mixer, [this] {
+        QAudioFormat format;
+        format.setSampleRate(SampleRate);
+        format.setChannelCount(1);
+        format.setSampleFormat(QAudioFormat::Int16);
+        m_sink = new QAudioSink(QMediaDevices::defaultAudioOutput(), format);
+        m_sink->setBufferSize(SinkBufferBytes);
+        m_mixer->open(QIODevice::ReadOnly);
+        m_sink->start(m_mixer);
+    }, Qt::BlockingQueuedConnection);
 #endif
 }
 
@@ -137,6 +277,17 @@ GameSound::~GameSound()
 #if defined(Q_OS_ANDROID)
     m_thread.quit();
     m_thread.wait();
+#elif defined(HAVE_QT_MULTIMEDIA)
+    if (!m_mixer)
+        return;
+    QMetaObject::invokeMethod(m_mixer, [this] {
+        m_sink->stop();
+        delete m_sink;
+        m_sink = nullptr;
+    }, Qt::BlockingQueuedConnection);
+    m_thread.quit();
+    m_thread.wait();
+    delete m_mixer;
 #endif
 }
 
@@ -213,21 +364,18 @@ void GameSound::load(const QString &name, int copies, qint64 minIntervalMs)
     auto voice = std::make_unique<Voice>();
     voice->name = name;
     voice->minIntervalMs = minIntervalMs;
-    for (int i = 0; i < copies; ++i)
-    {
-        auto effect = std::make_unique<QSoundEffect>();
-        effect->setSource(QUrl(QStringLiteral("qrc:/sounds/%1.wav").arg(name)));
-        voice->copies.push_back(std::move(effect));
-    }
+    voice->copies = std::max(1, copies);
+    voice->samples = readWav(QStringLiteral(":/sounds/%1.wav").arg(name));
+    if (voice->samples.empty())
+        qWarning() << "GameSound: cannot read" << name;
     m_voices.push_back(std::move(voice));
 }
 
 void GameSound::start(Voice &voice, qreal volume)
 {
-    QSoundEffect *effect = voice.copies[voice.next].get();
-    voice.next = (voice.next + 1) % voice.copies.size();
-    effect->setVolume(volume);
-    effect->play();
+    if (!m_mixer || voice.samples.empty())
+        return;
+    m_mixer->trigger(&voice.samples, voice.copies, float(volume));
 }
 
 #else

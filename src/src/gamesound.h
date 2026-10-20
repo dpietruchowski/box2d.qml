@@ -13,6 +13,11 @@
 #include <atomic>
 
 #include "platform/soundpool.h"
+#elif defined(HAVE_QT_MULTIMEDIA)
+#include <QThread>
+
+class QAudioSink;
+class SoundMixer;
 #endif
 
 class GameSound : public QObject
@@ -41,5 +46,9 @@ private:
     QThread m_thread;
     QObject m_worker;
     std::atomic<int> m_pending { 0 };
+#elif defined(HAVE_QT_MULTIMEDIA)
+    QThread m_thread;
+    SoundMixer *m_mixer = nullptr;
+    QAudioSink *m_sink = nullptr;
 #endif
 };
