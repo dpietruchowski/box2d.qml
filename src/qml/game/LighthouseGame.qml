@@ -8,7 +8,7 @@ Rectangle {
 
     color: Theme.backdrop
     focus: true
-    Keys.forwardTo: [input, dev]
+    Keys.forwardTo: [menu, input, dev]
 
     readonly property var flowItem: flow
     readonly property var stageItem: stage
@@ -73,6 +73,7 @@ Rectangle {
     DotMatrixDisplay {
         id: dmd
         z: 1
+        visible: !menu.covering
         x: root.safeLeft + (root.safeWidth - width) / 2
         y: root.safeTop + root.topGap
         width: root.tableWidth * root.tableScale * root.dmdShare
@@ -85,6 +86,7 @@ Rectangle {
 
     FloorStage {
         id: stage
+        visible: !menu.covering
         flow: flow
         x: root.safeLeft + (root.safeWidth - root.tableWidth) / 2
         y: dmd.y + dmd.height
@@ -97,6 +99,7 @@ Rectangle {
 
     StatusStrip {
         id: strip
+        visible: !menu.covering
         flow: flow
         x: root.safeLeft + (root.safeWidth - width) / 2
         y: dmd.y
@@ -127,63 +130,24 @@ Rectangle {
         opacity: 0.85
     }
 
-    Rectangle {
-        x: strip.x
-        width: strip.width
-        anchors { top: dmd.bottom; bottom: parent.bottom; bottomMargin: root.safeBottom + root.topGap }
-        visible: flow.phase === "attract"
-        color: Theme.night
-        opacity: 0.75
-
-        Column {
-            anchors.centerIn: parent
-            spacing: 14
-
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Latarnik")
-                color: Theme.amber
-                font.pixelSize: 44
-                font.bold: true
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: flow.score > 0
-                text: (flow.newRecord ? qsTr("NOWY REKORD  ") : qsTr("WYNIK  ")) + root.formatNumber(flow.score)
-                color: flow.newRecord ? Theme.warn : Theme.text
-                font.pixelSize: 22
-                font.bold: true
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: Quest.highScore > 0
-                text: qsTr("NAJLEPSZY WYNIK  ") + root.formatNumber(Quest.highScore)
-                color: Theme.ochre
-                font.pixelSize: 16
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Dotknij, by zacząć wachtę")
-                color: Theme.paint
-                font.pixelSize: 18
-                opacity: flow.startLocked ? 0.3 : 1
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Lewa / prawa połowa ekranu: flippery\nKulka w torze: przytrzymaj i puść, by wystrzelić")
-                color: Theme.text
-                font.pixelSize: 13
-                opacity: 0.7
-            }
-        }
-    }
-
     FlipperInput {
         id: input
         anchors.fill: parent
         playing: flow.flippersEnabled
         ballInLane: flow.ballInLane
+    }
+
+    ChapterMenu {
+        id: menu
+        z: 1.5
+        anchors.fill: parent
+        topInset: root.safeTop
+        bottomInset: root.safeBottom
+        leftInset: root.safeLeft
+        rightInset: root.safeRight
+        flow: flow
+        formatNumber: root.formatNumber
+        shown: flow.phase === "attract"
     }
 
     DevPanel {
