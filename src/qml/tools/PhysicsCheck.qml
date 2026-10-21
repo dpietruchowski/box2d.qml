@@ -30,6 +30,9 @@ Window {
     readonly property real hopLimit: 2
     readonly property real restGap: 1
     readonly property real restSpeed: 15
+    readonly property real aimFrom: 0.25
+    readonly property real aimTo: 0.95
+    readonly property real aimSlack: 1.5
     property var trackedFlipper: null
     property int flipperContacts: 0
     property int failures: 0
@@ -328,6 +331,47 @@ Window {
         return "spoczynek po " + fixed(c.rest, 2) + " s, odbić " + c.bounces + ", najwyżej " + fixed(c.highest, 1) + " px, styków " + c.contacts + ", s = " + fixed(c.s, 2)
     }
 
+    function setFlipper(index, up) {
+        if (index === 0)
+            floorFrame.leftActive = up
+        else
+            floorFrame.rightActive = up
+    }
+
+    function aimShot(index, ticks) {
+        settleFrame(index === 0, index === 1)
+        const flipper = floorFrame.flipperBodies[index]
+        park(frameBall, restingOn(flipper, frameBall, 0.35))
+        for (let i = 0; i < 180; ++i)
+            frameWorld.step()
+        setFlipper(index, false)
+        for (let i = 0; i < ticks; ++i)
+            frameWorld.step()
+        const g = flipperGap(flipper, frameBall)
+        setFlipper(index, true)
+        for (let i = 0; i < 30 && flipperGap(flipper, frameBall).gap < 40; ++i)
+            frameWorld.step()
+        const v = frameBall.velocity
+        const shot = { s: g.s, gap: g.gap, angle: Math.atan2(v.y, flipper.side * v.x) * 180 / Math.PI, speed: v.length() }
+        settleFrame(false, false)
+        return shot
+    }
+
+    function aimSweep(index) {
+        const shots = []
+        for (let ticks = 0; ticks <= 60; ++ticks) {
+            const shot = aimShot(index, ticks)
+            if (shot.gap < 1 && shot.s >= aimFrom && shot.s <= aimTo)
+                shots.push(shot)
+        }
+        shots.sort((a, b) => a.s - b.s)
+        let monotonic = shots.length >= 6
+        for (let i = 1; i < shots.length; ++i)
+            monotonic = monotonic && shots[i].angle <= shots[i - 1].angle + aimSlack
+        const capped = shots.some(shot => shot.speed >= Physics.maxSpeed * 0.97)
+        return { shots: shots, monotonic: monotonic, capped: capped }
+    }
+
     function slopeAcceleration(degrees, rolling) {
         return earthG * Math.sin(degrees * Math.PI / 180) * (rolling ? 5 / 7 : 1)
     }
@@ -430,6 +474,18 @@ Window {
                 parts.join("; "), allSettled ? "łapie" : "ODBIJA")
         }
 
+        for (let index = 0; index < 2; ++index) {
+            const sweep = aimSweep(index)
+            const shots = sweep.shots
+            const speeds = shots.map(shot => shot.speed)
+            const parts = shots.length === 0 ? [] : [shots[0], shots[Math.floor(shots.length / 2)], shots[shots.length - 1]].map(shot => "s " + fixed(shot.s, 2) + ": " + fixed(shot.angle, 0) + "°")
+            const summary = shots.length + " strzałów; " + parts.join(", ") + (shots.length > 0 ? "; " + fixed(Math.min.apply(null, speeds), 0) + "–" + fixed(Math.max.apply(null, speeds), 0) + " px/s" : "")
+            expect(sweep.monotonic, sideNames[index] + " aim angle falls steadily from base to tip: " + summary)
+            expect(!sweep.capped, sideNames[index] + " no shot from the paddle reaches the world speed cap " + Physics.maxSpeed)
+            row("kąt strzału wzdłuż " + (index === 0 ? "lewego" : "prawego") + " flippera (cradle, puszczenie, strzał po 0–1 s)", "im bliżej końca, tym bardziej w poprzek stołu; kąt maleje płynnie",
+                summary, sweep.monotonic && !sweep.capped ? "płynnie" : (sweep.capped ? "LIMIT PRĘDKOŚCI" : "SKACZE"))
+        }
+
         const rampParts = []
         let rampFits = true
         for (const r of [plainRamp, mirroredRamp]) {
@@ -512,6 +568,7 @@ Window {
         id: freeWorld
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
+        maximumLinearSpeed: Physics.maxSpeed
         stepsPerTick: 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
@@ -523,6 +580,7 @@ Window {
         id: wallWorld
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
+        maximumLinearSpeed: Physics.maxSpeed
         stepsPerTick: 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
@@ -535,6 +593,7 @@ Window {
         id: rubberWorld
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
+        maximumLinearSpeed: Physics.maxSpeed
         stepsPerTick: 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
@@ -547,6 +606,7 @@ Window {
         id: batWorld
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
+        maximumLinearSpeed: Physics.maxSpeed
         stepsPerTick: 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
@@ -566,6 +626,7 @@ Window {
         id: flipperWorld
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
+        maximumLinearSpeed: Physics.maxSpeed
         timeStep: root.fineStep
         stepsPerTick: 1
         gravity: Physics.gravity
@@ -596,6 +657,7 @@ Window {
         id: frameWorld
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
+        maximumLinearSpeed: Physics.maxSpeed
         stepsPerTick: 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
@@ -614,6 +676,7 @@ Window {
         id: rampWorld
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
+        maximumLinearSpeed: Physics.maxSpeed
         stepsPerTick: 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing

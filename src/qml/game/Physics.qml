@@ -7,7 +7,7 @@ QtObject {
     readonly property vector2d gravity: Qt.vector2d(0, gravityY)
     readonly property real gravityPx: -gravityY * pixelsPerMeter
     readonly property int maxStepsPerTick: 4
-    readonly property real maxSpeed: 1800
+    readonly property real maxSpeed: 4500
 
     readonly property real steelFriction: 1.0
     readonly property real steelRestitution: 1.0

@@ -28,6 +28,7 @@ Pomiar robi `src/qml/tools/PhysicsCheck.qml` (patrz „Jak sprawdzić”).
 | Proca (slingshot) | aktywny kop cewki | odbicie bierne × 1,4 | **kop min. 1300 px/s** tylko ze środka gumki od strony pola (bez 15% z każdego końca), w kierunku normalnej | boki proc to zwykła guma; prawdziwa cewka nie zadziała, gdy kulka muśnie róg gumki |
 | Kulka uwięziona | stal o stal | 0,4, ale przy mieszaniu „max” z kulką **0,5** | 0,9 | kulka uderza kulkę: zderzenie prawie sprężyste dwóch hartowanych kul |
 | Kształt flippera | okrągła oś, zwężony koniec, gumowy pierścień | prostokąt 84×14 | podstawa r 11,9 px, koniec r 5,95 px, zaokrąglony obrys | ta sama oś i długość |
+| Limit prędkości kulki | brak; najszybsza kulka na prawdziwym stole ok. 6–7,6 m/s [7][8] | 1800 px/s ≈ 2,0 m/s | **4500 px/s ≈ 5,1 m/s** | powyżej wszystkiego, co dają flipper i kickery (najwięcej 3783 px/s w 4000 losowych sytuacjach), więc limit niczego nie przycina; patrz „Limit prędkości i celowanie” |
 | Krok symulacji | ciągły czas | 1 krok na tik timera (gra zwalniała pod obciążeniem) | krok 1/60 s (4 podkroki) doganiany zegarem, max 4 kroki na tik | nadmiar długu jest porzucany: gra zwalnia, zamiast skakać |
 
 Usunięte bez zastępstwa: nieużywane stałe `woodRestitution`, `metalRestitution`, `targetRestitution`.
@@ -56,6 +57,8 @@ Kolumna „Prawdziwy stół” pochodzi ze źródeł; „–” oznacza brak dan
 | inlane → opuszczony flipper (oba boki, 14/18/22 px od prowadnicy) | kulka przechodzi bez podskoku, jeden styk | podskok 0,7–0,9 px, 1 styk, 0,33–0,39 m/s na złączu | gładko |
 | kulka od nasady do końca opuszczonego flippera | toczy się bez odrywania | podskok 0,4 px, 1 styk | gładko |
 | kulka spada na podniesiony flipper (50% długości), 0,23 / 0,34 / 0,51 / 0,68 m/s | patrz „Cradle” niżej | spoczynek po 0,67 / 0,92 / 1,50 / 1,50 s; najwyższe odbicie 5 / 15 / 40 / 76 px | pomiar, bez progu |
+| kąt strzału wzdłuż flippera (cradle, puszczenie, strzał po 0–1 s), oba boki | im bliżej końca, tym bardziej w poprzek stołu; kąt maleje płynnie | 19 strzałów; s 0,25: 90°, s 0,55: 80°, s 0,94: 52°; 1859–2727 px/s | płynnie |
+| żaden strzał z flippera nie dochodzi do limitu prędkości świata | limit nie może decydować o strzale | najszybszy 2727 px/s przy limicie 4500 | ok |
 
 Wnioski:
 - Grawitacja, czas staczania i odbicia zgadzają się z fizyką: stosunek wysokości odbicia h₁/h₀ to e², tak jak dla prawdziwego zderzenia.
@@ -64,6 +67,32 @@ Wnioski:
   Szybszy flipper (silnik 56 rad/s, moment 600) daje ruch w 29 ms i kulkę 4,7–5,2 m/s.
   Nie zmieniłem go, bo nie ma pomiaru, do którego można by go dopasować, a szybszy flipper zmienia tory strzałów na każdym piętrze.
   To decyzja dla właściciela.
+
+## Limit prędkości i celowanie (uwaga 33)
+
+Objaw: kulka złapana na podniesionym flipperze, flipper opuszczony, strzał, gdy kulka stoczy się w wybrane miejsce – a kierunek nie zależał od miejsca tak, jak na prawdziwym stole.
+Tarcie nie było przyczyną: kulka stacza się po opuszczonym flipperze z 0,36 m/s² (prawdziwy stół ok. 0,39), od nasady do końca w 0,48 s.
+
+Przyczyną był limit prędkości świata 1800 px/s (commit 0d58395, „żeby ściśnięta kulka nie wyleciała”).
+Prawie każdy strzał z flippera (od 25% do 97% długości) chciał być szybszy, więc wszystkie miały ok. 1780 px/s, a solver przycinał prędkość w środku kontaktu i psuł też kierunek.
+Kąt w zależności od miejsca na flipperze miał garb: 90° przy nasadzie, **104°** w połowie, potem 53° przy końcu; w 65% długości kierunek odbiegał o 21°.
+Bez limitu kąt maleje płynnie 90° → 52°, a prędkość rośnie ku końcowi (1860–2730 px/s), tak jak na prawdziwym flipperze.
+
+Szukanie „wystrzelenia” bez limitu: 4000 losowych sytuacji przy flipperze (kulka ściśnięta przy nasadzie, przy słupku ratunkowym, nadlatująca w trakcie ruchu): najwięcej 3783 px/s (p99 ok. 3550), żadna kulka nie przeszła przez ścianę.
+Nowy limit 4500 px/s jest powyżej tego i poniżej najszybszej kulki prawdziwego stołu, więc działa tylko jako bezpiecznik.
+PhysicsCheck pilnuje obu rzeczy: płynnego kąta wzdłuż flippera i tego, że żaden strzał nie dochodzi do limitu (z limitem 1800 test daje „SKACZE”).
+
+Wpływ na stół (ShotTest, kopnięcia 2000/2250/2500 px/s, które wcześniej po cichu ścinało do 1800):
+- wejścia na schody rosną na 9 z 10 pięter (suma 47 → 82 na ok. 2000 strzałów),
+- trafienia w cele zmieniają się o kilka punktów procentowych w obie strony, żaden wymagany cel nie przestał być osiągalny (kubek na piętrze 3 zaczął być),
+- przelotów przez ścianę nie ma; „escaped” w ShotTest to kulki poniżej dołu pola obok czujnika odpływu, było ich tyle samo przed zmianą.
+
+Szybsza kulka częściej dolatywała w szparę między końcem obracanego czajnika (piętro 3, oś x 160, długość 50) a wewnętrzną ścianą toru wejściowego (x 210): szpara 25 px przy kulce 24 px, kulka klinowała się i pchała łopatkę wzdłuż promienia, bez momentu.
+Oś przesunięta na x 150 (szpara 35 px); PlayBot: 3 zablokowane kulki na 20 gier → 0.
+
+Zostaje świadomie:
+- Flipper reaguje na przycisk w tikach 1/60 s; w najczulszym miejscu flippera kąt zmienia się ok. 0,3° na ms, więc krok ok. 5°. Usunięcie tego wymaga wejścia ze znacznikiem czasu.
+- Złapanie kulki z inlane na podniesionym flipperze trwa 2–3 s i 3 podskoki; model toczenia po polu skrócił to tylko o ok. 20%, więc nie wszedł.
 
 ## Mieszanie materiałów
 
@@ -178,7 +207,7 @@ Pierwsza wersja z garbem skierowanym w dół (x −182) kierowała poziome strza
 Strzały 61–62° ocierały się o czubek po stronie pola; skrócenie albo obniżenie czubka nie pomagało (83 i 68 wejść), przesunięcie w bok tak.
 
 **Prowadnice toru schodów.** Ściany toru schodów mają tarcie 0,02 (`laneGuideFriction`, gładka stalowa prowadnica) zamiast 0,2 drewnianej ściany.
-Box2D miesza tarcie jako √(kulka 1,0 · ściana), więc przy 0,2 każde skośne odbicie w torze zabierało kulce 100–200 px/s prędkości w górę i większość wejść umierała w połowie toru.
+Świat miesza tarcie jako iloczyn (kulka 1,0 · ściana), więc przy 0,2 każde skośne odbicie w torze zabierało kulce 100–200 px/s prędkości w górę i większość wejść umierała w połowie toru.
 Czujnik wejścia leży poziomo w poprzek toru przy y 363, tuż pod symbolem schodów; wcześniej był pochylony przy y 429 i kula, która dojechała pod otwór (y ≈ 411), spadała 5 px przed nim.
 ShotTest, wejście na schody (piętra 1–9): wcześniej 0–2,3% strzałów (4 piętra poniżej progu), teraz 3,1–5,6%.
 

@@ -44,7 +44,7 @@ Floor {
     readonly property real woodRise: 15
     readonly property vector2d mugSpot: Qt.vector2d(-140, 110)
     readonly property vector2d catCentre: Qt.vector2d(50, 100)
-    readonly property vector2d kettleCentre: Qt.vector2d(160, 60)
+    readonly property vector2d kettleCentre: Qt.vector2d(150, 60)
     readonly property vector2d kettleSpot: Qt.vector2d(160, 126)
     readonly property int kettleBoil: 3
     property int kettleTurns: 0
