@@ -125,8 +125,24 @@ z hashem commita.
    osiem wspólnych zasad dla stołów (cień pod przeszkodą, podłoga to nie
    przeszkoda, procy, ściany, rampy z drutu, strzałki, fartuch, jeden styl
    obiektów) i uwagi do każdego piętra. Właściciel: poprawić to, co słuszne.
+34. Dodatkowa kulka (2026-10-22), na później, po fizyce. Czasem 3 kulki to
+   za mało, ale kulki nie mogą być za łatwe. W prawdziwych automatach
+   dodatkowa kulka (Extra Ball, „Shoot Again”) jest najpierw zapalana za
+   osiągnięcie celu (tryb, seria strzałów, kombinacja), a potem trzeba ją
+   jeszcze zebrać strzałem w zapalone miejsce. Każda następna wymaga więcej.
+   Operator ustawia limit: zwykle jedna na kulkę w grze i kilka na grę, a po
+   limicie nagroda zamienia się w punkty. Pomysł do oceny: zapalenie za
+   ukończone piętro albo przedmiot, zebranie trudnym strzałem, rosnący próg,
+   limit na grę.
 
 ## Zrobione
+
+- Celowanie flipperem jak na prawdziwym stole (uwaga 33). Limit prędkości
+  kulki 1800 px/s przycinał prawie każdy strzał i w środku flippera
+  zmieniał kąt nawet o 21°. Teraz limit to 4500 px/s, kąt maleje płynnie od
+  nasady do końca, a pilnuje tego PhysicsCheck. Czajnik na 3. piętrze
+  przesunięty, bo szybsza kulka klinowała się przy ścianie (957f964,
+  szczegóły w fizyka.md).
 
 - Otwarte schody to zwykła ciemna dziura w lewym górnym rogu: zaokrąglenie
   znika, ściana idzie prosto w górę, bez stopni i strzałek (0a639f7, b31a33f).
