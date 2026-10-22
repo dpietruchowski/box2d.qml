@@ -491,7 +491,7 @@ Floor {
         flipperHeight: 12
         lowerAngle: lantern.smallFlipper.lower
         upperAngle: lantern.smallFlipper.upper
-        motorSpeed: lantern.frame.leftActive ? 30 : -15
+        active: lantern.frame.leftActive
 
         onBeginContact: (own, other) => {
             if (Kit.isBall(other.body) && Kit.speed(other.body) >= lantern.contactSpeed)

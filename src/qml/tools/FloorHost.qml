@@ -82,7 +82,7 @@ Item {
         y: Theme.fieldTop
         pixelsPerMeter: 100
         maximumLinearSpeed: Physics.maxSpeed
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
         running: false

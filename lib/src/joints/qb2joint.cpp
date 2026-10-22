@@ -39,6 +39,31 @@ void QB2Joint::setCollideConnected(bool collide)
     emit collideConnectedChanged();
 }
 
+void QB2Joint::setConstraintHertz(qreal hertz)
+{
+    if (qFuzzyCompare(m_constraintHertz, hertz))
+        return;
+    m_constraintHertz = hertz;
+    applyConstraintTuning();
+    emit constraintTuningChanged();
+}
+
+void QB2Joint::setConstraintDampingRatio(qreal ratio)
+{
+    if (qFuzzyCompare(m_constraintDampingRatio, ratio))
+        return;
+    m_constraintDampingRatio = ratio;
+    applyConstraintTuning();
+    emit constraintTuningChanged();
+}
+
+void QB2Joint::applyConstraintTuning()
+{
+    if (b2Joint_IsValid(m_jointId))
+        b2Joint_SetConstraintTuning(m_jointId, static_cast<float>(m_constraintHertz),
+                                    static_cast<float>(m_constraintDampingRatio));
+}
+
 void QB2Joint::setWorld(QB2World *world)
 {
     m_world = world;
@@ -100,5 +125,8 @@ void QB2Joint::tryCreateJoint()
     if (b2Joint_IsValid(m_jointId) || !m_bodyA || !m_bodyB)
         return;
     if (b2Body_IsValid(m_bodyA->bodyId()) && b2Body_IsValid(m_bodyB->bodyId()))
+    {
         createJoint();
+        applyConstraintTuning();
+    }
 }

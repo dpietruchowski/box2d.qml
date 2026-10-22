@@ -23,13 +23,18 @@ Pomiar robi `src/qml/tools/PhysicsCheck.qml` (patrz „Jak sprawdzić”).
 | Tarcie kulki | jw. | 0,3 | 1,0 (neutralne) | |
 | Ściany i prowadnice | stal o stal e ≈ 0,40–0,44, zależne od prędkości [5][9]; kulka stalowa ogólnie do ≈0,6 [4] | ściana 0,3, ale przy mieszaniu „max” **0,5** | **e 0,4**, tarcie 0,2 | dolna granica pomiaru stal–stal; ściany boczne na stole są obite metalem |
 | Gumki (słupki, boki proc) | guma e ≈ 0,77–0,9, maleje z prędkością [6] | 0,6 | **e 0,8**, tarcie 0,8 | środek zakresu; Box2D nie umie zależności od prędkości |
-| Guma flippera | ta sama guma co pierścienie, e maleje z prędkością [6] | 0,05, ale przy „max” **0,5**; potem 0,8 | **e 0,5**, tarcie 0,8 | dolna granica gumy przy szybkim uderzeniu, zamiast odbicia zależnego od prędkości (patrz „Mniej odbicia z flippera”); flipper sam odskakuje, więc zmierzone odbicie wynosi 0,43 |
+| Guma flippera | ta sama guma co pierścienie, e maleje z prędkością [6] | 0,05, ale przy „max” **0,5**; potem 0,8 | **e 0,5**, tarcie 0,8 | dolna granica gumy przy szybkim uderzeniu, zamiast odbicia zależnego od prędkości (patrz „Mniej odbicia z flippera”); flipper sam odskakuje, więc zmierzone odbicie wynosi 0,41 |
+| Masa flippera | łopatka 27 g, guma 7,5 g [12], rdzeń cewki z łącznikiem 30–50 g [13] na ramieniu ok. 16 mm; I ≈ 4,9·10⁻⁵ kg·m², czyli I / (m_kulki·L²) ≈ 0,09 | gęstość 9, I / (m_kulki·L²) = 9,1 (100× za ciężki) | **gęstość 0,09** | ten sam stosunek bezwładności flippera do kulki co na prawdziwym stole; patrz „Prawdziwe masy” |
+| Siła cewki flippera | ruch bez kulki ok. 20 ms [14]; impuls mocy 36–40 ms, potem podtrzymanie 8–12% PWM [15] | silnik 15 rad/s, moment 200 (ruch 52 ms) | **moment 10** (cel 200 rad/s, czyli praktycznie stały moment), ruch 21 ms | jedna wartość pasuje do dwóch niezależnych pomiarów: czasu ruchu i prędkości kulki |
+| Podtrzymanie (EOS) | po dojściu do końca EOS odcina uzwojenie mocy; kulka, która zepchnie flipper, zamyka EOS i moc wraca („foldback”) [15] | stały moment przez cały czas | **moment 30** w końcu ruchu (szczelina magnetyczna zamknięta, więc cewka trzyma mocniej, niż średnio pcha w ruchu); kulka, która zepchnie flipper o 0,12 rad, włącza moment 40, aż flipper wróci na koniec | szybka kulka spychała flipper z podtrzymaniem 7 średnio o 13°, najwięcej o 47°; przy 30 średnio o 1,7°, najwięcej o 10°, a łapanie zostaje czyste |
+| Sztywność ogranicznika przegubu | stalowy ogranicznik z gumową podkładką, tuleja, opór cewki | domyślna Box2D 60 Hz | **120 Hz** (`constraintHertz` w `RevoluteJoint`) | przy 60 Hz trzymany flipper wchodził 13° za ogranicznik; przy 240–480 Hz nie wchodzi, ale kulka z inlane'u odbija się od twardego flippera i odlatuje; 120 Hz: 3° i czyste łapanie |
+| Sprężyna powrotna | słaba sprężyna, opadanie pod własnym ciężarem | silnik −15 rad/s z momentem 200 | **moment 1,5**, −15 rad/s | lekki flipper z pełnym momentem przy opuszczaniu przechodził przez miękki ogranicznik przegubu i szczelina rosła do 41 px |
 | Bumper (plastik) | aktywny kop cewki | odbicie bierne × 1,3 (miękki × 0,8) | odbicie 0,5 + **kop min. 1300 px/s** (miękki 850) od środka bumpera | cewka nadaje stałą prędkość, niezależną od prędkości wejścia |
 | Proca (slingshot) | aktywny kop cewki | odbicie bierne × 1,4 | **kop min. 1300 px/s** tylko ze środka gumki od strony pola (bez 15% z każdego końca), w kierunku normalnej | boki proc to zwykła guma; prawdziwa cewka nie zadziała, gdy kulka muśnie róg gumki |
 | Kulka uwięziona | stal o stal | 0,4, ale przy mieszaniu „max” z kulką **0,5** | 0,9 | kulka uderza kulkę: zderzenie prawie sprężyste dwóch hartowanych kul |
 | Kształt flippera | okrągła oś, zwężony koniec, gumowy pierścień | prostokąt 84×14 | podstawa r 11,9 px, koniec r 5,95 px, zaokrąglony obrys | ta sama oś i długość |
-| Limit prędkości kulki | brak; najszybsza kulka na prawdziwym stole ok. 6–7,6 m/s [7][8] | 1800 px/s ≈ 2,0 m/s | **4500 px/s ≈ 5,1 m/s** | powyżej wszystkiego, co dają flipper i kickery (najwięcej 3783 px/s w 4000 losowych sytuacjach), więc limit niczego nie przycina; patrz „Limit prędkości i celowanie” |
-| Krok symulacji | ciągły czas | 1 krok na tik timera (gra zwalniała pod obciążeniem) | krok 1/60 s (4 podkroki) doganiany zegarem, max 4 kroki na tik | nadmiar długu jest porzucany: gra zwalnia, zamiast skakać |
+| Limit prędkości kulki | brak; zmierzone strzały z flippera zwykle poniżej 1,8 m/s, w górę stołu do 2,2 m/s [7] | 1800 px/s ≈ 2,0 m/s | **4500 px/s ≈ 5,1 m/s** | daleko powyżej wszystkiego, co dają flipper i kickery (najwięcej 2255 px/s w 3000 losowych sytuacjach), więc to tylko bezpiecznik; patrz „Limit prędkości i celowanie” |
+| Krok symulacji | ciągły czas | 1 krok na tik timera (gra zwalniała pod obciążeniem) | tik 1/60 s doganiany zegarem (max 4 tiki), w nim **8 kroków Box2D po 1/480 s** (wcześniej 4 po 1/240) | lekki flipper przesuwa koniec o ok. 30 px na krok 1/240 s i przechodził przez kulkę (9 na 196 prób); przy 1/480 s: 0 |
 
 Usunięte bez zastępstwa: nieużywane stałe `woodRestitution`, `metalRestitution`, `targetRestitution`.
 
@@ -43,30 +48,29 @@ Kolumna „Prawdziwy stół” pochodzi ze źródeł; „–” oznacza brak dan
 |---|---|---|---|
 | przyspieszenie wzdłuż stołu | toczenie 5/7·g·sin θ [3], θ = 6,5–7° [2]: 0.793–0.854 m/s² (ślizg 7°: 1.196) | 0.855 m/s² | toczenie 7° |
 | czas staczania 0.861 m (góra pola → flippery) | toczenie 7°: 1.42 s, 6,5°: 1.47 s; ślizg 7°: 1.20 s | 1.42 s | zgodne (< 3%) |
-| odbicie: ściana (prowadnica stalowa) | stal o stal e ≈ 0,40–0,44 [5] | e = 0.40, h₁/h₀ = 0.155 (e² = 0.159) | h₁/h₀ = e² |
-| odbicie: gumka (słupek) | guma e ≈ 0,77–0,9, maleje z prędkością [6] | e = 0.80, h₁/h₀ = 0.634 (e² = 0.646) | h₁/h₀ = e² |
-| odbicie: guma flippera | ta sama guma co gumki; flipper odskakuje | e = 0.43 (ustawione 0.50), h₁/h₀ = 0.201 (e² = 0.187) | h₁/h₀ = e² |
-| czas ruchu flippera (dół → góra) | nie znalazłem opublikowanego pomiaru | 52 ms | brak danych do porównania |
-| prędkość końca flippera | – | 2575 px/s = 2.90 m/s | – |
-| prędkość kulki po uderzeniu z 50% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2490 px/s = 2.80 m/s | – |
-| prędkość kulki po uderzeniu z 75% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2668 px/s = 3.00 m/s | – |
-| prędkość kulki po uderzeniu z 90% długości (kulka leży na flipperze) | anegdotycznie do 6–7,6 m/s [7][8] | 2524 px/s = 2.84 m/s | – |
-| prędkość po uderzeniu kulki nadlatującej 1,1 m/s (75% długości) | anegdotycznie do 6–7,6 m/s [7][8] | 2638 px/s = 2.97 m/s | – |
-| martwa kulka na opuszczonym flipperze | stacza się po flipperze i spada środkiem | lewy 0.82 s, prawy 0.82 s, środek 0.20 s | spada |
-| wolna szczelina między opuszczonymi końcami | 1,3–1,5 średnicy kulki (wymaganie zadania J) | 35.2 px (kulka 24 px) | kulka przechodzi |
-| inlane → opuszczony flipper (oba boki, 14/18/22 px od prowadnicy) | kulka przechodzi bez podskoku, jeden styk | podskok 0,7–0,9 px, 1 styk, 0,33–0,39 m/s na złączu | gładko |
+| odbicie: ściana (prowadnica stalowa) | stal o stal e ≈ 0,40–0,44 [5] | e = 0.39, h₁/h₀ = 0.151 (e² = 0.154) | h₁/h₀ = e² |
+| odbicie: gumka (słupek) | guma e ≈ 0,77–0,9, maleje z prędkością [6] | e = 0.80, h₁/h₀ = 0.629 (e² = 0.633) | h₁/h₀ = e² |
+| odbicie: guma flippera | ta sama guma co gumki; flipper odskakuje | e = 0.41 (ustawione 0.50), h₁/h₀ = 0.161 (e² = 0.169) | h₁/h₀ = e² |
+| czas ruchu flippera bez kulki (dół → góra) | ok. 20 ms, nagranie 240 kl./s [14] | 21 ms | zgodne |
+| prędkość końca flippera | – | 7730 px/s = 8.70 m/s | – |
+| prędkość kulki po uderzeniu z 50% długości (kulka leży na flipperze) | pomiar z wideo: zwykle < 1,8 m/s, w górę stołu do 2,2 m/s [7] | 1906 px/s = 2.14 m/s | zgodne |
+| prędkość kulki po uderzeniu z 75% długości (kulka leży na flipperze) | jw. | 1820 px/s = 2.05 m/s | zgodne |
+| prędkość kulki po uderzeniu z 90% długości (kulka leży na flipperze) | jw. | 1572 px/s = 1.77 m/s | zgodne |
+| prędkość po uderzeniu kulki nadlatującej 1,1 m/s (75% długości) | jw. | 1255 px/s = 1.41 m/s | zgodne |
+| martwa kulka na opuszczonym flipperze | stacza się po flipperze i spada środkiem | lewy 0.84 s, prawy 0.84 s, środek 0.20 s | spada |
+| wolna szczelina między opuszczonymi końcami | 1,3–1,5 średnicy kulki (wymaganie zadania J) | 34.0 px (kulka 24 px) | kulka przechodzi |
+| inlane → opuszczony flipper (oba boki, 14/18/22 px od prowadnicy) | kulka przechodzi bez podskoku, jeden styk | podskok 0,0 px, 1 styk, 0,35–0,43 m/s na złączu | gładko |
 | kulka od nasady do końca opuszczonego flippera | toczy się bez odrywania | podskok 0,4 px, 1 styk | gładko |
-| kulka spada na podniesiony flipper (50% długości), 0,23 / 0,34 / 0,51 / 0,68 m/s | patrz „Cradle” niżej | spoczynek po 0,67 / 0,92 / 1,50 / 1,50 s; najwyższe odbicie 5 / 15 / 40 / 76 px | pomiar, bez progu |
-| kąt strzału wzdłuż flippera (cradle, puszczenie, strzał po 0–1 s), oba boki | im bliżej końca, tym bardziej w poprzek stołu; kąt maleje płynnie | 19 strzałów; s 0,25: 90°, s 0,55: 80°, s 0,94: 52°; 1859–2727 px/s | płynnie |
-| żaden strzał z flippera nie dochodzi do limitu prędkości świata | limit nie może decydować o strzale | najszybszy 2727 px/s przy limicie 4500 | ok |
+| kulka spada na podniesiony flipper (50% długości), 0,23 / 0,34 / 0,51 / 0,68 m/s | zatrzymuje się w zgięciu w ok. 1 s, najwyżej 1–2 małe odbicia | spoczynek po 0,60 / 0,60 / 0,63 / 0,85 s; jedno odbicie na 5 / 7 / 10 / 15 px | łapie |
+| kąt strzału wzdłuż flippera (cradle, puszczenie, strzał po 0–1 s), oba boki | im bliżej końca, tym bardziej w poprzek stołu; kąt maleje płynnie | 18 strzałów; s 0,28: 86°, s 0,58: 79°, s 0,93: 47°; 1099–1876 px/s | płynnie |
+| żaden strzał z flippera nie dochodzi do limitu prędkości świata | limit nie może decydować o strzale | najszybszy 1876 px/s przy limicie 4500 | ok |
 
 Wnioski:
 - Grawitacja, czas staczania i odbicia zgadzają się z fizyką: stosunek wysokości odbicia h₁/h₀ to e², tak jak dla prawdziwego zderzenia.
-- **Flipper jest jedyną wielkością bez twardych danych.** Nie znalazłem pomiaru czasu ruchu ani prędkości końca flippera.
-  Jedyne liczby to anegdotyczne prędkości maksymalne kulki, 6–7,6 m/s [7][8]; nasz strzał daje 2,6–3,4 m/s.
-  Szybszy flipper (silnik 56 rad/s, moment 600) daje ruch w 29 ms i kulkę 4,7–5,2 m/s.
-  Nie zmieniłem go, bo nie ma pomiaru, do którego można by go dopasować, a szybszy flipper zmienia tory strzałów na każdym piętrze.
-  To decyzja dla właściciela.
+- Flipper ma teraz prawdziwą masę względem kulki i siłę dobraną do czasu ruchu 20 ms [14].
+  Ta sama siła, bez żadnego limitu, daje kulkę 1,8–2,1 m/s, czyli tyle, ile zmierzono na wideo [7].
+  Najszybciej leci kulka trafiona w połowie flippera, przy końcu wolniej i bardziej w poprzek.
+  Wcześniejsze „6–7,6 m/s” [7][8] to były szacunki, nie pomiary.
 
 ## Limit prędkości i celowanie (uwaga 33)
 
@@ -79,7 +83,7 @@ Kąt w zależności od miejsca na flipperze miał garb: 90° przy nasadzie, **10
 Bez limitu kąt maleje płynnie 90° → 52°, a prędkość rośnie ku końcowi (1860–2730 px/s), tak jak na prawdziwym flipperze.
 
 Szukanie „wystrzelenia” bez limitu: 4000 losowych sytuacji przy flipperze (kulka ściśnięta przy nasadzie, przy słupku ratunkowym, nadlatująca w trakcie ruchu): najwięcej 3783 px/s (p99 ok. 3550), żadna kulka nie przeszła przez ścianę.
-Nowy limit 4500 px/s jest powyżej tego i poniżej najszybszej kulki prawdziwego stołu, więc działa tylko jako bezpiecznik.
+Nowy limit 4500 px/s jest powyżej tego, więc działa tylko jako bezpiecznik (po zmianie mas flippera najszybsza kulka ma 2255 px/s, patrz „Prawdziwe masy”).
 PhysicsCheck pilnuje obu rzeczy: płynnego kąta wzdłuż flippera i tego, że żaden strzał nie dochodzi do limitu (z limitem 1800 test daje „SKACZE”).
 
 Wpływ na stół (ShotTest, kopnięcia 2000/2250/2500 px/s, które wcześniej po cichu ścinało do 1800):
@@ -92,7 +96,91 @@ Oś przesunięta na x 150 (szpara 35 px); PlayBot: 3 zablokowane kulki na 20 gie
 
 Zostaje świadomie:
 - Flipper reaguje na przycisk w tikach 1/60 s; w najczulszym miejscu flippera kąt zmienia się ok. 0,3° na ms, więc krok ok. 5°. Usunięcie tego wymaga wejścia ze znacznikiem czasu.
-- Złapanie kulki z inlane na podniesionym flipperze trwa 2–3 s i 3 podskoki; model toczenia po polu skrócił to tylko o ok. 20%, więc nie wszedł.
+- Złapanie kulki z inlane na podniesionym flipperze trwa 2–3 s; model toczenia po polu skrócił to tylko o ok. 20%, więc nie wszedł. Po zmianie mas flippera zostaje 1 podskok zamiast 3.
+
+## Prawdziwe masy (uwaga 35)
+
+Skarga właściciela po zdjęciu limitu: celowanie lepsze, ale kulka za szybka; sztuczny limit to nie rozwiązanie.
+Strzał z flippera miał 2,1–3,1 m/s, a jedyny pomiar z wideo daje zwykle poniżej 1,8 m/s, w górę stołu do 2,2 m/s [7].
+
+**Masy.** W Box2D liczy się tylko stosunek mas, więc kulka zostaje (gęstość 1, masa 0,045 w jednostkach Box2D), a reszta jest dobrana do niej:
+
+| Ciało | Prawdziwe | U nas (w przeliczeniu na kulkę 80 g) |
+|---|---|---|
+| kulka (też kulka uwięziona) | 80 g [1] | 80 g |
+| flipper: łopatka, guma, wałek, korba, rdzeń cewki z łącznikiem | 27 g + 7,5 g [12] + rdzeń 30–50 g [13]; I ≈ 4,9·10⁻⁵ kg·m², I / (m_kulki·L²) ≈ 0,09 | było 9,1 (gęstość 9), jest **0,09** (gęstość 0,09) |
+| spinner, bramka, popychacz | – | ok. 25 g, 12 g, 160 g; ten sam rząd co części stołu, bez zmian |
+
+Bezwładność prawdziwego flippera to suma części względem osi: łopatka 17 g zwężająca się na 76 mm, piasta 10 g, guma 7,5 g wzdłuż łopatki, wałek 30 g, korba 30 g na 25 mm i rdzeń z łącznikiem 45 g na ramieniu 16 mm.
+Rdzeń cewki jest ciężki, ale siedzi blisko osi, więc dokłada tylko ok. 23% bezwładności.
+Przy końcu flippera jego masa efektywna jest mniejsza niż masa kulki, więc kulka wyraźnie hamuje flipper; stary flipper był dla kulki ścianą.
+
+**Siła.** Prawdziwa cewka dostaje pełną moc przez 36–40 ms, a potem przechodzi na podtrzymanie 8–12% [15].
+Flipper bez kulki przechodzi cały ruch w ok. 20 ms [14].
+Moment 10 (prawie stały, bo cel 200 rad/s jest daleko poza zasięgiem) daje 21 ms bez kulki i jednocześnie 1,8–2,1 m/s z kulką.
+To dwa niezależne pomiary, a pasuje do nich jedna wartość.
+
+| moment | ruch bez kulki | strzał z 50 / 75 / 90% długości |
+|---|---|---|
+| stary flipper (gęstość 9, 15 rad/s, 200) | 52 ms | 2,80 / 3,00 / 2,84 m/s |
+| **10** | **21 ms** | **2,12 / 2,04 / 1,76 m/s** |
+
+**Podtrzymanie i powrót.** Lekki flipper z pełnym momentem przy końcu ruchu wchodził w miękki ogranicznik przegubu Box2D, a opuszczony z momentem 200 opadał poniżej ogranicznika i szczelina rosła z 35 do 41 px.
+Dlatego, jak w prawdziwej cewce [15]:
+- po dojściu do końca (0,02 rad) flipper trzyma momentem 30,
+- kulka, która zepchnie go o 0,12 rad, włącza moment 40 (foldback), aż flipper wróci na koniec,
+- puszczony wraca słabą sprężyną (moment 1,5).
+
+Podtrzymanie jest mocniejsze niż średni moment w ruchu, bo siła cewki rośnie, gdy rdzeń domyka szczelinę magnetyczną; podniesiony prawdziwy flipper trudno zepchnąć.
+Pierwsza wersja (podtrzymanie 7) przechodziła PhysicsCheck, ale GameBot tracił więcej kulek przy flipperach (22 → 46 odpływów obok flipperów na 15 gier).
+Test w AimLab (`mode=slam`: 48 kulek 0,7–2,3 m/s spadających na trzymany flipper w różnych miejscach) pokazał przyczynę: szybka kulka spychała lekki flipper średnio o 13°, najwięcej o 47°, a stary ciężki uginał się o 0,2°.
+
+Drugie pokrętło to sztywność ogranicznika przegubu.
+Box2D liczy ją względem masy ciała, więc lekki flipper przy domyślnych 60 Hz wchodzi za ogranicznik o kilka stopni (przy podtrzymaniu 30 aż o 13°).
+Twardy ogranicznik (240–480 Hz) usuwa to, ale wtedy kulka z inlane'u odbija się od flippera i odlatuje; miękki działał jak guma i tuleja prawdziwego flippera.
+Siatka 4 sztywności × 4 podtrzymania (slam, łapanie z inlane'u przy spadku 0/60/120/200 px, cradle):
+
+| sztywność / podtrzymanie | za ogranicznikiem | spychanie średnio / najwięcej | łapanie z inlane'u | cradle 0,68 m/s |
+|---|---|---|---|---|
+| 60 Hz / 7 | 3,0° | 13° / 47° | czyste | 10 px |
+| 60 Hz / 30 | 12,7° | 2,2° / 8,3° | czyste | 14 px |
+| 480 Hz / 7 | 0,05° | 14° / 48° | kulka odlatuje przy 120 i 200 | 35 px, nie staje |
+| 480 Hz / 30 | 0,2° | 2,3° / 8,6° | odlatuje przy 120 | 21 px, nie staje |
+| **120 Hz / 30** | **3,2°** | **1,7° / 10°** | **czyste (1 podskok, do 13 px)** | **15 px** |
+
+Moment foldbacku między 40 a 80 nie zmienia spychania, a 40 daje najmniejsze odbicie (najwięcej 938 px/s zamiast 1069).
+
+**Krok.** Koniec lekkiego flippera przesuwa się o ok. 30 px na krok 1/240 s, więcej niż margines kolizji Box2D (2 px wyprzedzenia + 5 px marginesu AABB).
+W 196 próbach (kulka spadająca na flipper w różnych miejscach, flipper uderza w trakcie) flipper przechodził przez kulkę 9 razy.
+Przy 1/480 s: 0 razy, a prędkości strzałów przy 480, 720 i 960 Hz różnią się o niecałe 1,1%, więc 480 Hz wystarcza.
+Świat robi teraz 8 kroków Box2D na tik 1/60 s (`Physics.stepsPerTick`) zamiast 4.
+
+**Wynik (PhysicsCheck, AimLab):**
+
+| | stary flipper | prawdziwe masy |
+|---|---|---|
+| ruch bez kulki | 52 ms | 21 ms (prawdziwy ok. 20 ms) |
+| strzał z leżącej kulki | 2,8–3,0 m/s | 1,8–2,1 m/s (prawdziwy zwykle < 1,8, do 2,2 m/s) |
+| kąt wzdłuż flippera | 90° → 52°, 1859–2727 px/s | 86° → 46°, 1076–1863 px/s, płynnie, najmocniej w połowie |
+| kulka nadlatująca 1,1 m/s | 2,97 m/s | 1,41 m/s |
+| spadek na podniesiony flipper | odbicia do 76 px, kulka nie staje w 1,5 s | jedno odbicie do 15 px, spoczynek po 0,60–0,85 s |
+| szybka kulka na trzymany flipper | ugina się o 0,2° | średnio 1,7°, najwięcej 10° |
+| inlane → podniesiony flipper | 3 podskoki, do 18–33 px | 1 podskok, 7–13 px |
+| inlane → opuszczony flipper | podskok 0,7–0,9 px | 0,0 px |
+| 3000 losowych sytuacji przy flipperze | najwięcej 3783 px/s, p90 2768 | najwięcej 2255 px/s, p90 1799, żadnych ucieczek |
+| 196 uderzeń flippera w kulkę | – | 0 przejść przez kulkę |
+
+**W grze (GameBot, 3 gry na piętrach 1, 2, 3, 5 i 9, ten sam bot i ziarno):**
+
+| | HEAD (limit 4500, ciężki flipper) | prawdziwe masy |
+|---|---|---|
+| prędkość kulki p50 / p90 / p99 | 385 / 1062 / 2557 px/s | 407 / 1036 / 1734 px/s |
+| średnio na kulkę | 26,6 s | 19,4 s |
+| odpływy: obok flipperów / środkiem / outlane'y | 22 / 15 / 39 | 39 / 6 / 26 |
+
+Najszybsze kulki zwolniły o jedną trzecią, a zwykła gra prawie się nie zmieniła.
+Bot traci kulkę szybciej, głównie obok flipperów.
+Prawdopodobna przyczyna (niesprawdzona): lekki flipper hamuje się na kulce, więc spóźniony strzał wychodzi słabszy i niżej, jak na prawdziwym stole, a bot ma czasy i cele dobrane do starego flippera.
 
 ## Mieszanie materiałów
 
@@ -165,6 +253,9 @@ Fizycznie odbicie jest poprawne: kulka 0,68 m/s na gumie e ≈ 0,8 musi odskoczy
 Prawdziwy cradle łapie kulkę, która wjeżdża na flipper stycznie z inlane lub z odbicia, a nie spada na niego pionowo.
 Dlatego PhysicsCheck pokazuje ten pomiar w tabeli, ale nie traktuje go jako błędu.
 
+Rozwiązanie przyszło z innej strony: flipper był 100× za ciężki względem kulki.
+Lekki flipper na sprężystym ograniczniku ugina się pod spadającą kulką i zabiera jej energię, więc teraz kulka 0,23–0,68 m/s staje po 0,60–0,85 s po jednym odbiciu na najwyżej 15 px (patrz „Prawdziwe masy”).
+
 ### Mniej odbicia z flippera (zadanie J)
 
 Skarga właściciela: kulka nadal za bardzo się odbija i trudno ją opanować.
@@ -185,6 +276,7 @@ Kulka z inlane'u na podniesiony flipper (piętro 1) zatrzymuje się teraz przy 0
 Strzał z leżącej kulki prawie się nie zmienia, bo przy strzale decyduje ruch flippera, a nie odbicie gumy.
 e 0,3 przesadza: kulka zamiera na flipperze i więcej spada obok niego.
 Lekki flipper łapie każdą kulkę, ale przy masie ok. 3,7 kulki (cięższy ma ok. 37) traci siłę przy uderzeniu spadającej kulki, więc odrzucony.
+Wtedy flipper miał ten sam moment co ciężki i żadnego podtrzymania; z siłą dobraną do 20 ms i podtrzymaniem EOS prawdziwa masa działa (patrz „Prawdziwe masy”).
 
 ## Powrót ze schodów i boczne tory (uwagi 10 i 15)
 
@@ -263,7 +355,7 @@ env QT_QPA_PLATFORM=offscreen QML_XHR_ALLOW_FILE_WRITE=1 LIGHTHOUSE_ROOT=src/qml
 ```
 
 Kończy się `ALL OK` (kod 0) albo listą `FAIL` (kod 1) i zapisuje tabelę pomiarów do `out`.
-Argumenty `flip=` i `torque=` pozwalają zmierzyć inny flipper bez zmiany gry.
+Argumenty `flip=`, `torque=`, `density=`, `hold=`, `fold=` i `jointhz=` pozwalają zmierzyć inny flipper bez zmiany gry.
 
 ## Źródła
 
@@ -273,8 +365,12 @@ Argumenty `flip=` i `torque=` pozwalają zmierzyć inny flipper bez zmiany gry.
 4. Zestawienie współczynników restytucji (stalowa kulka ≈ 0,6): <https://hypertextbook.com/facts/2006/restitution.shtml>
 5. Ciornei, pomiar stalowej kulki na stalowym pryzmacie, e ≈ 0,40–0,44 zależnie od prędkości (2014): <https://www.imt.uoradea.ro/auo.fmte/files-2014-v3/Ciornei>
 6. nFozzy, przewodnik fizyki dla Visual Pinball (VPUniverse): elastyczność gum 0,765–0,9 malejąca z prędkością, dopasowana do prawdziwych maszyn; surowe pomiary nie są opublikowane: <https://vpuniverse.com/applications/core/interface/file/attachment.php?id=10356&key=e903ae43ca8576c47d29f045049684f6>
-7. „Maximum ball speed?”, Tilt Forums – szacunek ok. 17 mph (7,6 m/s), anegdotyczny: <https://tiltforums.com/t/maximum-ball-speed/2334>
+7. „Maximum ball speed?”, Tilt Forums – jedyny pomiar z nagrania (relwin): większość strzałów poniżej 4 mph (1,8 m/s), strzały w górę stołu do 5 mph (2,2 m/s); 17 mph (7,6 m/s) w tym samym wątku to szacunek: <https://tiltforums.com/t/maximum-ball-speed/2334>
 8. „Pinball physics”, blog Voxagon – ok. 6 m/s: <https://blog.voxagon.se/2016/02/25/pinball-physics.html>
 9. Irimescu, restytucja stalowej kulki na stalowej płycie zależna od prędkości: <https://www.imt.uoradea.ro/auo.fmte/files-2010-v3/MANAGEMENT/Irimescu>
 10. ASTM G194, pomiar oporu toczenia kulek: <https://store.astm.org/g0194-08.html>
 11. Visual Pinball, kod zderzeń (`src/physics/collide.h`, elasticity falloff): <https://github.com/vpinball/vpinball>
+12. „Custom Flippers & Removeable Flippers”, Pinside – zważone: łopatka Williams 27 g, Sega 28 g, aluminiowa 48 g, guma ok. 7,5 g: <https://pinside.com/pinball/forum/topic/custom-flippers-removeable-flippers>
+13. Rdzeń cewki 02-4219.1, Marco Specialties – 1,37 oz (39 g): <https://www.marcospecialties.com/pinball-parts/02-4219.1>; rdzeń z łącznikiem Williams, Game Room Guys – 0,09 lb (41 g): <https://www.gameroomguys.com/Williams-Plunger-And-Link-New-Style>
+14. „Potential Flipper Lag Improvement Idea”, VPForums – nagranie telefonem 240 kl./s: flipper z lat 90. bez kulki przechodzi cały ruch w ok. 20 ms (pojedynczy pomiar hobbysty): <https://www.vpforums.org/index.php?showtopic=36111>
+15. MAYA Pinball, „Technical History of the Pinball Flipper, Part 4”: impuls mocy 40 ms (WhiteStar) i ok. 36 ms (SPIKE 2), podtrzymanie ok. 8–12%, EOS i „foldback”: <https://mayapinball.com/papers/flipper-history/part-4-pwm/>

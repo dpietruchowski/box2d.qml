@@ -11,7 +11,7 @@ Window {
     readonly property string floorState: args.state || "lit"
     readonly property real stepDegrees: parseFloat(args.step || "3")
     readonly property real seconds: parseFloat(args.seconds || "4")
-    readonly property var speeds: String(args.speeds || "2000/2250/2500").split("/").map(Number)
+    readonly property var speeds: String(args.speeds || "1300/1600/1900").split("/").map(Number)
     readonly property var reachOffsets: args.reaches !== undefined ? String(args.reaches).split("/").map(Number) : [0]
     readonly property bool openStairs: String(args.stairs || "1") !== "0"
     readonly property var grants: args.grant ? String(args.grant).split("+") : []

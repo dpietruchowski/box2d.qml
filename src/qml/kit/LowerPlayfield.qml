@@ -100,7 +100,7 @@ Item {
         flipperLength: lower.frame.flippers[0].length
         lowerAngle: lower.frame.flippers[0].lower
         upperAngle: lower.frame.flippers[0].upper
-        motorSpeed: lower.frame.leftActive ? 30 : -15
+        active: lower.frame.leftActive
     }
 
     Flipper {
@@ -110,6 +110,6 @@ Item {
         flipperLength: lower.frame.flippers[1].length
         lowerAngle: lower.frame.flippers[1].lower
         upperAngle: lower.frame.flippers[1].upper
-        motorSpeed: lower.frame.rightActive ? -30 : 15
+        active: lower.frame.rightActive
     }
 }

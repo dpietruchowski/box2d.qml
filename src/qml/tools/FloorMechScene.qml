@@ -19,7 +19,7 @@ Window {
         x: root.width / 2
         y: Theme.fieldTop
         pixelsPerMeter: 100
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
         running: true

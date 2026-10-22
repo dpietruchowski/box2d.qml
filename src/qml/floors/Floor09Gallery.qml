@@ -363,7 +363,7 @@ Floor {
         flipperHeight: 12
         lowerAngle: gallery.smallFlipper.lower
         upperAngle: gallery.smallFlipper.upper
-        motorSpeed: gallery.frame.leftActive ? 30 : -15
+        active: gallery.frame.leftActive
     }
 
     Repeater {

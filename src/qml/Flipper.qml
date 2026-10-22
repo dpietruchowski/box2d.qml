@@ -12,8 +12,21 @@ Body {
     property real tipRadius: baseRadius / 2
     property real tipDistance: flipperLength - tipRadius / 2
     property vector2d pivotPosition: Qt.vector2d(0, 0)
-    property real motorSpeed: 15
-    property real maxMotorTorque: 200
+    property bool active: false
+    property real upSpeed: Physics.flipperUpSpeed
+    property real powerTorque: Physics.flipperTorque
+    property real holdTorque: Physics.flipperHoldTorque
+    property real foldTorque: Physics.flipperFoldTorque
+    property real returnTorque: Physics.flipperReturnTorque
+    property real density: Physics.flipperDensity
+    property real jointHertz: Physics.flipperJointHertz
+    readonly property real endAngle: side > 0 ? upperAngle : lowerAngle
+    property bool endOfStroke: false
+    property bool reachedEnd: false
+    property real motorSpeed: side * (active ? upSpeed : -Physics.flipperDownSpeed)
+    property real maxMotorTorque: !active ? returnTorque
+                                  : endOfStroke ? holdTorque
+                                  : reachedEnd ? foldTorque : powerTorque
     property int ignoredCategories: 2
 
     property real lowerAngle: side > 0 ? -Math.PI / 3 : -Math.PI / 4
@@ -32,6 +45,22 @@ Body {
         return points
     }
 
+    function updateEndOfStroke() {
+        const away = side * (endAngle - angle)
+        if (!active) {
+            endOfStroke = false
+            reachedEnd = false
+        } else if (!endOfStroke && away < Physics.flipperEndOpen) {
+            endOfStroke = true
+            reachedEnd = true
+        } else if (endOfStroke && away > Physics.flipperEndClose) {
+            endOfStroke = false
+        }
+    }
+
+    onAngleChanged: updateEndOfStroke()
+    onActiveChanged: updateEndOfStroke()
+
     type: Body.Dynamic
     angularDamping: 0.5
     position: Qt.vector2d(pivotPosition.x + side * flipperLength / 2,
@@ -44,7 +73,7 @@ Body {
 
     fixtures: [
         Fixture {
-            density: 9.0
+            density: flipper.density
             friction: Physics.flipperFriction
             restitution: Physics.flipperRestitution
             collidesWith: ~flipper.ignoredCategories
@@ -63,6 +92,7 @@ Body {
         bodyB: flipper
         localAnchorA: Qt.point(0, 0)
         localAnchorB: Qt.point(flipper.pivotX, 0)
+        constraintHertz: flipper.jointHertz
         enableLimit: true
         lowerAngle: flipper.lowerAngle
         upperAngle: flipper.upperAngle

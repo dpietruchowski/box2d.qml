@@ -54,7 +54,7 @@ Window {
         x: 210
         y: 800
         pixelsPerMeter: 100
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
         running: true
@@ -109,7 +109,7 @@ Window {
         x: 210
         y: 800
         pixelsPerMeter: 100
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
         running: false
@@ -135,7 +135,7 @@ Window {
         x: 210
         y: 800
         pixelsPerMeter: 100
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
         running: false
@@ -188,7 +188,7 @@ Window {
         x: 210
         y: 800
         pixelsPerMeter: 100
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
         running: false

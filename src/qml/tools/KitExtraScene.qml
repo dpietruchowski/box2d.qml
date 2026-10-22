@@ -16,7 +16,7 @@ Window {
         x: 210
         y: 700
         pixelsPerMeter: 100
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
         running: true

@@ -7,6 +7,7 @@ QtObject {
     readonly property vector2d gravity: Qt.vector2d(0, gravityY)
     readonly property real gravityPx: -gravityY * pixelsPerMeter
     readonly property int maxStepsPerTick: 4
+    readonly property int stepsPerTick: 8
     readonly property real maxSpeed: 4500
 
     readonly property real steelFriction: 1.0
@@ -20,6 +21,16 @@ QtObject {
     readonly property real rubberRestitution: 0.8
     readonly property real flipperFriction: 0.8
     readonly property real flipperRestitution: 0.5
+    readonly property real flipperDensity: 0.09
+    readonly property real flipperJointHertz: 120
+    readonly property real flipperTorque: 10
+    readonly property real flipperHoldTorque: 30
+    readonly property real flipperFoldTorque: 40
+    readonly property real flipperReturnTorque: 1.5
+    readonly property real flipperEndOpen: 0.02
+    readonly property real flipperEndClose: 0.12
+    readonly property real flipperUpSpeed: 200
+    readonly property real flipperDownSpeed: 15
     readonly property real plasticFriction: 0.25
     readonly property real bumperRestitution: 0.5
 

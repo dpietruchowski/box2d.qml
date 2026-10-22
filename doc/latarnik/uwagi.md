@@ -137,6 +137,15 @@ z hashem commita.
 
 ## Zrobione
 
+- Kulka za szybka po zdjęciu limitu (uwaga 35). Bez sztucznego limitu:
+  flipper ma prawdziwą masę względem kulki (był 100× za ciężki), siłę
+  dobraną do ruchu w 20 ms i podtrzymanie EOS jak w prawdziwej cewce.
+  Strzał wychodzi 1,8–2,1 m/s, tyle co zmierzone na wideo, a kulka spadająca
+  na podniesiony flipper zostaje na nim. Trzymany flipper nie daje się
+  zepchnąć szybkiej kulce (średnio 1,7°). W grze bota najszybsze kulki
+  zwolniły o jedną trzecią, ale bot traci kulkę szybciej (26,6 → 19,4 s);
+  do sprawdzenia ręcznie. Szczegóły i źródła w fizyka.md („Prawdziwe masy”).
+
 - Celowanie flipperem jak na prawdziwym stole (uwaga 33). Limit prędkości
   kulki 1800 px/s przycinał prawie każdy strzał i w środku flippera
   zmieniał kąt nawet o 21°. Teraz limit to 4500 px/s, kąt maleje płynnie od

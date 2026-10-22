@@ -18,10 +18,14 @@ Window {
     readonly property real rollTo: -405
     readonly property real dropHeight: 200
     readonly property real drainY: -485
-    readonly property real flipSpeed: Number(args.flip || 30)
-    readonly property real flipTorque: Number(args.torque || 200)
-    readonly property var leftSpec: ({ side: 1, pivot: floorFrame.flippers[0].pivot, length: floorFrame.flippers[0].length, lower: floorFrame.flippers[0].lower, upper: floorFrame.flippers[0].upper, rest: -15, flip: flipSpeed })
-    readonly property var rightSpec: ({ side: -1, pivot: floorFrame.flippers[1].pivot, length: floorFrame.flippers[1].length, lower: floorFrame.flippers[1].lower, upper: floorFrame.flippers[1].upper, rest: 15, flip: -flipSpeed })
+    readonly property real flipSpeed: Number(args.flip || Physics.flipperUpSpeed)
+    readonly property real flipTorque: Number(args.torque || Physics.flipperTorque)
+    readonly property real flipDensity: Number(args.density || Physics.flipperDensity)
+    readonly property real flipHold: Number(args.hold || Physics.flipperHoldTorque)
+    readonly property real flipFold: Number(args.fold || Physics.flipperFoldTorque)
+    readonly property real flipJointHertz: Number(args.jointhz || Physics.flipperJointHertz)
+    readonly property var leftSpec: ({ side: 1, pivot: floorFrame.flippers[0].pivot, length: floorFrame.flippers[0].length, lower: floorFrame.flippers[0].lower, upper: floorFrame.flippers[0].upper, rest: -Physics.flipperDownSpeed, flip: flipSpeed })
+    readonly property var rightSpec: ({ side: -1, pivot: floorFrame.flippers[1].pivot, length: floorFrame.flippers[1].length, lower: floorFrame.flippers[1].lower, upper: floorFrame.flippers[1].upper, rest: Physics.flipperDownSpeed, flip: -flipSpeed })
     readonly property real inlaneDrop: 25
     readonly property var inlaneLanes: [14, 18, 22]
     readonly property var cradleSpeeds: [200, 300, 450, 600]
@@ -114,8 +118,8 @@ Window {
     }
 
     function settleFlippers() {
-        leftFlipper.motorSpeed = leftSpec.rest
-        rightFlipper.motorSpeed = rightSpec.rest
+        leftFlipper.active = false
+        rightFlipper.active = false
         park(flipperBall, Qt.vector2d(2000, 0))
         for (let i = 0; i < 240; ++i)
             flipperWorld.step()
@@ -137,7 +141,7 @@ Window {
         const target = leftSpec.upper - 0.02
         let previous = leftFlipper.angle
         let tipSpeed = 0
-        leftFlipper.motorSpeed = leftSpec.flip
+        leftFlipper.active = true
         for (let i = 1; i < 480; ++i) {
             flipperWorld.step()
             const a = leftFlipper.angle
@@ -152,7 +156,7 @@ Window {
     function shotSpeed(fraction) {
         settleFlippers()
         park(flipperBall, onFlipper(leftFlipper, leftSpec, fraction))
-        leftFlipper.motorSpeed = leftSpec.flip
+        leftFlipper.active = true
         let best = 0
         for (let i = 0; i < 120; ++i) {
             flipperWorld.step()
@@ -166,7 +170,7 @@ Window {
         const rest = onFlipper(leftFlipper, leftSpec, fraction)
         const lead = fallSpeed * 0.012
         park(flipperBall, rest.plus(Qt.vector2d(0, lead)), Qt.vector2d(0, -fallSpeed))
-        leftFlipper.motorSpeed = leftSpec.flip
+        leftFlipper.active = true
         let best = 0
         for (let i = 0; i < 120; ++i) {
             flipperWorld.step()
@@ -380,7 +384,20 @@ Window {
         return Math.sqrt(2 * distance / accel)
     }
 
+    function tuneFrameFlippers() {
+        for (const body of floorFrame.flipperBodies) {
+            const flipper = body
+            flipper.density = flipDensity
+            flipper.powerTorque = flipTorque
+            flipper.upSpeed = flipSpeed
+            flipper.holdTorque = flipHold
+            flipper.foldTorque = flipFold
+            flipper.jointHertz = flipJointHertz
+        }
+    }
+
     function run() {
+        tuneFrameFlippers()
         const distance = metres(rollFrom - rollTo)
         const roll7 = fallTime(distance, slopeAcceleration(7, true))
         const roll65 = fallTime(distance, slopeAcceleration(6.5, true))
@@ -412,19 +429,20 @@ Window {
 
         const stroke = strokeTime()
         expect(stroke.t > 0.015 && stroke.t < 0.09, "flipper stroke " + fixed(stroke.t * 1000, 0) + " ms")
-        row("czas ruchu flippera (dół → góra)", "nie znalazłem opublikowanego pomiaru", fixed(stroke.t * 1000, 0) + " ms", "brak danych do porównania")
+        row("czas ruchu flippera bez kulki (dół → góra)", "ok. 20 ms, nagranie 240 kl./s [14]", fixed(stroke.t * 1000, 0) + " ms",
+            stroke.t > 0.015 && stroke.t < 0.03 ? "zgodne" : "INNE")
         row("prędkość końca flippera", "–", fixed(stroke.tip, 0) + " px/s = " + fixed(metres(stroke.tip), 2) + " m/s", "–")
 
         for (const fraction of [0.5, 0.75, 0.9]) {
             const speed = shotSpeed(fraction)
             expect(speed > 1200, "shot speed at " + fraction + " of the flipper " + fixed(speed, 0) + " px/s")
-            row("prędkość kulki po uderzeniu z " + Math.round(fraction * 100) + "% długości (kulka leży na flipperze)", "anegdotycznie do 6–7,6 m/s [7][8]",
-                fixed(speed, 0) + " px/s = " + fixed(metres(speed), 2) + " m/s", "–")
+            row("prędkość kulki po uderzeniu z " + Math.round(fraction * 100) + "% długości (kulka leży na flipperze)", "pomiar z wideo: zwykle < 1,8 m/s, w górę stołu do 2,2 m/s [7]",
+                fixed(speed, 0) + " px/s = " + fixed(metres(speed), 2) + " m/s", metres(speed) < 2.5 ? "zgodne" : "ZA SZYBKO")
         }
         const incoming = hitSpeed(0.75, 1000)
-        expect(incoming > 2500, "incoming ball hit at 0.75 of the flipper " + fixed(incoming, 0) + " px/s")
-        row("prędkość po uderzeniu kulki nadlatującej 1,1 m/s (75% długości)", "anegdotycznie do 6–7,6 m/s [7][8]",
-            fixed(incoming, 0) + " px/s = " + fixed(metres(incoming), 2) + " m/s", "–")
+        expect(incoming > 1200, "incoming ball hit at 0.75 of the flipper " + fixed(incoming, 0) + " px/s")
+        row("prędkość po uderzeniu kulki nadlatującej 1,1 m/s (75% długości)", "pomiar z wideo: zwykle < 1,8 m/s, w górę stołu do 2,2 m/s [7]",
+            fixed(incoming, 0) + " px/s = " + fixed(metres(incoming), 2) + " m/s", metres(incoming) < 2.5 ? "zgodne" : "ZA SZYBKO")
 
         settleFlippers()
         const leftStart = onFlipper(leftFlipper, leftSpec, 0.3)
@@ -569,7 +587,7 @@ Window {
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
         maximumLinearSpeed: Physics.maxSpeed
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
 
@@ -581,7 +599,7 @@ Window {
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
         maximumLinearSpeed: Physics.maxSpeed
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
 
@@ -594,7 +612,7 @@ Window {
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
         maximumLinearSpeed: Physics.maxSpeed
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
 
@@ -607,7 +625,7 @@ Window {
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
         maximumLinearSpeed: Physics.maxSpeed
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
 
@@ -618,6 +636,7 @@ Window {
             lowerAngle: 0
             upperAngle: 0
             motorSpeed: 0
+            density: 9
         }
         Ball { id: batBall }
     }
@@ -628,7 +647,7 @@ Window {
         pixelsPerMeter: Physics.pixelsPerMeter
         maximumLinearSpeed: Physics.maxSpeed
         timeStep: root.fineStep
-        stepsPerTick: 1
+        stepsPerTick: Physics.stepsPerTick / 4
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
 
@@ -639,7 +658,12 @@ Window {
             flipperLength: root.leftSpec.length
             lowerAngle: root.leftSpec.lower
             upperAngle: root.leftSpec.upper
-            maxMotorTorque: root.flipTorque
+            powerTorque: root.flipTorque
+            upSpeed: root.flipSpeed
+            holdTorque: root.flipHold
+            foldTorque: root.flipFold
+            jointHertz: root.flipJointHertz
+            density: root.flipDensity
         }
         Flipper {
             id: rightFlipper
@@ -648,7 +672,12 @@ Window {
             flipperLength: root.rightSpec.length
             lowerAngle: root.rightSpec.lower
             upperAngle: root.rightSpec.upper
-            maxMotorTorque: root.flipTorque
+            powerTorque: root.flipTorque
+            upSpeed: root.flipSpeed
+            holdTorque: root.flipHold
+            foldTorque: root.flipFold
+            jointHertz: root.flipJointHertz
+            density: root.flipDensity
         }
         Ball { id: flipperBall }
     }
@@ -658,7 +687,7 @@ Window {
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
         maximumLinearSpeed: Physics.maxSpeed
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
 
@@ -677,7 +706,7 @@ Window {
         running: false
         pixelsPerMeter: Physics.pixelsPerMeter
         maximumLinearSpeed: Physics.maxSpeed
-        stepsPerTick: 4
+        stepsPerTick: Physics.stepsPerTick
         gravity: Physics.gravity
         materialMixing: World.ProductMixing
 

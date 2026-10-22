@@ -63,6 +63,8 @@ Window {
     ]
     readonly property real aimSwing: 0.3
     readonly property real aimRoll: 150
+    readonly property real aimUpSpin: 30
+    readonly property real aimDownSpin: 15
     readonly property real aimFirst: 0.1
     readonly property real aimLast: 0.95
     readonly property real aimStep: 0.05
@@ -558,7 +560,8 @@ Window {
         const swung = Math.atan2(dirY, dirX) + fl.side * Math.abs(body.upperAngle - body.lowerAngle) * aimSwing
         const normalX = -fl.side * Math.sin(swung)
         const normalY = fl.side * Math.cos(swung)
-        const speedNormal = body.motorSpeed * fraction * fl.length
+        const spin = fl.side * (body.active ? aimUpSpin : -aimDownSpin)
+        const speedNormal = spin * fraction * fl.length
         return { x: normalX * speedNormal + dirX * aimRoll, y: normalY * speedNormal + dirY * aimRoll }
     }
 
