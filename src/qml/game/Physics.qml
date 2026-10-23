@@ -23,9 +23,9 @@ QtObject {
     readonly property real flipperRestitution: 0.5
     readonly property real flipperDensity: 0.09
     readonly property real flipperJointHertz: 120
+    readonly property real flipperJointDamping: 2
+    readonly property real flipperBraceAngle: 0.01
     readonly property real flipperTorque: 10
-    readonly property real flipperHoldTorque: 30
-    readonly property real flipperFoldTorque: 40
     readonly property real flipperReturnTorque: 1.5
     readonly property real flipperEndOpen: 0.02
     readonly property real flipperEndClose: 0.12
@@ -34,8 +34,8 @@ QtObject {
     readonly property real plasticFriction: 0.25
     readonly property real bumperRestitution: 0.5
 
-    readonly property real slingKickSpeed: 1300
+    readonly property real slingKickSpeed: 950
     readonly property real slingFaceMargin: 0.15
-    readonly property real bumperKickSpeed: 1300
-    readonly property real softBumperKickSpeed: 850
+    readonly property real bumperKickSpeed: 950
+    readonly property real softBumperKickSpeed: 620
 }

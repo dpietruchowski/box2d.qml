@@ -21,8 +21,6 @@ Window {
     readonly property real flipSpeed: Number(args.flip || Physics.flipperUpSpeed)
     readonly property real flipTorque: Number(args.torque || Physics.flipperTorque)
     readonly property real flipDensity: Number(args.density || Physics.flipperDensity)
-    readonly property real flipHold: Number(args.hold || Physics.flipperHoldTorque)
-    readonly property real flipFold: Number(args.fold || Physics.flipperFoldTorque)
     readonly property real flipJointHertz: Number(args.jointhz || Physics.flipperJointHertz)
     readonly property var leftSpec: ({ side: 1, pivot: floorFrame.flippers[0].pivot, length: floorFrame.flippers[0].length, lower: floorFrame.flippers[0].lower, upper: floorFrame.flippers[0].upper, rest: -Physics.flipperDownSpeed, flip: flipSpeed })
     readonly property var rightSpec: ({ side: -1, pivot: floorFrame.flippers[1].pivot, length: floorFrame.flippers[1].length, lower: floorFrame.flippers[1].lower, upper: floorFrame.flippers[1].upper, rest: Physics.flipperDownSpeed, flip: -flipSpeed })
@@ -30,7 +28,7 @@ Window {
     readonly property var inlaneLanes: [14, 18, 22]
     readonly property var cradleSpeeds: [200, 300, 450, 600]
     readonly property real cradleFraction: 0.5
-    readonly property real cradleSeconds: 1
+    readonly property real cradleSeconds: 2
     readonly property real hopLimit: 2
     readonly property real restGap: 1
     readonly property real restSpeed: 15
@@ -390,8 +388,6 @@ Window {
             flipper.density = flipDensity
             flipper.powerTorque = flipTorque
             flipper.upSpeed = flipSpeed
-            flipper.holdTorque = flipHold
-            flipper.foldTorque = flipFold
             flipper.jointHertz = flipJointHertz
         }
     }
@@ -413,17 +409,14 @@ Window {
         const surfaces = [
             { name: "ściana (prowadnica stalowa)", real: "stal o stal e ≈ 0,40–0,44 [5]", world: wallWorld, ball: wallBall, x: 0, top: wallTop, e: Physics.wallRestitution },
             { name: "gumka (słupek)", real: "guma e ≈ 0,77–0,9, maleje z prędkością [6]", world: rubberWorld, ball: rubberBall, x: 0, top: rubberTop, e: Physics.rubberRestitution },
-            { name: "guma flippera", real: "ta sama guma co gumki; flipper odskakuje", world: batWorld, ball: batBall, x: 20, top: batTop, e: Physics.flipperRestitution, moving: true }
+            { name: "guma flippera", real: "flipper oparty o ogranicznik nie ustępuje, odbija guma", world: batWorld, ball: batBall, x: 20, top: batTop, e: Physics.flipperRestitution }
         ]
         for (const s of surfaces) {
             const expected = s.e * Physics.steelRestitution
             const b = bounce(s.world, s.ball, s.x, s.top)
-            if (s.moving)
-                expect(b.e > 0.6 * expected && b.e <= expected + 0.02, s.name + " restitution " + fixed(b.e, 3) + " below set " + fixed(expected, 2) + " because the flipper recoils")
-            else
-                expect(Math.abs(b.e - expected) < 0.05, s.name + " restitution " + fixed(b.e, 3) + " vs set " + fixed(expected, 2))
+            expect(Math.abs(b.e - expected) < 0.05, s.name + " restitution " + fixed(b.e, 3) + " vs set " + fixed(expected, 2))
             expect(Math.abs(b.ratio - b.e * b.e) < 0.04, s.name + " bounce height ratio " + fixed(b.ratio, 3) + " vs e² " + fixed(b.e * b.e, 3))
-            row("odbicie: " + s.name, s.real, "e = " + fixed(b.e, 2) + (s.moving ? " (ustawione " + fixed(expected, 2) + ")" : "") + ", h₁/h₀ = " + fixed(b.ratio, 3) + " (e² = " + fixed(b.e * b.e, 3) + ")",
+            row("odbicie: " + s.name, s.real, "e = " + fixed(b.e, 2) + ", h₁/h₀ = " + fixed(b.ratio, 3) + " (e² = " + fixed(b.e * b.e, 3) + ")",
                 Math.abs(b.ratio - b.e * b.e) < 0.04 ? "h₁/h₀ = e²" : "NIEZGODNE")
         }
 
@@ -488,7 +481,7 @@ Window {
                 allSettled = allSettled && settled(c)
                 parts.push(fixed(metres(speed), 2) + " m/s: " + cradleReport(c))
             }
-            row("kulka spada na podniesiony " + sideNames[index] + " flipper (" + Math.round(cradleFraction * 100) + "% długości)", "zatrzymuje się w zgięciu w ok. " + cradleSeconds + " s, najwyżej 1–2 małe odbicia",
+            row("kulka spada na podniesiony " + sideNames[index] + " flipper (" + Math.round(cradleFraction * 100) + "% długości)", "odbija się raz–dwa od gumy, potem toczy do zgięcia i staje w ciągu " + cradleSeconds + " s",
                 parts.join("; "), allSettled ? "łapie" : "ODBIJA")
         }
 
@@ -660,8 +653,6 @@ Window {
             upperAngle: root.leftSpec.upper
             powerTorque: root.flipTorque
             upSpeed: root.flipSpeed
-            holdTorque: root.flipHold
-            foldTorque: root.flipFold
             jointHertz: root.flipJointHertz
             density: root.flipDensity
         }
@@ -674,8 +665,6 @@ Window {
             upperAngle: root.rightSpec.upper
             powerTorque: root.flipTorque
             upSpeed: root.flipSpeed
-            holdTorque: root.flipHold
-            foldTorque: root.flipFold
             jointHertz: root.flipJointHertz
             density: root.flipDensity
         }

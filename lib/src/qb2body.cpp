@@ -11,6 +11,7 @@
 #include <QSGRendererInterface>
 #include <QtMath>
 #include <QTimer>
+#include <QVarLengthArray>
 #include <limits>
 
 namespace {
@@ -18,6 +19,52 @@ namespace {
 bool isFinite(const QVector2D &v)
 {
     return qIsFinite(v.x()) && qIsFinite(v.y());
+}
+
+QVarLengthArray<b2BodyId, 4> jointedKinematics(b2BodyId bodyId)
+{
+    QVarLengthArray<b2BodyId, 4> kinematics;
+    const int count = b2Body_GetJointCount(bodyId);
+    if (count == 0)
+        return kinematics;
+    QVarLengthArray<b2JointId, 4> joints(count);
+    b2Body_GetJoints(bodyId, joints.data(), count);
+    const auto add = [&kinematics](b2BodyId id)
+    {
+        if (b2Body_GetType(id) != b2_kinematicBody)
+            return;
+        for (const b2BodyId &known : kinematics)
+            if (B2_ID_EQUALS(known, id))
+                return;
+        kinematics.append(id);
+    };
+    for (const b2JointId &joint : joints)
+    {
+        add(b2Joint_GetBodyA(joint));
+        add(b2Joint_GetBodyB(joint));
+    }
+    return kinematics;
+}
+
+template <typename Change>
+void changeJointed(b2BodyId bodyId, Change change)
+{
+    const auto kinematics = jointedKinematics(bodyId);
+    for (const b2BodyId &id : kinematics)
+        b2Body_SetType(id, b2_dynamicBody);
+    change(bodyId);
+    for (const b2BodyId &id : kinematics)
+        b2Body_SetType(id, b2_kinematicBody);
+}
+
+void disableBody(b2BodyId bodyId)
+{
+    changeJointed(bodyId, b2Body_Disable);
+}
+
+void enableBody(b2BodyId bodyId)
+{
+    changeJointed(bodyId, b2Body_Enable);
 }
 
 }
@@ -150,7 +197,7 @@ void QB2Body::createBody()
     m_simulated = requested && ancestorsSimulated();
     if (!m_simulated)
     {
-        b2Body_Disable(m_bodyId);
+        disableBody(m_bodyId);
         if (requested)
             emit simulatedChanged();
     }
@@ -388,12 +435,12 @@ void QB2Body::setSimulated(bool simulated)
     {
         if (simulated)
         {
-            b2Body_Enable(m_bodyId);
+            enableBody(m_bodyId);
             m_transformValid = false;
             updateTransform();
         }
         else
-            b2Body_Disable(m_bodyId);
+            disableBody(m_bodyId);
     }
     emit simulatedChanged();
 }

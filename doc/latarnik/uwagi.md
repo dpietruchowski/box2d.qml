@@ -137,6 +137,16 @@ z hashem commita.
 
 ## Zrobione
 
+- Odbicie od flippera i siła proc (uwaga 36, 2026-10-23). Właściciel: kulka
+  prawie nie odbija się od flippera i łatwo ją złapać; zsuwająca się z
+  podniesionego flippera dziwnie podskakuje; procy i bumpery za mocne.
+  Używać mechanizmów Box2D, nie własnej fizyki. Flipper oparty o
+  ogranicznik albo trzymany na końcu ruchu jest ciałem kinematycznym Box2D,
+  więc guma odbija dokładnie 0,5, a zsuwająca się kulka podskakuje w
+  zgięciu tylko o 5–9 px. Kop proc i bumperów 1300 → 950 px/s (miękki
+  850 → 620), w proporcji do wolniejszego strzału. Masa kulki zgadza się
+  (80 g). Szczegóły w fizyka.md („Odbicie od flippera”).
+
 - Kulka za szybka po zdjęciu limitu (uwaga 35). Bez sztucznego limitu:
   flipper ma prawdziwą masę względem kulki (był 100× za ciężki), siłę
   dobraną do ruchu w 20 ms i podtrzymanie EOS jak w prawdziwej cewce.
