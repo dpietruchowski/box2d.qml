@@ -161,7 +161,7 @@ Item {
     }
 
     function inLane(ball) {
-        return plunger !== null && ball.position.x > 182 && ball.position.y < 280
+        return plunger !== null && ball.position.x > 210 && ball.position.y < 280
     }
 
     Component {
