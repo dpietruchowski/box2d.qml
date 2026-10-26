@@ -109,10 +109,6 @@
         <translation>Toque para sacudir a mesa</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>CONFIGURAÇÕES</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Idioma</translation>
     </message>

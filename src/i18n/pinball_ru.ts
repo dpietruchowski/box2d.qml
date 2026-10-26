@@ -109,10 +109,6 @@
         <translation>Толчок стола стуком</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>НАСТРОЙКИ</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Язык</translation>
     </message>

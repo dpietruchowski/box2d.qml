@@ -109,10 +109,6 @@
         <translation>Tap the phone to nudge</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>SETTINGS</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Language</translation>
     </message>

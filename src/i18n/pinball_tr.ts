@@ -109,10 +109,6 @@
         <translation>Vuruşla masayı sars</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>AYARLAR</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Dil</translation>
     </message>

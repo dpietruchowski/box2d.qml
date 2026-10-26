@@ -109,10 +109,6 @@
         <translation>Toque para empujar la mesa</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>AJUSTES</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Idioma</translation>
     </message>

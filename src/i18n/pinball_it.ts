@@ -109,10 +109,6 @@
         <translation>Colpo per scuotere il tavolo</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>IMPOSTAZIONI</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Lingua</translation>
     </message>

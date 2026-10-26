@@ -109,10 +109,6 @@
         <translation>Ketuk untuk goyang meja</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>PENGATURAN</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Bahasa</translation>
     </message>

@@ -109,10 +109,6 @@
         <translation>Klopfen zum Anstoßen</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>EINSTELLUNGEN</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Sprache</translation>
     </message>

@@ -109,10 +109,6 @@
         <translation>Taper pour secouer la table</translation>
     </message>
     <message>
-        <source>USTAWIENIA</source>
-        <translation>RÉGLAGES</translation>
-    </message>
-    <message>
         <source>Język</source>
         <translation>Langue</translation>
     </message>

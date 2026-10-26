@@ -34,7 +34,6 @@ Item {
             list.push({ key: "tapEnabled", label: qsTr("Szturchanie stołu stuknięciem") })
         return list
     }
-    readonly property var languageWords: ["JĘZYK", "LANGUAGE", "IDIOMA", "SPRACHE", "LANGUE", "LINGUA", "ЯЗЫК", "DİL", "BAHASA"]
 
     signal closed()
 
@@ -51,18 +50,8 @@ Item {
     }
 
     function headerScene() {
-        let script = "dmd 1\nsize 128x32\nloop 0\n"
-        if (firstRun) {
-            const step = 1400
-            for (let i = 0; i < languageWords.length; ++i) {
-                script += "text " + quote(languageWords[i]) + " font=10x14 color=# x=center y=9 from=" + (i * step)
-                        + " to=" + ((i + 1) * step) + "\n"
-            }
-            return script
-        }
-        script += "text " + quote(qsTr("USTAWIENIA")) + " font=3x5 color=+ x=center y=1\n"
-        script += "text " + quote(GameLanguage.upper(languages[selected].name)) + " font=5x7 color=# x=center y=13\n"
-        return script
+        return "dmd 1\nsize 128x32\nloop 0\ntext " + quote(GameLanguage.upper(qsTr("Język")))
+                + " font=10x14 color=# x=center y=9\n"
     }
 
     function refreshHeader() {
