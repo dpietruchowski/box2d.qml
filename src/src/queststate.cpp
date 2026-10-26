@@ -89,13 +89,12 @@ QuestState::Condition QuestState::parseCondition(const QString &text)
     return condition;
 }
 
-bool QuestState::loadData(const QString &floorsPath, const QString &textsPath)
+bool QuestState::loadData(const QString &floorsPath)
 {
     QJsonDocument floorsDoc;
-    QJsonDocument textsDoc;
-    if (!readJson(floorsPath, floorsDoc) || !readJson(textsPath, textsDoc))
+    if (!readJson(floorsPath, floorsDoc))
         return false;
-    if (!floorsDoc.isArray() || !textsDoc.isObject()) {
+    if (!floorsDoc.isArray()) {
         qWarning() << "unexpected story data layout";
         return false;
     }
@@ -114,7 +113,6 @@ bool QuestState::loadData(const QString &floorsPath, const QString &textsPath)
         Floor floor;
         floor.index = object.value("index").toInt();
         floor.id = object.value("id").toString();
-        floor.name = object.value("name").toString();
         floor.intro = object.value("intro").toString();
         floor.theme = object.value("theme").toString();
         floor.entrySide = object.value("entrySide").toInt();
@@ -142,11 +140,6 @@ bool QuestState::loadData(const QString &floorsPath, const QString &textsPath)
                 m_targets[condition.name] = std::max(m_targets.value(condition.name), condition.threshold);
         m_floors.push_back(floor);
     }
-
-    m_texts.clear();
-    const QJsonObject texts = textsDoc.object();
-    for (auto it = texts.begin(); it != texts.end(); ++it)
-        m_texts.insert(it.key(), it.value().toObject().toVariantMap());
 
     restore();
     return true;
@@ -362,7 +355,7 @@ QVariantMap QuestState::floorInfo(int floor) const
     const Floor *info = floorAt(floor);
     if (!info)
         return {};
-    return { { "index", info->index }, { "id", info->id }, { "name", info->name }, { "intro", info->intro }, { "theme", info->theme },
+    return { { "index", info->index }, { "id", info->id }, { "intro", info->intro }, { "theme", info->theme },
              { "entrySide", info->entrySide }, { "stairsSide", info->stairsSide } };
 }
 
@@ -390,11 +383,6 @@ void QuestState::markVisited(int floor)
         return;
     m_visited.insert(floor);
     touch();
-}
-
-QVariantMap QuestState::text(const QString &id) const
-{
-    return m_texts.value(id);
 }
 
 void QuestState::setFinaleDone(bool done)

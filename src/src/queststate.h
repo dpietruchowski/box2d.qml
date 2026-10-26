@@ -41,7 +41,6 @@ public:
     {
         int index = 0;
         QString id;
-        QString name;
         QString intro;
         QString theme;
         int entrySide = 0;
@@ -57,9 +56,8 @@ public:
     explicit QuestState(const QString &settingsPath = QString(), QObject *parent = nullptr);
     ~QuestState() override;
 
-    bool loadData(const QString &floorsPath, const QString &textsPath);
+    bool loadData(const QString &floorsPath);
     const std::vector<Floor> &floors() const { return m_floors; }
-    QStringList textIds() const { return m_texts.keys(); }
     static Condition parseCondition(const QString &text);
 
     int revision() const { return m_revision; }
@@ -97,8 +95,6 @@ public:
     Q_INVOKABLE bool visited(int floor) const;
     Q_INVOKABLE void markVisited(int floor);
 
-    Q_INVOKABLE QVariantMap text(const QString &id) const;
-
     Q_INVOKABLE void resetNight();
     Q_INVOKABLE void devGrant(const QString &what);
     Q_INVOKABLE void save();
@@ -124,7 +120,6 @@ private:
 
     std::unique_ptr<QSettings> m_settings;
     std::vector<Floor> m_floors;
-    QHash<QString, QVariantMap> m_texts;
     QHash<QString, int> m_targets;
     QSet<QString> m_flags;
     QHash<QString, int> m_counters;

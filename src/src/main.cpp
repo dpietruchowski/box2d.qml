@@ -16,6 +16,7 @@
 #include "framemeter.h"
 #include "gamesettings.h"
 #include "gamehaptics.h"
+#include "gamelanguage.h"
 #include "gamemusic.h"
 #include "gamesound.h"
 #include "glowimageprovider.h"
@@ -113,6 +114,9 @@ int main(int argc, char *argv[])
     GameSettings gameSettings;
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameSettings", &gameSettings);
 
+    GameLanguage gameLanguage(&gameSettings);
+    qmlRegisterSingletonInstance("Pinball", 1, 0, "GameLanguage", &gameLanguage);
+
     TapSensor tapSensor;
     tapSensor.setSensitivity(gameSettings.tapSensitivity());
     tapSensor.setEnabled(gameSettings.tapEnabled());
@@ -123,17 +127,30 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Pinball", 1, 0, "TapSensor", &tapSensor);
 
     GameHaptics gameHaptics(&tapSensor);
+    gameHaptics.setEnabled(gameSettings.vibrationEnabled());
+    QObject::connect(&gameSettings, &GameSettings::vibrationEnabledChanged, &gameHaptics,
+                     [&gameSettings, &gameHaptics]() { gameHaptics.setEnabled(gameSettings.vibrationEnabled()); });
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameHaptics", &gameHaptics);
 
     GameSound gameSound;
+    gameSound.setEnabled(gameSettings.soundEnabled());
+    QObject::connect(&gameSettings, &GameSettings::soundEnabledChanged, &gameSound,
+                     [&gameSettings, &gameSound]() { gameSound.setEnabled(gameSettings.soundEnabled()); });
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameSound", &gameSound);
 
     GameMusic gameMusic;
     qmlRegisterSingletonInstance("Pinball", 1, 0, "GameMusic", &gameMusic);
-    gameMusic.play(QStringLiteral("night_watch"));
+    const auto applyMusic = [&gameSettings, &gameMusic]() {
+        if (gameSettings.musicEnabled())
+            gameMusic.play(QStringLiteral("night_watch"));
+        else
+            gameMusic.stop();
+    };
+    applyMusic();
+    QObject::connect(&gameSettings, &GameSettings::musicEnabledChanged, &gameMusic, applyMusic);
 
     QuestState quest;
-    if (!quest.loadData(QStringLiteral(":/story/floors.json"), QStringLiteral(":/story/texts_pl.json")))
+    if (!quest.loadData(QStringLiteral(":/story/floors.json")))
         qCritical() << "story data failed to load";
     qmlRegisterSingletonInstance("Pinball", 1, 0, "Quest", &quest);
 
@@ -148,6 +165,7 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Pinball", 1, 0, "DevCommands", &devCommands);
 
     QQmlApplicationEngine engine;
+    gameLanguage.setEngine(&engine);
     engine.addImageProvider(QStringLiteral("glow"), new GlowImageProvider);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated, &frameMeter,
                      [&frameMeter](QObject *object, const QUrl &) { frameMeter.attach(qobject_cast<QQuickWindow *>(object)); });

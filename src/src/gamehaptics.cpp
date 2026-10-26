@@ -127,9 +127,32 @@ void GameHaptics::nextInPattern()
         m_patternTimer.stop();
 }
 
+bool GameHaptics::available() const
+{
+    return m_available;
+}
+
+bool GameHaptics::enabled() const
+{
+    return m_enabled;
+}
+
+void GameHaptics::setEnabled(bool enabled)
+{
+    if (m_enabled == enabled)
+        return;
+    m_enabled = enabled;
+    if (!enabled)
+    {
+        m_patternTimer.stop();
+        m_pattern.clear();
+    }
+    emit enabledChanged();
+}
+
 void GameHaptics::emitEffect(Haptics::Effect effect)
 {
-    if (!m_available)
+    if (!m_available || !m_enabled)
         return;
 
     if (isLight(effect))

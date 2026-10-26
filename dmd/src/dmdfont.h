@@ -29,6 +29,7 @@ public:
     int height() const { return m_cell.height(); }
     int cellWidth() const { return m_cell.width(); }
     bool hasGlyph(uint code) const { return m_glyphs.contains(code); }
+    bool canRender(uint code) const { return m_glyphs.contains(glyphKey(code)); }
 
     int advance(uint code) const;
     int textWidth(const QString &text) const;

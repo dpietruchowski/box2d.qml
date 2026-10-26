@@ -88,8 +88,8 @@ QtObject {
         let start = 0
         for (const page of pages) {
             const span = " from=" + start + " to=" + (start + page.ms)
-            script += "text " + quote(page.top.toUpperCase()) + " font=" + font + " color=# x=center y=6" + span + "\n"
-            script += "text " + quote(page.bottom.toUpperCase()) + " font=" + font + " color=" + (page.dim ? "+" : "#")
+            script += "text " + quote(GameLanguage.upper(page.top)) + " font=" + font + " color=# x=center y=6" + span + "\n"
+            script += "text " + quote(GameLanguage.upper(page.bottom)) + " font=" + font + " color=" + (page.dim ? "+" : "#")
                 + " x=center y=19" + span + (page.blink ? " blink=" + page.blink : "") + "\n"
             start += page.ms
         }
@@ -107,7 +107,7 @@ QtObject {
     }
 
     function lookup(textId) {
-        const entry = Quest.text(textId)
+        const entry = Story.text(textId)
         if (!entry || !entry.text) {
             console.warn("narrator: unknown text " + textId)
             return null

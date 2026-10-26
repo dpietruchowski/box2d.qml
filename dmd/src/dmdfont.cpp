@@ -109,9 +109,18 @@ uint DmdFont::glyphKey(uint code) const
     if (m_glyphs.contains(code))
         return code;
     const char32_t ucs4 = static_cast<char32_t>(code);
-    const auto upper = QString::fromUcs4(&ucs4, 1).toUpper().toUcs4();
+    const QString character = QString::fromUcs4(&ucs4, 1);
+    const auto upper = character.toUpper().toUcs4();
     if (upper.size() == 1 && m_glyphs.contains(upper.first()))
         return upper.first();
+    const auto base = character.normalized(QString::NormalizationForm_D).toUcs4();
+    if (base.size() > 1 && base.first() != code) {
+        if (m_glyphs.contains(base.first()))
+            return base.first();
+        const auto baseUpper = QString::fromUcs4(&base.first(), 1).toUpper().toUcs4();
+        if (baseUpper.size() == 1 && m_glyphs.contains(baseUpper.first()))
+            return baseUpper.first();
+    }
     return code;
 }
 

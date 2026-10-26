@@ -8,7 +8,7 @@ Rectangle {
 
     color: Theme.backdrop
     focus: true
-    Keys.forwardTo: [summary, menu, input, dev]
+    Keys.forwardTo: [settings, summary, menu, input, dev]
 
     readonly property var flowItem: flow
     readonly property var stageItem: stage
@@ -148,6 +148,24 @@ Rectangle {
         flow: flow
         formatNumber: root.formatNumber
         shown: flow.phase === "attract"
+        onSettingsRequested: {
+            settings.firstRun = false
+            settings.shown = true
+        }
+    }
+
+    SettingsScreen {
+        id: settings
+        z: 1.7
+        anchors.fill: parent
+        topInset: root.safeTop
+        bottomInset: root.safeBottom
+        leftInset: root.safeLeft
+        rightInset: root.safeRight
+        Component.onCompleted: {
+            firstRun = !GameLanguage.chosen
+            shown = firstRun
+        }
     }
 
     ShiftSummary {

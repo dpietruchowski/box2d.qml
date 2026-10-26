@@ -5,7 +5,7 @@ project(box2d_qml VERSION 0.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick LinguistTools)
 find_package(Qt6 OPTIONAL_COMPONENTS Svg)
 if(ANDROID)
     find_package(Qt6 REQUIRED COMPONENTS CorePrivate)

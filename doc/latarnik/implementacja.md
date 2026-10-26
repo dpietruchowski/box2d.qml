@@ -26,7 +26,7 @@ i żeby dało się przejść wieżę piętro po piętrze.
 
 - Cel piętra pokazuje komponent `kit/Objective.qml` (ikona, podpowiedź,
   strzałka), a DMD przeplata wynik z bieżącym celem (pole `goal`
-  w `texts_pl.json`).
+  w `Story.qml`).
 - Combo mnoży punkty do x4, a za każdy ukończony cel jest jackpot
   (`GameFlow.qml`). Otwarte schody i rozświetlone piętro mają osobne
   celebracje (`kit/FloorCelebration.qml`).
@@ -52,7 +52,8 @@ i żeby dało się przejść wieżę piętro po piętrze.
 - Szkic końcowy: `tmp/visual-art/lNN/*-final-*.png` (obejrzyj raz, w skali 0,5).
 - Kod piętra: `src/qml/floors/FloorNN*.qml` (stara wersja, przepisz według
   projektu). Elementy: `src/qml/kit/`, `src/qml/*.qml`. Stan misji:
-  `src/src/queststate*`, teksty `texts_pl.json`.
+  `src/src/queststate*`, teksty `src/qml/game/Story.qml` (`qsTr`, tłumaczenia
+  w `src/i18n/*.ts`).
 
 ## Zasady
 
@@ -62,7 +63,7 @@ i żeby dało się przejść wieżę piętro po piętrze.
   komponent tylko, gdy żaden nie pasuje.
 - Haiku nie commitują i nie zmieniają stanu git. Commituje tylko sonnet-quill.
 - Nie edytuj pliku piętra, nad którym pracuje drugi haiku. Zmiany we wspólnych
-  plikach (kit, FloorFrame, queststate, CMakeLists, texts_pl.json) zgłoś
+  plikach (kit, FloorFrame, queststate, CMakeLists, Story.qml) zgłoś
   w raporcie jednym zdaniem.
 - Polecenia: jedno proste polecenie na wywołanie Bash, bez `&&`, `|`, `$`.
   Skrypty pomocnicze w `tmp/`.

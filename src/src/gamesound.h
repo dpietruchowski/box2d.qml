@@ -23,6 +23,7 @@ class SoundMixer;
 class GameSound : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
 
 public:
     explicit GameSound(QObject *parent = nullptr);
@@ -31,6 +32,12 @@ public:
     Q_INVOKABLE void play(const QString &name, qreal volume = 1.0);
     Q_INVOKABLE bool has(const QString &name) const;
     Q_INVOKABLE QStringList names() const;
+
+    bool enabled() const { return m_enabled; }
+    void setEnabled(bool enabled);
+
+signals:
+    void enabledChanged();
 
 private:
     struct Voice;
@@ -41,6 +48,7 @@ private:
     bool throttled(Voice &voice) const;
 
     std::vector<std::unique_ptr<Voice>> m_voices;
+    bool m_enabled = true;
 #ifdef Q_OS_ANDROID
     SoundPool m_pool;
     QThread m_thread;

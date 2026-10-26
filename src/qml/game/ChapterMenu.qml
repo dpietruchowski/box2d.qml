@@ -18,7 +18,7 @@ Item {
 
     readonly property var chapters: [
         {
-            title: "LATARNIK",
+            title: qsTr("LATARNIK"),
             roman: "I",
             introId: "f1.intro",
             preview: "chapter_lighthouse",
@@ -39,11 +39,13 @@ Item {
     }
     readonly property string blurb: {
         Quest.revision
-        const entry = Quest.text(chapter.introId)
+        const entry = Story.text(chapter.introId)
         return entry && entry.text ? entry.text : ""
     }
 
     readonly property bool covering: visible && opacity >= 1
+
+    signal settingsRequested()
 
     visible: opacity > 0
     enabled: shown
@@ -106,6 +108,11 @@ Item {
     onNewRecordChanged: refreshHeader()
     Component.onCompleted: refreshHeader()
 
+    Connections {
+        target: GameLanguage
+        function onCurrentChanged() { menu.refreshHeader() }
+    }
+
     Keys.onPressed: function(event) {
         if (!shown)
             return
@@ -117,6 +124,9 @@ Item {
             event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             start()
+            event.accepted = true
+        } else if (event.key === Qt.Key_O || event.key === Qt.Key_Menu) {
+            settingsRequested()
             event.accepted = true
         }
     }
@@ -187,6 +197,28 @@ Item {
                 radius: width / 2
                 color: index === menu.chapterIndex ? menu.chapter.accent : menu.chapter.line
                 opacity: index < menu.chapters.length ? 1 : 0.6
+            }
+        }
+    }
+
+    Image {
+        anchors.right: content.right
+        anchors.rightMargin: 12 * menu.unit
+        anchors.top: header.bottom
+        anchors.topMargin: 6 * menu.unit
+        width: 30 * menu.unit
+        height: width
+        source: "qrc:/art/menu_gear.svg"
+        sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
+        opacity: gearArea.pressed ? 0.75 : 1
+
+        MouseArea {
+            id: gearArea
+            anchors.fill: parent
+            anchors.margins: -10 * menu.unit
+            onClicked: {
+                GameSound.play("tick")
+                menu.settingsRequested()
             }
         }
     }
@@ -337,6 +369,9 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
+            width: 330 * menu.unit
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
             text: qsTr("Przesuń palcem lub stuknij bok ekranu, by zmienić rozdział")
             color: "#8D96A3"
             font.pixelSize: 11 * menu.unit

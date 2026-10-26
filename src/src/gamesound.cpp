@@ -304,10 +304,18 @@ QStringList GameSound::names() const
     return list;
 }
 
+void GameSound::setEnabled(bool enabled)
+{
+    if (m_enabled == enabled)
+        return;
+    m_enabled = enabled;
+    emit enabledChanged();
+}
+
 void GameSound::play(const QString &name, qreal volume)
 {
     static const bool silent = qEnvironmentVariable("QT_QPA_PLATFORM") == QLatin1String("offscreen");
-    if (silent)
+    if (silent || !m_enabled)
         return;
     Voice *voice = find(name);
     if (!voice || throttled(*voice))

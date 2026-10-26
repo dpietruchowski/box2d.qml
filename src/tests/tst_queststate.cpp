@@ -29,7 +29,7 @@ private slots:
     void versionMismatch();
     void resetNight();
     void devGrant();
-    void texts();
+    void floorInfo();
 
 private:
     QString settingsPath() const { return m_dir.filePath(QStringLiteral("state.ini")); }
@@ -41,8 +41,7 @@ private:
 std::unique_ptr<QuestState> TstQuestState::create() const
 {
     auto quest = std::make_unique<QuestState>(settingsPath());
-    const QString root = QStringLiteral(STORY_DIR);
-    if (!quest->loadData(root + QStringLiteral("/floors.json"), root + QStringLiteral("/texts_pl.json")))
+    if (!quest->loadData(QStringLiteral(STORY_DIR) + QStringLiteral("/floors.json")))
         return nullptr;
     return quest;
 }
@@ -390,16 +389,12 @@ void TstQuestState::devGrant()
     QVERIFY(quest->has("custom.flag"));
 }
 
-void TstQuestState::texts()
+void TstQuestState::floorInfo()
 {
     auto quest = create();
     QVERIFY(quest);
-    const QVariantMap intro = quest->text("f1.intro");
-    QVERIFY(intro.value("text").toString().contains(QStringLiteral("Sztormowa")));
-    QCOMPARE(intro.value("cutscene").toString(), QStringLiteral("intro"));
-    QVERIFY(quest->text("missing").isEmpty());
     QCOMPARE(quest->floorInfo(3).value("id").toString(), QStringLiteral("kitchen"));
-    QCOMPARE(quest->floorInfo(3).value("name").toString(), QStringLiteral("Kuchnia"));
+    QVERIFY(!quest->floorInfo(3).contains("name"));
     QCOMPARE(quest->floorCount(), 10);
 }
 

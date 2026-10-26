@@ -30,8 +30,7 @@ Item {
     }
     readonly property string floorName: {
         Quest.revision
-        const info = Quest.floorInfo(topFloor)
-        return info && info.name ? info.name : ""
+        return Story.floorName(topFloor)
     }
 
     signal dismissed()

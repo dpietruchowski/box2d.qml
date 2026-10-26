@@ -2,7 +2,6 @@
   {
     "index": 1,
     "id": "ground",
-    "name": "Parter",
     "intro": "f1.intro",
     "entrySide": 0,
     "stairsSide": -1,
@@ -20,7 +19,6 @@
   {
     "index": 2,
     "id": "storeroom",
-    "name": "Magazyn",
     "intro": "f2.intro",
     "entrySide": -1,
     "stairsSide": 1,
@@ -38,7 +36,6 @@
   {
     "index": 3,
     "id": "kitchen",
-    "name": "Kuchnia",
     "intro": "f3.intro",
     "entrySide": 1,
     "stairsSide": -1,
@@ -56,7 +53,6 @@
   {
     "index": 4,
     "id": "bedroom",
-    "name": "Sypialnia",
     "intro": "f4.intro",
     "entrySide": -1,
     "stairsSide": 1,
@@ -76,7 +72,6 @@
   {
     "index": 5,
     "id": "radio",
-    "name": "Pokój radiowy",
     "intro": "f5.intro",
     "entrySide": 1,
     "stairsSide": -1,
@@ -93,7 +88,6 @@
   {
     "index": 6,
     "id": "workshop",
-    "name": "Warsztat",
     "intro": "f6.intro",
     "entrySide": -1,
     "stairsSide": 1,
@@ -120,7 +114,6 @@
   {
     "index": 7,
     "id": "maps",
-    "name": "Pokój map",
     "intro": "f7.intro",
     "entrySide": 1,
     "stairsSide": -1,
@@ -136,7 +129,6 @@
   {
     "index": 8,
     "id": "clock",
-    "name": "Pokój zegarowy",
     "intro": "f8.intro",
     "entrySide": -1,
     "stairsSide": 1,
@@ -153,7 +145,6 @@
   {
     "index": 9,
     "id": "gallery",
-    "name": "Galeria",
     "intro": "f9.intro",
     "entrySide": 1,
     "stairsSide": -1,
@@ -174,7 +165,6 @@
   {
     "index": 10,
     "id": "lantern",
-    "name": "Laterna",
     "intro": "f10.intro",
     "entrySide": -1,
     "stairsSide": 0,

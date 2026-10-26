@@ -38,6 +38,9 @@ private slots:
     void textUsesFontValidation();
     void polishLetters();
     void lowercaseNarratorFont();
+    void languageLetters_data();
+    void languageLetters();
+    void accentFallback();
     void wrapAndPaginate();
 };
 
@@ -138,7 +141,7 @@ void TstDmdFont::unknownCharacter()
 {
     const auto font = DmdFont::load(QStringLiteral("5x7"), QString(), nullptr);
     QVERIFY(font);
-    for (const QString &odd : { QString(QChar(0x00e9)), QString(QChar(0x4e2d)), QStringLiteral("\n") }) {
+    for (const QString &odd : { QString(QChar(0x2603)), QString(QChar(0x4e2d)), QStringLiteral("\n") }) {
         QCOMPARE(rowsOf(font->render(odd)), rowsOf(font->render(QStringLiteral("?"))));
         QCOMPARE(font->textWidth(odd), font->textWidth(QStringLiteral("?")));
     }
@@ -232,6 +235,52 @@ void TstDmdFont::lowercaseNarratorFont()
         QVERIFY2(!seen.contains(key), qPrintable(QStringLiteral("'%1' and '%2' look the same").arg(c, seen.value(key))));
         seen.insert(key, c);
     }
+}
+
+void TstDmdFont::languageLetters_data()
+{
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QString>("letters");
+    const QString upper = QStringLiteral("ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜĞİŞŒÆБГДЖЗИЙЛПУФЦЧШЩЪЫЬЭЮЯ¡¿");
+    const QString lower = QStringLiteral("àáâãäçèéêëìíîïñòóôõöùúûüğışœæßбвгджзийклмнптфцчшщъыьэюя");
+    QTest::newRow("5x7 upper") << "5x7" << upper;
+    QTest::newRow("5x7 lower") << "5x7" << lower;
+    QTest::newRow("10x14 upper") << "10x14" << upper;
+    QTest::newRow("3x5 upper") << "3x5" << QString(upper).remove(QRegularExpression(QStringLiteral("[ÎŒÆ]")));
+}
+
+void TstDmdFont::languageLetters()
+{
+    QFETCH(QString, name);
+    QFETCH(QString, letters);
+    const auto font = DmdFont::load(name, QString(), nullptr);
+    QVERIFY(font);
+    QHash<QString, QChar> seen;
+    for (const QChar c : letters) {
+        QVERIFY2(font->hasGlyph(c.unicode()), qPrintable(QString(c)));
+        const QString base = QString(c).normalized(QString::NormalizationForm_D).left(1);
+        if (base != QString(c) && font->hasGlyph(base.at(0).unicode())) {
+            QVERIFY2(rowsOf(font->render(QString(c))) != rowsOf(font->render(base)), qPrintable(QStringLiteral("'%1' looks like '%2'").arg(c).arg(base)));
+            QCOMPARE(font->advance(c.unicode()), font->advance(base.at(0).unicode()));
+        }
+        const QString key = rowsOf(font->render(QString(c))).join('/');
+        QVERIFY2(!seen.contains(key), qPrintable(QStringLiteral("'%1' and '%2' look the same").arg(c, seen.value(key))));
+        seen.insert(key, c);
+    }
+}
+
+void TstDmdFont::accentFallback()
+{
+    const auto font = DmdFont::load(QStringLiteral("5x7"), QString(), nullptr);
+    QVERIFY(font);
+    QVERIFY(!font->hasGlyph(0x0175));
+    QVERIFY(font->canRender(0x0175));
+    QCOMPARE(rowsOf(font->render(QString(QChar(0x0175)))), rowsOf(font->render(QStringLiteral("w"))));
+    const auto big = DmdFont::load(QStringLiteral("8x8"), QString(), nullptr);
+    QVERIFY(big);
+    QVERIFY(!big->hasGlyph(0x00e9));
+    QCOMPARE(rowsOf(big->render(QString(QChar(0x00e9)))), rowsOf(big->render(QStringLiteral("e"))));
+    QVERIFY(!font->canRender(0x2603));
 }
 
 void TstDmdFont::wrapAndPaginate()

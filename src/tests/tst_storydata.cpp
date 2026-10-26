@@ -1,11 +1,16 @@
 #include <QtTest>
 
 #include <QDir>
+#include <QJSValue>
 #include <QMap>
+#include <QQmlEngine>
 #include <QSet>
 #include <QTemporaryDir>
+#include <QTranslator>
 
 #include "dmdfont.h"
+#include "gamelanguage.h"
+#include "gamesettings.h"
 #include "queststate.h"
 
 namespace {
@@ -16,6 +21,12 @@ constexpr int textMargin = 2;
 constexpr int linesPerPage = 2;
 constexpr int maxTextPages = 3;
 constexpr int maxShortPages = 1;
+constexpr int floorCount = 10;
+
+QVariant plain(const QVariant &value)
+{
+    return value.canConvert<QJSValue>() ? value.value<QJSValue>().toVariant() : value;
+}
 
 }
 
@@ -26,8 +37,12 @@ class TstStoryData : public QObject
 private slots:
     void initTestCase();
     void floorLayout();
+    void textsExist_data();
     void textsExist();
+    void textLimits_data();
     void textLimits();
+    void translationsComplete_data();
+    void translationsComplete();
     void storyFilesExist();
     void conditionsAreProduced();
     void producersAreTyped();
@@ -39,19 +54,52 @@ private slots:
 private:
     int counterTarget(const QString &name) const;
     int producerFloor(const QString &name) const;
+    void addLanguageRows();
+    QVariantMap texts(const QString &code);
+    QStringList floorNames(const QString &code);
 
     QTemporaryDir m_dir;
     std::unique_ptr<QuestState> m_state;
     const std::vector<QuestState::Floor> *m_floors = nullptr;
+    QQmlEngine m_engine;
+    std::unique_ptr<GameSettings> m_settings;
+    std::unique_ptr<GameLanguage> m_language;
+    QObject *m_story = nullptr;
 };
 
 void TstStoryData::initTestCase()
 {
     QVERIFY(m_dir.isValid());
     m_state = std::make_unique<QuestState>(m_dir.filePath(QStringLiteral("state.ini")));
-    const QString root = QStringLiteral(STORY_DIR);
-    QVERIFY(m_state->loadData(root + QStringLiteral("/floors.json"), root + QStringLiteral("/texts_pl.json")));
+    QVERIFY(m_state->loadData(QStringLiteral(STORY_DIR) + QStringLiteral("/floors.json")));
     m_floors = &m_state->floors();
+
+    m_settings = std::make_unique<GameSettings>();
+    m_language = std::make_unique<GameLanguage>(m_settings.get());
+    m_language->setEngine(&m_engine);
+    const int type = qmlRegisterSingletonType(QUrl::fromLocalFile(QStringLiteral(STORY_QML)), "StoryTest", 1, 0, "Story");
+    QVERIFY(type >= 0);
+    m_story = m_engine.singletonInstance<QObject *>(type);
+    QVERIFY2(m_story, "Story.qml did not load");
+}
+
+void TstStoryData::addLanguageRows()
+{
+    QTest::addColumn<QString>("code");
+    for (const QString &code : GameLanguage::codes())
+        QTest::newRow(qPrintable(code)) << code;
+}
+
+QVariantMap TstStoryData::texts(const QString &code)
+{
+    m_language->preview(code);
+    return plain(m_story->property("texts")).toMap();
+}
+
+QStringList TstStoryData::floorNames(const QString &code)
+{
+    m_language->preview(code);
+    return plain(m_story->property("floorNames")).toStringList();
 }
 
 int TstStoryData::counterTarget(const QString &name) const
@@ -89,7 +137,6 @@ void TstStoryData::floorLayout()
         const QuestState::Floor &floor = (*m_floors)[i];
         QCOMPARE(floor.index, int(i) + 1);
         QVERIFY(!floor.id.isEmpty());
-        QVERIFY(!floor.name.isEmpty());
         QVERIFY(!floor.theme.isEmpty());
         QVERIFY2(!floorIds.contains(floor.id), qPrintable(floor.id));
         floorIds.insert(floor.id);
@@ -110,30 +157,71 @@ void TstStoryData::floorLayout()
     QVERIFY(m_floors->back().stairs.empty());
 }
 
+void TstStoryData::textsExist_data()
+{
+    addLanguageRows();
+}
+
 void TstStoryData::textsExist()
 {
-    const QStringList ids = m_state->textIds();
+    QFETCH(QString, code);
+    const QString source = QString::fromLatin1(GameLanguage::sourceLanguage);
+    const QString polishIntro = texts(source).value("f1.intro").toMap().value("text").toString();
+    const QString polishName = floorNames(source).value(0);
+    const QVariantMap all = texts(code);
+    const QString intro = all.value("f1.intro").toMap().value("text").toString();
+    QCOMPARE(intro == polishIntro, code == source);
+    QCOMPARE(floorNames(code).value(0) == polishName, code == source);
     for (const QuestState::Floor &floor : *m_floors) {
-        QVERIFY2(ids.contains(floor.intro), qPrintable(floor.intro));
+        QVERIFY2(all.contains(floor.intro), qPrintable(floor.intro));
         for (const QuestState::Step &step : floor.steps) {
-            QVERIFY2(ids.contains(step.hint), qPrintable(step.id + " -> " + step.hint));
-            QVERIFY2(!m_state->text(step.hint).value("goal").toString().isEmpty(), qPrintable(step.hint + ": goal"));
+            QVERIFY2(all.contains(step.hint), qPrintable(step.id + " -> " + step.hint));
+            QVERIFY2(!all.value(step.hint).toMap().value("goal").toString().isEmpty(), qPrintable(step.hint + ": goal"));
         }
     }
-    for (const QString &id : ids) {
-        const QVariantMap entry = m_state->text(id);
-        QVERIFY2(!entry.value("text").toString().isEmpty(), qPrintable(id));
+    for (auto it = all.constBegin(); it != all.constEnd(); ++it) {
+        const QVariantMap entry = it.value().toMap();
+        QVERIFY2(!entry.value("text").toString().isEmpty(), qPrintable(it.key()));
         for (const QString &key : entry.keys())
-            QVERIFY2(QStringList({ "text", "short", "goal", "icon", "cutscene", "draft" }).contains(key), qPrintable(id + ": " + key));
+            QVERIFY2(QStringList({ "text", "short", "goal", "icon", "cutscene" }).contains(key), qPrintable(it.key() + ": " + key));
     }
+    const QStringList names = floorNames(code);
+    QCOMPARE(names.size(), floorCount);
+    for (const QString &name : names)
+        QVERIFY(!name.isEmpty());
+}
+
+void TstStoryData::textLimits_data()
+{
+    addLanguageRows();
 }
 
 void TstStoryData::textLimits()
 {
+    QFETCH(QString, code);
     const auto font = DmdFont::load(QStringLiteral("5x7"), QString(), nullptr);
     QVERIFY(font);
-    for (const QString &id : m_state->textIds()) {
-        const QVariantMap entry = m_state->text(id);
+    auto renderable = [&](const QString &text, const QString &where) {
+        for (const uint character : text.toUcs4())
+            QVERIFY2(character == ' ' || character == '\n' || font->canRender(character),
+                     qPrintable(QStringLiteral("%1: no glyph for '%2'").arg(where, QString::fromUcs4(reinterpret_cast<const char32_t *>(&character), 1))));
+    };
+    for (const QString &name : floorNames(code)) {
+        renderable(name, name);
+        QVERIFY2(font->textWidth(name) <= panelWidth - 2 * textMargin, qPrintable(name));
+    }
+    const QVariantMap all = texts(code);
+    for (auto it = all.constBegin(); it != all.constEnd(); ++it) {
+        const QString id = it.key();
+        const QVariantMap entry = it.value().toMap();
+        for (const char *field : { "text", "short", "goal" })
+            renderable(entry.value(field).toString(), id + "." + field);
+        if (id.startsWith(QStringLiteral("celebrate."))) {
+            const QString upper = m_language->upper(entry.value("text").toString());
+            for (const QString &part : QStringList{ upper.section(QLatin1Char(' '), 0, 0), upper.section(QLatin1Char(' '), 1) })
+                QVERIFY2(font->textWidth(part) <= panelWidth - 2 * textMargin, qPrintable(id + ": " + part));
+            continue;
+        }
         const int width = panelWidth - 2 * textMargin - (entry.value("icon").toString().isEmpty() ? 0 : iconWidth);
         const int textPages = int(font->paginate(entry.value("text").toString(), width, linesPerPage).size());
         QVERIFY2(textPages <= maxTextPages, qPrintable(QStringLiteral("%1 needs %2 pages").arg(id).arg(textPages)));
@@ -148,11 +236,37 @@ void TstStoryData::textLimits()
     }
 }
 
+void TstStoryData::translationsComplete_data()
+{
+    addLanguageRows();
+}
+
+void TstStoryData::translationsComplete()
+{
+    QFETCH(QString, code);
+    if (code == QLatin1String(GameLanguage::sourceLanguage))
+        QSKIP("source language");
+    QTranslator translator;
+    QVERIFY2(translator.load(GameLanguage::translationFile(code)), qPrintable(GameLanguage::translationFile(code)));
+    QStringList sources = floorNames(QString::fromLatin1(GameLanguage::sourceLanguage));
+    const QVariantMap all = texts(QString::fromLatin1(GameLanguage::sourceLanguage));
+    for (const QVariant &value : all) {
+        const QVariantMap entry = value.toMap();
+        for (const char *field : { "text", "short", "goal" })
+            if (entry.contains(field))
+                sources.append(entry.value(field).toString());
+    }
+    for (const QString &source : sources)
+        QVERIFY2(!translator.translate("Story", source.toUtf8().constData()).isEmpty(), qPrintable(code + ": " + source));
+}
+
 void TstStoryData::storyFilesExist()
 {
     const QDir story(QStringLiteral(DMD_STORY_DIR));
-    for (const QString &id : m_state->textIds()) {
-        const QVariantMap entry = m_state->text(id);
+    const QVariantMap all = texts(QString::fromLatin1(GameLanguage::sourceLanguage));
+    for (auto it = all.constBegin(); it != all.constEnd(); ++it) {
+        const QString id = it.key();
+        const QVariantMap entry = it.value().toMap();
         const QString icon = entry.value("icon").toString();
         if (!icon.isEmpty())
             QVERIFY2(story.exists(QStringLiteral("icons/%1.dmd").arg(icon)), qPrintable(id + ": icon " + icon));

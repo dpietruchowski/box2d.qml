@@ -63,7 +63,7 @@ wewnętrzne zostają do decyzji implementującego, jeśli nie łamią kontraktu.
    mechanizm zapisu, jeden mechanizm warunków.
 5. **DMD jest narratorem.** `Narrator.qml` jest jedynym miejscem, które mówi
    do panelu. Piętra emitują `say(textId)` albo wołają `Narrator.beat(textId)`.
-   Teksty są w katalogu `src/story/texts_pl.json`, nigdy w QML.
+   Teksty są w singletonie `Story.qml` (przez `qsTr`), nigdy w plikach pięter.
 6. **Symbole SVG renderuje wtyczka Qt Svg, jak w `libs`.** `Decal.qml` używa
    `ColoredSvgProvider` z `libs/cpp/qmlutils` (podmiana `currentColor`,
    data-URL) i zwykłego `Image`. Bez własnego parsera SVG: pełne SVG Tiny 1.2,
@@ -90,7 +90,8 @@ wewnętrzne zostają do decyzji implementującego, jeśli nie łamią kontraktu.
 | `src/qml/tools/` | `SymbolSheet.qml`, `ShotTest.qml`, `QuestWalk.qml`, `FloorShot.qml` (tylko Debug, desktop) |
 | `src/symbols/` | `*.svg` → `qrc:/symbols/` |
 | `src/dmd/story/` | sceny i obrazki fabuły `.dmd` → `qrc:/dmd/story/` |
-| `src/story/` | `floors.json`, `texts_pl.json` → `qrc:/story/` |
+| `src/story/` | `floors.json` → `qrc:/story/` |
+| `src/i18n/` | `pinball_<kod>.ts` → `qrc:/i18n/pinball_<kod>.qm` |
 | `src/src/` | `queststate.*`, `tapfilter.*`, `tapsensor.*` + istniejące |
 | `android/src/…` | most Java akcelerometru (pakiet zgodny z `ANDROID_PACKAGE`) |
 | `src/tests/` | `tst_queststate`, `tst_storydata`, `tst_symbols`, `tst_tapfilter` (desktop, Qt Test, jak `dmd/tests`) |
@@ -130,7 +131,6 @@ Logika `TableFrame` przechodzi do `FloorFrame`.
 | `seen(textId)`, `markSeen(textId)` | przeczytane teksty |
 | `visited(n)`, `markVisited(n)` | do wstępów pięter |
 | `finaleDone`, `highScore` | właściwości |
-| `text(id)` | wpis z `texts_pl.json` jako mapa (`text`, `short`, `icon`, `cutscene`) |
 | `resetNight()`, `devGrant(flag)` | reset; skróty tylko w Debug |
 | sygnał `changed()` | dowolna zmiana (do odświeżania wiązań) |
 
@@ -158,13 +158,33 @@ Warunek to flaga (`"light.2"`) albo licznik z progiem (`"f7.compass>=4"`). Krok:
 `id`, `produces` (flaga lub licznik), `requires` (warunki), `hint` (textId),
 `element` (questId elementu na stole, do wkładek i `ShotTest`).
 
-### Dane: `texts_pl.json`
+### Teksty: singleton `Story.qml`
 
-Mapa `textId → { text, short?, icon?, cutscene? }`. `icon` to nazwa obrazka
-32×32 w `qrc:/dmd/story/icons/`, `cutscene` to scena pełnego panelu.
-Konwencja id: `f3.intro`, `f3.mug`, `f3.hint.stove`, `f4.lock.key`,
-`finale.ship`, `epilog.1`. Limity: `text` ≤ 3 strony po podziale (praktycznie
-≤ 120 znaków), `short` ≤ 1 strona.
+Mapa `textId → { text, short?, goal?, icon?, cutscene? }` w
+`src/qml/game/Story.qml` (`Story.text(id)`) oraz nazwy pięter
+(`Story.floorName(n)`). Teksty dla gracza są w `qsTr()`, kontekst `Story`;
+`icon` to nazwa obrazka 32×32 w `qrc:/dmd/story/icons/`, `cutscene` to scena
+pełnego panelu. Konwencja id: `f3.intro`, `f3.mug`, `f3.hint.stove`,
+`f4.lock.key`, `finale.ship`, `epilog.1`. Limity: `text` ≤ 3 strony po
+podziale (praktycznie ≤ 120 znaków), `short` ≤ 1 strona, `goal` 1 linia.
+Limity obowiązują w każdym języku; pilnuje ich `tst_storydata`.
+
+### Języki
+
+Język źródłowy to polski. Tłumaczenia to zwykły mechanizm Qt: `qsTr()` w QML,
+`src/i18n/pinball_<kod>.ts` (de, en, es, fr, id, it, pt, ru, tr), `.qm`
+budowane przez `qt_add_translations` i wkładane do `qrc:/i18n/`. Po dodaniu
+lub zmianie tekstu: `lupdate -no-obsolete -locations none -source-language pl
+src/qml/main.qml src/qml/game src/qml/kit src/qml/floors -ts src/i18n/*.ts`,
+potem tłumaczenie w Qt Linguist. `GameLanguage` (C++) ładuje `QTranslator`,
+ustawia `QLocale` i woła `QQmlEngine::retranslate()`, więc język zmienia się
+bez restartu. Napisy wielkimi literami przez `GameLanguage.upper()` (tureckie
+i→İ). Wybór zapisuje `GameSettings.language`; pusty oznacza pierwsze
+uruchomienie i ekran wyboru języka (`SettingsScreen.qml`, `firstRun`).
+Fonty DMD mają łacinę zachodnio- i środkowoeuropejską, turecką i cyrylicę;
+brakujący znak z akcentem rysuje się jako litera bazowa (rozkład NFD).
+Języki pisane innym pismem (CJK, hindi, arabski) nie zmieszczą się w matrycy
+5×7 i nie są obsługiwane.
 
 ### `GameFlow.qml`
 
@@ -497,7 +517,8 @@ nazw, odstęp)`). Przed każdym efektem `TapSensor.suppress`.
 
 - `tst_queststate`: flagi, liczniki z limitem, warunki z progiem, `stairsOpen`,
   `floorDone`, `nextStopUp` (przelot), zapis i odczyt, wersja zapisu.
-- `tst_storydata`: każdy `textId` z `floors.json` istnieje w `texts_pl.json`;
+- `tst_storydata`: każdy `textId` z `floors.json` istnieje w `Story.qml`, w każdym
+  języku teksty są przetłumaczone, mieszczą się w limitach DMD i mają glify;
   każdy warunek jest produkowany przez jakiś krok; symulacja: gracz wykonuje
   kroki wszystkich pięter po kolei, wolno mu wracać w dół; finał osiągalny;
   żaden krok nie wymaga przedmiotu z wyższego piętra niż to, na którym jest
@@ -536,7 +557,7 @@ nazw, odstęp)`). Przed każdym efektem `TapSensor.suppress`.
 - **Kod tylko po angielsku**: nazwy typów, plików, funkcji, zmiennych,
   właściwości, sygnałów, flag, id przedmiotów, id tekstów, id symbolów,
   dźwięków, kluczy JSON i nazw testów. Polski wolno tylko w danych pokazywanych
-  graczowi (`text`/`short` w `texts_pl.json`, `name` w `floors.json`) i w
+  graczowi (`qsTr("…")` w QML, głównie `Story.qml`) i w
   dokumentach w `doc/`. Kolumna „Symbol” w gra.md opisuje rysunek po polsku;
   plik dostaje angielską nazwę (`kettle.svg`, `stove.svg`, `letter_N.svg`).
 - **Gotowość na tłumaczenia**: każdy napis dla gracza wpisany w QML idzie

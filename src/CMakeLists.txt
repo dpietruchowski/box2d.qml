@@ -2,6 +2,8 @@ qt_add_executable(box2d_app
     src/main.cpp
     src/gamesettings.h
     src/gamesettings.cpp
+    src/gamelanguage.h
+    src/gamelanguage.cpp
     src/gamehaptics.h
     src/gamehaptics.cpp
     src/gamesound.h
@@ -162,10 +164,41 @@ qt_add_resources(box2d_app story
     BASE story
     FILES
         story/floors.json
-        story/texts_pl.json
 )
 
-set_source_files_properties(qml/game/Theme.qml qml/game/Narrator.qml qml/game/Physics.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set(translation_files
+    i18n/pinball_de.ts
+    i18n/pinball_en.ts
+    i18n/pinball_es.ts
+    i18n/pinball_fr.ts
+    i18n/pinball_id.ts
+    i18n/pinball_it.ts
+    i18n/pinball_pt.ts
+    i18n/pinball_ru.ts
+    i18n/pinball_tr.ts
+)
+file(GLOB translated_sources CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/qml/*.qml
+    ${CMAKE_CURRENT_SOURCE_DIR}/qml/game/*.qml
+    ${CMAKE_CURRENT_SOURCE_DIR}/qml/kit/*.qml
+    ${CMAKE_CURRENT_SOURCE_DIR}/qml/floors/*.qml
+)
+qt_add_translations(box2d_app
+    TS_FILES ${translation_files}
+    SOURCES ${translated_sources}
+    LUPDATE_OPTIONS -no-obsolete -locations none -source-language pl
+    QM_FILES_OUTPUT_VARIABLE qm_files
+)
+foreach(qm_file ${qm_files})
+    get_filename_component(qm_name ${qm_file} NAME)
+    set_source_files_properties(${qm_file} PROPERTIES QT_RESOURCE_ALIAS ${qm_name})
+endforeach()
+qt_add_resources(box2d_app i18n
+    PREFIX /i18n
+    FILES ${qm_files}
+)
+
+set_source_files_properties(qml/game/Theme.qml qml/game/Narrator.qml qml/game/Physics.qml qml/game/Story.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(box2d_app
     URI App
@@ -177,6 +210,7 @@ qt_add_qml_module(box2d_app
         qml/game/Theme.qml
         qml/game/Physics.qml
         qml/game/Narrator.qml
+        qml/game/Story.qml
         qml/game/ChimeLadder.qml
         qml/game/LighthouseGame.qml
         qml/game/GameFlow.qml
@@ -189,6 +223,7 @@ qt_add_qml_module(box2d_app
         qml/game/DevPanel.qml
         qml/game/ChapterMenu.qml
         qml/game/ShiftSummary.qml
+        qml/game/SettingsScreen.qml
         qml/kit/Decal.qml
         qml/kit/Insert.qml
         qml/kit/LightPool.qml
@@ -325,11 +360,20 @@ if(NOT ANDROID AND TARGET Qt6::Test)
         tests/tst_storydata.cpp
         src/queststate.h
         src/queststate.cpp
+        src/gamelanguage.h
+        src/gamelanguage.cpp
+        src/gamesettings.h
+        src/gamesettings.cpp
+    )
+    qt_add_resources(tst_storydata story_i18n
+        PREFIX /i18n
+        FILES ${qm_files}
     )
     target_include_directories(tst_storydata PRIVATE src)
-    target_link_libraries(tst_storydata PRIVATE Qt6::Core Qt6::Gui Qt6::Test dmd_lib)
+    target_link_libraries(tst_storydata PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Test dmd_lib)
     target_compile_definitions(tst_storydata PRIVATE
         STORY_DIR="${CMAKE_CURRENT_SOURCE_DIR}/story"
+        STORY_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml/game/Story.qml"
         DMD_STORY_DIR="${CMAKE_CURRENT_SOURCE_DIR}/dmd/story"
         SYMBOLS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/symbols"
     )

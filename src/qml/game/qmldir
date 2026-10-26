@@ -1,6 +1,7 @@
 singleton Theme 1.0 Theme.qml
 singleton Physics 1.0 Physics.qml
 singleton Narrator 1.0 Narrator.qml
+singleton Story 1.0 Story.qml
 LighthouseGame 1.0 LighthouseGame.qml
 GameFlow 1.0 GameFlow.qml
 FloorStage 1.0 FloorStage.qml
@@ -12,3 +13,4 @@ DmdSide 1.0 DmdSide.qml
 DevPanel 1.0 DevPanel.qml
 ChapterMenu 1.0 ChapterMenu.qml
 ShiftSummary 1.0 ShiftSummary.qml
+SettingsScreen 1.0 SettingsScreen.qml

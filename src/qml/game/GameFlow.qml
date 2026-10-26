@@ -71,7 +71,7 @@ Item {
         if (phase === "attract")
             return ""
         const step = Quest.nextStep(floor)
-        return step.hint ? Quest.text(step.hint).goal || "" : ""
+        return step.hint ? Story.text(step.hint).goal || "" : ""
     }
 
     readonly property string goalStep: {
@@ -148,7 +148,7 @@ Item {
     }
 
     function floorName(index) {
-        return Quest.floorInfo(index).name
+        return Story.floorName(index)
     }
 
     function refreshStatus() {
@@ -200,7 +200,7 @@ Item {
     }
 
     function celebrationLines(textId) {
-        const text = Quest.text(textId).text || ""
+        const text = Story.text(textId).text || ""
         const space = text.indexOf(" ")
         return space < 0 ? [text, ""] : [text.slice(0, space), text.slice(space + 1)]
     }
@@ -243,7 +243,7 @@ Item {
         pendingBonus = bonus
         bonusPopup.restart()
         const title = celebrationLines("celebrate.floor")
-        const label = Quest.text("celebrate.bonus").text || ""
+        const label = Story.text("celebrate.bonus").text || ""
         const parts = [{ animation: "floor_lit", pages: [
             { top: title[0], bottom: title[1], ms: floorTitleMs, blink: 350 },
             { top: floorName(index), bottom: label + " " + bonus, ms: floorBonusMs, dim: true }
@@ -631,7 +631,7 @@ Item {
         interval: flow.bonusPopupMs
         onTriggered: {
             if (flow.stage)
-                flow.stage.popup((Quest.text("celebrate.bonus").text || "").toUpperCase() + " +" + flow.pendingBonus,
+                flow.stage.popup(GameLanguage.upper(Story.text("celebrate.bonus").text || "") + " +" + flow.pendingBonus,
                                  Qt.vector2d(0, flow.stage.pan - 130), true)
         }
     }

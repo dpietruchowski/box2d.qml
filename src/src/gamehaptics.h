@@ -15,6 +15,8 @@ class TapSensor;
 class GameHaptics : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool available READ available CONSTANT)
+    Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
 
 public:
     explicit GameHaptics(TapSensor *tapSensor = nullptr, QObject *parent = nullptr);
@@ -24,12 +26,20 @@ public:
     Q_INVOKABLE void pattern(const QStringList &names, int intervalMs);
     Q_INVOKABLE QStringList names() const;
 
+    bool available() const;
+    bool enabled() const;
+    void setEnabled(bool enabled);
+
+signals:
+    void enabledChanged();
+
 private:
     void emitEffect(Haptics::Effect effect);
     void nextInPattern();
 
     TapSensor *m_tapSensor;
     bool m_available;
+    bool m_enabled = true;
     QElapsedTimer m_lastLight;
     QTimer m_patternTimer;
     QStringList m_pattern;
