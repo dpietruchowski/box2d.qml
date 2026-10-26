@@ -206,7 +206,7 @@ Item {
         anchors.rightMargin: 12 * menu.unit
         anchors.top: header.bottom
         anchors.topMargin: 6 * menu.unit
-        width: 30 * menu.unit
+        width: 44 * menu.unit
         height: width
         source: "qrc:/art/menu_gear.svg"
         sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))

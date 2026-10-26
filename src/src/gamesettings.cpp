@@ -38,14 +38,14 @@ void GameSettings::setTapSensitivity(double sensitivity)
     emit tapSensitivityChanged();
 }
 
-bool GameSettings::flag(const char *key) const
+bool GameSettings::flag(const char *key, bool fallback) const
 {
-    return m_settings.value(key, true).toBool();
+    return m_settings.value(key, fallback).toBool();
 }
 
-bool GameSettings::storeFlag(const char *key, bool value)
+bool GameSettings::storeFlag(const char *key, bool value, bool fallback)
 {
-    if (value == flag(key))
+    if (value == flag(key, fallback))
         return false;
     m_settings.setValue(key, value);
     return true;
@@ -106,4 +106,15 @@ void GameSettings::setVibrationEnabled(bool enabled)
 {
     if (storeFlag("vibrationEnabled", enabled))
         emit vibrationEnabledChanged();
+}
+
+bool GameSettings::oneHandEnabled() const
+{
+    return flag("oneHandEnabled", false);
+}
+
+void GameSettings::setOneHandEnabled(bool enabled)
+{
+    if (storeFlag("oneHandEnabled", enabled, false))
+        emit oneHandEnabledChanged();
 }

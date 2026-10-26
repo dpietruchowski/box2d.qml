@@ -120,6 +120,10 @@
         <source>WRÓĆ</source>
         <translation>VOLTAR</translation>
     </message>
+    <message>
+        <source>Gra jedną ręką</source>
+        <translation>Jogar com uma mão</translation>
+    </message>
 </context>
 <context>
     <name>ShiftSummary</name>

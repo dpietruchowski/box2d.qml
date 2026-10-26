@@ -120,6 +120,10 @@
         <source>WRÓĆ</source>
         <translation>ZURÜCK</translation>
     </message>
+    <message>
+        <source>Gra jedną ręką</source>
+        <translation>Einhändig spielen</translation>
+    </message>
 </context>
 <context>
     <name>ShiftSummary</name>

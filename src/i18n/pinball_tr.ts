@@ -120,6 +120,10 @@
         <source>WRÓĆ</source>
         <translation>GERİ</translation>
     </message>
+    <message>
+        <source>Gra jedną ręką</source>
+        <translation>Tek elle oyna</translation>
+    </message>
 </context>
 <context>
     <name>ShiftSummary</name>

@@ -120,6 +120,10 @@
         <source>WRÓĆ</source>
         <translation>НАЗАД</translation>
     </message>
+    <message>
+        <source>Gra jedną ręką</source>
+        <translation>Игра одной рукой</translation>
+    </message>
 </context>
 <context>
     <name>ShiftSummary</name>

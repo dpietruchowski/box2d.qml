@@ -120,6 +120,10 @@
         <source>WRÓĆ</source>
         <translation>KEMBALI</translation>
     </message>
+    <message>
+        <source>Gra jedną ręką</source>
+        <translation>Main satu tangan</translation>
+    </message>
 </context>
 <context>
     <name>ShiftSummary</name>

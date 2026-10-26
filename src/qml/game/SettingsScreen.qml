@@ -26,7 +26,8 @@ Item {
     readonly property var toggles: {
         const list = [
             { key: "musicEnabled", label: qsTr("Muzyka") },
-            { key: "soundEnabled", label: qsTr("Dźwięki") }
+            { key: "soundEnabled", label: qsTr("Dźwięki") },
+            { key: "oneHandEnabled", label: qsTr("Gra jedną ręką") }
         ]
         if (GameHaptics.available)
             list.push({ key: "vibrationEnabled", label: qsTr("Wibracje") })

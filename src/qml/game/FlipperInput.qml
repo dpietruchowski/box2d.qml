@@ -8,6 +8,9 @@ Item {
 
     property bool playing: false
     property bool ballInLane: false
+    property bool oneHand: GameSettings.oneHandEnabled
+    property var balls: []
+    property real centerBand: 20
     property int tapImpulseMs: 180
     property real tapLaunchPower: 0.7
     property int tapLaunchPullMs: 320
@@ -17,8 +20,10 @@ Item {
     property bool tapLeft: false
     property bool tapRight: false
 
-    readonly property bool leftActive: playing && (keyLeft || tapLeft || (touch.leftPressed && !ballInLane))
-    readonly property bool rightActive: playing && (keyRight || tapRight || (touch.rightPressed && !ballInLane))
+    readonly property bool touchLeft: !ballInLane && (oneHand ? touch.anyHeld && ballSide() <= 0 : touch.leftPressed)
+    readonly property bool touchRight: !ballInLane && (oneHand ? touch.anyHeld && ballSide() >= 0 : touch.rightPressed)
+    readonly property bool leftActive: playing && (keyLeft || tapLeft || touchLeft)
+    readonly property bool rightActive: playing && (keyRight || tapRight || touchRight)
 
     signal pressed()
     signal plungerPull()
@@ -27,6 +32,17 @@ Item {
     function skipBeat() {
         if (!playing && Narrator.beatActive)
             Narrator.skip()
+    }
+
+    function ballSide() {
+        let lowest = null
+        for (const ball of balls) {
+            if (!ball.held && (lowest === null || ball.position.y < lowest.position.y))
+                lowest = ball
+        }
+        if (lowest === null || Math.abs(lowest.position.x) <= centerBand)
+            return 0
+        return lowest.position.x < 0 ? -1 : 1
     }
 
     function tap(side) {
@@ -125,6 +141,7 @@ Item {
         readonly property var points: [tp0, tp1, tp2, tp3]
         readonly property bool leftPressed: points.some(p => p.pressed && p.x < width / 2)
         readonly property bool rightPressed: points.some(p => p.pressed && p.x >= width / 2)
+        readonly property bool anyHeld: points.some(p => p.pressed)
 
         function anyPressed(ending) {
             return points.some(p => p.pressed && ending.indexOf(p) < 0)

@@ -186,6 +186,14 @@ brakujący znak z akcentem rysuje się jako litera bazowa (rozkład NFD).
 Języki pisane innym pismem (CJK, hindi, arabski) nie zmieszczą się w matrycy
 5×7 i nie są obsługiwane.
 
+### Gra jedną ręką
+
+Opcja `GameSettings.oneHandEnabled` (domyślnie wyłączona) zmienia dotyk
+w `FlipperInput.qml`: dotknięcie w dowolnym miejscu podnosi flipper po stronie
+najniższej piłki, a gdy piłka jest w pasie ±20 od środka, oba. W wyrzutni
+dotyk dalej naciąga sprężynę. Klawiatura i stukanie w telefon działają jak
+wcześniej.
+
 ### `GameFlow.qml`
 
 Maszyna stanów gry, jedyne miejsce, które przesuwa kulki między piętrami.

@@ -13,6 +13,7 @@ class GameSettings : public QObject
     Q_PROPERTY(bool musicEnabled READ musicEnabled WRITE setMusicEnabled NOTIFY musicEnabledChanged)
     Q_PROPERTY(bool soundEnabled READ soundEnabled WRITE setSoundEnabled NOTIFY soundEnabledChanged)
     Q_PROPERTY(bool vibrationEnabled READ vibrationEnabled WRITE setVibrationEnabled NOTIFY vibrationEnabledChanged)
+    Q_PROPERTY(bool oneHandEnabled READ oneHandEnabled WRITE setOneHandEnabled NOTIFY oneHandEnabledChanged)
 
 public:
     explicit GameSettings(QObject *parent = nullptr);
@@ -31,6 +32,8 @@ public:
     void setSoundEnabled(bool enabled);
     bool vibrationEnabled() const;
     void setVibrationEnabled(bool enabled);
+    bool oneHandEnabled() const;
+    void setOneHandEnabled(bool enabled);
 
 signals:
     void highScoreChanged();
@@ -40,10 +43,11 @@ signals:
     void musicEnabledChanged();
     void soundEnabledChanged();
     void vibrationEnabledChanged();
+    void oneHandEnabledChanged();
 
 private:
-    bool flag(const char *key) const;
-    bool storeFlag(const char *key, bool value);
+    bool flag(const char *key, bool fallback = true) const;
+    bool storeFlag(const char *key, bool value, bool fallback = true);
 
     QSettings m_settings;
 };

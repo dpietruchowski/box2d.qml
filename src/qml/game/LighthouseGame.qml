@@ -135,6 +135,7 @@ Rectangle {
         anchors.fill: parent
         playing: flow.flippersEnabled
         ballInLane: flow.ballInLane
+        balls: stage.balls ? stage.balls.balls : []
     }
 
     ChapterMenu {
