@@ -18,7 +18,8 @@ public:
     qreal height() const;
     void setHeight(qreal height);
 
-    b2Polygon *polygon() override;
+    QString geometryError(float metersPerPixel) const override;
+    b2ShapeId createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const override;
     void paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm) override;
 
 signals:
@@ -26,9 +27,6 @@ signals:
     void heightChanged();
 
 private:
-    void updateShape();
-
-    b2Polygon m_polygon;
     qreal m_width = 1.0;
     qreal m_height = 1.0;
 };

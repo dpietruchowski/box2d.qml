@@ -92,11 +92,6 @@ QB2Body::~QB2Body()
     }
 }
 
-void QB2Body::setWorld(QB2World *world)
-{
-    m_world = world;
-}
-
 void QB2Body::classBegin()
 {
 }
@@ -184,6 +179,9 @@ void QB2Body::createBody()
     bodyDef.position = {static_cast<float>(origin.x() / ppm),
                         static_cast<float>(origin.y() / ppm)};
     bodyDef.rotation = b2MakeRot(static_cast<float>(m_angle));
+    bodyDef.linearVelocity = {static_cast<float>(m_velocity.x() / ppm),
+                              static_cast<float>(m_velocity.y() / ppm)};
+    bodyDef.angularVelocity = static_cast<float>(m_angularVelocity);
     bodyDef.isBullet = m_bullet;
     bodyDef.linearDamping = static_cast<float>(m_linearDamping);
     bodyDef.angularDamping = static_cast<float>(m_angularDamping);
@@ -204,9 +202,19 @@ void QB2Body::createBody()
 
     watchAncestors();
     emit bodyReady();
+}
 
+void QB2Body::shapesChanged()
+{
+    if (m_shapesQueued)
+        return;
+    m_shapesQueued = true;
     QTimer::singleShot(0, this, [this]()
-                       { updateBoundingBox(); });
+                       {
+                           m_shapesQueued = false;
+                           updateBoundingBox();
+                           update();
+                       });
 }
 
 QVector2D QB2Body::position() const
@@ -275,13 +283,12 @@ void QB2Body::setAngle(qreal angle)
     b2Vec2 pos = b2Body_GetPosition(m_bodyId);
     b2Body_SetTransform(m_bodyId, pos, b2MakeRot(angle));
     updateTransform();
-    emit angleChanged();
 }
 
 QVector2D QB2Body::velocity() const
 {
-    if (!b2Body_IsValid(m_bodyId) || !m_world)
-        return QVector2D(0.0, 0.0);
+    if (!b2Body_IsValid(m_bodyId))
+        return m_velocity;
     const qreal ppm = m_world->pixelsPerMeter();
     b2Vec2 vel = b2Body_GetLinearVelocity(m_bodyId);
     return QVector2D(vel.x * ppm, vel.y * ppm);
@@ -289,8 +296,19 @@ QVector2D QB2Body::velocity() const
 
 void QB2Body::setVelocity(const QVector2D &velocity)
 {
-    if (!b2Body_IsValid(m_bodyId) || !m_world)
+    if (!isFinite(velocity))
+    {
+        qmlWarning(this) << "Body velocity ignored, not finite:" << velocity;
         return;
+    }
+    if (!b2Body_IsValid(m_bodyId))
+    {
+        if (m_velocity == velocity)
+            return;
+        m_velocity = velocity;
+        emit velocityChanged();
+        return;
+    }
     const qreal ppm = m_world->pixelsPerMeter();
     const float vx = static_cast<float>(velocity.x() / ppm);
     const float vy = static_cast<float>(velocity.y() / ppm);
@@ -304,14 +322,25 @@ void QB2Body::setVelocity(const QVector2D &velocity)
 qreal QB2Body::angularVelocity() const
 {
     if (!b2Body_IsValid(m_bodyId))
-        return 0.0;
+        return m_angularVelocity;
     return b2Body_GetAngularVelocity(m_bodyId);
 }
 
 void QB2Body::setAngularVelocity(qreal omega)
 {
-    if (!b2Body_IsValid(m_bodyId))
+    if (!qIsFinite(omega))
+    {
+        qmlWarning(this) << "Body angular velocity ignored, not finite:" << omega;
         return;
+    }
+    if (!b2Body_IsValid(m_bodyId))
+    {
+        if (qFuzzyCompare(m_angularVelocity, omega))
+            return;
+        m_angularVelocity = omega;
+        emit angularVelocityChanged();
+        return;
+    }
     if (qFuzzyCompare(b2Body_GetAngularVelocity(m_bodyId), static_cast<float>(omega)))
         return;
     b2Body_SetAngularVelocity(m_bodyId, static_cast<float>(omega));
@@ -399,6 +428,8 @@ void QB2Body::appendFixture(QQmlListProperty<QB2Fixture> *list, QB2Fixture *fixt
     {
         body->m_fixtures.append(fixture);
         fixture->setParent(body);
+        connect(fixture, &QObject::destroyed, body, [body, fixture]()
+                { body->m_fixtures.removeAll(fixture); });
     }
 }
 

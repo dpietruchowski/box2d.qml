@@ -6,6 +6,7 @@
 #include <QQmlListProperty>
 #include <box2d/box2d.h>
 
+class QB2Collider;
 class QB2Fixture;
 class QB2World;
 
@@ -77,8 +78,8 @@ public:
     QQmlListProperty<QB2Fixture> fixtures();
 
     b2BodyId bodyId() const { return m_bodyId; }
-    void setWorld(QB2World *world);
     QB2World *world() const { return m_world; }
+    void shapesChanged();
 
     void classBegin() override;
     void componentComplete() override;
@@ -99,9 +100,9 @@ signals:
     void showShapeChanged();
     void bulletChanged();
     void simulatedChanged();
-    void beginContact(QB2Fixture *own, QB2Fixture *other);
-    void endContact(QB2Fixture *own, QB2Fixture *other);
-    void hit(QB2Fixture *own, QB2Fixture *other, QVector2D point, QVector2D normal, qreal approachSpeed);
+    void beginContact(QB2Collider *own, QB2Collider *other);
+    void endContact(QB2Collider *own, QB2Collider *other);
+    void hit(QB2Collider *own, QB2Collider *other, QVector2D point, QVector2D normal, qreal approachSpeed);
 
 private:
     QVector2D physicsOffset() const;
@@ -123,6 +124,8 @@ private:
     QB2World *m_world = nullptr;
     QVector2D m_position{0.0f, 0.0f};
     qreal m_angle = 0.0;
+    QVector2D m_velocity{0.0f, 0.0f};
+    qreal m_angularVelocity = 0.0;
     BodyType m_type = Dynamic;
     QList<QB2Fixture *> m_fixtures;
     bool m_componentComplete = false;
@@ -133,6 +136,7 @@ private:
     bool m_simulated = true;
     bool m_transformValid = false;
     bool m_refreshQueued = false;
+    bool m_shapesQueued = false;
     QList<QPointer<QQuickItem>> m_watched;
     qreal m_bbOffsetX = 0.0;
     qreal m_bbOffsetY = 0.0;

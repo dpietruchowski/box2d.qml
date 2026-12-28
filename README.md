@@ -34,11 +34,11 @@ A body works out its size from its fixtures, so the image above fills exactly th
 
 ## What's available
 
-- **Shapes:** `BoxShape`, `CircleShape`, `CapsuleShape`, `SegmentShape`, `PolygonShape`, and `Chain` for static outlines such as walls and ramps
+- **Shapes:** `BoxShape`, `CircleShape`, `CapsuleShape`, `SegmentShape`, `PolygonShape`, and `Chain` for static outlines such as walls and ramps. A chain is one-sided: with y pointing down, list its points from left to right to make a floor
 - **Joints:** `RevoluteJoint`, `DistanceJoint`, `PrismaticJoint`, `WeldJoint`, `WheelJoint`, `MotorJoint`, `FilterJoint`
 - **Bodies:** static, kinematic and dynamic, with position, angle, velocity, damping and bullet mode exposed as QML properties
 - **Collisions:** every body emits `beginContact`, `endContact` and `hit` (with the contact point, normal and approach speed), so game logic stays in QML
-- **World settings:** gravity, time step, iterations, and `pixelsPerMeter` for converting between screen and physics units
+- **World settings:** gravity, time step, `subStepCount`, and `pixelsPerMeter` for converting between screen and physics units
 - **Debugging:** `showShape` and `showBoundingBox` draw the physics shapes on top of the graphics
 
 It's the successor of [qbox2d](https://github.com/dpietruchowski/qbox2d), which did the same for `QGraphicsScene`.

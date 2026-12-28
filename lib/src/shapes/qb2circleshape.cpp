@@ -5,8 +5,6 @@
 QB2CircleShape::QB2CircleShape(QObject *parent)
     : QB2Shape(parent)
 {
-    m_circle.center = {0.0f, 0.0f};
-    m_circle.radius = m_radius;
 }
 
 QB2CircleShape::~QB2CircleShape()
@@ -23,13 +21,21 @@ void QB2CircleShape::setRadius(qreal radius)
     if (qFuzzyCompare(m_radius, radius))
         return;
     m_radius = radius;
-    m_circle.radius = radius;
     emit radiusChanged();
+    emit geometryChanged();
 }
 
-b2Circle *QB2CircleShape::circle()
+QString QB2CircleShape::geometryError(float) const
 {
-    return &m_circle;
+    if (qIsFinite(m_radius) && m_radius >= 0.0)
+        return QString();
+    return QStringLiteral("circle needs a non-negative radius, got %1").arg(m_radius);
+}
+
+b2ShapeId QB2CircleShape::createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const
+{
+    const b2Circle circle = {b2Vec2_zero, static_cast<float>(m_radius) * metersPerPixel};
+    return b2CreateCircleShape(bodyId, &def, &circle);
 }
 
 void QB2CircleShape::paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm)

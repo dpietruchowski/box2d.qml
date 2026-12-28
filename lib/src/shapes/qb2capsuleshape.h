@@ -18,7 +18,8 @@ public:
     qreal radius() const;
     void setRadius(qreal radius);
 
-    b2Capsule *capsule() override;
+    QString geometryError(float metersPerPixel) const override;
+    b2ShapeId createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const override;
     void paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm) override;
 
 signals:
@@ -26,9 +27,8 @@ signals:
     void radiusChanged();
 
 private:
-    void updateShape();
+    b2Capsule capsule(float metersPerPixel) const;
 
-    b2Capsule m_capsule;
     qreal m_length = 1.0;
     qreal m_radius = 0.5;
 };

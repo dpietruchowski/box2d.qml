@@ -20,7 +20,8 @@ public:
     qreal radius() const { return m_radius; }
     void setRadius(qreal radius);
 
-    b2Polygon *polygon() override;
+    QString geometryError(float metersPerPixel) const override;
+    b2ShapeId createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const override;
     void paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm) override;
 
 signals:
@@ -28,9 +29,8 @@ signals:
     void radiusChanged();
 
 private:
-    void updateShape();
+    b2Hull hull() const;
 
-    b2Polygon m_polygon;
     QVector<QPointF> m_vertices;
     qreal m_radius = 0.0;
 };

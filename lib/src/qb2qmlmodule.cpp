@@ -4,6 +4,7 @@
 
 #include "qb2world.h"
 #include "qb2body.h"
+#include "qb2collider.h"
 #include "qb2fixture.h"
 #include "qb2chain.h"
 #include "qb2simclock.h"
@@ -13,7 +14,6 @@
 #include "shapes/qb2capsuleshape.h"
 #include "shapes/qb2segmentshape.h"
 #include "shapes/qb2polygonshape.h"
-#include "shapes/qb2chainshape.h"
 #include "joints/qb2joint.h"
 #include "joints/qb2revolutejoint.h"
 #include "joints/qb2distancejoint.h"
@@ -26,6 +26,7 @@
 void QB2QmlModule::registerTypes()
 {
     qmlRegisterUncreatableType<QB2Shape>("Box2D", 1, 0, "Shape", "Shape is abstract");
+    qmlRegisterUncreatableType<QB2Collider>("Box2D", 1, 0, "Collider", "Collider is abstract");
     qmlRegisterUncreatableType<QB2Joint>("Box2D", 1, 0, "Joint", "Joint is abstract");
     qmlRegisterType<QB2World>("Box2D", 1, 0, "World");
     qmlRegisterType<QB2Body>("Box2D", 1, 0, "Body");

@@ -1,5 +1,11 @@
 #include "qb2shape.h"
 
+namespace {
+
+constexpr float linearSlop = 0.005f;
+
+}
+
 QB2Shape::QB2Shape(QObject *parent)
     : QObject(parent)
 {
@@ -9,12 +15,25 @@ QB2Shape::~QB2Shape()
 {
 }
 
+b2Vec2 QB2Shape::toMeters(const QPointF &point, float metersPerPixel)
+{
+    return {static_cast<float>(point.x()) * metersPerPixel,
+            static_cast<float>(point.y()) * metersPerPixel};
+}
+
+bool QB2Shape::canConnect(const b2Vec2 &a, const b2Vec2 &b)
+{
+    return b2IsValidVec2(a) && b2IsValidVec2(b)
+        && b2Distance(a, b) > linearSlop * b2GetLengthUnitsPerMeter();
+}
+
 void QB2Shape::setFillColor(const QColor &color)
 {
     if (m_fillColor == color)
         return;
     m_fillColor = color;
     emit fillColorChanged();
+    emit appearanceChanged();
 }
 
 void QB2Shape::setStrokeColor(const QColor &color)
@@ -23,6 +42,7 @@ void QB2Shape::setStrokeColor(const QColor &color)
         return;
     m_strokeColor = color;
     emit strokeColorChanged();
+    emit appearanceChanged();
 }
 
 void QB2Shape::setStrokeWidth(qreal width)
@@ -31,6 +51,7 @@ void QB2Shape::setStrokeWidth(qreal width)
         return;
     m_strokeWidth = width;
     emit strokeWidthChanged();
+    emit appearanceChanged();
 }
 
 void QB2Shape::setRenderingEnabled(bool enabled)
@@ -39,4 +60,5 @@ void QB2Shape::setRenderingEnabled(bool enabled)
         return;
     m_renderingEnabled = enabled;
     emit renderingEnabledChanged();
+    emit appearanceChanged();
 }

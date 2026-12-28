@@ -144,31 +144,33 @@ void QB2Body::componentComplete() {
 }
 ```
 
-### Fixture Creation (Deferred)
+### Fixture and Chain Creation (Deferred)
 
-Fixture waits for Body to be ready:
+`Fixture` and `Chain` share the `QB2Collider` base, which waits for Body to be ready:
 
 ```cpp
-void QB2Fixture::componentComplete() {
+void QB2Collider::componentComplete() {
     m_componentComplete = true;
-    
+
+    for (QObject *p = parent(); p && !m_body; p = p->parent())
+        m_body = qobject_cast<QB2Body*>(p);
+
     if (!m_body) {
-        m_body = qobject_cast<QB2Body*>(parent());
-    }
-    
-    if (!m_body) {
-        qFatal("Fixture must be a child of Body");
+        qFatal("%s must be a child of Body", metaObject()->className());
         return;
     }
-    
+
     if (b2Body_IsValid(m_body->bodyId())) {
-        createShape();  // Body ready, create now
+        rebuild();  // Body ready, create now
     } else {
         // Body not ready yet, wait for signal
-        connect(m_body, &QB2Body::bodyReady, this, &QB2Fixture::createShape);
+        connect(m_body, &QB2Body::bodyReady, this, &QB2Collider::rebuild);
     }
 }
 ```
+
+`rebuild()` also runs when the geometry changes later (shape size, chain points, sensor flag).
+A shape that Box2D cannot represent is reported with a QML warning and left out.
 
 ## Hierarchy and Auto-Finding
 
@@ -240,7 +242,7 @@ World (QQuickItem)
   ├─ Body (QQuickPaintedItem) [auto-finds World]
   │   ↓ parent() (QObject)
   │   └─ fixtures: [
-  │       Fixture (QObject) [checks direct parent]
+  │       Fixture (QObject) [auto-finds Body via parent()]
   │         ↓ parent() (QObject)
   │         └─ shape: BoxShape (QObject) [parent set by Fixture]
   │   ]

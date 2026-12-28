@@ -4,7 +4,6 @@
 QB2SegmentShape::QB2SegmentShape(QObject *parent)
     : QB2Shape(parent)
 {
-    updateShape();
 }
 
 QB2SegmentShape::~QB2SegmentShape()
@@ -21,8 +20,8 @@ void QB2SegmentShape::setPoint1(const QPointF &point)
     if (m_point1 == point)
         return;
     m_point1 = point;
-    updateShape();
     emit point1Changed();
+    emit geometryChanged();
 }
 
 QPointF QB2SegmentShape::point2() const
@@ -35,19 +34,28 @@ void QB2SegmentShape::setPoint2(const QPointF &point)
     if (m_point2 == point)
         return;
     m_point2 = point;
-    updateShape();
     emit point2Changed();
+    emit geometryChanged();
 }
 
-b2Segment *QB2SegmentShape::segment()
+b2Segment QB2SegmentShape::segment(float metersPerPixel) const
 {
-    return &m_segment;
+    return {toMeters(m_point1, metersPerPixel), toMeters(m_point2, metersPerPixel)};
 }
 
-void QB2SegmentShape::updateShape()
+QString QB2SegmentShape::geometryError(float metersPerPixel) const
 {
-    m_segment.point1 = {static_cast<float>(m_point1.x()), static_cast<float>(m_point1.y())};
-    m_segment.point2 = {static_cast<float>(m_point2.x()), static_cast<float>(m_point2.y())};
+    const b2Segment scaled = segment(metersPerPixel);
+    if (canConnect(scaled.point1, scaled.point2))
+        return QString();
+    return QStringLiteral("segment is too short, got (%1, %2) to (%3, %4)")
+        .arg(m_point1.x()).arg(m_point1.y()).arg(m_point2.x()).arg(m_point2.y());
+}
+
+b2ShapeId QB2SegmentShape::createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const
+{
+    const b2Segment scaled = segment(metersPerPixel);
+    return b2CreateSegmentShape(bodyId, &def, &scaled);
 }
 
 void QB2SegmentShape::paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm)

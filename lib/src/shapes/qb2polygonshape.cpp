@@ -22,8 +22,8 @@ void QB2PolygonShape::setVertices(const QVector<QPointF> &vertices)
     if (m_vertices == vertices)
         return;
     m_vertices = vertices;
-    updateShape();
     emit verticesChanged();
+    emit geometryChanged();
 }
 
 void QB2PolygonShape::setRadius(qreal radius)
@@ -32,28 +32,42 @@ void QB2PolygonShape::setRadius(qreal radius)
     if (qFuzzyCompare(m_radius, radius))
         return;
     m_radius = radius;
-    updateShape();
     emit radiusChanged();
+    emit geometryChanged();
 }
 
-b2Polygon *QB2PolygonShape::polygon()
+b2Hull QB2PolygonShape::hull() const
 {
-    return &m_polygon;
-}
-
-void QB2PolygonShape::updateShape()
-{
-    if (m_vertices.isEmpty())
-        return;
-
     QVector<b2Vec2> points;
+    points.reserve(m_vertices.size());
+    for (const QPointF &p : m_vertices)
+        points.append(toMeters(p, 1.0f));
+    return b2ComputeHull(points.constData(), points.size());
+}
+
+QString QB2PolygonShape::geometryError(float) const
+{
     for (const QPointF &p : m_vertices)
     {
-        points.append({static_cast<float>(p.x()), static_cast<float>(p.y())});
+        if (!qIsFinite(p.x()) || !qIsFinite(p.y()))
+            return QStringLiteral("polygon has a non-finite vertex");
     }
+    const b2Hull outline = hull();
+    if (qIsFinite(m_radius) && b2ValidateHull(&outline))
+        return QString();
+    return QStringLiteral("polygon needs 3 to %1 vertices that are not collinear, got %2")
+        .arg(B2_MAX_POLYGON_VERTICES).arg(m_vertices.size());
+}
 
-    b2Hull hull = b2ComputeHull(points.data(), points.size());
-    m_polygon = b2MakePolygon(&hull, static_cast<float>(m_radius));
+b2ShapeId QB2PolygonShape::createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const
+{
+    const b2Hull outline = hull();
+    b2Polygon polygon = b2MakePolygon(&outline, static_cast<float>(m_radius));
+    for (int i = 0; i < polygon.count; ++i)
+        polygon.vertices[i] = b2MulSV(metersPerPixel, polygon.vertices[i]);
+    polygon.centroid = b2MulSV(metersPerPixel, polygon.centroid);
+    polygon.radius *= metersPerPixel;
+    return b2CreatePolygonShape(bodyId, &def, &polygon);
 }
 
 static QPolygonF roundedOutline(const b2Polygon &polygon, const QPointF &centroid, qreal ppm, qreal radius)

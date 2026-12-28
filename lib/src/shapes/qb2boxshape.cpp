@@ -6,7 +6,6 @@
 QB2BoxShape::QB2BoxShape(QObject *parent)
     : QB2Shape(parent)
 {
-    updateShape();
 }
 
 QB2BoxShape::~QB2BoxShape()
@@ -23,8 +22,8 @@ void QB2BoxShape::setWidth(qreal width)
     if (qFuzzyCompare(m_width, width))
         return;
     m_width = width;
-    updateShape();
     emit widthChanged();
+    emit geometryChanged();
 }
 
 qreal QB2BoxShape::height() const
@@ -37,18 +36,22 @@ void QB2BoxShape::setHeight(qreal height)
     if (qFuzzyCompare(m_height, height))
         return;
     m_height = height;
-    updateShape();
     emit heightChanged();
+    emit geometryChanged();
 }
 
-b2Polygon *QB2BoxShape::polygon()
+QString QB2BoxShape::geometryError(float) const
 {
-    return &m_polygon;
+    if (qIsFinite(m_width) && qIsFinite(m_height) && m_width > 0.0 && m_height > 0.0)
+        return QString();
+    return QStringLiteral("box needs a positive width and height, got %1 x %2").arg(m_width).arg(m_height);
 }
 
-void QB2BoxShape::updateShape()
+b2ShapeId QB2BoxShape::createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const
 {
-    m_polygon = b2MakeBox(m_width / 2.0f, m_height / 2.0f);
+    const b2Polygon box = b2MakeBox(static_cast<float>(m_width / 2.0) * metersPerPixel,
+                                    static_cast<float>(m_height / 2.0) * metersPerPixel);
+    return b2CreatePolygonShape(bodyId, &def, &box);
 }
 
 void QB2BoxShape::paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm)

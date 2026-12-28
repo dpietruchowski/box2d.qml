@@ -5,10 +5,10 @@
 #include <QQmlListProperty>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <optional>
 #include <box2d/box2d.h>
 
 class QB2Body;
-class QB2Fixture;
 
 class QB2World : public QQuickItem
 {
@@ -17,8 +17,7 @@ class QB2World : public QQuickItem
     Q_PROPERTY(bool running READ running WRITE setRunning NOTIFY runningChanged)
     Q_PROPERTY(qreal timeStep READ timeStep WRITE setTimeStep NOTIFY timeStepChanged)
     Q_PROPERTY(int stepsPerTick READ stepsPerTick WRITE setStepsPerTick NOTIFY stepsPerTickChanged)
-    Q_PROPERTY(int velocityIterations READ velocityIterations WRITE setVelocityIterations NOTIFY velocityIterationsChanged)
-    Q_PROPERTY(int positionIterations READ positionIterations WRITE setPositionIterations NOTIFY positionIterationsChanged)
+    Q_PROPERTY(int subStepCount READ subStepCount WRITE setSubStepCount NOTIFY subStepCountChanged)
     Q_PROPERTY(QQmlListProperty<QB2Body> bodies READ bodies)
     Q_PROPERTY(qreal pixelsPerMeter READ pixelsPerMeter WRITE setPixelsPerMeter NOTIFY pixelsPerMeterChanged)
     Q_PROPERTY(qreal hitEventThreshold READ hitEventThreshold WRITE setHitEventThreshold NOTIFY hitEventThresholdChanged)
@@ -50,11 +49,8 @@ public:
     int stepsPerTick() const;
     void setStepsPerTick(int steps);
 
-    int velocityIterations() const;
-    void setVelocityIterations(int iterations);
-
-    int positionIterations() const;
-    void setPositionIterations(int iterations);
+    int subStepCount() const { return m_subStepCount; }
+    void setSubStepCount(int count);
 
     QQmlListProperty<QB2Body> bodies();
 
@@ -86,8 +82,7 @@ signals:
     void runningChanged();
     void timeStepChanged();
     void stepsPerTickChanged();
-    void velocityIterationsChanged();
-    void positionIterationsChanged();
+    void subStepCountChanged();
     void pixelsPerMeterChanged();
     void hitEventThresholdChanged();
     void maximumLinearSpeedChanged();
@@ -104,7 +99,6 @@ private slots:
 private:
     void dispatchEvents();
     void restartClock();
-    static QB2Fixture *fixtureFromShape(b2ShapeId shapeId);
 
     static void appendBody(QQmlListProperty<QB2Body> *list, QB2Body *body);
     static qsizetype bodyCount(QQmlListProperty<QB2Body> *list);
@@ -113,6 +107,8 @@ private:
 
     b2WorldId m_worldId;
     qreal m_pixelsPerMeter = 100.0;
+    std::optional<qreal> m_hitEventThreshold;
+    std::optional<qreal> m_maximumLinearSpeed;
     QVector2D m_gravity{0.0f, 9.8f};
     bool m_running = false;
     qreal m_timeStep = 1.0 / 60.0;

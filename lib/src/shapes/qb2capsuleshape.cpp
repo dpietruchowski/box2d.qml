@@ -8,7 +8,6 @@
 QB2CapsuleShape::QB2CapsuleShape(QObject *parent)
     : QB2Shape(parent)
 {
-    updateShape();
 }
 
 QB2CapsuleShape::~QB2CapsuleShape()
@@ -25,8 +24,8 @@ void QB2CapsuleShape::setLength(qreal length)
     if (qFuzzyCompare(m_length, length))
         return;
     m_length = length;
-    updateShape();
     emit lengthChanged();
+    emit geometryChanged();
 }
 
 qreal QB2CapsuleShape::radius() const
@@ -39,21 +38,29 @@ void QB2CapsuleShape::setRadius(qreal radius)
     if (qFuzzyCompare(m_radius, radius))
         return;
     m_radius = radius;
-    updateShape();
     emit radiusChanged();
+    emit geometryChanged();
 }
 
-b2Capsule *QB2CapsuleShape::capsule()
+b2Capsule QB2CapsuleShape::capsule(float metersPerPixel) const
 {
-    return &m_capsule;
+    const float halfLength = static_cast<float>(m_length / 2.0) * metersPerPixel;
+    return {{0.0f, -halfLength}, {0.0f, halfLength}, static_cast<float>(m_radius) * metersPerPixel};
 }
 
-void QB2CapsuleShape::updateShape()
+QString QB2CapsuleShape::geometryError(float metersPerPixel) const
 {
-    float halfLength = m_length / 2.0f;
-    m_capsule.center1 = {0.0f, -halfLength};
-    m_capsule.center2 = {0.0f, halfLength};
-    m_capsule.radius = m_radius;
+    const b2Capsule scaled = capsule(metersPerPixel);
+    if (canConnect(scaled.center1, scaled.center2) && qIsFinite(m_radius) && m_radius >= 0.0)
+        return QString();
+    return QStringLiteral("capsule is too short or has a negative radius, got length %1, radius %2")
+        .arg(m_length).arg(m_radius);
+}
+
+b2ShapeId QB2CapsuleShape::createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const
+{
+    const b2Capsule scaled = capsule(metersPerPixel);
+    return b2CreateCapsuleShape(bodyId, &def, &scaled);
 }
 
 void QB2CapsuleShape::paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm)

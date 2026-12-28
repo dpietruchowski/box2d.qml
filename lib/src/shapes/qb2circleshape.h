@@ -14,13 +14,13 @@ public:
     qreal radius() const;
     void setRadius(qreal radius);
 
-    b2Circle *circle() override;
+    QString geometryError(float metersPerPixel) const override;
+    b2ShapeId createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const override;
     void paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm) override;
 
 signals:
     void radiusChanged();
 
 private:
-    b2Circle m_circle;
     qreal m_radius = 1.0;
 };

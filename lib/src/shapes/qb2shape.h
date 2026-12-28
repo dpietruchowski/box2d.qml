@@ -4,6 +4,7 @@
 #include <QColor>
 #include <QPainter>
 #include <QPointF>
+#include <QString>
 #include <box2d/box2d.h>
 
 class QB2Shape : public QObject
@@ -30,10 +31,8 @@ public:
     bool renderingEnabled() const { return m_renderingEnabled; }
     void setRenderingEnabled(bool enabled);
 
-    virtual b2Polygon *polygon() { return nullptr; }
-    virtual b2Circle *circle() { return nullptr; }
-    virtual b2Capsule *capsule() { return nullptr; }
-    virtual b2Segment *segment() { return nullptr; }
+    virtual QString geometryError(float metersPerPixel) const = 0;
+    virtual b2ShapeId createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const = 0;
 
     virtual void paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm) = 0;
 
@@ -42,6 +41,12 @@ signals:
     void strokeColorChanged();
     void strokeWidthChanged();
     void renderingEnabledChanged();
+    void appearanceChanged();
+    void geometryChanged();
+
+protected:
+    static b2Vec2 toMeters(const QPointF &point, float metersPerPixel);
+    static bool canConnect(const b2Vec2 &a, const b2Vec2 &b);
 
 private:
     QColor m_fillColor{0x9C, 0x27, 0xB0};

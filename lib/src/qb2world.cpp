@@ -1,6 +1,6 @@
 #include "qb2world.h"
 #include "qb2body.h"
-#include "qb2fixture.h"
+#include "qb2collider.h"
 #include "qb2simclock.h"
 #include <QtGlobal>
 
@@ -70,7 +70,16 @@ void QB2World::setPixelsPerMeter(qreal ppm)
     if (qFuzzyCompare(m_pixelsPerMeter, ppm))
         return;
     m_pixelsPerMeter = ppm;
+    if (b2World_IsValid(m_worldId))
+    {
+        if (m_hitEventThreshold)
+            b2World_SetHitEventThreshold(m_worldId, static_cast<float>(*m_hitEventThreshold / ppm));
+        if (m_maximumLinearSpeed)
+            b2World_SetMaximumLinearSpeed(m_worldId, static_cast<float>(*m_maximumLinearSpeed / ppm));
+    }
     emit pixelsPerMeterChanged();
+    emit hitEventThresholdChanged();
+    emit maximumLinearSpeedChanged();
 }
 
 qreal QB2World::hitEventThreshold() const
@@ -84,6 +93,7 @@ void QB2World::setHitEventThreshold(qreal threshold)
 {
     if (!b2World_IsValid(m_worldId))
         return;
+    m_hitEventThreshold = threshold;
     const float meters = static_cast<float>(threshold / m_pixelsPerMeter);
     if (qFuzzyCompare(b2World_GetHitEventThreshold(m_worldId), meters))
         return;
@@ -102,6 +112,7 @@ void QB2World::setMaximumLinearSpeed(qreal speed)
 {
     if (!b2World_IsValid(m_worldId) || speed <= 0.0)
         return;
+    m_maximumLinearSpeed = speed;
     const float meters = static_cast<float>(speed / m_pixelsPerMeter);
     if (qFuzzyCompare(b2World_GetMaximumLinearSpeed(m_worldId), meters))
         return;
@@ -203,30 +214,13 @@ void QB2World::setStepsPerTick(int steps)
     emit stepsPerTickChanged();
 }
 
-int QB2World::velocityIterations() const
+void QB2World::setSubStepCount(int count)
 {
-    return m_subStepCount;
-}
-
-void QB2World::setVelocityIterations(int iterations)
-{
-    if (m_subStepCount == iterations)
+    count = qMax(1, count);
+    if (m_subStepCount == count)
         return;
-    m_subStepCount = iterations;
-    emit velocityIterationsChanged();
-}
-
-int QB2World::positionIterations() const
-{
-    return m_subStepCount;
-}
-
-void QB2World::setPositionIterations(int iterations)
-{
-    if (m_subStepCount == iterations)
-        return;
-    m_subStepCount = iterations;
-    emit positionIterationsChanged();
+    m_subStepCount = count;
+    emit subStepCountChanged();
 }
 
 QQmlListProperty<QB2Body> QB2World::bodies()
@@ -263,13 +257,6 @@ void QB2World::setSubtreeSimulated(QQuickItem *root, bool simulated)
         setSubtreeSimulated(child, simulated);
 }
 
-QB2Fixture *QB2World::fixtureFromShape(b2ShapeId shapeId)
-{
-    if (!b2Shape_IsValid(shapeId))
-        return nullptr;
-    return static_cast<QB2Fixture *>(b2Shape_GetUserData(shapeId));
-}
-
 template <typename Event>
 static QList<Event> copyEvents(const Event *events, int count)
 {
@@ -290,8 +277,8 @@ void QB2World::dispatchEvents()
 
     for (const b2ContactBeginTouchEvent &e : contactBegins)
     {
-        QB2Fixture *a = fixtureFromShape(e.shapeIdA);
-        QB2Fixture *b = fixtureFromShape(e.shapeIdB);
+        QB2Collider *a = QB2Collider::fromShape(e.shapeIdA);
+        QB2Collider *b = QB2Collider::fromShape(e.shapeIdB);
         if (!a || !b)
             continue;
         a->notifyBeginContact(b);
@@ -300,8 +287,8 @@ void QB2World::dispatchEvents()
 
     for (const b2ContactEndTouchEvent &e : contactEnds)
     {
-        QB2Fixture *a = fixtureFromShape(e.shapeIdA);
-        QB2Fixture *b = fixtureFromShape(e.shapeIdB);
+        QB2Collider *a = QB2Collider::fromShape(e.shapeIdA);
+        QB2Collider *b = QB2Collider::fromShape(e.shapeIdB);
         if (!a || !b)
             continue;
         a->notifyEndContact(b);
@@ -310,8 +297,8 @@ void QB2World::dispatchEvents()
 
     for (const b2ContactHitEvent &e : contactHits)
     {
-        QB2Fixture *a = fixtureFromShape(e.shapeIdA);
-        QB2Fixture *b = fixtureFromShape(e.shapeIdB);
+        QB2Collider *a = QB2Collider::fromShape(e.shapeIdA);
+        QB2Collider *b = QB2Collider::fromShape(e.shapeIdB);
         if (!a || !b)
             continue;
         const QVector2D point(e.point.x * ppm, e.point.y * ppm);
@@ -323,8 +310,8 @@ void QB2World::dispatchEvents()
 
     for (const b2SensorBeginTouchEvent &e : sensorBegins)
     {
-        QB2Fixture *sensor = fixtureFromShape(e.sensorShapeId);
-        QB2Fixture *visitor = fixtureFromShape(e.visitorShapeId);
+        QB2Collider *sensor = QB2Collider::fromShape(e.sensorShapeId);
+        QB2Collider *visitor = QB2Collider::fromShape(e.visitorShapeId);
         if (!sensor || !visitor)
             continue;
         sensor->notifyBeginContact(visitor);
@@ -333,8 +320,8 @@ void QB2World::dispatchEvents()
 
     for (const b2SensorEndTouchEvent &e : sensorEnds)
     {
-        QB2Fixture *sensor = fixtureFromShape(e.sensorShapeId);
-        QB2Fixture *visitor = fixtureFromShape(e.visitorShapeId);
+        QB2Collider *sensor = QB2Collider::fromShape(e.sensorShapeId);
+        QB2Collider *visitor = QB2Collider::fromShape(e.visitorShapeId);
         if (!sensor || !visitor)
             continue;
         sensor->notifyEndContact(visitor);

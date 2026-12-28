@@ -438,12 +438,26 @@ if(NOT ANDROID AND TARGET Qt6::Test)
     add_test(NAME tst_bodyposition COMMAND tst_bodyposition)
     set_tests_properties(tst_bodyposition PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    qt_add_executable(tst_colliders
+        tests/tst_colliders.cpp
+    )
+    target_link_libraries(tst_colliders PRIVATE box2d_qml_lib Qt6::Qml Qt6::Quick Qt6::Test)
+    add_test(NAME tst_colliders COMMAND tst_colliders)
+    set_tests_properties(tst_colliders PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     qt_add_executable(tst_joints
         tests/tst_joints.cpp
     )
     target_link_libraries(tst_joints PRIVATE box2d_qml_lib Qt6::Qml Qt6::Quick Qt6::Test)
     add_test(NAME tst_joints COMMAND tst_joints)
     set_tests_properties(tst_joints PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    qt_add_executable(tst_declaredvalues
+        tests/tst_declaredvalues.cpp
+    )
+    target_link_libraries(tst_declaredvalues PRIVATE box2d_qml_lib Qt6::Qml Qt6::Quick Qt6::Test)
+    add_test(NAME tst_declaredvalues COMMAND tst_declaredvalues)
+    set_tests_properties(tst_declaredvalues PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
 install(TARGETS box2d_app
