@@ -13,6 +13,7 @@
 #include <QtEndian>
 
 #include <algorithm>
+#include <cmath>
 #endif
 
 namespace
@@ -119,6 +120,8 @@ QString resolveAlias(const QString &name)
 constexpr int SampleRate = 44100;
 constexpr qsizetype SinkBufferBytes = SampleRate * 2 * 40 / 1000;
 constexpr size_t MaxClips = 24;
+constexpr float LimiterCeiling = 29000.0f;
+constexpr float LimiterRelease = 1.0f / (SampleRate * 0.2f);
 
 std::vector<qint16> readWav(const QString &path)
 {
@@ -209,9 +212,18 @@ protected:
                                          [](const Clip &clip) { return clip.position >= clip.samples->size(); }),
                           m_clips.end());
         }
+        float peak = 0.0f;
+        for (float value : m_mix)
+            peak = std::max(peak, std::abs(value));
+        const float target = peak > LimiterCeiling ? LimiterCeiling / peak : 1.0f;
+        if (target < m_gain)
+            m_gain = target;
         auto *out = reinterpret_cast<qint16 *>(data);
         for (size_t i = 0; i < frames; ++i)
-            out[i] = qint16(std::clamp(m_mix[i], -32768.0f, 32767.0f));
+        {
+            m_gain += (target - m_gain) * LimiterRelease;
+            out[i] = qint16(std::clamp(m_mix[i] * m_gain, -32768.0f, 32767.0f));
+        }
         return qint64(frames * sizeof(qint16));
     }
 
@@ -228,6 +240,7 @@ private:
     QMutex m_lock;
     std::vector<Clip> m_clips;
     std::vector<float> m_mix;
+    float m_gain = 1.0f;
 };
 
 #endif

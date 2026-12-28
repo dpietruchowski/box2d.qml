@@ -11,6 +11,7 @@ Item {
     property bool oneHand: GameSettings.oneHandEnabled
     property var balls: []
     property real centerBand: 20
+    property real lead: 0
     property int tapImpulseMs: 180
     property real tapLaunchPower: 0.7
     property int tapLaunchPullMs: 320
@@ -40,9 +41,12 @@ Item {
             if (!ball.held && (lowest === null || ball.position.y < lowest.position.y))
                 lowest = ball
         }
-        if (lowest === null || Math.abs(lowest.position.x) <= centerBand)
+        if (lowest === null)
             return 0
-        return lowest.position.x < 0 ? -1 : 1
+        const x = lowest.position.x + lowest.velocity.x * lead
+        if (Math.abs(x) <= centerBand)
+            return 0
+        return x < 0 ? -1 : 1
     }
 
     function tap(side) {

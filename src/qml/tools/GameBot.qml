@@ -33,6 +33,9 @@ Window {
     readonly property bool kickbackOff: String(args.kickback || "on") === "off"
     readonly property string shotmapPath: String(args.shotmap || "")
     readonly property bool cradleOn: String(args.cradle || "0") === "1"
+    readonly property bool oneHandOn: String(args.onehand || "0") === "1"
+    readonly property real oneHandBand: parseFloat(args.band || "20")
+    readonly property real oneHandLead: parseFloat(args.lead || "0")
     readonly property real deadSpeed: 60
     readonly property real arrivalSpeed: 1500
     readonly property real settleSpeed: 30
@@ -253,7 +256,16 @@ Window {
         return record
     }
 
-    function setFlippers(left, right) {
+    function setFlippers(wantLeft, wantRight) {
+        let left = wantLeft
+        let right = wantRight
+        if (oneHandOn) {
+            game.inputItem.centerBand = oneHandBand
+            game.inputItem.lead = oneHandLead
+            const side = wantLeft || wantRight ? game.inputItem.ballSide() : 0
+            left = (wantLeft || wantRight) && side <= 0
+            right = (wantLeft || wantRight) && side >= 0
+        }
         game.inputItem.keyLeft = left
         game.inputItem.keyRight = right
         if (left !== lastKeys.left)

@@ -27,10 +27,9 @@ Item {
         const list = [
             { key: "musicEnabled", label: qsTr("Muzyka") },
             { key: "soundEnabled", label: qsTr("Dźwięki") },
+            { key: "vibrationEnabled", label: qsTr("Wibracje") },
             { key: "oneHandEnabled", label: qsTr("Gra jedną ręką") }
         ]
-        if (GameHaptics.available)
-            list.push({ key: "vibrationEnabled", label: qsTr("Wibracje") })
         if (TapSensor.available)
             list.push({ key: "tapEnabled", label: qsTr("Szturchanie stołu stuknięciem") })
         return list
