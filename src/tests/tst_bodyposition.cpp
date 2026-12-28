@@ -120,6 +120,36 @@ World {
 }
 )";
 
+const char *SlidingScene = R"(
+import QtQuick
+import Box2D 1.0
+
+World {
+    gravity: Qt.vector2d(0, 0)
+    stepsPerTick: 8
+
+    Item {
+        x: 30
+        rotation: 20
+        property vector2d physicsOffset: Qt.vector2d(5, 7)
+
+        Repeater {
+            model: 3
+            Body {
+                objectName: "slider" + index
+                type: Body.Dynamic
+                position: Qt.vector2d(index * 50, 0)
+                velocity: Qt.vector2d(0, 40 + index * 25)
+                linearDamping: 4
+                fixtures: [
+                    Fixture { density: 1; shape: CircleShape { radius: 5 } }
+                ]
+            }
+        }
+    }
+}
+)";
+
 }
 
 class TstBodyPosition : public QObject
@@ -136,6 +166,7 @@ private slots:
     void staticBodyFollowsParentGeometry();
     void bodyCentreStaysOnItsPointUnderRotatedParent_data();
     void bodyCentreStaysOnItsPointUnderRotatedParent();
+    void itemMatchesBodyUntilItSleeps();
 };
 
 void TstBodyPosition::initTestCase()
@@ -326,6 +357,37 @@ void TstBodyPosition::bodyCentreStaysOnItsPointUnderRotatedParent()
     const QVector2D position = wall->position();
     QVERIFY(qAbs(centre.x() - position.x()) < 0.01);
     QVERIFY(qAbs(centre.y() - position.y()) < 0.01);
+}
+
+void TstBodyPosition::itemMatchesBodyUntilItSleeps()
+{
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData(SlidingScene, QUrl());
+    std::unique_ptr<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *world = qobject_cast<QB2World *>(root.get());
+    QVERIFY(world);
+    QList<QB2Body *> sliders;
+    for (QQuickItem *item : world->childItems().constFirst()->childItems())
+        if (auto *body = qobject_cast<QB2Body *>(item))
+            sliders.append(body);
+    QCOMPARE(sliders.size(), 3);
+    QTest::qWait(20);
+
+    for (int i = 0; i < 240; ++i) {
+        world->step();
+        for (const QB2Body *body : std::as_const(sliders)) {
+            const b2Vec2 point = b2Body_GetPosition(body->bodyId());
+            const QPointF centre = body->mapToItem(world, body->transformOriginPoint());
+            QVERIFY(qAbs(centre.x() - point.x * 100) < 1e-3);
+            QVERIFY(qAbs(centre.y() - point.y * 100) < 1e-3);
+        }
+    }
+    for (int i = 0; i < 3; ++i) {
+        QVERIFY(!b2Body_IsAwake(sliders.at(i)->bodyId()));
+        QVERIFY(sliders.at(i)->position().y() > 5);
+    }
 }
 
 QTEST_MAIN(TstBodyPosition)

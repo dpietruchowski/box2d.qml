@@ -15,6 +15,12 @@ QB2Shape::~QB2Shape()
 {
 }
 
+bool QB2Shape::isVisible() const
+{
+    return m_renderingEnabled
+        && (m_fillColor.alpha() > 0 || (m_strokeWidth > 0.0 && m_strokeColor.alpha() > 0));
+}
+
 b2Vec2 QB2Shape::toMeters(const QPointF &point, float metersPerPixel)
 {
     return {static_cast<float>(point.x()) * metersPerPixel,

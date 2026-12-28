@@ -54,3 +54,8 @@ target_link_libraries(box2d_qml_lib PUBLIC
     Qt6::Quick
     box2d
 )
+
+if(NOT ANDROID)
+    qt_add_executable(box2d_qml_bench EXCLUDE_FROM_ALL bench/bench.cpp)
+    target_link_libraries(box2d_qml_bench PRIVATE box2d_qml_lib Qt6::Qml)
+endif()

@@ -98,6 +98,8 @@ private slots:
 
 private:
     void dispatchEvents();
+    void collectMoved(bool lastStep);
+    void updateMoved();
     void restartClock();
 
     static void appendBody(QQmlListProperty<QB2Body> *list, QB2Body *body);
@@ -121,4 +123,5 @@ private:
     bool m_realTime = false;
     int m_maxStepsPerTick = 4;
     QList<QB2Body *> m_bodies;
+    QList<b2BodyId> m_moved;
 };

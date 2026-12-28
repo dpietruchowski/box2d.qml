@@ -12,6 +12,7 @@
 #include <QtMath>
 #include <QTimer>
 #include <QVarLengthArray>
+#include <algorithm>
 #include <limits>
 
 namespace {
@@ -144,6 +145,19 @@ QVector2D QB2Body::physicsOffset() const
     return total;
 }
 
+QB2Body::ParentFrame QB2Body::parentFrame() const
+{
+    ParentFrame frame;
+    QQuickItem *par = parentItem();
+    if (!par || par == static_cast<QQuickItem *>(m_world))
+        return frame;
+    frame.fromWorld = m_world->itemTransform(par, nullptr);
+    for (QQuickItem *p = par; p && p != static_cast<QQuickItem *>(m_world); p = p->parentItem())
+        frame.angle += p->rotation();
+    frame.offset = physicsOffset();
+    return frame;
+}
+
 bool QB2Body::ancestorsSimulated() const
 {
     for (QQuickItem *p = parentItem(); p && p != static_cast<QQuickItem *>(m_world); p = p->parentItem())
@@ -183,11 +197,11 @@ void QB2Body::createBody()
                               static_cast<float>(m_velocity.y() / ppm)};
     bodyDef.angularVelocity = static_cast<float>(m_angularVelocity);
     bodyDef.isBullet = m_bullet;
+    bodyDef.userData = this;
     bodyDef.linearDamping = static_cast<float>(m_linearDamping);
     bodyDef.angularDamping = static_cast<float>(m_angularDamping);
     m_bodyId = b2CreateBody(m_world->worldId(), &bodyDef);
 
-    connect(m_world, &QB2World::stepped, this, &QB2Body::onStepped);
     const bool requested = m_simulated;
     m_simulated = true;
     updateTransform();
@@ -478,6 +492,12 @@ void QB2Body::setSimulated(bool simulated)
 
 void QB2Body::updateTransform()
 {
+    ParentFrames frames;
+    updateTransform(frames);
+}
+
+void QB2Body::updateTransform(ParentFrames &frames)
+{
     if (!b2Body_IsValid(m_bodyId) || !m_world)
         return;
 
@@ -495,28 +515,19 @@ void QB2Body::updateTransform()
 
     const qreal ppm = m_world->pixelsPerMeter();
     const qreal angle = b2Rot_GetAngle(rotation);
-    const qreal bbOffsetX = m_bbOffsetX;
-    const qreal bbOffsetY = m_bbOffsetY;
+    auto known = frames.constFind(parentItem());
+    if (known == frames.constEnd())
+        known = frames.insert(parentItem(), parentFrame());
+    const ParentFrame frame = *known;
 
-    QPointF worldPosPx(pos.x * ppm + bbOffsetX, pos.y * ppm + bbOffsetY);
-    QQuickItem *par = parentItem();
-    if (par && par != static_cast<QQuickItem *>(m_world)) {
-        QPointF local = m_world->mapToItem(par, QPointF(pos.x * ppm, pos.y * ppm))
-                        + QPointF(bbOffsetX, bbOffsetY);
-        setX(local.x());
-        setY(local.y());
-        qreal parentAngle = 0;
-        for (QQuickItem *p = par; p && p != static_cast<QQuickItem *>(m_world); p = p->parentItem())
-            parentAngle += p->rotation();
-        setRotation(qRadiansToDegrees(angle) - parentAngle);
-    } else {
-        setX(worldPosPx.x());
-        setY(worldPosPx.y());
-        setRotation(qRadiansToDegrees(angle));
-    }
+    const QPointF local = frame.fromWorld.map(QPointF(pos.x * ppm, pos.y * ppm))
+                          + QPointF(m_bbOffsetX, m_bbOffsetY);
+    setX(local.x());
+    setY(local.y());
+    setRotation(qRadiansToDegrees(angle) - frame.angle);
 
     // Position property stays in pixels
-    QVector2D newPos = QVector2D(pos.x * ppm, pos.y * ppm) - physicsOffset();
+    QVector2D newPos = QVector2D(pos.x * ppm, pos.y * ppm) - frame.offset;
     if (m_position != newPos)
     {
         m_position = newPos;
@@ -529,11 +540,11 @@ void QB2Body::updateTransform()
     m_updatingTransform = false;
 }
 
-void QB2Body::onStepped()
+void QB2Body::onMoved(ParentFrames &frames)
 {
     if (m_type == Static || !m_simulated)
         return;
-    updateTransform();
+    updateTransform(frames);
 }
 
 void QB2Body::watchAncestors()
@@ -729,6 +740,12 @@ void QB2Body::setBullet(bool bullet)
 
 QSGNode *QB2Body::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *data)
 {
+    if (!drawsAnything())
+    {
+        delete oldNode;
+        return nullptr;
+    }
+
     QQuickWindow *win = window();
     if (!win || win->rendererInterface()->graphicsApi() != QSGRendererInterface::Software)
         return QQuickPaintedItem::updatePaintNode(oldNode, data);
@@ -755,6 +772,14 @@ QSGNode *QB2Body::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *data)
     return node;
 }
 
+bool QB2Body::drawsAnything() const
+{
+    if (m_showBoundingBox)
+        return true;
+    return m_showShape && std::any_of(m_fixtures.cbegin(), m_fixtures.cend(), [](const QB2Fixture *fixture)
+                                      { return fixture->shape() && fixture->shape()->isVisible(); });
+}
+
 void QB2Body::paint(QPainter *painter)
 {
     if (!b2Body_IsValid(m_bodyId))
@@ -779,7 +804,7 @@ void QB2Body::paint(QPainter *painter)
             if (!b2Shape_IsValid(fixture->shapeId()))
                 continue;
             QB2Shape *shape = fixture->shape();
-            if (shape && shape->renderingEnabled())
+            if (shape && shape->isVisible())
             {
                 qreal ppm = m_world ? m_world->pixelsPerMeter() : 1.0;
                 shape->paint(painter, centroid, fixture->shapeId(), ppm);

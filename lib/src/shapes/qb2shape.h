@@ -31,6 +31,8 @@ public:
     bool renderingEnabled() const { return m_renderingEnabled; }
     void setRenderingEnabled(bool enabled);
 
+    virtual bool isVisible() const;
+
     virtual QString geometryError(float metersPerPixel) const = 0;
     virtual b2ShapeId createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const = 0;
 

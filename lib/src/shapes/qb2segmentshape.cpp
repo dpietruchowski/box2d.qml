@@ -38,6 +38,11 @@ void QB2SegmentShape::setPoint2(const QPointF &point)
     emit geometryChanged();
 }
 
+bool QB2SegmentShape::isVisible() const
+{
+    return renderingEnabled() && strokeColor().alpha() > 0;
+}
+
 b2Segment QB2SegmentShape::segment(float metersPerPixel) const
 {
     return {toMeters(m_point1, metersPerPixel), toMeters(m_point2, metersPerPixel)};

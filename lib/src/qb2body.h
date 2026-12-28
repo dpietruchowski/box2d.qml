@@ -1,7 +1,9 @@
 #pragma once
 
+#include <QHash>
 #include <QPointer>
 #include <QQuickPaintedItem>
+#include <QTransform>
 #include <QVector2D>
 #include <QQmlListProperty>
 #include <box2d/box2d.h>
@@ -35,6 +37,14 @@ public:
         Dynamic = b2_dynamicBody
     };
     Q_ENUM(BodyType)
+
+    struct ParentFrame
+    {
+        QTransform fromWorld;
+        qreal angle = 0.0;
+        QVector2D offset{0.0f, 0.0f};
+    };
+    using ParentFrames = QHash<QQuickItem *, ParentFrame>;
 
     explicit QB2Body(QQuickItem *parent = nullptr);
     ~QB2Body();
@@ -80,6 +90,7 @@ public:
     b2BodyId bodyId() const { return m_bodyId; }
     QB2World *world() const { return m_world; }
     void shapesChanged();
+    void onMoved(ParentFrames &frames);
 
     void classBegin() override;
     void componentComplete() override;
@@ -106,10 +117,12 @@ signals:
 
 private:
     QVector2D physicsOffset() const;
+    ParentFrame parentFrame() const;
+    bool drawsAnything() const;
     bool ancestorsSimulated() const;
     void createBody();
     void updateTransform();
-    void onStepped();
+    void updateTransform(ParentFrames &frames);
     void onXYChanged();
     void watchAncestors();
     void onAncestorChanged();

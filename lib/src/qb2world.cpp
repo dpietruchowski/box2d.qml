@@ -3,6 +3,7 @@
 #include "qb2collider.h"
 #include "qb2simclock.h"
 #include <QtGlobal>
+#include <utility>
 
 namespace {
 
@@ -241,10 +242,33 @@ void QB2World::step()
     for (int i = 0; i < m_stepsPerTick; ++i)
     {
         b2World_Step(m_worldId, dt, m_subStepCount);
+        collectMoved(i == m_stepsPerTick - 1);
         dispatchEvents();
     }
     QB2SimClock::instance()->advance(m_timeStep * 1000.0);
+    updateMoved();
     emit stepped();
+}
+
+void QB2World::collectMoved(bool lastStep)
+{
+    const b2BodyEvents events = b2World_GetBodyEvents(m_worldId);
+    for (int i = 0; i < events.moveCount; ++i)
+    {
+        if (lastStep || events.moveEvents[i].fellAsleep)
+            m_moved.append(events.moveEvents[i].bodyId);
+    }
+}
+
+void QB2World::updateMoved()
+{
+    const QList<b2BodyId> moved = std::exchange(m_moved, {});
+    QB2Body::ParentFrames frames;
+    for (const b2BodyId &id : moved)
+    {
+        if (b2Body_IsValid(id))
+            static_cast<QB2Body *>(b2Body_GetUserData(id))->onMoved(frames);
+    }
 }
 
 void QB2World::setSubtreeSimulated(QQuickItem *root, bool simulated)

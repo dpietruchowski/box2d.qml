@@ -19,6 +19,7 @@ public:
     QPointF point2() const;
     void setPoint2(const QPointF &point);
 
+    bool isVisible() const override;
     QString geometryError(float metersPerPixel) const override;
     b2ShapeId createIn(b2BodyId bodyId, const b2ShapeDef &def, float metersPerPixel) const override;
     void paint(QPainter *painter, const QPointF &centroid, b2ShapeId shapeId, qreal ppm) override;
