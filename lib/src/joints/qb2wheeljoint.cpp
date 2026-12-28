@@ -1,8 +1,5 @@
 #include "qb2wheeljoint.h"
-#include "../qb2body.h"
-#include "../qb2world.h"
 #include <cmath>
-#include <QDebug>
 
 QB2WheelJoint::QB2WheelJoint(QObject *parent)
     : QB2Joint(parent)
@@ -130,33 +127,12 @@ void QB2WheelJoint::setMaxMotorTorque(qreal torque)
     emit maxMotorTorqueChanged();
 }
 
-void QB2WheelJoint::createJoint()
+b2JointId QB2WheelJoint::createJoint(b2WorldId worldId)
 {
-    if (!m_componentComplete || !m_world || !m_bodyA || !m_bodyB)
-        return;
-
-    if (b2Joint_IsValid(m_jointId))
-        return;
-
-    if (!b2Body_IsValid(m_bodyA->bodyId()) || !b2Body_IsValid(m_bodyB->bodyId()))
-        return;
-
+    const float axisAngle = std::atan2(static_cast<float>(m_localAxisA.y()), static_cast<float>(m_localAxisA.x()));
     b2WheelJointDef jointDef = b2DefaultWheelJointDef();
-
-    const float invPpm = m_world ? static_cast<float>(1.0 / m_world->pixelsPerMeter()) : 1.0f;
-    b2Vec2 localAnchorA = {static_cast<float>(m_localAnchorA.x()) * invPpm, static_cast<float>(m_localAnchorA.y()) * invPpm};
-    b2Vec2 localAnchorB = {static_cast<float>(m_localAnchorB.x()) * invPpm, static_cast<float>(m_localAnchorB.y()) * invPpm};
-
-    float angle = std::atan2(static_cast<float>(m_localAxisA.y()), static_cast<float>(m_localAxisA.x()));
-    b2Rot axisRotation = b2MakeRot(angle);
-
-    jointDef.base.bodyIdA = m_bodyA->bodyId();
-    jointDef.base.bodyIdB = m_bodyB->bodyId();
-    jointDef.base.localFrameA.p = localAnchorA;
-    jointDef.base.localFrameA.q = axisRotation;
-    jointDef.base.localFrameB.p = localAnchorB;
-    jointDef.base.localFrameB.q = b2Rot_identity;
-    jointDef.base.collideConnected = m_collideConnected;
+    setBodies(jointDef.base);
+    setFrames(jointDef.base, m_localAnchorA, axisAngle, m_localAnchorB, 0.0f);
 
     jointDef.enableSpring = m_enableSpring;
     jointDef.hertz = m_hertz;
@@ -168,16 +144,5 @@ void QB2WheelJoint::createJoint()
     jointDef.motorSpeed = m_motorSpeed;
     jointDef.maxMotorTorque = m_maxMotorTorque;
 
-    m_jointId = b2CreateWheelJoint(m_world->worldId(), &jointDef);
-
-    qDebug() << "WheelJoint created:"
-             << "enableMotor=" << m_enableMotor
-             << "motorSpeed=" << m_motorSpeed
-             << "maxMotorTorque=" << m_maxMotorTorque
-             << "localAxisA=" << m_localAxisA;
-
-    // Wake bodies so motor starts working immediately
-    b2Joint_WakeBodies(m_jointId);
-
-    emit jointReady();
+    return b2CreateWheelJoint(worldId, &jointDef);
 }

@@ -50,7 +50,7 @@ signals:
     void dampingRatioChanged();
 
 protected:
-    void createJoint() override;
+    b2JointId createJoint(b2WorldId worldId) override;
 
 private:
     QPointF m_localAnchorA{0.0, 0.0};

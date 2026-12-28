@@ -64,11 +64,6 @@ void QB2Joint::applyConstraintTuning()
                                     static_cast<float>(m_constraintDampingRatio));
 }
 
-void QB2Joint::setWorld(QB2World *world)
-{
-    m_world = world;
-}
-
 void QB2Joint::classBegin()
 {
 }
@@ -124,9 +119,29 @@ void QB2Joint::tryCreateJoint()
 {
     if (b2Joint_IsValid(m_jointId) || !m_bodyA || !m_bodyB)
         return;
-    if (b2Body_IsValid(m_bodyA->bodyId()) && b2Body_IsValid(m_bodyB->bodyId()))
-    {
-        createJoint();
-        applyConstraintTuning();
-    }
+    if (!b2Body_IsValid(m_bodyA->bodyId()) || !b2Body_IsValid(m_bodyB->bodyId()))
+        return;
+    m_jointId = createJoint(m_world->worldId());
+    applyConstraintTuning();
+    b2Joint_WakeBodies(m_jointId);
+    emit jointReady();
+}
+
+void QB2Joint::setBodies(b2JointDef &def) const
+{
+    def.bodyIdA = m_bodyA->bodyId();
+    def.bodyIdB = m_bodyB->bodyId();
+    def.collideConnected = m_collideConnected;
+}
+
+void QB2Joint::setFrames(b2JointDef &def, const QPointF &anchorA, float angleA,
+                         const QPointF &anchorB, float angleB) const
+{
+    const float metersPerPixel = static_cast<float>(1.0 / m_world->pixelsPerMeter());
+    def.localFrameA.p = {static_cast<float>(anchorA.x()) * metersPerPixel,
+                         static_cast<float>(anchorA.y()) * metersPerPixel};
+    def.localFrameA.q = b2MakeRot(angleA);
+    def.localFrameB.p = {static_cast<float>(anchorB.x()) * metersPerPixel,
+                         static_cast<float>(anchorB.y()) * metersPerPixel};
+    def.localFrameB.q = b2MakeRot(angleB);
 }

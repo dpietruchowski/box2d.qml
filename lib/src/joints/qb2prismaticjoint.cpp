@@ -1,6 +1,4 @@
 #include "qb2prismaticjoint.h"
-#include "../qb2body.h"
-#include "../qb2world.h"
 #include <cmath>
 
 QB2PrismaticJoint::QB2PrismaticJoint(QObject *parent)
@@ -110,33 +108,13 @@ void QB2PrismaticJoint::setMaxMotorForce(qreal force)
     emit maxMotorForceChanged();
 }
 
-void QB2PrismaticJoint::createJoint()
+b2JointId QB2PrismaticJoint::createJoint(b2WorldId worldId)
 {
-    if (!m_componentComplete || !m_world || !m_bodyA || !m_bodyB)
-        return;
-
-    if (b2Joint_IsValid(m_jointId))
-        return;
-
-    if (!b2Body_IsValid(m_bodyA->bodyId()) || !b2Body_IsValid(m_bodyB->bodyId()))
-        return;
-
+    const float axisAngle = std::atan2(static_cast<float>(m_localAxisA.y()), static_cast<float>(m_localAxisA.x()));
     b2PrismaticJointDef jointDef = b2DefaultPrismaticJointDef();
-
-    const float invPpm = m_world ? static_cast<float>(1.0 / m_world->pixelsPerMeter()) : 1.0f;
-    b2Vec2 localAnchorA = {static_cast<float>(m_localAnchorA.x()) * invPpm, static_cast<float>(m_localAnchorA.y()) * invPpm};
-    b2Vec2 localAnchorB = {static_cast<float>(m_localAnchorB.x()) * invPpm, static_cast<float>(m_localAnchorB.y()) * invPpm};
-
-    float angle = std::atan2(static_cast<float>(m_localAxisA.y()), static_cast<float>(m_localAxisA.x()));
-    b2Rot axisRotation = b2MakeRot(angle);
-
-    jointDef.base.bodyIdA = m_bodyA->bodyId();
-    jointDef.base.bodyIdB = m_bodyB->bodyId();
-    jointDef.base.localFrameA.p = localAnchorA;
-    jointDef.base.localFrameA.q = axisRotation;
-    jointDef.base.localFrameB.p = localAnchorB;
-    jointDef.base.localFrameB.q = b2Rot_identity;
-    jointDef.base.collideConnected = m_collideConnected;
+    setBodies(jointDef.base);
+    setFrames(jointDef.base, m_localAnchorA, axisAngle, m_localAnchorB,
+              axisAngle - static_cast<float>(m_referenceAngle));
 
     jointDef.enableSpring = false;
     jointDef.enableLimit = m_enableLimit;
@@ -146,7 +124,5 @@ void QB2PrismaticJoint::createJoint()
     jointDef.motorSpeed = m_motorSpeed;
     jointDef.maxMotorForce = m_maxMotorForce;
 
-    m_jointId = b2CreatePrismaticJoint(m_world->worldId(), &jointDef);
-    b2Joint_WakeBodies(m_jointId);
-    emit jointReady();
+    return b2CreatePrismaticJoint(worldId, &jointDef);
 }

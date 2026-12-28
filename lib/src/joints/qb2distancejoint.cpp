@@ -1,6 +1,4 @@
 #include "qb2distancejoint.h"
-#include "../qb2body.h"
-#include "../qb2world.h"
 
 QB2DistanceJoint::QB2DistanceJoint(QObject *parent)
     : QB2Joint(parent)
@@ -77,30 +75,11 @@ void QB2DistanceJoint::setDampingRatio(qreal ratio)
     emit dampingRatioChanged();
 }
 
-void QB2DistanceJoint::createJoint()
+b2JointId QB2DistanceJoint::createJoint(b2WorldId worldId)
 {
-    if (!m_componentComplete || !m_world || !m_bodyA || !m_bodyB)
-        return;
-
-    if (b2Joint_IsValid(m_jointId))
-        return;
-
-    if (!b2Body_IsValid(m_bodyA->bodyId()) || !b2Body_IsValid(m_bodyB->bodyId()))
-        return;
-
     b2DistanceJointDef jointDef = b2DefaultDistanceJointDef();
-
-    const float invPpm = m_world ? static_cast<float>(1.0 / m_world->pixelsPerMeter()) : 1.0f;
-    b2Vec2 localAnchorA = {static_cast<float>(m_localAnchorA.x()) * invPpm, static_cast<float>(m_localAnchorA.y()) * invPpm};
-    b2Vec2 localAnchorB = {static_cast<float>(m_localAnchorB.x()) * invPpm, static_cast<float>(m_localAnchorB.y()) * invPpm};
-
-    jointDef.base.bodyIdA = m_bodyA->bodyId();
-    jointDef.base.bodyIdB = m_bodyB->bodyId();
-    jointDef.base.localFrameA.p = localAnchorA;
-    jointDef.base.localFrameA.q = b2Rot_identity;
-    jointDef.base.localFrameB.p = localAnchorB;
-    jointDef.base.localFrameB.q = b2Rot_identity;
-    jointDef.base.collideConnected = m_collideConnected;
+    setBodies(jointDef.base);
+    setFrames(jointDef.base, m_localAnchorA, 0.0f, m_localAnchorB, 0.0f);
 
     jointDef.length = m_length;
     jointDef.enableSpring = (m_hertz > 0.0);
@@ -110,7 +89,5 @@ void QB2DistanceJoint::createJoint()
     jointDef.minLength = m_minLength;
     jointDef.maxLength = m_maxLength;
 
-    m_jointId = b2CreateDistanceJoint(m_world->worldId(), &jointDef);
-    b2Joint_WakeBodies(m_jointId);
-    emit jointReady();
+    return b2CreateDistanceJoint(worldId, &jointDef);
 }

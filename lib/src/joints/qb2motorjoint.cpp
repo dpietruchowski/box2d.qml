@@ -1,6 +1,4 @@
 #include "qb2motorjoint.h"
-#include "../qb2body.h"
-#include "../qb2world.h"
 
 QB2MotorJoint::QB2MotorJoint(QObject *parent)
     : QB2Joint(parent)
@@ -114,22 +112,10 @@ void QB2MotorJoint::setMaxSpringTorque(qreal torque)
     emit maxSpringTorqueChanged();
 }
 
-void QB2MotorJoint::createJoint()
+b2JointId QB2MotorJoint::createJoint(b2WorldId worldId)
 {
-    if (!m_componentComplete || !m_world || !m_bodyA || !m_bodyB)
-        return;
-
-    if (b2Joint_IsValid(m_jointId))
-        return;
-
-    if (!b2Body_IsValid(m_bodyA->bodyId()) || !b2Body_IsValid(m_bodyB->bodyId()))
-        return;
-
     b2MotorJointDef jointDef = b2DefaultMotorJointDef();
-
-    jointDef.base.bodyIdA = m_bodyA->bodyId();
-    jointDef.base.bodyIdB = m_bodyB->bodyId();
-    jointDef.base.collideConnected = m_collideConnected;
+    setBodies(jointDef.base);
 
     jointDef.linearVelocity = {static_cast<float>(m_linearVelocity.x()), static_cast<float>(m_linearVelocity.y())};
     jointDef.maxVelocityForce = m_maxVelocityForce;
@@ -142,6 +128,5 @@ void QB2MotorJoint::createJoint()
     jointDef.angularDampingRatio = m_angularDampingRatio;
     jointDef.maxSpringTorque = m_maxSpringTorque;
 
-    m_jointId = b2CreateMotorJoint(m_world->worldId(), &jointDef);
-    b2Joint_WakeBodies(m_jointId);
+    return b2CreateMotorJoint(worldId, &jointDef);
 }

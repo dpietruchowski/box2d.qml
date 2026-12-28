@@ -11,5 +11,5 @@ public:
     ~QB2FilterJoint();
 
 protected:
-    void createJoint() override;
+    b2JointId createJoint(b2WorldId worldId) override;
 };

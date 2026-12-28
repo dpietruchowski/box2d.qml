@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointF>
 #include <QQmlParserStatus>
 #include <box2d/box2d.h>
 
@@ -40,7 +41,6 @@ public:
     void setConstraintDampingRatio(qreal ratio);
 
     b2JointId jointId() const { return m_jointId; }
-    void setWorld(QB2World *world);
 
     void classBegin() override;
     void componentComplete() override;
@@ -53,11 +53,17 @@ signals:
     void jointReady();
 
 protected:
-    virtual void createJoint() = 0;
+    virtual b2JointId createJoint(b2WorldId worldId) = 0;
+    void setBodies(b2JointDef &def) const;
+    void setFrames(b2JointDef &def, const QPointF &anchorA, float angleA,
+                   const QPointF &anchorB, float angleB) const;
+
+    b2JointId m_jointId;
+
+private:
     void tryCreateJoint();
     void applyConstraintTuning();
 
-    b2JointId m_jointId;
     QB2World *m_world = nullptr;
     QB2Body *m_bodyA = nullptr;
     QB2Body *m_bodyB = nullptr;

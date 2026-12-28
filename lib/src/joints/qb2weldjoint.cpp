@@ -1,6 +1,4 @@
 #include "qb2weldjoint.h"
-#include "../qb2body.h"
-#include "../qb2world.h"
 
 QB2WeldJoint::QB2WeldJoint(QObject *parent)
     : QB2Joint(parent)
@@ -75,37 +73,16 @@ void QB2WeldJoint::setAngularDampingRatio(qreal ratio)
     emit angularDampingRatioChanged();
 }
 
-void QB2WeldJoint::createJoint()
+b2JointId QB2WeldJoint::createJoint(b2WorldId worldId)
 {
-    if (!m_componentComplete || !m_world || !m_bodyA || !m_bodyB)
-        return;
-
-    if (b2Joint_IsValid(m_jointId))
-        return;
-
-    if (!b2Body_IsValid(m_bodyA->bodyId()) || !b2Body_IsValid(m_bodyB->bodyId()))
-        return;
-
     b2WeldJointDef jointDef = b2DefaultWeldJointDef();
-
-    const float invPpm = m_world ? static_cast<float>(1.0 / m_world->pixelsPerMeter()) : 1.0f;
-    b2Vec2 localAnchorA = {static_cast<float>(m_localAnchorA.x()) * invPpm, static_cast<float>(m_localAnchorA.y()) * invPpm};
-    b2Vec2 localAnchorB = {static_cast<float>(m_localAnchorB.x()) * invPpm, static_cast<float>(m_localAnchorB.y()) * invPpm};
-
-    jointDef.base.bodyIdA = m_bodyA->bodyId();
-    jointDef.base.bodyIdB = m_bodyB->bodyId();
-    jointDef.base.localFrameA.p = localAnchorA;
-    jointDef.base.localFrameA.q = b2Rot_identity;
-    jointDef.base.localFrameB.p = localAnchorB;
-    jointDef.base.localFrameB.q = b2Rot_identity;
-    jointDef.base.collideConnected = m_collideConnected;
+    setBodies(jointDef.base);
+    setFrames(jointDef.base, m_localAnchorA, static_cast<float>(m_referenceAngle), m_localAnchorB, 0.0f);
 
     jointDef.linearHertz = m_linearHertz;
     jointDef.linearDampingRatio = m_linearDampingRatio;
     jointDef.angularHertz = m_angularHertz;
     jointDef.angularDampingRatio = m_angularDampingRatio;
 
-    m_jointId = b2CreateWeldJoint(m_world->worldId(), &jointDef);
-    b2Joint_WakeBodies(m_jointId);
-    emit jointReady();
+    return b2CreateWeldJoint(worldId, &jointDef);
 }

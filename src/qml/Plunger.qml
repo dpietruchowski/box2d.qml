@@ -62,6 +62,7 @@ Body {
         localAnchorA: Qt.point(0, 0)
         localAnchorB: Qt.point(0, 0)
         localAxisA: Qt.point(0, 1)
+        referenceAngle: Math.PI / 2
         enableLimit: true
         lowerTranslation: -piston.travel / piston.pixelsPerMeter
         upperTranslation: 0.001
