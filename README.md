@@ -45,7 +45,7 @@ It's the successor of [qbox2d](https://github.com/dpietruchowski/qbox2d), which 
 
 ## Building
 
-You need Qt 6 (Core, Quick), CMake 3.16+ and a C++17 compiler. Box2D and [app-libs](https://github.com/dpietruchowski/app-libs) come in as git submodules.
+You need Qt 6 (Core, Quick), CMake 3.16+ and a C++20 compiler. Box2D and [app-libs](https://github.com/dpietruchowski/app-libs) come in as git submodules.
 
 ```bash
 git clone --recurse-submodules git@github.com:dpietruchowski/box2d.qml.git
